@@ -1,0 +1,13 @@
+// Cloudflare Workers 静态资源部署：站点是纯静态的 Astro 输出（site/dist），没有服务端代码。
+// 缓存与安全响应头写在 public/_headers，构建时进 dist。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nacre",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "nacre.chuzilaoxu.uk", "custom_domain": true }],
+  "workers_dev": true
+}

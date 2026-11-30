@@ -78,7 +78,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy to Cloudflare Pages
+    name: Deploy to Cloudflare
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [library, site]
     runs-on: ubuntu-latest
@@ -86,12 +86,14 @@ jobs:
       name: production
       url: https://nacre.chuzilaoxu.uk
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: site
-          path: dist
-      - name: Publish
-        run: npx --yes wrangler@4 pages deploy dist --project-name nacre --branch main --commit-dirty=true
+          path: site/dist
+      - name: Publish (Workers static assets, see site/wrangler.jsonc)
+        working-directory: site
+        run: npx --yes wrangler@4 deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
