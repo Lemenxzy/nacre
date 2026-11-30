@@ -74,6 +74,13 @@ function shader(stage: HTMLElement, canvas: HTMLCanvasElement) {
   let last = 0
   let frame = 0
   let visible = true
+  // 没有硬件加速（虚拟机、CI、老电脑）时 WebGL 走软件渲染，每帧都很慢，主线程没有空闲：
+  // Starlight 要等 requestIdleCallback 才加载搜索界面，结果搜索弹窗一直是空的。
+  // 所以：空闲后才开始动画，最多 30 帧/秒留出空闲，帧间隔持续过长就停在静态画面。
+  let started = false
+  let slow = false
+  let lastDraw = 0
+  const intervals: number[] = []
 
   function resize() {
     const ratio = Math.min(devicePixelRatio || 1, 1.5)
@@ -95,6 +102,13 @@ function shader(stage: HTMLElement, canvas: HTMLCanvasElement) {
   }
   function tick(now: number) {
     frame = 0
+    if (lastDraw && now - lastDraw < 30) { schedule(); return }
+    if (lastDraw) {
+      intervals.push(now - lastDraw)
+      if (intervals.length > 40) intervals.shift()
+      if (intervals.length === 40 && [...intervals].sort((a, b) => a - b)[20]! > 60) { slow = true; stage.dataset.shaderSlow = '' }
+    }
+    lastDraw = now
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0
     last = now
     time += dt * .38
@@ -108,11 +122,11 @@ function shader(stage: HTMLElement, canvas: HTMLCanvasElement) {
     draw()
     schedule()
   }
-  function animating() { return !reduce.matches && visible && !document.hidden }
+  function animating() { return started && !slow && !reduce.matches && visible && !document.hidden && !document.body.hasAttribute('data-search-modal-open') }
   function schedule() {
     if (frame) return
     if (animating()) frame = requestAnimationFrame(tick)
-    else { last = 0; light = lightTarget; tint = tintTarget; base = baseTarget; draw() }
+    else { last = 0; lastDraw = 0; light = lightTarget; tint = tintTarget; base = baseTarget; draw() }
     stage.dataset.shader = animating() ? 'running' : 'still'
   }
 
@@ -134,6 +148,10 @@ function shader(stage: HTMLElement, canvas: HTMLCanvasElement) {
   new ResizeObserver(() => { if (!frame) draw() }).observe(canvas)
   reduce.addEventListener('change', schedule)
   document.addEventListener('visibilitychange', schedule)
+  // 搜索弹窗开着时停下，关掉再继续
+  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ['data-search-modal-open'] })
+  const onIdle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 200))
+  onIdle(() => { started = true; schedule() }, { timeout: 2500 })
   schedule()
   stage.dataset.shader === 'none' || stage.classList.add('has-shader')
 }
