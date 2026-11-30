@@ -1,0 +1,230 @@
+import { Overlay, Text, View, createMotion, effect, pixelRatio, safeArea, signal, windowSize } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
+import type { DropdownEntry, DropdownMenuProps } from '../DropdownMenu'
+import { Icon } from '../Icon'
+import type { MenuEntry } from '../menu'
+import { Popover } from '../Popover'
+import { MOTION, Presence } from '../motion'
+import type { Leave } from '../motion'
+import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from '../surface'
+import { TEXT_SIZE } from '../textSize'
+
+/** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
+const PANEL = 'min-w-48 max-w-72'
+
+function entriesOf(items: readonly DropdownEntry[]): MenuEntry[] {
+  return items.filter((item): item is MenuEntry => Boolean(item))
+}
+
+/** 触控菜单面板的默认 testID：同一时刻只开一个菜单，测试用 `id:touch-menu >> label:复制` 点项 */
+export const TOUCH_MENU_TEST_ID = 'touch-menu'
+
+/**
+ * 触控菜单的行列表：行高 44（--menu-item-h 在手机皮肤上是 44）、图标 18、正文字号；按下给淡底。
+ * 选一项先收起再执行（执行里可能推页面、弹确认，收起在前不压着它们）。勾在行尾固定列，和桌面菜单一致。
+ */
+export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: string; onDone: () => void }) {
+  const iconSlot = () => props.entries.some((item) => !!item.icon || !!item.leading)
+  const checkSlot = () => props.entries.some((item) => item.checked !== undefined)
+  return (
+    <View role="menu" testID={props.testID ?? TOUCH_MENU_TEST_ID} class={PANEL}>
+      <Each of={[...props.entries]} key={(_, index) => index}>
+        {(item) => (
+          <If
+            when={item().type === 'separator'}
+            else={
+              <If when={item().type !== 'heading'} else={<Text class={`px-3 py-1.5 truncate ${TEXT_SIZE.small} text-muted-foreground`}>{item().label}</Text>}>
+                <TouchMenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} onDone={props.onDone} />
+              </If>
+            }
+          >
+            <View class="h-px my-1 mx-3 bg-border" />
+          </If>
+        )}
+      </Each>
+    </View>
+  )
+}
+
+function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; onDone: () => void }) {
+  const destructive = () => props.item.destructive === true
+  const disabled = () => props.item.disabled === true || !props.item.onSelect
+  return (
+    <View
+      role={props.item.checked !== undefined ? 'menuitemradio' : 'menuitem'}
+      accessibilityLabel={props.item.label}
+      accessibilityState={{ disabled: disabled(), checked: props.item.checked }}
+      disabled={disabled()}
+      onPress={() => {
+        const run = props.item.onSelect
+        props.onDone()
+        run?.()
+      }}
+      class="h-(--menu-item-h) px-3 rounded-(--r-menu-item) flex-row items-center gap-3"
+      classList={{ 'active:bg-menu-current': !disabled(), 'opacity-40': disabled() }}
+    >
+      <If
+        when={props.item.leading}
+        else={
+          <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-[18px] h-[18px]" /></If>}>
+            {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : 'foreground'} />}
+          </If>
+        }
+      >
+        {/* 行首内容是装饰（读屏读行名就够），对读屏隐藏，免得在线点的名字与行名重复读两遍 */}
+        <View accessibilityElementsHidden class="w-[18px] h-[18px] items-center justify-center">{props.item.leading}</View>
+      </If>
+      <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
+        {props.item.label}
+      </Text>
+      <If when={props.checkSlot}>
+        <View class="w-5 h-5 items-center justify-center">
+          <If when={props.item.checked === true}>
+            <Icon name="check" size={18} color="menu-indicator" />
+          </If>
+        </View>
+      </If>
+    </View>
+  )
+}
+
+/**
+ * 触控端的 DropdownMenu：点触发器，菜单锚在触发器旁弹出（库 Popover，手机上自带透明遮罩，点外面只收起、不落到下面的行）。
+ * 与桌面同一份 props；没有悬停展开（openOnHover 在触控端无意义，忽略）。
+ */
+export function TouchDropdownMenu(props: DropdownMenuProps) {
+  const open = signal(false)
+  const trigger = typeof props.trigger === 'function' ? props.trigger(open) : props.trigger
+  return (
+    <Popover
+      open={open()}
+      // 没有可选项（全是假值、或调用方此刻禁用）时不打开空面板
+      onOpenChange={(next) => open.set(next && entriesOf(props.items()).length > 0)}
+      placement={props.placement ?? 'bottom'}
+      align={props.align ?? 'end'}
+      offset={props.offset ?? 6}
+      surface="menu"
+      trigger={trigger}
+    >
+      <TouchMenuList entries={entriesOf(props.items())} onDone={() => open.set(false)} />
+    </Popover>
+  )
+}
+
+export type LongPressMenuProps = {
+  /** 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 */
+  items: () => readonly DropdownEntry[]
+  /** 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 */
+  class?: string
+  testID?: string
+  /** 菜单落在内容哪一侧，默认下（放不下换到上） */
+  placement?: 'top' | 'bottom'
+  /**
+   * 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`：
+   * 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按
+   */
+  children: JSX.Element | ((openMenu: () => void) => JSX.Element)
+}
+
+/** 长按时内容在根视图里的位置（`ref.measure()` 的 pagePosition + 尺寸），蒙层按它挖洞、菜单按它定位 */
+type Spot = { x: number; y: number; width: number; height: number }
+
+/** 蒙层与菜单离屏幕边、离内容的距离 */
+const EDGE = 12
+const GAP = 8
+
+/** 对齐到物理像素：四块蒙层拼缝落在半像素上会各自抗锯齿，叠出一道比蒙层浅的细缝 */
+const snap = (v: number): number => Math.round(v * pixelRatio()) / pixelRatio()
+
+/**
+ * 长按弹出的菜单（触控端的右键菜单，飞书 / iOS 上下文菜单的样子）：长按内容，整屏压暗，按住的内容原地留亮，菜单贴着它弹出。
+ * 点按仍交给内容自己（行里的 onPress 先接）；外层兜一个空的 onPress，免得点按冒泡出去。
+ * 内容里接点按的视图要把 children 函数给的 openMenu 接到自己的 onLongPress 上（见 children）。桌面端原样渲染 children，菜单走右键。
+ */
+export function LongPressMenu(props: LongPressMenuProps) {
+  const spot = signal<Spot | null>(null)
+  const entries = signal<MenuEntry[]>([])
+  let host: ViewRef | undefined
+  const openMenu = () => {
+    const next = entriesOf(props.items())
+    if (!next.length || !host) return
+    entries.set(next)
+    void host.measure().then((m) => {
+      if (!m) return
+      spot.set({ x: m.pagePosition.x, y: m.pagePosition.y, width: m.bounds.size.width, height: m.bounds.size.height })
+    })
+  }
+  const content = typeof props.children === 'function' ? props.children(openMenu) : props.children
+  return (
+    <View ref={(r) => (host = r)} testID={props.testID} class={props.class} onPress={() => {}} onLongPress={openMenu}>
+      {content}
+      <Presence when={spot()}>
+        {(at, leave) => <Spotlight spot={at()} entries={entries()} placement={props.placement ?? 'bottom'} leave={leave} onClose={() => spot.set(null)} />}
+      </Presence>
+    </View>
+  )
+}
+
+/**
+ * 长按菜单的浮层：蒙层是围着内容的四块暗片（内容原地不动、不被压暗，不用复制一份内容浮上来），菜单放在内容下方，放不下换到上方，
+ * 内容比屏幕还高（长消息）时压在屏幕内。进场蒙层淡入、菜单从内容那一侧缩放弹出；退场一起淡出。点蒙层收起。
+ */
+function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' | 'bottom'; leave: Leave; onClose: () => void }) {
+  const dim = createMotion({ enter: MOTION.fadeIn })
+  const panel = createMotion({ enter: MOTION.popIn })
+  const panelSize = signal<{ width: number; height: number } | null>(null)
+  effect(() => {
+    if (!props.leave.leaving()) return
+    void Promise.all([dim.play(MOTION.fadeOut), panel.play(MOTION.popOut)]).then(props.leave.done, props.leave.done)
+  })
+  const s = () => props.spot
+  const top = () => snap(s().y)
+  const bottom = () => snap(s().y + s().height)
+  const left = () => snap(s().x)
+  const right = () => snap(s().x + s().width)
+  const minY = () => safeArea().top + EDGE
+  const maxY = () => windowSize().height - safeArea().bottom - EDGE
+  const below = () => {
+    const h = panelSize()?.height ?? 0
+    const fitsBelow = bottom() + GAP + h <= maxY()
+    const fitsAbove = top() - GAP - h >= minY()
+    return props.placement === 'bottom' ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow
+  }
+  const panelTop = () => {
+    const h = panelSize()?.height ?? 0
+    const want = below() ? bottom() + GAP : top() - GAP - h
+    return Math.min(Math.max(want, minY()), maxY() - h)
+  }
+  // 菜单左沿跟内容左沿（整行时内容从 0 起，退到屏幕边距），右边放不下往左让
+  const panelLeft = () => Math.min(Math.max(left(), EDGE + safeArea().left), windowSize().width - EDGE - (panelSize()?.width ?? 0))
+  const close = () => props.onClose()
+  const DIM = 'absolute bg-black/30'
+  return (
+    <Overlay class="absolute inset-0" onCancel={close}>
+      <View class="absolute inset-0" style={{ ...dim.style, pointerEvents: props.leave.leaving() ? 'none' : 'box-none' }}>
+        <View class={DIM} onPress={close} style={{ left: 0, right: 0, top: 0, height: top() }} />
+        <View testID={`${TOUCH_MENU_TEST_ID}-scrim`} class={DIM} onPress={close} style={{ left: 0, right: 0, top: bottom(), bottom: 0 }} />
+        <View class={DIM} onPress={close} style={{ left: 0, width: left(), top: top(), height: bottom() - top() }} />
+        <View class={DIM} onPress={close} style={{ left: right(), right: 0, top: top(), height: bottom() - top() }} />
+        {/* 洞里接一下点按：点亮着的内容也是收起，不落到下面的行 */}
+        <View class="absolute" onPress={close} style={{ left: left(), top: top(), width: right() - left(), height: bottom() - top() }} />
+      </View>
+      <View
+        class={`absolute ${FLOAT_CLASS} ${FLOAT_INSET}`}
+        onLayout={(e) => panelSize.set({ width: e.bounds.size.width, height: e.bounds.size.height })}
+        style={{
+          ...floatStyle(),
+          ...panel.style,
+          left: panelLeft(),
+          top: panelTop(),
+          transformOrigin: below() ? 'top left' : 'bottom left',
+          // 量到尺寸前先藏着：第一帧还不知道放上还是放下（量到后不写 opacity，交给进退场动效）
+          ...(panelSize() ? {} : { opacity: 0 }),
+          pointerEvents: props.leave.leaving() ? 'none' : 'auto',
+        }}
+      >
+        <TouchMenuList entries={props.entries} onDone={close} />
+      </View>
+    </Overlay>
+  )
+}

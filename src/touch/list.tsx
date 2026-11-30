@@ -23,17 +23,19 @@ export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-s
 
 /**
  * 手机的分组列表（iOS inset grouped）：页面底用 `bg-plane`，组是无描边的 `bg-card` 圆角块，行间左缩的发丝分隔（`touchSeparator`）。
+ * 底部弹层里传 `plain`：面板本身就是卡片底，组不再缩进成圆角块。
  * 「我的」、转接弹层、触控选择面板共用；只在手机路径上出现，桌面不用。
  */
-export function TouchGroup(props: { testID?: string; title?: string; hint?: string; children?: JSX.Element }) {
+export function TouchGroup(props: { testID?: string; title?: string; hint?: string; plain?: boolean; children?: JSX.Element }) {
   return (
     <View testID={props.testID} class="gap-1.5">
       <If when={props.title}>
-        <Text role="header" class="px-8 text-m-small font-medium text-muted-foreground">{props.title}</Text>
+        <Text role="header" class="text-m-small font-medium text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.title}</Text>
       </If>
-      <View class="mx-4 rounded-[12px] bg-card overflow-hidden">{props.children}</View>
+      {/* plain：弹层里与面板同底，不再套圆角卡片，行文字和分隔线与标题、搜索框同一条 16 的左边线，分隔线通到右边缘 */}
+      <View class="bg-card overflow-hidden" classList={{ 'mx-4 rounded-[12px]': !props.plain }}>{props.children}</View>
       <If when={props.hint}>
-        <Text class="px-8 text-m-caption text-muted-foreground">{props.hint}</Text>
+        <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.hint}</Text>
       </If>
     </View>
   )
@@ -60,6 +62,8 @@ export type TouchRowProps = {
   destructive?: boolean
   disabled?: boolean
   onPress?: () => void
+  /** 长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行 */
+  onLongPress?: () => void
   /** 点按由外层接（MenuTrigger 加 `group` 和 `touchSeparator()`）：分隔线由外层画，按下高亮跟外层走，仍铺满整宽 */
   pressedByParent?: boolean
   /**
@@ -110,19 +114,25 @@ export function TouchRow(props: TouchRowProps) {
         accessibilityState={hasRole() ? { checked: props.checked, disabled: !!props.disabled } : undefined}
         disabled={props.disabled}
         onPress={props.onPress}
+        onLongPress={props.onLongPress}
         class={`relative min-h-12 px-4 bg-card flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{
           'active:bg-highlight': pressable() && !props.disabled,
           'group-active:bg-highlight': !!props.pressedByParent && !props.disabled,
         }}
       >
-        {/* 选中底色是半透明 tint：叠在卡片底上，不能替换卡片底（替换后透出外层的分隔线色，成了灰块） */}
-        <If when={props.checked === true}>
-          <View class="absolute inset-0 bg-selected-tint" />
-        </If>
+        {/* 选中只靠行尾打勾、不铺底色（iOS 设置页惯例）：底色叠在一组卡片里像按下没松开 */}
         {/* 置灰只淡内容：卡片底半透明会透出外层铺的分隔线色，整组成了灰块（接待状态切换中三行一起灰，像全选了） */}
         <View class="flex-1 min-w-0 flex-row items-center gap-3" classList={{ 'opacity-40': !!props.disabled }}>
-          <If when={props.leading}><View class="shrink-0 items-center justify-center">{props.leading}</View></If>
+          {/* 有说明时行首对齐标题那一行（iOS 惯例）：同字号的不可见占位字撑出标题行高，色点在这一行里居中 */}
+          <If when={props.leading}>
+            <If when={props.description && !hasContent()} else={<View class="shrink-0 items-center justify-center">{props.leading}</View>}>
+              <View class="shrink-0 self-start py-2.5 flex-row items-center">
+                <Text class="w-0 text-m-body opacity-0" accessible={false}>{'\u200b'}</Text>
+                {props.leading}
+              </View>
+            </If>
+          </If>
           <If
             when={!hasContent()}
             else={<View class="flex-1 min-w-0 justify-center py-3">{content() as JSX.Element}</View>}

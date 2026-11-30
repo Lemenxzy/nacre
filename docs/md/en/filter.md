@@ -251,7 +251,7 @@ export function KeywordSearchUsage() {
 
 ### Collapsed
 
-mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip on the next row with its editor open. Active filters are removable chips, and with none the row is gone. It has no outer padding; the caller places it.
+mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip after the button with its editor open. Active filters are removable chips on the same row as the button, wrapping when they don’t fit. It has no outer padding; the caller places it.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -396,7 +396,7 @@ export function FilterBarOverflow() {
 | `fields` * | `FilterField[]` | — |  |
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片排在下一行、没有条件不出这一行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |

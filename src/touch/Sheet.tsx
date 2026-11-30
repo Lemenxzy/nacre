@@ -1,4 +1,4 @@
-import { Scroll, Text, View, effect, platform, safeArea, signal, token, windowSize } from 'nsh'
+import { Scroll, Text, View, effect, safeArea, signal, token, windowSize } from 'nsh'
 import { Sheet } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
 import { Button } from '../Button'
@@ -7,13 +7,6 @@ import type { TouchNavigationAction } from './Navigation'
 import { scrollbarTheme } from '../scrollbar'
 import { FOCUS_RING } from '../motion'
 import { ToastLayer } from './Toast'
-
-/**
- * 底部弹层面板的键盘避让补丁，拼在 `Sheet` 的 `popupClass` 后面。Android 上 `Sheet` 把面板限高到「窗口减键盘」，
- * 却不把它抬到键盘上方（面板底被键盘盖住，里面的输入框看不见，FINDINGS 103）；按键盘高度给面板加下外边距补上。
- * iOS 面板本来就停在键盘上方，不加
- */
-export const SHEET_KEYBOARD = platform.os === 'android' ? ' mb-[env(keyboard-inset-height)]' : ''
 
 export type TouchSheetAction = TouchNavigationAction
 
@@ -24,6 +17,8 @@ export type TouchSheetProps = {
   testID?: string
   left?: TouchSheetAction
   right?: TouchSheetAction
+  /** 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 */
+  footer?: TouchSheetAction
   /** 列表上方固定不滚的一行（搜索框） */
   top?: JSX.Element
   /** 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 */
@@ -31,7 +26,7 @@ export type TouchSheetProps = {
   children?: JSX.Element
 }
 
-const HEADER_H = 56
+const HEADER_H = 52
 const GRABBER_H = 20
 
 /**
@@ -41,6 +36,7 @@ const GRABBER_H = 20
  */
 export function TouchSheet(props: TouchSheetProps) {
   const measured = signal(0)
+  const secondary = () => !!props.right && !props.right.primary
   effect(() => { if (!props.open) measured.set(0) })
   const maxBody = () => windowSize().height * 0.85 - HEADER_H - GRABBER_H
     - (props.top ? 56 : 0) - (props.right?.primary ? Number(token('control-h-md')) + 25 : 0) - safeArea().bottom
@@ -56,25 +52,31 @@ export function TouchSheet(props: TouchSheetProps) {
       grabberAccessibilityLabel={props.title}
       closeOnSwipe
       accessibilityLabel={props.title}
-      // 面板里是分组卡片（TouchGroup），面板底用 plane（iOS 分组弹层的 grouped background），卡片才浮得出来；深色下 card 底会让分组消失
-      popupClass={`rounded-t-[24px] bg-plane${SHEET_KEYBOARD}`}
+      // 面板与列表同底（card），列表平铺不套圆角卡片，文字与分隔线和标题栏、搜索框对齐
+      popupClass="rounded-t-[24px] bg-card"
       // 遮罩用 scrim（浅 40% / 深 50%，Ionic、Vaul、HIG）：桌面 overlay 的 10% 在手机上压不住底下的内容
       backdropClass="bg-scrim"
     >
       <View testID={props.testID}>
-        <View class="h-14 pl-4 pr-3 flex-row items-center gap-2">
+        {/* 标题居中（iOS 表单弹层惯例）：标题铺满整行、两侧让出操作区，按钮叠在它上面，左右按钮多少都不挪标题 */}
+        <View class="relative h-[52px] px-4 flex-row items-center gap-2">
+          <View class="absolute inset-y-0 items-center justify-center" style={{ pointerEvents: 'none' }}
+            classList={{ 'inset-x-14': !secondary(), 'inset-x-28': secondary() }}>
+            <Text role="header" class="max-w-full truncate text-[17px] leading-6 font-semibold text-foreground">{props.title}</Text>
+          </View>
           <If when={props.left?.back}>
             <IconButton testID={props.left?.testID} icon="chevron-left" size="md" label={props.left?.label ?? ''}
               disabled={props.left?.disabled} onPress={() => props.left?.onPress()} />
           </If>
-          <Text role="header" class="flex-1 min-w-0 truncate text-[17px] leading-6 font-semibold text-foreground">{props.title}</Text>
+          <View class="flex-1" />
           <If when={props.right && !props.right.primary}>
             <Button testID={props.right?.testID} variant="subtle" size="md" disabled={props.right?.disabled}
               onPress={() => props.right?.onPress()}>{props.right?.label}</Button>
           </If>
           <If when={props.left && !props.left.back}>
-            <IconButton testID={props.left?.testID} icon="close" size="md" label={props.left?.label ?? ''}
-              disabled={props.left?.disabled} onPress={() => props.left?.onPress()} />
+            {/* 关闭：灰底圆钮（iOS 系统弹层同款），比裸图标更像「可点」 */}
+            <IconButton testID={props.left?.testID} icon="close" size="xs" variant="secondary" round iconColor="muted-foreground"
+              label={props.left?.label ?? ''} disabled={props.left?.disabled} onPress={() => props.left?.onPress()} />
           </If>
         </View>
         <If when={props.top}>
@@ -87,8 +89,12 @@ export function TouchSheet(props: TouchSheetProps) {
           </View>
         </Scroll>
         <If when={props.right?.primary}>
-          <View class="px-4 py-3 border-t border-border">
-            <Button testID={props.right?.testID} size="md" variant="primary" disabled={props.right?.disabled}
+          <View class="px-4 py-3 border-t border-border flex-row gap-3">
+            <If when={props.footer}>
+              <Button testID={props.footer?.testID} class="flex-1" size="md" variant="secondary" disabled={props.footer?.disabled}
+                onPress={() => props.footer?.onPress()}>{props.footer?.label}</Button>
+            </If>
+            <Button testID={props.right?.testID} class="flex-[2]" size="md" variant="primary" disabled={props.right?.disabled}
               onPress={() => props.right?.onPress()}>{props.right?.label}</Button>
           </View>
         </If>

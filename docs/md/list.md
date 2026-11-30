@@ -605,6 +605,7 @@ export function ListFixedHeight() {
 | `testID` | `string` | — |  |
 | `title` | `string` | — |  |
 | `hint` | `string` | — |  |
+| `plain` | `boolean` | — |  |
 | `children` | `JSX.Element` | — |  |
 
 \* 必填
@@ -626,6 +627,7 @@ export function ListFixedHeight() {
 | `destructive` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
 | `onPress` | `() => void` | — |  |
+| `onLongPress` | `() => void` | — | 长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行 |
 | `pressedByParent` | `boolean` | — | 点按由外层接（MenuTrigger 加 `group` 和 `touchSeparator()`）：分隔线由外层画，按下高亮跟外层走，仍铺满整宽 |
 | `content` | `JSX.Element` | — | 复合内容，替换标题与说明那一列（记录卡、小记、字段名 + 值）：上下各 12，宽度占满，行首、行尾、箭头照常。 内容自己排版，字号走 TEXT_SIZE；读屏名用 accessibilityLabel 给，不给就念内容里的文字。 |
 | `accessibilityLabel` | `string` | — |  |

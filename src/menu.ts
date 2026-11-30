@@ -1,4 +1,5 @@
 import { effect, signal, untracked } from 'nsh'
+import type { JSX } from 'nsh'
 import type { IconName } from './Icon'
 
 /**
@@ -19,6 +20,8 @@ export type MenuEntry = {
   destructive?: boolean
   shortcut?: string
   icon?: IconName
+  /** 行首自定义内容（在线点、头像），给了就不画 icon；宽度由调用方给 */
+  leading?: JSX.Element
   onSelect?: () => void
 }
 export type MenuPoint = { x: number; y: number }

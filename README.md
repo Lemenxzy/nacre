@@ -2,7 +2,9 @@
 
 Native TSX components for [NSH](https://nsh.dev) apps on desktop and touch: buttons, fields, filters, tables, overlays, chat and call widgets, one semantic token set for light and dark. Docs and a live playground: <https://nacre.chuzilaoxu.uk>.
 
-Nacre 是用于 NSH 原生 TSX 应用的组件库。它提供按钮、输入框、筛选、表格、弹层和触控控件，另有会话和电话组件。0.1.0 候选版已在 NSH 0.7.0 nightly `7d701ea` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+> 公开仓库 <https://github.com/Lemenxzy/nacre> 是单向镜像：组件库目前随长桥客服工作台一起演进，在工作台仓库的 `packages/ui` 里开发，合并后用 `scripts/sync-nacre.ts` 同步到公开仓库。欢迎提 issue；暂不接收 PR，镜像同步会覆盖公开仓库里的直接修改。API 稳定前版本停在 0.x，不打 tag。
+
+Nacre 是用于 NSH 原生 TSX 应用的组件库。它提供按钮、输入框、筛选、表格、弹层和触控控件，另有会话和电话组件。0.1.0 候选版已在 NSH 0.7.2 nightly `6d53bda` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 

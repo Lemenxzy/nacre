@@ -5,7 +5,7 @@ import { Icon } from '../Icon'
 import type { IconName } from '../Icon'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
-import { hairlineTop } from './list'
+import { FLOAT_RING_CLASS, glassControlStyle } from '../surface'
 
 export type TouchActionProps = {
   label: string
@@ -88,7 +88,19 @@ export type TouchTab<V extends string> = {
   badgeTestID?: string
 }
 
-/** 一级目的地；底部安全区和未读角标归导航条。 */
+// 悬浮胶囊：每格 54 高、四周内缩 4，外高 62；离屏幕底边让开 Home 指示条，没有安全区的机型留 12
+const TAB_BAR_HEIGHT = 62
+const tabBarBottom = () => Math.max(safeArea().bottom - 6, 12)
+
+/** 浮在内容上的底部导航让出的高度：滚动内容的底部留白（`contentInset.bottom`）用它，最后一行才不会压在胶囊下面 */
+export function touchTabBarInset(): number {
+  return tabBarBottom() + TAB_BAR_HEIGHT + 8
+}
+
+/**
+ * 一级目的地：悬浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回 regular 材质的背景模糊），选中格垫一块同心的胶囊底。
+ * 自己绝对定位在父容器底部居中，父容器要铺满内容区；内容从胶囊底下滚过去，滚动区用 `touchTabBarInset()` 留底。未读角标归导航条。
+ */
 export function TouchTabBar<V extends string>(props: {
   value: V
   tabs: readonly TouchTab<V>[]
@@ -96,26 +108,30 @@ export function TouchTabBar<V extends string>(props: {
   testID?: string
 }) {
   return (
-    <View testID={props.testID} role="tablist" class={`flex-row ${hairlineTop()} bg-background`} style={{ paddingBottom: safeArea().bottom }}>
-      <Each of={props.tabs} key={(item) => item.value}>
-        {(item) => {
-          const selected = () => item().value === props.value
-          return (
-            <View role="tab" testID={item().testID} accessibilityLabel={item().label}
-              accessibilityState={{ selected: selected() }} onPress={() => props.onChange(item().value)}
-              class={`flex-1 min-w-0 h-[49px] items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state} active:bg-highlight`}>
-              <View class="relative">
-                <Icon name={item().icon} size={25} color={selected() ? 'brand-text' : 'muted-foreground'} />
-                <If when={item().count !== undefined}>
-                  <View class="absolute -top-1 left-4"><Badge testID={item().badgeTestID} count={item().count ?? 0} /></View>
-                </If>
+    <View class="absolute left-0 right-0 items-center" style={{ bottom: tabBarBottom(), pointerEvents: 'box-none' }}>
+      <View testID={props.testID} role="tablist" ios={{ backdropMaterial: 'regular' }}
+        class={`flex-row p-1 rounded-full ${FLOAT_RING_CLASS}`}
+        style={glassControlStyle()}>
+        <Each of={props.tabs} key={(item) => item.value}>
+          {(item) => {
+            const selected = () => item().value === props.value
+            return (
+              <View role="tab" testID={item().testID} accessibilityLabel={item().label}
+                accessibilityState={{ selected: selected() }} onPress={() => props.onChange(item().value)}
+                class={`w-[88px] h-[54px] rounded-full items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+                classList={{ 'bg-foreground/[0.07]': selected(), 'active:bg-foreground/[0.05]': !selected() }}>
+                <View class="relative">
+                  <Icon name={item().icon} size={24} color={selected() ? 'brand-text' : 'foreground'} />
+                  <If when={item().count !== undefined}>
+                    <View class="absolute -top-1 left-4"><Badge testID={item().badgeTestID} count={item().count ?? 0} /></View>
+                  </If>
+                </View>
+                <Text class="text-m-caption truncate" classList={{ 'font-medium text-brand-text': selected(), 'text-foreground': !selected() }}>{item().label}</Text>
               </View>
-              {/* 标签 11 / 500（iOS 标签栏 10–11 medium、Material 12 medium）：选中只换颜色，字重两态一致，切换时不跳宽 */}
-              <Text class="text-[11px] leading-[13px] font-medium truncate" classList={{ 'text-brand-text': selected(), 'text-muted-foreground': !selected() }}>{item().label}</Text>
-            </View>
-          )
-        }}
-      </Each>
+            )
+          }}
+        </Each>
+      </View>
     </View>
   )
 }

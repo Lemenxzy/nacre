@@ -528,7 +528,8 @@
       "title": "下拉菜单 DropdownMenu",
       "en": "DropdownMenu",
       "components": [
-        "DropdownMenu"
+        "DropdownMenu",
+        "LongPressMenu"
       ]
     },
     {

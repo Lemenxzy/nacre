@@ -98,7 +98,7 @@ export function TouchCascaderSheet(props: TouchCascaderSheetProps) {
           onChange={(v) => query.set(v)}
         />
       }
-      contentHeight={Math.max(96, rows().length * ROW_H + 32)}
+      contentHeight={Math.max(96, rows().length * ROW_H + 16)}
     >
       <If
         when={rows().length > 0}
@@ -108,8 +108,8 @@ export function TouchCascaderSheet(props: TouchCascaderSheetProps) {
           </View>
         }
       >
-        <View class="py-4">
-          <TouchGroup>
+        <View class="pt-1 pb-3">
+          <TouchGroup plain>
             <Each of={rows()} key={(row) => row.id}>
               {(row) => (
                 <TouchRow

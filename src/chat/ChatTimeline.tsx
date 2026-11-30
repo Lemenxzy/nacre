@@ -44,6 +44,8 @@ export type ChatJumpToLatestButtonProps = {
   testID?: string
   /** 胶囊文字的 testID */
   labelTestID?: string
+  /** 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 */
+  bottomOffset?: number
 }
 
 /**
@@ -54,22 +56,24 @@ export function ChatJumpToLatestButton(props: ChatJumpToLatestButtonProps) {
   return (
     <Presence when={props.visible}>
       {(_, leave) => (
-        <PopLayer leave={leave} class="absolute bottom-3 left-0 right-0 items-center">
-          <Button
-            testID={props.testID}
-            labelTestID={props.labelTestID}
-            variant="float"
-            size="md"
-            round
-            icon="arrow-down"
-            iconColor="muted-foreground"
-            accessibilityLabel={props.label}
-            tooltip={props.label}
-            onPress={() => props.onPress()}
-          >
-            {props.text}
-          </Button>
-        </PopLayer>
+        <View class="absolute left-0 right-0 items-center" style={{ bottom: props.bottomOffset ?? 12, pointerEvents: 'box-none' }}>
+          <PopLayer leave={leave} class="items-center">
+            <Button
+              testID={props.testID}
+              labelTestID={props.labelTestID}
+              variant="float"
+              size="md"
+              round
+              icon="arrow-down"
+              iconColor="muted-foreground"
+              accessibilityLabel={props.label}
+              tooltip={props.label}
+              onPress={() => props.onPress()}
+            >
+              {props.text}
+            </Button>
+          </PopLayer>
+        </View>
       )}
     </Presence>
   )

@@ -270,6 +270,7 @@ export function DialogWithPresence() {
 | `testID` | `string` | — |  |
 | `left` | `TouchSheetAction` | — |  |
 | `right` | `TouchSheetAction` | — |  |
+| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
 | `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
 | `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
 | `children` | `JSX.Element` | — |  |

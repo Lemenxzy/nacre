@@ -32,7 +32,7 @@ export type DrawerProps = {
   surfaceRef?: (node: ViewRef) => void
   /**
    * 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。
-   * 落在抽屉上、库里有浮层开着（这一下只关浮层）、落点恰为 (0, 0)（headless 的 press 不带坐标，FINDINGS 83）的按下不报。
+   * 落在抽屉上、库里有浮层开着（这一下只关浮层）的按下不报。
    * 不给就不监听：同一窗口叠着几块时只给当前那块
    */
   onDismiss?: (reason: 'cancel' | 'pressOutside', at?: Point) => void
@@ -66,7 +66,7 @@ export function Drawer(props: DrawerProps) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   let surface: ViewRef | undefined
   const outside = async (at: Point) => {
-    if ((at.x === 0 && at.y === 0) || untracked(popupOpen)) return
+    if (untracked(popupOpen)) return
     if (await hits(surface, at)) return
     props.onDismiss?.('pressOutside', at)
   }

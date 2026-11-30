@@ -44,7 +44,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "pane-header": "import { PaneHeader } from 'nacre'",
   "list": "import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'",
   "sidebar": "import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre'",
-  "dropdown-menu": "import { DropdownMenu } from 'nacre'",
+  "dropdown-menu": "import { DropdownMenu, LongPressMenu } from 'nacre'",
   "grow-menu": "import { GrowMenu, GrowMenuFooter, MenuMark } from 'nacre'",
   "popover": "import { Popover, HoverPreview, FloatingLayer } from 'nacre'",
   "menu-content": "import { MenuContent } from 'nacre'",

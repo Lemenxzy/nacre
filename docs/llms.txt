@@ -55,7 +55,7 @@
 - [栏头 PaneHeader](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 - [列表 List (ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
 - [侧栏 Sidebar (SidebarGroup, SidebarItem, SidebarAccount, FocusRegion)](md/sidebar.md): 应用主导航：Sidebar 是整列容器（展开 256 / 收起成 52 的图标栏，右缘可拖宽），SidebarGroup 分组、可折叠，SidebarItem 是导航项，SidebarAccount 是底部账号入口、按下原地长出账号菜单。
-- [下拉菜单 DropdownMenu](md/dropdown-menu.md): 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
+- [下拉菜单 DropdownMenu (LongPressMenu)](md/dropdown-menu.md): 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
 - [账号菜单 GrowMenu (GrowMenuFooter, MenuMark)](md/grow-menu.md): 入口原地弹出的菜单：在侧栏底部的账号行位置向上弹出一块面板，底行（GrowMenuFooter）与触发行同位同内容；直接出现、收起淡出，不变形。项可带状态点、图标、字块与子菜单。
 - [浮层 Popover (HoverPreview, FloatingLayer)](md/popover.md): 有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。
 - [菜单内容 MenuContent](md/menu-content.md): 可嵌入的菜单内容：一列菜单行（项、组标题、分隔线、勾选项），放进 Popover 用。行、标识与勾和 GrowMenu 同一套，自带方向键、Home / End 与首字母跳转；closeOnSelect={false} 时选了不收，适合外观、主题色这类要连着试几个的菜单。

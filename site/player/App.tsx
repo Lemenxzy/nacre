@@ -40,7 +40,7 @@ mount(() => {
   }
   return TOUCH ? <TouchGallery initialPage={start} onNavigate={navigate} /> : <Gallery initialPage={start} onNavigate={navigate} scheme={scheme} embedded autoFocus={params.autofocus === true} />
 })
-// 入口第一轮里的 setTheme 会被随后到达的打包主题盖掉（FINDINGS 112）：下一轮再套品牌
+// 入口第一轮里的 setTheme 会被随后到达的打包主题盖掉（FINDINGS 115）：下一轮再套品牌
 // 套上之后才开始回传画廊里的品牌切换，免得把初始的「中性」发给站点
 setTimeout(() => {
   applyPreset(synced)

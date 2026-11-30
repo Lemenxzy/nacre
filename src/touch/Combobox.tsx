@@ -16,8 +16,9 @@ export type TouchComboboxSheetProps = ComboboxProps & {
 
 const ROW_H = 48
 const GROUP_TITLE_H = 26
-const GROUP_GAP = 24
-const PAD_Y = 16
+const GROUP_GAP = 16
+const PAD_TOP = 4
+const PAD_BOTTOM = 12
 
 function matches(option: ComboboxOption, q: string): boolean {
   if (!q) return true
@@ -37,7 +38,8 @@ function groupOf(options: readonly ComboboxOption[]): { title: string; options: 
 
 /**
  * 触控端的单选 / 多选：桌面 Combobox 的同一份 props，长成底部选择面板。
- * 单选点一行即交并关闭；多选逐行打勾，底部确认才提交，关闭放弃草稿。选项多于 10 个出搜索。
+ * 单选点一行即交并关闭；多选逐行打勾，底部「清空 / 确认」，确认才提交，关闭放弃草稿。选项多于 10 个出搜索。
+ * 列表平铺在面板上（不套圆角卡片），文字、分隔线与标题栏、搜索框对齐。
  */
 export function TouchComboboxSheet(props: TouchComboboxSheetProps) {
   const query = signal('')
@@ -60,7 +62,7 @@ export function TouchComboboxSheet(props: TouchComboboxSheetProps) {
     if (g.length === 0) return 96
     const rows = g.reduce((n, group) => n + group.options.length, 0)
     const titles = g.filter((group) => group.title).length
-    return PAD_Y * 2 + rows * ROW_H + titles * GROUP_TITLE_H + (g.length - 1) * GROUP_GAP
+    return PAD_TOP + PAD_BOTTOM + rows * ROW_H + titles * GROUP_TITLE_H + (g.length - 1) * GROUP_GAP
   }
   const checked = (value: string) => (props.multiple ? draft() : props.value).includes(value)
   const finish = (values: string[]) => {
@@ -80,9 +82,10 @@ export function TouchComboboxSheet(props: TouchComboboxSheetProps) {
       title={props.title}
       left={{ label: uiText('ui.common.cancel'), testID: `${props.testID}-cancel`, onPress: () => props.onDone('cancel') }}
       right={props.multiple ? { label: uiText('ui.select.apply_count', { value: draft().length }), testID: `${props.testID}-apply`, primary: true, onPress: () => finish(untracked(draft)) } : undefined}
+      footer={props.multiple ? { label: uiText('ui.common.clear'), testID: `${props.testID}-clear`, disabled: draft().length === 0, onPress: () => draft.set([]) } : undefined}
       top={
         searchable() ? (
-          <TouchSearchField surface="card" testID={`${props.testID}-search`} placeholder={props.searchPlaceholder ?? uiText('ui.select.search_placeholder')} value={query()} onChange={(v) => query.set(v)} />
+          <TouchSearchField testID={`${props.testID}-search`} placeholder={props.searchPlaceholder ?? uiText('ui.select.search_placeholder')} value={query()} onChange={(v) => query.set(v)} />
         ) : undefined
       }
       contentHeight={height()}
@@ -95,10 +98,10 @@ export function TouchComboboxSheet(props: TouchComboboxSheetProps) {
           </View>
         }
       >
-        <View class="pt-4 gap-6" classList={{ 'pb-4': !!props.multiple }}>
+        <View class="pt-1 pb-3 gap-4">
           <Each of={groups()} key={(group) => group.title}>
             {(group) => (
-              <TouchGroup title={group().title || undefined}>
+              <TouchGroup plain title={group().title || undefined}>
                 <Each of={group().options} key={(option) => option.value}>
                   {(option) => (
                     <TouchRow

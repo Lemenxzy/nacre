@@ -8,6 +8,7 @@ import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
 import type { MenuEntry } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { TouchDropdownMenu } from './touch/Menu'
 
 /** 条件项写成 `cond && { … }`，假值跳过（与系统菜单、GrowMenu 一致） */
 export type DropdownEntry = MenuEntry | null | undefined | false
@@ -33,8 +34,12 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean }) 
       checked={props.item.checked ?? null}
       onSelect={props.item.onSelect}
     >
-      <If when={props.item.icon} else={<If when={props.iconSlot}><View class={TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} /></If>}>
-        {(name) => <Icon name={name()} size={14} color={destructive() ? 'destructive-text' : 'muted-foreground'} />}
+      <If when={props.item.leading} else={
+        <If when={props.item.icon} else={<If when={props.iconSlot}><View class={TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} /></If>}>
+          {(name) => <Icon name={name()} size={14} color={destructive() ? 'destructive-text' : 'muted-foreground'} />}
+        </If>
+      }>
+        <View class={`${TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} items-center justify-center`}>{props.item.leading}</View>
       </If>
       <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}
@@ -77,11 +82,13 @@ const HOVER_OPEN_DELAY = 150
  * 不再走系统菜单（系统菜单的字号与投影和应用里的弹层对不上）。
  * 自带 ↑↓ / Home / End / 首字母跳转、Esc 与点外关闭、读屏语义；选完收起。
  * 右键菜单仍是系统菜单（panels.md：右键菜单 = 系统菜单）。
+ * 触控端（touch/Menu.tsx）：同一份 items 画成锚在触发器旁的触控菜单（行高 44），不走 nsh/base Menu（它在手机上是底部面板）。
  */
 export function DropdownMenu(props: DropdownMenuProps) {
+  if (TOUCH) return TouchDropdownMenu(props)
   /** 条件项（`cond && { … }`）的假值在这里滤掉，Each 里就只剩真项 */
   const entries = () => props.items().filter((item): item is MenuEntry => Boolean(item))
-  const iconSlot = () => entries().some((item) => !!item.icon)
+  const iconSlot = () => entries().some((item) => !!item.icon || !!item.leading)
   const checkSlot = () => entries().some((item) => item.checked !== undefined)
   const open = signal(false)
   trackPopup(open)

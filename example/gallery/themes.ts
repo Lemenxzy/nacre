@@ -71,7 +71,7 @@ function apply(): void {
       dark: lit ? { ...p.vars.dark, field: LIT_FIELD.dark } : p.vars.dark,
     },
   } as Theme)
-  // web 宿主：外观被覆盖为深色时单独 setTheme，组件拿到的是浅色那套值；同一轮里再申明一次外观才对（FINDINGS 112）
+  // web 宿主：外观被覆盖为深色时单独 setTheme，组件拿到的是浅色那套值；同一轮里再申明一次外观才对（FINDINGS 115）
   setColorScheme(scheme)
 }
 

@@ -18,7 +18,7 @@ export type FilterBarProps = {
   onChange: (values: FilterValues) => void
   /**
    * inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。
-   * collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片排在下一行、没有条件不出这一行；
+   * collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行；
    * 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次
    */
   mode?: 'inline' | 'collapsed'
@@ -88,7 +88,7 @@ function actions(props: FilterBarProps) {
   )
 }
 
-/** 收起档：「筛选」按钮 → 字段菜单（有值的打勾）→ 选中的字段以芯片出现在下一行并打开它的编辑器；关掉时仍没值就收回 */
+/** 收起档：「筛选」按钮 → 字段菜单（有值的打勾）→ 选中的字段以芯片接在按钮后面并打开它的编辑器；关掉时仍没值就收回 */
 function collapsedBar(props: FilterBarProps) {
   const openKey = signal<string | null>(null)
   const adding = signal<string | null>(null)
@@ -114,53 +114,48 @@ function collapsedBar(props: FilterBarProps) {
   }
   const buttonLabel = () => (count() > 0 ? `${uiText('ui.filter.title')}, ${uiText('ui.filter.more_active', [count()])}` : uiText('ui.filter.title'))
   return (
-    <View testID="record-filter-bar" class="gap-2">
-      <View class="flex-row items-center gap-2">
-        {props.leading}
-        <DropdownMenu
-          align="start"
-          items={() =>
-            props.fields.map((f) => ({
-              label: f.label,
-              checked: !!props.values[f.key],
-              disabled: f.disabled === true,
-              onSelect: () => pick(f.key),
-            }))
-          }
-          trigger={(open) => (
-            <View
-              role="button"
-              testID="filter-menu"
-              accessibilityLabel={buttonLabel()}
-              accessibilityState={{ expanded: open() }}
-              class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--control-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
-              classList={{ 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open(), '-ml-2.5': !props.leading }}
-            >
-              <Icon name="filter" size={14} color="muted-foreground" />
-              <Text class={`${TEXT_SIZE.small} text-foreground`}>{uiText('ui.filter.title')}</Text>
-              <Badge testID="filter-menu-count" count={count()} label={uiText('ui.filter.more_active', [count()])} />
-            </View>
-          )}
-        />
-        <View class="flex-1" />
-        {actions(props)}
-      </View>
-      <If when={shown().length > 0}>
-        <View testID="filter-chips" class="flex-row flex-wrap items-center gap-2">
-          <Each of={shown()} key={(field) => field.key}>
-            {(field) => (
-              <FilterChip
-                field={field()}
-                value={props.values[field().key] ?? ''}
-                open={openKey() === field().key}
-                onOpenChange={(open) => openChange(field().key, open)}
-                onChange={(value) => setValue(field().key, value)}
-                onRemove={() => setValue(field().key, undefined)}
-              />
-            )}
-          </Each>
-        </View>
-      </If>
+    <View testID="record-filter-bar" class="flex-row flex-wrap items-center gap-2">
+      {props.leading}
+      <DropdownMenu
+        align="start"
+        items={() =>
+          props.fields.map((f) => ({
+            label: f.label,
+            checked: !!props.values[f.key],
+            disabled: f.disabled === true,
+            onSelect: () => pick(f.key),
+          }))
+        }
+        trigger={(open) => (
+          <View
+            role="button"
+            testID="filter-menu"
+            accessibilityLabel={buttonLabel()}
+            accessibilityState={{ expanded: open() }}
+            class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--control-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+            classList={{ 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open(), '-ml-2.5': !props.leading }}
+          >
+            <Icon name="filter" size={14} color="muted-foreground" />
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{uiText('ui.filter.title')}</Text>
+            <Badge testID="filter-menu-count" count={count()} label={uiText('ui.filter.more_active', [count()])} />
+          </View>
+        )}
+      />
+      {/* 生效条件接在「筛选」后面同一行，放不下再折行：条件少时不另占一行高 */}
+      <Each of={shown()} key={(field) => field.key}>
+        {(field) => (
+          <FilterChip
+            field={field()}
+            value={props.values[field().key] ?? ''}
+            open={openKey() === field().key}
+            onOpenChange={(open) => openChange(field().key, open)}
+            onChange={(value) => setValue(field().key, value)}
+            onRemove={() => setValue(field().key, undefined)}
+          />
+        )}
+      </Each>
+      <View class="flex-1" />
+      {actions(props)}
     </View>
   )
 }

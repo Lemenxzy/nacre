@@ -249,6 +249,7 @@ export function RangeEditor(props: EditorProps) {
     <View testID={props.testID ?? `filter-editor-${props.field.key}`} class="flex-row items-center gap-2">
       <Input
         testID={`filter-min-${props.field.key}`}
+        autoFocus
         value={min()}
         placeholder={uiText('ui.number_range.min')}
         onChange={(e) => min.set(digitsOnly(e.value))}

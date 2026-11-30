@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, DropdownMenu, IconButton, Switch, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, IconButton, LongPressMenu, Switch, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function DropdownMenuUsage() {
@@ -80,5 +80,25 @@ export function DropdownMenuHover() {
         { label: tx('完结', 'Close', '完了', '完結'), icon: 'check', onSelect: () => {} },
       ]}
     />
+  )
+}
+
+export function DropdownMenuLongPress() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <LongPressMenu
+        testID="long-press-demo"
+        items={() => [
+          { label: tx('复制', 'Copy', 'コピー', '複製'), icon: 'copy', onSelect: () => last.set(tx('复制', 'Copy', 'コピー', '複製')) },
+          { label: tx('删除', 'Delete', '削除', '刪除'), icon: 'trash', destructive: true, onSelect: () => last.set(tx('删除', 'Delete', '削除', '刪除')) },
+        ]}
+      >
+        <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('长按这张卡片', 'Long-press this card', 'このカードを長押し', '長按這張卡片')}</Text>
+        </View>
+      </LongPressMenu>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || '—'}`}</Text>
+    </View>
   )
 }

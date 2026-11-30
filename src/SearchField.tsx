@@ -1,7 +1,8 @@
-import { View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
 import { uiText } from '../text'
+import { estimateTextWidth, textTooltip } from './HelpTip'
 import { Icon } from './Icon'
 import { useActive } from './Activity'
 import { IconButton } from './IconButton'
@@ -50,11 +51,36 @@ const TOUCH_SIZE = {
   lg: 'h-11 px-3 rounded-[12px]',
 }
 
+/**
+ * 原生占位放不下时只会硬裁、不出省略号：拿整句量出的真实宽 `natural`，按估宽的比例截到「…」。
+ * 真实宽 = 估宽 × natural ÷ total；两边同乘 total 比较，不做除法
+ */
+function ellipsize(full: string, room: number, natural: number): string {
+  if (room <= 0 || natural <= room) return full
+  const total = estimateTextWidth(full)
+  const budget = room * total - estimateTextWidth('…') * natural
+  let width = 0
+  let cut = ''
+  for (const ch of full) {
+    width += estimateTextWidth(ch)
+    if (width * natural > budget) break
+    cut += ch
+  }
+  return `${cut.trimEnd()}…`
+}
+
 /** 全应用唯一的搜索框：28pt 高、12pt 字、放大镜 + 有字时的清除钮；Esc 先清空再失焦。底用半透明 fill-subtle：深色浮层里 secondary 与 popover 同色会看不见；不借 selected-tint（那是选中 / 按下的量，静止框会显得发灰） */
 export function SearchField(props: SearchFieldProps) {
   let input: InputRef | null = null
   const focused = signal(false)
   let offEscape: (() => void) | null = null
+
+  const placeholder = () => props.placeholder ?? uiText('ui.common.search')
+  const inputWidth = signal(0)
+  const placeholderWidth = signal(0)
+  // 留 4 给原生文本框的内缩
+  const shownPlaceholder = () => (TOUCH ? placeholder() : ellipsize(placeholder(), inputWidth() - 4, placeholderWidth()))
+  const clipped = () => !props.value && shownPlaceholder() !== placeholder()
 
   const commit = (value: string) => props.onCommit?.(value.trim())
   const clear = () => {
@@ -88,35 +114,63 @@ export function SearchField(props: SearchFieldProps) {
     >
       {props.leading}
       <Icon name="search" size={TOUCH ? 15 : 14} color="muted-foreground" />
-      <Input
-        testID={props.testID}
-        accessibilityLabel={props.accessibilityLabel ?? uiText('ui.common.search')}
-        ref={(node) => {
-          input = node
-          props.inputRef?.(node)
-        }}
-        value={props.value}
-        placeholder={props.placeholder ?? uiText('ui.common.search')}
-        autoFocus={props.autoFocus}
-        autoCorrect={false}
-        submitBehavior="submit"
-        onChange={(e) => {
-          props.onChange(e.value)
-          if (!e.value) commit('')
-        }}
-        onSubmit={(e) => (props.onSubmit ? props.onSubmit(e.text) : commit(e.text))}
-        onFocus={() => {
-          focused.set(true)
-          unbindEscape()
-          if (untracked(active)) offEscape = keymap.bind('escape', escape, { when: 'always' })
-        }}
-        onBlur={() => {
-          focused.set(false)
-          unbindEscape()
-          props.onBlur?.()
-        }}
-        class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH || props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small}`}
-      />
+      <View
+        testID={props.testID ? `${props.testID}-input-box` : undefined}
+        class="flex-1 min-w-0 self-stretch flex-row items-center"
+        onLayout={(e) => inputWidth.set(e.bounds.size.width)}
+      >
+        <Input
+          testID={props.testID}
+          accessibilityLabel={props.accessibilityLabel ?? uiText('ui.common.search')}
+          ref={(node) => {
+            input = node
+            props.inputRef?.(node)
+          }}
+          value={props.value}
+          placeholder={shownPlaceholder()}
+          autoFocus={props.autoFocus}
+          autoCorrect={false}
+          submitBehavior="submit"
+          onChange={(e) => {
+            props.onChange(e.value)
+            if (!e.value) commit('')
+          }}
+          onSubmit={(e) => (props.onSubmit ? props.onSubmit(e.text) : commit(e.text))}
+          onFocus={() => {
+            focused.set(true)
+            unbindEscape()
+            if (untracked(active)) offEscape = keymap.bind('escape', escape, { when: 'always' })
+          }}
+          onBlur={() => {
+            focused.set(false)
+            unbindEscape()
+            props.onBlur?.()
+          }}
+          class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH || props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small}`}
+        />
+        <If when={!TOUCH}>
+          {/* 量整句占位的真实宽：外层给足宽，文字才不被搜索框的宽度压住 */}
+          <View class="absolute left-0 top-0 flex-row opacity-0" style={{ width: 4000, pointerEvents: 'none' }} accessibilityElementsHidden>
+            <Text
+              onLayout={(e) => placeholderWidth.set(e.bounds.size.width)}
+              class={`shrink-0 ${props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small}`}
+              style={{ numberOfLines: 1 }}
+            >
+              {placeholder()}
+            </Text>
+          </View>
+        </If>
+        <If when={clipped() && !focused()}>
+          <View // ui-detail-allow pressable-pointer: 盖在输入框上接悬停（原生输入框不把悬停交给提示），点下去只是把焦点还给输入框；输入区是 I 形
+            testID={props.testID ? `${props.testID}-placeholder-tip` : undefined}
+            class="absolute inset-0 cursor-text"
+            focusable={false}
+            accessibilityElementsHidden
+            tooltip={textTooltip(placeholder())}
+            onPress={() => input?.focus()}
+          />
+        </If>
+      </View>
       <If when={props.value}>
         <IconButton
           testID={props.testID ? `${props.testID}-clear` : undefined}

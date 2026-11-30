@@ -44,7 +44,9 @@
       "field-px-lg": "12px",
       "r-control-inner-lg": "7px",
       "menu-item-h": "32px",
-      "r-menu-item": "8px"
+      "r-menu-item": "8px",
+      "space-panel": "13px",
+      "space-section": "21px"
     },
     "light": {
       "background": "#ffffff",

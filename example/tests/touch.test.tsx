@@ -45,6 +45,20 @@ test('触控端：多选逐行打勾，「完成」才交，「取消」放弃',
   await app.waitUntil(() => app.texts().includes('||b'))
 })
 
+test('触控端：多选「清空」只清草稿，确认后才交空值', async () => {
+  const app = await openAs('ios')
+  await app.press('id:tags-trigger')
+  await app.press('id:tags-option-a')
+  await app.press('id:tags-apply')
+  await app.waitUntil(() => app.texts().includes('||a'))
+  await app.press('id:tags-trigger')
+  await app.press('id:tags-clear')
+  expect(app.shows('id:tags')).toBe(true)
+  expect(app.texts().includes('||a')).toBe(true)
+  await app.press('id:tags-apply')
+  await app.waitUntil(() => app.texts().includes('||'))
+})
+
 test('桌面端：同一份代码仍是贴边浮层，没有触控面板的顶栏', async () => {
   const app = await openAs('macos')
   await app.press('id:status-trigger')

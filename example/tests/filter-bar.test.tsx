@@ -26,6 +26,8 @@ test('FilterBar 收起档：按钮带生效数，挑字段后芯片出现并打�
   await app.waitFor('id:filter-editor-issue', { state: 'gone' })
   expect(app.accessibility(`${SCOPE} >> id:filter-chip-issue`)?.label).toBe('问题类型：入金')
   expect(app.accessibility(`${SCOPE} >> id:filter-menu`)?.label).toBe('筛选, 2 项已生效')
+  // 生效条件与「筛选」按钮同一行
+  expect(app.layout(`${SCOPE} >> id:filter-chip-issue`)!.y).toBeLessThan(app.layout(`${SCOPE} >> id:filter-menu`)!.y + app.layout(`${SCOPE} >> id:filter-menu`)!.height)
   await shot(app, '.nsh/shots/filter-collapsed-light.png')
   await app.press(`${SCOPE} >> id:filter-chip-issue`)
   await app.keyboard.press('escape')
@@ -35,7 +37,8 @@ test('FilterBar 收起档：按钮带生效数，挑字段后芯片出现并打�
   await app.press(`${SCOPE} >> id:filter-clear-status`)
   await app.hover(`${SCOPE} >> id:filter-chip-issue`)
   await app.press(`${SCOPE} >> id:filter-clear-issue`)
-  await app.waitFor(`${SCOPE} >> id:filter-chips`, { state: 'gone' })
+  await app.waitFor(`${SCOPE} >> id:filter-chip-issue`, { state: 'gone' })
+  expect(app.shows(`${SCOPE} >> id:filter-chip-status`)).toBe(false)
   expect(app.accessibility(`${SCOPE} >> id:filter-menu`)?.label).toBe('筛选')
 })
 

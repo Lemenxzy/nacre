@@ -2,12 +2,12 @@
 
 > 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
 
-状态：stable · 组件：DropdownMenu
+状态：stable · 组件：DropdownMenu、LongPressMenu
 
 ## 引入
 
 ```tsx
-import { DropdownMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu } from 'nacre'
 ```
 
 ## 用法
@@ -108,6 +108,37 @@ export function DropdownMenuConditional() {
 }
 ```
 
+### 长按菜单
+
+LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。
+
+手机：长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { LongPressMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuLongPress() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <LongPressMenu
+        testID="long-press-demo"
+        items={() => [
+          { label: '复制', icon: 'copy', onSelect: () => last.set('复制') },
+          { label: '删除', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
+        ]}
+      >
+        <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>长按这张卡片</Text>
+        </View>
+      </LongPressMenu>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### 悬停展开
 
 openOnHover：指针停在触发器上 150ms 也展开，用在表格行尾这类密集的「更多」。
@@ -174,6 +205,18 @@ export function DropdownMenuHover() {
 | `align` | `'start' \| 'center' \| 'end'` | `'end'` | 与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界 |
 | `offset` | `number` | `4` |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
+
+\* 必填
+
+### LongPressMenu
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 |
+| `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
+| `testID` | `string` | — |  |
+| `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
+| `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* 必填
 

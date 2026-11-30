@@ -1,0 +1,40 @@
+import { Text, View, mount, signal } from 'nsh'
+import { Button, DropdownMenu, LongPressMenu, PresenceDot } from 'nacre'
+
+// 触控菜单夹具：DropdownMenu 触控端（点按锚在按钮旁）与 LongPressMenu（长按锚在内容旁）；platform: 'ios' 打开
+const log = signal<string[]>([])
+const status = signal('online')
+const push = (entry: string) => log.set([...log(), entry])
+mount(() => (
+  <View class="p-4 gap-6 flex-1 bg-background">
+    <View class="flex-row justify-end">
+      <DropdownMenu
+        trigger={<Button testID="status-trigger">{status()}</Button>}
+        items={() => [
+          { label: '在线', checked: status() === 'online', leading: <PresenceDot kind="online" label="在线" />, onSelect: () => status.set('online') },
+          { label: '小休', checked: status() === 'break', leading: <PresenceDot kind="break" label="小休" />, onSelect: () => status.set('break') },
+        ]}
+      />
+    </View>
+    <DropdownMenu trigger={<Button testID="empty-trigger">空</Button>} items={() => [false, null]} />
+    <LongPressMenu
+      testID="row"
+      items={() => [
+        { label: '复制', icon: 'copy', onSelect: () => push('copy') },
+        { type: 'separator' },
+        { label: '删除', icon: 'trash', destructive: true, onSelect: () => push('delete') },
+        { label: '不可用', disabled: true, onSelect: () => push('disabled') },
+      ]}
+    >
+      {(openMenu) => (
+        <View testID="row-body" class="h-12 px-4 justify-center" onPress={() => push('tap')} onLongPress={openMenu}>
+          <Text class="text-foreground">长按我</Text>
+        </View>
+      )}
+    </LongPressMenu>
+    <LongPressMenu testID="plain" items={() => []}>
+      <Text class="text-foreground">没有菜单</Text>
+    </LongPressMenu>
+    <Text testID="log">{log().join(',') || '-'}</Text>
+  </View>
+))

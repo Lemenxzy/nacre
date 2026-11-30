@@ -1,0 +1,77 @@
+// covers: LongPressMenu
+import { expect, open, test } from 'nsh/test'
+import type { AccessibilityNode, App } from 'nsh/test'
+
+/** 菜单读屏树里名字为 label 的那一行（行首在线点也带同名，按 menuitem 角色挑行本身） */
+function menuRow(app: App, label: string): AccessibilityNode | undefined {
+  const walk = (node: AccessibilityNode | null | undefined): AccessibilityNode | undefined => {
+    if (!node) return undefined
+    if (node.label === label && (node.role === 'menuitem' || node.role === 'menuitemradio')) return node
+    for (const child of node.children ?? []) {
+      const hit = walk(child)
+      if (hit) return hit
+    }
+    return undefined
+  }
+  return walk(app.accessibility('id:touch-menu'))
+}
+
+const openIos = () => open('./fixtures/touch-menus.tsx', { colorScheme: 'light', platform: 'ios', width: 402, height: 874 })
+
+test('触控端 DropdownMenu：点按钮，菜单锚在按钮下方，当前项打勾，选一项执行并收起', async () => {
+  const app = await openIos()
+  await app.press('id:status-trigger')
+  await app.waitFor('id:touch-menu')
+  const trigger = app.layout('id:status-trigger')
+  const menu = app.layout('id:touch-menu')
+  // 锚在触发器下方：菜单顶不高于按钮底
+  expect(Number(menu?.y)).toBeGreaterThanOrEqual(Number(trigger?.y) + Number(trigger?.height))
+  expect(menuRow(app, '在线')?.checked).toBe('true')
+  expect(menuRow(app, '小休')?.checked).toBe('false')
+  await app.press('id:touch-menu >> text:小休')
+  await app.waitFor('id:touch-menu', { state: 'gone' })
+  await app.waitUntil(() => app.texts().includes('break'))
+})
+
+test('触控端 DropdownMenu：没有可选项时点按不弹空面板', async () => {
+  const app = await openIos()
+  await app.press('id:empty-trigger')
+  await app.wait(300)
+  expect(app.shows('id:touch-menu')).toBe(false)
+})
+
+test('LongPressMenu：点按交给内容，长按（内容接 openMenu）弹菜单；禁用项点不动，选一项执行并收起', async () => {
+  const app = await openIos()
+  await app.press('id:row-body')
+  await app.waitUntil(() => app.texts().includes('tap'))
+  expect(app.shows('id:touch-menu')).toBe(false)
+  await app.longPress('id:row-body')
+  await app.waitFor('id:touch-menu')
+  expect(menuRow(app, '不可用')?.disabled).toBe(true)
+  await app.press('id:touch-menu >> text:删除')
+  await app.waitFor('id:touch-menu', { state: 'gone' })
+  await app.waitUntil(() => app.texts().includes('tap,delete'))
+})
+
+test('LongPressMenu：没有可选项时长按不响应', async () => {
+  const app = await openIos()
+  await app.longPress('id:plain')
+  await app.wait(300)
+  expect(app.shows('id:touch-menu')).toBe(false)
+})
+
+test('LongPressMenu：长按后整屏压暗、按住的内容留亮，菜单贴在内容下方；点蒙层只收起、不落到下面', async () => {
+  const app = await openIos()
+  await app.longPress('id:row-body')
+  await app.waitFor('id:touch-menu')
+  const row = app.layout('id:row-body')
+  const scrim = app.layout('id:touch-menu-scrim')
+  const menu = app.layout('id:touch-menu')
+  // 蒙层从内容底边往下铺，内容本身不压暗
+  expect(Math.abs(Number(scrim?.y) - (Number(row?.y) + Number(row?.height)))).toBeLessThan(1)
+  expect(Number(menu?.y)).toBeGreaterThanOrEqual(Number(row?.y) + Number(row?.height))
+  await app.press('id:touch-menu-scrim')
+  await app.waitFor('id:touch-menu', { state: 'gone' })
+  await app.waitFor('id:touch-menu-scrim', { state: 'gone' })
+  expect(app.texts().includes('-')).toBe(true)
+})

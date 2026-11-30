@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { RailTabs, Swap, TouchNavigationBar, TouchTabBar, TEXT_SIZE, hairlineBottom } from 'nacre'
+import { RailTabs, Swap, TouchNavigationBar, TouchTabBar, TEXT_SIZE } from 'nacre'
 import type { RailTabItem } from 'nacre'
 import { tx } from '../i18n'
 
@@ -73,10 +73,8 @@ export function RailTabsTouchNavigation() {
     { value: 'me', label: tx('我的', 'Me', 'マイページ', '我的'), icon: 'user' as const },
   ]
   const page = signal('chats')
-  // 一块缩小的手机屏：导航栏、内容区（plane）、底部标签栏，导航与标签栏同用 background 底
-  return <View class="mx-4 rounded-xl overflow-hidden bg-background border border-border">
-    <View class={hairlineBottom()}><TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} /></View>
-    <View class="h-24 bg-plane" />
+  return <View class="mx-4 h-[220px] rounded-xl overflow-hidden bg-plane">
+    <TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} />
     <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
   </View>
 }

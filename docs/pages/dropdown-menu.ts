@@ -6,11 +6,12 @@ export const doc: ComponentDoc = {
   title: '下拉菜单 DropdownMenu',
   summary: '按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。',
   status: 'stable',
-  components: ['DropdownMenu'],
+  components: ['DropdownMenu', 'LongPressMenu'],
   usage: { fn: 'DropdownMenuUsage', title: '用法', description: '最常见的是表格行尾、卡片角上的「更多」：IconButton 触发，开着时收起它的悬停提示（tooltip={open() ? null : undefined}）。', touch: '最常见的是卡片角上的「更多」：IconButton 触发，点按展开，选完收起。' },
   examples: [
     { fn: 'DropdownMenuEntries', title: '菜单项', description: 'heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、disabled 禁用、separator 分隔线、destructive 危险项（放最后）。', touch: '手机上菜单行 44 高、不显示 shortcut；图标、勾选、禁用、分隔线与危险项同桌面。' },
     { fn: 'DropdownMenuConditional', title: '条件项', description: 'items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。' },
+    { fn: 'DropdownMenuLongPress', title: '长按菜单', description: 'LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。', touch: '长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。' },
     { fn: 'DropdownMenuHover', title: '悬停展开', description: 'openOnHover：指针停在触发器上 150ms 也展开，用在表格行尾这类密集的「更多」。', touch: '手机没有悬停：openOnHover 不起作用，点按触发器展开；菜单行 44 高，不显示快捷键。' },
   ],
   keyboard: [
@@ -35,6 +36,7 @@ export const doc: ComponentDoc = {
       DropdownMenuUsage: { title: 'Usage', description: 'The most common case is the “More” at the end of a table row or the corner of a card: an IconButton triggers it, and its tooltip is hidden while the menu is open (tooltip={open() ? null : undefined}).', touch: 'The common case is “More” in a card corner: an IconButton opens it on tap and it closes after a choice.' },
       DropdownMenuEntries: { title: 'Entries', description: 'heading for group titles, icon, shortcut at the end of the row, checked for a checkmark, disabled, separator for a divider, and destructive for dangerous items (placed last).', touch: 'On phones rows are 44 tall and shortcut is hidden; icons, checks, disabled items, separators and destructive items work as on desktop.' },
       DropdownMenuConditional: { title: 'Conditional items', description: 'items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.' },
+      DropdownMenuLongPress: { title: 'Long-press menu', description: 'LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view\'s onLongPress.', touch: 'Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.' },
       DropdownMenuHover: { title: 'Open on hover', description: 'openOnHover: the menu also opens when the pointer rests on the trigger for 150ms, for dense “More” buttons such as at the end of table rows.', touch: 'Phones have no hover: openOnHover does nothing and a tap opens the menu; rows are 44 tall and shortcuts are hidden.' },
     },
     keyboard: [

@@ -151,7 +151,17 @@ export function TextField(props: TextFieldProps) {
       {props.leading}
       <If when={multiline() && props.trailing !== undefined} else={input()}>
         <View class="flex-row items-end gap-2">
-          {input()}
+          <View
+            class="flex-1 min-w-0 flex-row items-center"
+            classList={{
+              'min-h-(--control-h-xs)': size() === 'xs',
+              'min-h-(--control-h-sm)': size() === 'sm',
+              'min-h-(--control-h-md)': size() === 'md',
+              'min-h-(--control-h-lg)': size() === 'lg',
+            }}
+          >
+            {input()}
+          </View>
           {props.trailing}
         </View>
       </If>

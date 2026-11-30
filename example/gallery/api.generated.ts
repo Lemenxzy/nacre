@@ -808,6 +808,13 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "胶囊文字的 testID"
+    },
+    {
+      "name": "bottomOffset",
+      "type": "number",
+      "required": false,
+      "doc": "离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度",
+      "default": "12"
     }
   ],
   "ChatMessage": [
@@ -2520,7 +2527,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onDismiss",
       "type": "(reason: 'cancel' | 'pressOutside', at?: Point) => void",
       "required": false,
-      "doc": "要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）、落点恰为 (0, 0)（headless 的 press 不带坐标，FINDINGS 83）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块"
+      "doc": "要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块"
     },
     {
       "name": "testID",
@@ -2782,7 +2789,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "mode",
       "type": "'inline' | 'collapsed'",
       "required": false,
-      "doc": "inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片排在下一行、没有条件不出这一行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次"
+      "doc": "inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次"
     },
     {
       "name": "keywordField",
@@ -3746,6 +3753,38 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "给主点击区（按下、读屏、焦点都在它上面）"
+    }
+  ],
+  "LongPressMenu": [
+    {
+      "name": "items",
+      "type": "() => readonly DropdownEntry[]",
+      "required": true,
+      "doc": "菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "placement",
+      "type": "'top' | 'bottom'",
+      "required": false,
+      "doc": "菜单落在内容哪一侧，默认下（放不下换到上）",
+      "default": "'bottom'"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element | ((openMenu: () => void) => JSX.Element)",
+      "required": true,
+      "doc": "内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按"
     }
   ],
   "MediaButton": [
@@ -6605,6 +6644,11 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "plain",
+      "type": "boolean",
+      "required": false
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "required": false
@@ -6708,6 +6752,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "onLongPress",
+      "type": "() => void",
+      "required": false,
+      "doc": "长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行"
+    },
+    {
       "name": "pressedByParent",
       "type": "boolean",
       "required": false,
@@ -6804,6 +6854,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "right",
       "type": "TouchSheetAction",
       "required": false
+    },
+    {
+      "name": "footer",
+      "type": "TouchSheetAction",
+      "required": false,
+      "doc": "底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现"
     },
     {
       "name": "top",

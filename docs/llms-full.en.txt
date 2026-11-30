@@ -1699,6 +1699,7 @@ export function DialogWithPresence() {
 | `testID` | `string` | — |  |
 | `left` | `TouchSheetAction` | — |  |
 | `right` | `TouchSheetAction` | — |  |
+| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
 | `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
 | `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
 | `children` | `JSX.Element` | — |  |
@@ -3869,7 +3870,7 @@ Control the selected tab with value. Tapping a tab changes the page and updates 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, hairlineBottom } from 'nacre'
+import { TouchNavigationBar, TouchTabBar } from 'nacre'
 
 export function RailTabsTouchNavigation() {
   const tabs = () => [
@@ -3877,10 +3878,8 @@ export function RailTabsTouchNavigation() {
     { value: 'me', label: 'Me', icon: 'user' as const },
   ]
   const page = signal('chats')
-  // 一块缩小的手机屏：导航栏、内容区（plane）、底部标签栏，导航与标签栏同用 background 底
-  return <View class="mx-4 rounded-xl overflow-hidden bg-background border border-border">
-    <View class={hairlineBottom()}><TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} /></View>
-    <View class="h-24 bg-plane" />
+  return <View class="mx-4 h-[220px] rounded-xl overflow-hidden bg-plane">
+    <TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} />
     <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
   </View>
 }
@@ -8587,7 +8586,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | — |  |
 | `leave` | `Leave` | — |  |
 | `surfaceRef` | `(node: ViewRef) => void` | — |  |
-| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）、落点恰为 (0, 0)（headless 的 press 不带坐标，FINDINGS 83）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
+| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -9455,6 +9454,7 @@ export function ListFixedHeight() {
 | `testID` | `string` | — |  |
 | `title` | `string` | — |  |
 | `hint` | `string` | — |  |
+| `plain` | `boolean` | — |  |
 | `children` | `JSX.Element` | — |  |
 
 \* required
@@ -9476,6 +9476,7 @@ export function ListFixedHeight() {
 | `destructive` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
 | `onPress` | `() => void` | — |  |
+| `onLongPress` | `() => void` | — | 长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行 |
 | `pressedByParent` | `boolean` | — | 点按由外层接（MenuTrigger 加 `group` 和 `touchSeparator()`）：分隔线由外层画，按下高亮跟外层走，仍铺满整宽 |
 | `content` | `JSX.Element` | — | 复合内容，替换标题与说明那一列（记录卡、小记、字段名 + 值）：上下各 12，宽度占满，行首、行尾、箭头照常。 内容自己排版，字号走 TEXT_SIZE；读屏名用 accessibilityLabel 给，不给就念内容里的文字。 |
 | `accessibilityLabel` | `string` | — |  |
@@ -9809,12 +9810,12 @@ export function SidebarAccountMenu() {
 
 > A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
 
-Status: stable · Components: DropdownMenu
+Status: stable · Components: DropdownMenu, LongPressMenu
 
 ## Import
 
 ```tsx
-import { DropdownMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu } from 'nacre'
 ```
 
 ## Usage
@@ -9915,6 +9916,37 @@ export function DropdownMenuConditional() {
 }
 ```
 
+### Long-press menu
+
+LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view's onLongPress.
+
+Phone: Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { LongPressMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuLongPress() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <LongPressMenu
+        testID="long-press-demo"
+        items={() => [
+          { label: 'Copy', icon: 'copy', onSelect: () => last.set('Copy') },
+          { label: 'Delete', icon: 'trash', destructive: true, onSelect: () => last.set('Delete') },
+        ]}
+      >
+        <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>Long-press this card</Text>
+        </View>
+      </LongPressMenu>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Open on hover
 
 openOnHover: the menu also opens when the pointer rests on the trigger for 150ms, for dense “More” buttons such as at the end of table rows.
@@ -9982,6 +10014,18 @@ export function DropdownMenuHover() {
 | `align` | `'start' \| 'center' \| 'end'` | `'end'` | 与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界 |
 | `offset` | `number` | `4` |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
+
+\* required
+
+### LongPressMenu
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 |
+| `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
+| `testID` | `string` | — |  |
+| `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
+| `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* required
 
@@ -12262,6 +12306,7 @@ export function ChatTimelineJump() {
 | `onPress` * | `() => void` | — |  |
 | `testID` | `string` | — |  |
 | `labelTestID` | `string` | — | 胶囊文字的 testID |
+| `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
 
 \* required
 
@@ -13420,7 +13465,7 @@ export function KeywordSearchUsage() {
 
 ### Collapsed
 
-mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip on the next row with its editor open. Active filters are removable chips, and with none the row is gone. It has no outer padding; the caller places it.
+mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip after the button with its editor open. Active filters are removable chips on the same row as the button, wrapping when they don’t fit. It has no outer padding; the caller places it.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13565,7 +13610,7 @@ export function FilterBarOverflow() {
 | `fields` * | `FilterField[]` | — |  |
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片排在下一行、没有条件不出这一行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |

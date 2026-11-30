@@ -1,4 +1,4 @@
-import { colorScheme, signal, token } from 'nsh'
+import { colorScheme, platform, signal, token } from 'nsh'
 import { TRANSITION } from './motionTokens'
 import { TOUCH } from './textSize'
 
@@ -100,14 +100,47 @@ export function floatShadow(): string {
   return colorScheme() === 'dark' ? FLOAT_DARK : FLOAT_LIGHT
 }
 
+/** 浮层玻璃的背景模糊（浮层、手机玻璃条共用一份） */
+const GLASS_BACKDROP = 'blur(24px) saturate(180%)'
+
 /** `solid`：不透明 `popover` 底，给大块内容（日历）浮在密集内容上时用，玻璃会把底下的字透成重影 */
 export function floatStyle(solid = false): Record<string, string> {
   return {
     backgroundColor: token(solid ? 'popover' : 'popover-glass') as string,
-    backdropFilter: 'blur(24px) saturate(180%)',
+    backdropFilter: GLASS_BACKDROP,
     boxShadow: floatShadow(),
   }
 }
+/**
+ * 手机上浮在内容上的玻璃控件（底部 tab 胶囊、输入胶囊、「+」圆钮）：iOS 26 起是系统 Liquid Glass，更早的系统退回
+ * `floatStyle()` 的半透明底 + 背景模糊；投影同浮层一档。配 `ios={{ backdropMaterial: 'regular' }}` 与 `FLOAT_RING_CLASS`
+ */
+export function glassControlStyle(): Record<string, string> {
+  // 系统玻璃上不能再铺 popover-glass：72% 的底色叠在 Liquid Glass 上面，整块成了奶白的实心胶囊，透不出底下的内容
+  if (NATIVE_GLASS) return { glassEffect: 'regular' }
+  return { ...floatStyle(), glassEffect: 'regular' }
+}
+/** iOS 26 起系统画 Liquid Glass（自带边缘高光与投影）；更早的系统和其他平台退回半透明底 + 背景模糊 */
+const NATIVE_GLASS = platform.os === 'ios' && Number.parseFloat(platform.version) >= 26
+/** 玻璃控件的 0.5pt 环（圆角由调用方给）；系统玻璃自带边缘，不再叠一圈 */
+export const FLOAT_RING_CLASS = NATIVE_GLASS ? '' : 'border border-foreground/[0.08]'
+
+/**
+ * 手机上通栏的玻璃条（消息页顶栏、列表页吸顶区）：半透明 `popover-glass` + 背景模糊，不画分隔线也不投影，
+ * 内容从底下滚过去时自己就分出层次。配 `ios={{ backdropMaterial: 'regular' }}`（最薄的材质压不住底下的字）
+ */
+export function glassBarStyle(): Record<string, string> {
+  return { backgroundColor: token('popover-glass') as string, backdropFilter: GLASS_BACKDROP }
+}
+
+const TRAY_LIGHT = '0 -0.5px 0 rgba(0,0,0,0.06), 0 -12px 32px -12px rgba(0,0,0,0.16)'
+const TRAY_DARK = '0 -0.5px 0 rgba(255,255,255,0.08), 0 -12px 32px -12px rgba(0,0,0,0.60)'
+
+/** 手机底部托盘（输入行展开「+」/ 表情面板时整块升起的圆角抽屉）：向上的柔和投影 + 上沿 0.5pt 分界，配 `rounded-t-[28px] bg-plane dark:bg-card` */
+export function trayShadow(): string {
+  return colorScheme() === 'dark' ? TRAY_DARK : TRAY_LIGHT
+}
+
 /** 小号浮层（提示、图表悬停读数）：圆角 8；只有描边没有面，一律配 `tipStyle()`（提示）或 `floatStyle()`（图表读数），否则是透明的，字会叠在底下的内容上 */
 export const FLOAT_TIP_CLASS = 'rounded-md border border-foreground/[0.08]'
 
@@ -186,6 +219,15 @@ export function primaryShadow(): string {
 export function focusShadow(shadow: string): string {
   return `0 0 0 1.5px ${token('ring') as string}, ${shadow}`
 }
+
+/** 业务高亮的底色：从别处定位到某一行、某张卡时的短暂闪烁，或勾选中的卡；和选中同一档淡色，何时去掉由调用方定 */
+export const HIGHLIGHT_TINT_CLASS = 'bg-selected-tint'
+
+/**
+ * 分栏拖动条里的指示线（`ResizablePanelGroup` 的 `handleClass`）：静止 1pt 的 border，指针进拖动带或拖动时加粗到 2pt 并换品牌色。
+ * 接指针的是更宽的拖动带（group），所以用 group-hover / group-active
+ */
+export const SPLIT_HANDLE_CLASS = 'w-px bg-border group-hover:w-0.5 group-hover:bg-brand group-active:w-0.5 group-active:bg-brand'
 
 /** 凸起控件的底与环：白（深色亮一档）、无 1pt 硬线；配 `style={{ boxShadow: raisedShadow() }}` */
 export const RAISED_CLASS = 'bg-raised'

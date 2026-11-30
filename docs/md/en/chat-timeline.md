@@ -167,6 +167,7 @@ export function ChatTimelineJump() {
 | `onPress` * | `() => void` | — |  |
 | `testID` | `string` | — |  |
 | `labelTestID` | `string` | — | 胶囊文字的 testID |
+| `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
 
 \* required
 

@@ -2,12 +2,12 @@
 
 > A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
 
-Status: stable · Components: DropdownMenu
+Status: stable · Components: DropdownMenu, LongPressMenu
 
 ## Import
 
 ```tsx
-import { DropdownMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu } from 'nacre'
 ```
 
 ## Usage
@@ -108,6 +108,37 @@ export function DropdownMenuConditional() {
 }
 ```
 
+### Long-press menu
+
+LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view's onLongPress.
+
+Phone: Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { LongPressMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuLongPress() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <LongPressMenu
+        testID="long-press-demo"
+        items={() => [
+          { label: 'Copy', icon: 'copy', onSelect: () => last.set('Copy') },
+          { label: 'Delete', icon: 'trash', destructive: true, onSelect: () => last.set('Delete') },
+        ]}
+      >
+        <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>Long-press this card</Text>
+        </View>
+      </LongPressMenu>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Open on hover
 
 openOnHover: the menu also opens when the pointer rests on the trigger for 150ms, for dense “More” buttons such as at the end of table rows.
@@ -175,6 +206,18 @@ export function DropdownMenuHover() {
 | `align` | `'start' \| 'center' \| 'end'` | `'end'` | 与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界 |
 | `offset` | `number` | `4` |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
+
+\* required
+
+### LongPressMenu
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 |
+| `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
+| `testID` | `string` | — |  |
+| `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
+| `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* required
 

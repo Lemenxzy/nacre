@@ -745,6 +745,24 @@
       "from": "src/motionTokens.ts",
       "entry": "nacre"
     },
+    "DragHandle": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/DragHandle.tsx",
+      "entry": "nacre"
+    },
+    "DragHandleProps": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/DragHandle.tsx",
+      "entry": "nacre"
+    },
+    "DragPoint": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/DragHandle.tsx",
+      "entry": "nacre"
+    },
     "Drawer": {
       "status": "experimental",
       "kind": "value",
@@ -901,6 +919,18 @@
       "from": "src/surface.ts",
       "entry": "nacre"
     },
+    "FieldBox": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/FieldBox.tsx",
+      "entry": "nacre"
+    },
+    "FieldBoxProps": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/FieldBox.tsx",
+      "entry": "nacre"
+    },
     "FieldProps": {
       "status": "stable",
       "kind": "type",
@@ -991,6 +1021,12 @@
       "from": "src/surface.ts",
       "entry": "nacre"
     },
+    "FLOAT_RING_CLASS": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
     "FLOAT_TIP_CLASS": {
       "status": "internal",
       "kind": "value",
@@ -1025,6 +1061,18 @@
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "FloatSurface": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/FloatSurface.tsx",
+      "entry": "nacre"
+    },
+    "FloatSurfaceProps": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/FloatSurface.tsx",
       "entry": "nacre"
     },
     "FOCUS_RING": {
@@ -1101,6 +1149,18 @@
     },
     "getSurface": {
       "status": "experimental",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "glassBarStyle": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "glassControlStyle": {
+      "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
       "entry": "nacre"
@@ -1193,6 +1253,12 @@
       "status": "stable",
       "kind": "value",
       "from": "src/Highlight.tsx",
+      "entry": "nacre"
+    },
+    "HIGHLIGHT_TINT_CLASS": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
       "entry": "nacre"
     },
     "holdPopup": {
@@ -1385,6 +1451,18 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
+      "entry": "nacre"
+    },
+    "LongPressMenu": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/Menu.tsx",
+      "entry": "nacre"
+    },
+    "LongPressMenuProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/Menu.tsx",
       "entry": "nacre"
     },
     "MAX_SELECTED": {
@@ -2053,12 +2131,6 @@
       "from": "text.ts",
       "entry": "nacre"
     },
-    "SHEET_KEYBOARD": {
-      "status": "internal",
-      "kind": "value",
-      "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
-    },
     "SHELL_CARD_CLASS": {
       "status": "experimental",
       "kind": "value",
@@ -2213,6 +2285,12 @@
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
+      "entry": "nacre"
+    },
+    "SPLIT_HANDLE_CLASS": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/surface.ts",
       "entry": "nacre"
     },
     "splitActions": {
@@ -2755,6 +2833,12 @@
       "from": "src/touch/Navigation.tsx",
       "entry": "nacre"
     },
+    "touchTabBarInset": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/Navigation.tsx",
+      "entry": "nacre"
+    },
     "TouchTextArea": {
       "status": "experimental",
       "kind": "value",
@@ -2795,6 +2879,12 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
+      "entry": "nacre"
+    },
+    "trayShadow": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
       "entry": "nacre"
     },
     "TreeEditor": {
