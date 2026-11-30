@@ -12,7 +12,7 @@ concurrency:
 jobs:
   library:
     name: Library checks and tests
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +39,7 @@ jobs:
 
   site:
     name: Documentation site
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
       NACRE_SITE_ORIGIN: https://nacre.chuzilaoxu.uk
