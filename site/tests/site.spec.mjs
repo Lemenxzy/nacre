@@ -85,7 +85,8 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
   page.on('request', r => { if (r.url().includes('/runtime/')) runtime.push(r.url()) })
   await page.goto('/en/')
   await expect(page.locator('site-search button[data-open-modal]')).toBeEnabled()
-  await page.keyboard.press('Control+k')
+  // macOS 上 Starlight 的搜索快捷键是 ⌘K，其余平台是 Ctrl+K
+  await page.keyboard.press('ControlOrMeta+k')
   const search = page.locator('site-search input')
   await expect(search).toBeVisible()
   await search.fill('SelectMenu')
@@ -94,8 +95,9 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
   const copy = page.locator('.copy button[data-code*="export function SelectUsage"]')
   await expect(copy).toHaveAttribute('title', 'Copy to clipboard')
   await copy.click()
+  // 写剪贴板是异步的：等内容真的进去再读
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("import { SelectMenu, SelectTrigger } from 'nacre'")
   const text = await page.evaluate(() => navigator.clipboard.readText())
-  expect(text).toContain("import { SelectMenu, SelectTrigger } from 'nacre'")
   expect(text).toContain('export function SelectUsage()')
   mkdirSync('test-results', { recursive: true })
   writeFileSync('test-results/select-consumer.tsx', text)
