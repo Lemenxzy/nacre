@@ -1,0 +1,42 @@
+// covers: Alert
+import { expect, test } from 'nsh/test'
+import { openPage } from './gallery'
+import { shot } from 'nacre/testing'
+
+test('Alert：五种语气都渲染；destructive 默认 role=alert，其余不打断；有标题时标题与正文分开', async () => {
+  const app = await openPage('alert')
+  await app.waitFor('id:example-AlertTones')
+  expect(app.shows('id:alert-inverse >> text:暂时无法接听来电')).toBe(true)
+  const inverse = app.spanStyle('id:alert-inverse >> text:暂时无法接听来电').color
+  const warning = app.spanStyle('id:alert-usage >> text:未匹配到客户档案，可手动关联客户').color
+  expect(inverse).not.toBe(warning)
+  for (const tone of ['neutral', 'info', 'success', 'warning', 'destructive']) {
+    expect(app.shows(`id:example-AlertTones >> id:alert-${tone}`)).toBe(true)
+  }
+  expect(app.accessibility('id:example-AlertTones >> id:alert-destructive')?.role).toBe('alert')
+  expect(app.accessibility('id:example-AlertTones >> id:alert-warning')?.role ?? null).not.toBe('alert')
+  expect(app.texts()).toContain('智能回答失败')
+  expect(app.shows('id:example-AlertTitled >> id:alert-titled-title')).toBe(true)
+  expect(app.shows('id:example-AlertTitled >> id:alert-titled-text')).toBe(true)
+  // 滚到示例区，截五种语气、标题、小号与可关闭
+  await app.scroll('id:example-AlertTones', 560)
+  await shot(app, '.nsh/shots/alert-tones-light.png')
+  await shot(app, '.nsh/shots/alert-tones-dark.png')
+  await app.scroll('id:example-AlertTones', 700)
+  await shot(app, '.nsh/shots/alert-compact-light.png')
+  await shot(app, '.nsh/shots/alert-compact-dark.png')
+})
+
+test('Alert：操作按钮可点；关闭钮有读屏名，点了交给调用方收起', async () => {
+  const app = await openPage('alert')
+  await app.waitFor('id:example-AlertRetry')
+  await app.press('id:example-AlertRetry >> id:alert-retry-button')
+  expect(app.texts()).toContain('重试次数：1')
+  expect(app.shows('id:example-AlertRetry >> id:alert-retry')).toBe(false)
+  expect(app.accessibility('id:example-AlertCompact >> id:alert-compact-dismiss')?.label).toBe('关闭')
+  expect(app.accessibility('id:example-AlertCompact >> id:alert-compact')?.role ?? null).not.toBe('alert')
+  await app.press('id:example-AlertCompact >> id:alert-compact-dismiss')
+  expect(app.shows('id:example-AlertCompact >> id:alert-compact')).toBe(false)
+  await app.press('id:example-AlertCompact >> id:alert-compact-reset')
+  expect(app.shows('id:example-AlertCompact >> id:alert-compact')).toBe(true)
+})

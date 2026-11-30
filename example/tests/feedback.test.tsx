@@ -1,0 +1,38 @@
+// covers: Skeleton, EmptyState
+import { expect, test } from 'nsh/test'
+import { openPage } from './gallery'
+import { shotOf } from './shotOf'
+
+test('Skeleton：按给的类撑开占位块', async () => {
+  const app = await openPage('skeleton')
+  await app.waitFor('id:example-SkeletonUsage')
+  const line = app.layout('id:demo-skeleton-line')!
+  expect(line.width).toBeGreaterThan(200)
+  expect(line.height).toBe(10)
+})
+
+test('EmptyState：标题、说明、操作；sm 档没有操作', async () => {
+  const app = await openPage('empty-state')
+  await app.waitFor('id:example-EmptyStateUsage')
+  for (const text of ['暂无会话', '新的会话接入后会出现在这里', '暂无客诉记录', '客户提交的客诉会出现在这里']) expect(app.texts()).toContain(text)
+  expect(app.enabled('text:刷新')).toBe(true)
+  await app.press('id:example-EmptyStateUsage >> text:刷新')
+  await app.waitFor('text:已刷新，暂无新会话')
+  await app.press('id:example-EmptyStateError >> text:重试')
+  await app.waitFor('text:客户资料已载入')
+})
+
+test('EmptyState illustration：插画代替图标徽记放在标题上方', async () => {
+  const app = await openPage('empty-state')
+  await app.waitFor('id:example-EmptyStateIllustration')
+  expect(app.shows('id:empty-illustration-illustration')).toBe(true)
+  expect(app.shows('id:empty-illustration-icon')).toBe(false)
+  const art = app.layout('id:empty-illustration-illustration')!
+  const title = app.layout('text:选择一个会话开始')!
+  expect(title.y).toBeGreaterThanOrEqual(art.y + art.height + 24)
+  await app.scroll('id:gallery-scroll', Math.max(0, app.layout('id:example-EmptyStateIllustration')!.y - 360)).catch(() => {})
+  await shotOf(app, '/tmp/loc-sync/gaps/empty-light.png')
+  await app.setColorScheme('dark')
+  await app.wait(250)
+  await shotOf(app, '/tmp/loc-sync/gaps/empty-dark.png')
+})

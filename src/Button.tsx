@@ -1,0 +1,243 @@
+import { Text, View, signal, token } from 'nsh'
+import type { JSX, PressEvent, Tokens, ViewRef } from 'nsh'
+import { Icon } from './Icon'
+import type { ColorToken, IconName, IconRender } from './Icon'
+import { FOCUS_RING, PRESS, POINTER } from './motion'
+import { FLOAT_CONTROL_CLASS, RAISED_CLASS, RAISED_HOVER_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow, raisedShadow } from './surface'
+import { textTooltip } from './HelpTip'
+import type { TooltipContent } from './HelpTip'
+import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
+import { TEXT_SIZE, TOUCH, iconSize as renderedIconSize } from './textSize'
+
+/** subtle：次要文字操作（查看、收起、编辑），muted 字、悬停加深，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影 */
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link'
+/** xs 24 / sm 28（默认）/ md 32 / lg 36（component-standard.md §2）；inline 不占高也不留边距，嵌在一行字里的文字按钮（11pt） */
+export type ButtonSize = 'inline' | 'xs' | 'sm' | 'md' | 'lg'
+/** 语义色调：warning 浅黄底深黄字（话后小记、要尽快处理的提醒动作）；danger 配 primary 是红色实底（挂断），配其它变体同 destructive */
+export type ButtonTone = 'warning' | 'danger'
+
+export type ButtonProps = {
+  /** 按钮外观，默认 secondary，主要操作用 primary。 */
+  variant?: ButtonVariant
+  /** 尺寸档，默认 sm；inline 用来嵌在一行文字内。 */
+  size?: ButtonSize
+  /** 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 */
+  tone?: ButtonTone
+  /** 禁用后停止响应按压，并向读屏报告禁用状态。 */
+  disabled?: boolean
+  /** 提交中：文字前转 loader，期间不可再点（components.md Button「载」） */
+  loading?: boolean
+  /** 带按下事件（读修饰键：⌥ 点击） */
+  onPress?: (event: PressEvent) => void
+  /** 胶囊（全圆角） */
+  round?: boolean
+  /** 按钮根节点的测试标识。 */
+  testID?: string
+  /** 文字自己的 testID（测试读按钮上的动态文字） */
+  labelTestID?: string
+  /** 辅助技术读出的动作名称。 */
+  accessibilityLabel?: string
+  /** 补充宽度、伸缩等布局类。 */
+  class?: string
+  /** 内容怎么排：center（默认）；start 靠左，给被 class 撑宽（flex-1）、文字是一句话的按钮（话后小记倒计时），居中会让文字随长度左右漂 */
+  align?: 'center' | 'start'
+  /** 文字前的图标：库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与前景色）；提交中换成 loader */
+  icon?: IconName | IconRender
+  /** 文字后的图标（展开的 chevron 等） */
+  trailingIcon?: IconName
+  /** 图标颜色，默认跟变体的前景色 */
+  iconColor?: ColorToken
+  /** 悬停提示（文字按钮一般不需要；被禁用时说明原因可以用） */
+  tooltip?: TooltipContent | null
+  /** 快捷键，排在提示右侧 */
+  shortcut?: string | null
+  /** 控制展开的按钮（展开 / 收起）报给读屏的展开态 */
+  expanded?: boolean
+  /** 根节点（交还焦点用） */
+  viewRef?: (node: ViewRef) => void
+  /** 打开 / 按下态：它打开的菜单开着时底色常亮（component-standard.md §3 打开） */
+  pressed?: boolean
+  /** 按钮中展示的文字或自定义内容。 */
+  children?: JSX.Element
+}
+
+/** components.md §1：主按钮跟品牌主色（ADR 0016）；危险是浅红底红字；link 只给外部链接 */
+const VARIANTS: Record<ButtonVariant, string> = {
+  // 悬停照 reui cn-button-variant-*（components.md Button）
+  primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+  secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
+  // outline 是 macOS 的凸起按钮：不画 1pt 硬线，0.5pt 环 + 接触影（surface.ts raised）
+  outline: `${RAISED_CLASS} ${RAISED_HOVER_CLASS} text-foreground`,
+  ghost: 'text-foreground hover:bg-hover-tint active:bg-selected-tint',
+  plain: 'text-foreground',
+  subtle: 'text-muted-foreground hover:text-foreground',
+  float: `${FLOAT_CONTROL_CLASS} text-popover-foreground`,
+  destructive: 'bg-destructive/10 text-destructive-text hover:bg-destructive/20',
+  // 静止就带下划线：中性主题下 brand-text 近黑，不画线时和 ghost 分不开（2026-11-26 组件交互评审）
+  link: 'text-brand-text underline',
+}
+
+/**
+ * 手机没有悬停：按下的反馈只靠缩放太弱（antd-mobile / Vant / Konsta 都是按下加深 8–10%），
+ * 触控端给有底的变体补按下态底色，取各自悬停那一档；文字变体照旧 70% 透明度
+ */
+const TOUCH_ACTIVE: Partial<Record<ButtonVariant, string>> = {
+  primary: 'active:bg-primary-hover',
+  secondary: 'active:bg-secondary-hover',
+  outline: 'active:bg-raised-hover',
+  destructive: 'active:bg-destructive/20',
+}
+
+/**
+ * 尺寸由结构 token 决定（ADR 0015，src/style.ts）：高、左右内边距、图标与文字间距随风格种子（圆角、密度）变；
+ * 字号仍是固定档（small / body）
+ */
+const SIZES: Record<ButtonSize, string> = {
+  inline: `${TEXT_SIZE.caption} ${TOUCH ? 'min-h-11 min-w-11' : ''} gap-1`,
+  xs: `h-(--control-h-xs) px-(--control-px-xs) gap-(--control-gap-xs) ${TEXT_SIZE.small}`,
+  // 手机 sm 是 44 高的常规按钮，字随之用正文 16（Vant normal、Ionic iOS 默认按钮）；xs 32 高仍是 14
+  sm: `h-(--control-h-sm) px-(--control-px-sm) gap-(--control-gap-sm) ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small}`,
+  md: `h-(--control-h-md) px-(--control-px-md) gap-(--control-gap-md) ${TEXT_SIZE.body}`,
+  lg: `h-(--control-h-lg) px-(--control-px-lg) gap-(--control-gap-lg) ${TEXT_SIZE.body}`,
+}
+
+/**
+ * 打开 / 按下态的底：比悬停再深一档常亮，打开浮层时和指针悬停分得开（component-standard §3；原先等于悬停档，2026-11-26 组件交互评审）。
+ * NSH 的 hover 是替换底色，不能和静止底同时写，所以整串替换
+ */
+const PRESSED: Partial<Record<ButtonVariant, string>> = {
+  secondary: 'bg-secondary-pressed text-secondary-foreground',
+  outline: 'bg-raised-pressed text-foreground',
+  ghost: 'bg-selected-tint text-foreground',
+  float: `${FLOAT_CONTROL_CLASS} bg-muted text-popover-foreground`,
+}
+
+/** 色调：solid 给 primary（实底），soft 给其余有底的变体；fg 是 loader / 图标色 */
+const TONES: Record<ButtonTone, { solid: string; soft: string; solidFg: ColorToken; softFg: ColorToken }> = {
+  warning: { solid: 'bg-warning/15 text-warning-text hover:bg-warning/25', soft: 'bg-warning/15 text-warning-text hover:bg-warning/25', solidFg: 'warning-text', softFg: 'warning-text' },
+  danger: { solid: 'bg-destructive text-destructive-foreground hover:bg-destructive/90', soft: VARIANTS.destructive, solidFg: 'destructive-foreground', softFg: 'destructive-text' },
+}
+/** 色调实底只有 danger 有（warning 没有实底前景 token，退回浅底） */
+const solidTone = (props: ButtonProps) => props.tone === 'danger' && (props.variant ?? 'secondary') === 'primary'
+const toneClass = (props: ButtonProps) => (props.tone ? TONES[props.tone][solidTone(props) ? 'solid' : 'soft'] : undefined)
+const toneFg = (props: ButtonProps): ColorToken | undefined => (props.tone ? TONES[props.tone][solidTone(props) ? 'solidFg' : 'softFg'] : undefined)
+
+/** loader 图标是图片，跟不了文字色，按变体取对应的前景 token */
+const SPINNER: Record<ButtonVariant, ColorToken> = {
+  primary: 'primary-foreground',
+  secondary: 'secondary-foreground',
+  outline: 'foreground',
+  ghost: 'foreground',
+  plain: 'foreground',
+  subtle: 'muted-foreground',
+  float: 'muted-foreground',
+  destructive: 'destructive-text',
+  link: 'brand-text',
+}
+
+/** 圆角按档取 token（默认种子：≤ 28 → 8，≥ 32 → 10，component-standard.md §2；胶囊种子取高的一半） */
+const RADII: Record<ButtonSize, string> = { inline: 'rounded-sm', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
+
+/** 有立体的变体：主按钮上沿高光 + 短投影，outline 凸起；其余是填充 / 无底，不加 */
+const SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>> = {
+  primary: () => ({ boxShadow: primaryShadow() }),
+  outline: () => ({ boxShadow: raisedShadow() }),
+  float: () => ({ boxShadow: floatShadow() }),
+}
+
+/** 按下时的投影：外投影收掉、换内阴影（surface.ts pressedShadow）；没有投影的变体不需要 */
+const PRESSED_SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>> = {
+  primary: () => ({ boxShadow: pressedShadow('primary') }),
+  outline: () => ({ boxShadow: pressedShadow('raised') }),
+  float: () => ({ boxShadow: pressedShadow('raised') }),
+}
+
+/** 图标尺寸是数字（Icon 的 size），运行时从 token 读，随主题实时变 */
+const iconToken = (size: ButtonSize): number => (size === 'inline' ? 12 : Number(token(`control-icon-${size}` as keyof Tokens)) || 14)
+
+/** 文字按钮：链接、subtle（查看、收起、编辑这类次要文字操作）、行内尺寸。按下 70% 透明度，不缩放（ADR 0020） */
+const textual = (props: ButtonProps) => props.variant === 'link' || props.variant === 'subtle' || props.size === 'inline'
+/** 按下缩放只给命令按钮：弹浮层的触发器（给了 expanded）与文字按钮不缩放（motion.tsx PRESS） */
+const scales = (props: ButtonProps) => props.expanded === undefined && !textual(props)
+
+export function Button(props: ButtonProps) {
+  const iconSize = () => iconToken(props.size ?? 'sm')
+  const iconColor = () => (props.loading ? undefined : props.iconColor) ?? toneFg(props) ?? SPINNER[props.variant ?? 'secondary']
+  // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着尺寸与色调变
+  const iconState = {
+    get size() {
+      return iconSize()
+    },
+    get color() {
+      return iconColor()
+    },
+  }
+  // warning 浅底没有立体：primary + warning 不带主按钮的高光投影
+  /**
+   * 静止投影；持续按下（pressed，打开浮层、切换钮开着）时换成「按下内凹」的投影——macOS 凸起按钮被按住的样子，
+   * 和更深一档的底一起表示「开着」，不靠颜色深浅单独区分（2026-11-26 组件交互评审；不加描边、竖条这类额外装饰）
+   */
+  const shadow = () => {
+    if (props.tone && !solidTone(props)) return undefined
+    const variant = props.variant ?? 'secondary'
+    return (props.pressed && PRESSED_SHADOW[variant]) || SHADOW[variant]
+  }
+  const hasLabel = () => props.children !== undefined && props.children !== null && props.children !== ''
+  const label = (offset?: () => number | undefined) => (
+    <Text
+      testID={props.labelTestID}
+      style={offset ? { left: offset() } : undefined}
+      class={props.size === 'inline' ? 'shrink min-w-0 truncate' : 'shrink min-w-0 truncate font-medium tabular-nums'}
+    >
+      {props.children}
+    </Text>
+  )
+  const loadingContents = () => {
+    const slotLeft = signal(0)
+    const labelLeft = signal(0)
+    const slotSize = () => renderedIconSize(iconSize())
+    // 图标槽和行间距始终参与布局。空闲时把这段空间平分到文字两边；左对齐时全部留在行尾。
+    const offset = () => props.loading ? undefined : (slotLeft() - labelLeft()) / (props.align === 'start' ? 1 : 2)
+    return (
+      <>
+        <View accessible={false} style={{ width: slotSize(), height: slotSize() }} onLayout={(e) => slotLeft.set(e.bounds.origin.x)}>
+          <If when={props.loading}><Icon name="loader" size={iconSize()} color={iconColor()} /></If>
+        </View>
+        <View class="shrink min-w-0" onLayout={(e) => labelLeft.set(e.bounds.origin.x)}>{label(offset)}</View>
+        <If when={props.trailingIcon}>
+          {(name) => <View style={{ left: offset() }}><Icon name={name()} size={iconSize()} color={iconColor()} /></View>}
+        </If>
+      </>
+    )
+  }
+  return (
+    <View
+      role="button"
+      testID={props.testID}
+      accessibilityLabel={props.accessibilityLabel}
+      disabled={props.disabled === true || props.loading === true}
+      accessibilityState={{ busy: props.loading === true, ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.pressed === undefined ? {} : { pressed: props.pressed }) }}
+      hitSlop={TOUCH && props.size === 'xs' ? { top: 6, bottom: 6 } : undefined}
+      tooltip={textTooltip(props.tooltip, 'bottom', props.shortcut)}
+      // 提交中不走禁用的 40% 淡出：按钮还是「正在做这件事」，只是不能再点
+      classList={{ 'disabled:opacity-40': props.loading !== true, 'disabled:opacity-70': props.loading === true }}
+      ref={(node) => props.viewRef?.(node)}
+      onPress={(e) => props.onPress?.(e)}
+      style={{ ...PRESS_TRANSITION_STYLE, ...shadow()?.() }}
+      focusVisibleStyle={shadow() ? { boxShadow: focusShadow(shadow()!().boxShadow) } : undefined}
+      activeStyle={props.disabled || props.loading || !shadow() ? undefined : PRESSED_SHADOW[props.variant ?? 'secondary']?.()}
+      class={`flex-row items-center ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${textual(props) && !props.disabled && !props.loading ? 'active:opacity-70' : ''} ${FOCUS_RING} ${toneClass(props) ?? ((props.pressed && PRESSED[props.variant ?? 'secondary']) || VARIANTS[props.variant ?? 'secondary'])} ${TOUCH && !props.tone && !props.pressed ? TOUCH_ACTIVE[props.variant ?? 'secondary'] ?? '' : ''} ${SIZES[props.size ?? 'sm']} ${props.class ?? ''} ${POINTER}`}
+    >
+      <If when={'loading' in props && !props.icon && hasLabel()} else={<>
+        <If when={props.loading ? 'loader' : typeof props.icon === 'string' ? props.icon : undefined}>
+          {(name) => <Icon name={name()} size={iconSize()} color={iconColor()} />}
+        </If>
+        <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
+        <If when={hasLabel()}>{label()}</If>
+        <If when={props.trailingIcon}>{(name) => <Icon name={name()} size={iconSize()} color={iconColor()} />}</If>
+      </>}>
+        {loadingContents()}
+      </If>
+    </View>
+  )
+}

@@ -1,0 +1,51 @@
+import { effect, signal, untracked } from 'nsh'
+import type { IconName } from './Icon'
+
+/**
+ * 菜单项的种类，显式写，不靠字段推断（组件库产品化 P0）：
+ * `item`（默认，可省）普通项；`heading` 组标题（小字、次要色、不响应、键盘跳过）；`separator` 分隔线。
+ * 原来「没有 onSelect 就是组标题」「禁用且没有 onSelect 就是标题」的推断已去掉：没有 onSelect 的普通项是禁用项
+ */
+export type MenuEntryType = 'item' | 'heading' | 'separator'
+
+/**
+ * 一条菜单项。`icon` 行首 14 图标；`shortcut` 行尾快捷键（muted、tabular）；`destructive` 危险项红字；`checked` 行尾勾选列打勾（component-standard.md §9）
+ */
+export type MenuEntry = {
+  type?: MenuEntryType
+  label?: string
+  disabled?: boolean
+  checked?: boolean
+  destructive?: boolean
+  shortcut?: string
+  icon?: IconName
+  onSelect?: () => void
+}
+export type MenuPoint = { x: number; y: number }
+
+/**
+ * 库里开着几个浮层（下拉、筛选编辑器、菜单）。表格这类挂全局方向键 / 回车的组件在有浮层时让出按键，
+ * 否则 keymap 先于浮层里的列表收到 ↑↓ ⏎：高亮不动、回车关掉弹层却没选上（keymap 的 when 只分「是否在编辑文字」）
+ */
+const openPopups = signal(0)
+
+export const popupOpen = (): boolean => openPopups() > 0
+
+/** 登记一个开着的浮层，返回撤销函数（只生效一次） */
+export function holdPopup(): () => void {
+  openPopups.update((n) => n + 1)
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    openPopups.update((n) => Math.max(0, n - 1))
+  }
+}
+
+/** 跟着 open 登记 / 撤销；组件卸载时一并撤销 */
+export function trackPopup(open: () => boolean): void {
+  effect(() => {
+    if (!open()) return
+    return untracked(holdPopup)
+  })
+}

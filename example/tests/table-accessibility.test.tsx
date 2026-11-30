@@ -1,0 +1,87 @@
+import { expect, open, test } from 'nsh/test'
+import { openPage } from './gallery'
+import { shotOf } from './shotOf'
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`表格正文可见焦点，Tab 可正向和反向离开（${colorScheme}）`, async () => {
+    const app = await openPage('table', { width: 1100, height: 900, colorScheme })
+    const table = 'id:doc-table-usage-data-table'
+    const name = () => app.accessibility(table)?.name
+    await app.waitFor('id:example-TableUsage-tab-preview')
+    for (let i = 0; i < 3; i++) await app.keyboard.press('f6')
+    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列')
+    // Tab 进表格：第一行成为当前行（淡品牌底就是焦点指示，不叠整块焦点框，component-standard §15 D1 D2）
+    await app.keyboard.press('tab')
+    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列 · 当前第 1 行，共 5 行')
+    await shotOf(app, `.nsh/shots/table-focus-${colorScheme}.png`)
+    await app.keyboard.press('down')
+    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列 · 当前第 2 行，共 5 行')
+    await shotOf(app, `.nsh/shots/table-row-2-${colorScheme}.png`)
+    // Tab 离开：方向键不再归表格
+    await app.keyboard.press('tab')
+    await app.keyboard.press('down')
+    await app.wait(50)
+    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列 · 当前第 2 行，共 5 行')
+    // Shift+Tab 回来：停在原来那一行，不跳回第一行
+    await app.keyboard.press('shift+tab')
+    await app.keyboard.press('down')
+    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列 · 当前第 3 行，共 5 行')
+  })
+}
+
+test('记录页键盘模式下，方向键选中的行由回车打开一次', async () => {
+  const app = await open('./fixtures/table-focus.tsx', { platform: 'macos', width: 1100, height: 600 })
+  await app.keyboard.press('down')
+  await app.keyboard.press('down')
+  expect(app.accessibility('id:sample-data-table')?.name).toBe('数据表，本页 2 条记录，1 个数据列 · 当前第 2 行，共 2 行')
+  await app.keyboard.press('enter')
+  await app.waitUntil(() => app.accessibility('id:opened')?.name === '陈子安')
+})
+
+test('排序后保留键盘焦点，分页可连续翻至末页并返回', async () => {
+  const app = await open('./fixtures/table-focus.tsx', { platform: 'macos', width: 1100, height: 600 })
+  const sort = 'id:sort:customer'
+  await app.press(sort)
+  expect(app.accessibility(sort)?.name).toBe('客户排序，当前升序')
+  for (const [key, name] of [['enter', '当前降序'], ['space', '当前未排序']] as const) {
+    await app.keyboard.press(key)
+    expect(app.accessibility(sort)?.name).toBe('客户排序，' + name)
+  }
+  const current = () => app.accessibility('id:sample-pagination')?.children.find((node) => node.selected)?.name
+  await app.press('id:after-table')
+  await app.keyboard.press('shift+tab')
+  await app.keyboard.press('enter')
+  expect(current()).toBe('第 2 页')
+  await app.keyboard.press('space')
+  expect(current()).toBe('第 3 页')
+  await app.keyboard.press('shift+tab')
+  await app.keyboard.press('enter')
+  expect(current()).toBe('第 2 页')
+})
+
+test('表格分页、列排序和刷新状态均有可访问语义', async () => {
+  const app = await openPage('table')
+  const pager = 'id:demo-pagination'
+  const y = app.layout(pager)!.y
+  await app.scroll('id:gallery-scroll', y - 500)
+  const buttons = app.accessibility(pager)!.children.filter((node) => node.role === 'button')
+  expect(buttons.length).toBe(7)
+  expect(buttons.every((node) => node.name.length > 0)).toBe(true)
+  expect(app.accessibility(pager + ' >> label:上一页')?.disabled).toBe(true)
+  await app.press(pager + ' >> label:下一页')
+  expect(app.enabled(pager + ' >> label:上一页')).toBe(true)
+  const sort = 'id:demo-data-table >> id:sort:customer'
+  const ticketIds = () => app.texts().filter((text) => /^T\d{3}$/.test(text))
+  expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
+  await app.press(sort)
+  expect(app.accessibility(sort)?.name).toBe('客户排序，当前升序')
+  const ascending = ticketIds()
+  await app.press(sort)
+  expect(app.accessibility(sort)?.name).toBe('客户排序，当前降序')
+  expect(ticketIds().join(',') === ascending.join(',')).toBe(false)
+  await app.press(sort)
+  expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
+  await app.press('id:gallery-table-loading')
+  await app.waitUntil(() => app.accessibility('id:demo-table')?.busy === true)
+  expect(app.texts()).toContain('数据更新中...')
+})

@@ -1,0 +1,62 @@
+import { expect, open, test } from 'nsh/test'
+import type { App } from 'nsh/test'
+import { shotOf } from './shotOf'
+
+function inside(app: App, container: string, selector: string) {
+  const bounds = app.layout(`id:${container}`)!
+  const child = app.layout(selector)!
+  expect(child.width).toBeGreaterThan(0)
+  expect(child.x).toBeGreaterThanOrEqual(bounds.x - 1)
+  expect(child.x + child.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1)
+  expect(child.y).toBeGreaterThanOrEqual(bounds.y - 1)
+  expect(child.y + child.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1)
+}
+
+for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
+  test(`手机示例在 ${width}pt 保留完整的消息、引用和发送操作`, async () => {
+    const app = await open('../MobilePreview.tsx', { platform: 'macos', width, height: 780, colorScheme: scheme })
+    await app.press('id:touch-category-chat')
+    await app.press('id:touch-go-chat-message')
+    await app.waitFor('id:demo-chat-out-2')
+    inside(app, 'example-ChatMessageUsage', 'id:demo-chat')
+    inside(app, 'demo-chat', 'id:demo-chat-in-1 >> text:那中签率大概多少？')
+    inside(app, 'demo-chat', 'id:demo-chat-out-1 >> text:中签结果一般在上市前一个交易日晚上公布')
+    const top = app.layout('id:demo-chat')!.y
+    await app.scroll('id:touch-detail-chat-message', top - 100)
+    inside(app, 'demo-chat', 'id:demo-chat-out-2 >> text:10:43')
+    inside(app, 'phone-preview-ChatMessageUsage', 'id:demo-chat-out-2 >> text:10:43')
+    await shotOf(app, `.nsh/shots/touch-chat-fit-${width}-${scheme}.png`)
+    expect(app.layout('id:demo-delivery-failed')!.width).toBeGreaterThanOrEqual(44)
+    expect(app.layout('id:demo-collapsible-toggle')!.height).toBeGreaterThanOrEqual(44)
+    await app.press('id:demo-collapsible-toggle')
+    expect(app.accessibility('id:demo-collapsible-toggle')?.expanded).toBe(true)
+    await app.back()
+    await app.press('id:touch-go-chat-composer')
+    await app.waitFor('id:demo-composer')
+    inside(app, 'example-ChatComposerUsage', 'id:demo-composer-send')
+    await app.type('id:demo-composer-input', '回访')
+    await app.press('id:demo-composer-send')
+    expect(app.value('id:demo-composer-input')).toBe('')
+  })
+}
+
+test('窄屏里两张媒体缩略图换行，手机目录不列桌面专属的命令面板', async () => {
+  // 手动时钟会在每一步完成原生导航动画，点按落在已经推入的详情页。
+  const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 320, height: 740, colorScheme: 'light', clock: {} })
+  await app.press('id:touch-category-actions')
+  await app.press('id:touch-go-media-button')
+  await app.waitFor('id:media-usage-video')
+  inside(app, 'phone-preview-MediaButtonUsage', 'id:media-usage-image')
+  inside(app, 'phone-preview-MediaButtonUsage', 'id:media-usage-video')
+  const image = app.layout('id:media-usage-image')!
+  expect(app.layout('id:media-usage-video')!.y).toBeGreaterThanOrEqual(image.y + image.height)
+  await app.press('id:media-usage-video')
+  await app.waitFor('text:已打开：视频')
+  await app.back()
+  await app.back()
+  await app.press('id:touch-category-overlays')
+  // 命令面板是 ⌘K 的桌面入口，手机目录不列（touchCategories DESKTOP_ONLY）
+  await app.waitFor('id:touch-category-page-overlays')
+  expect(app.shows('id:touch-go-command-palette')).toBe(false)
+  expect(app.shows('id:touch-go-dropdown-menu')).toBe(true)
+})

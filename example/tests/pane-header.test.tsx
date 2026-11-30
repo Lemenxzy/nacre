@@ -1,0 +1,124 @@
+// covers: PaneHeader
+import { expect, open, test } from 'nsh/test'
+import { openPage } from './gallery'
+
+test('PaneHeader：标题、计数与动作；没有 back、close 时不渲染返回和关闭', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderUsage')
+  expect(app.texts()).toContain('服务小记')
+  expect(app.shows('id:demo-pane-detail')).toBe(true)
+  expect(app.shows('id:demo-pane-return')).toBe(false)
+  expect(app.shows('id:demo-pane-close')).toBe(false)
+  await app.press('id:demo-pane-new')
+  expect(app.texts()).toContain('已新建 1')
+})
+
+test('PaneHeader：栏头高 48；标题 pane 是 body 档、panel 是 title 档', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderPanel')
+  expect(Math.round(app.layout('id:demo-pane-bar')!.height)).toBe(48)
+  expect(Math.round(app.layout('id:demo-panel-bar')!.height)).toBe(48)
+  // 单行标题的高就是字阶行高：body 13 / 20、title 16 / 24
+  expect(Math.round(app.layout('id:demo-pane-title')!.height)).toBe(20)
+  expect(Math.round(app.layout('id:demo-panel-title')!.height)).toBe(24)
+})
+
+test('PaneHeader：Tab 依次到返回、动作、关闭，Return 触发各自回调', async () => {
+  const app = await open('./fixtures/pane-header-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 400 })
+  await app.waitFor('id:keys-title')
+  const last = () => app.texts().find((t) => ['back', 'action', 'close'].includes(t)) ?? ''
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  expect(last()).toBe('back')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  expect(last()).toBe('action')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  expect(last()).toBe('close')
+})
+
+test('PaneHeader：detail 从元素换成文字时换容器，文字照常显示', async () => {
+  const app = await open('./fixtures/pane-header-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 400 })
+  await app.waitFor('id:keys-detail')
+  expect(app.texts()).not.toContain('CS-0042')
+  await app.press('id:swap')
+  await app.waitUntil(() => app.texts().includes('CS-0042'))
+  await app.press('id:swap')
+  await app.waitUntil(() => !app.texts().includes('CS-0042'))
+  expect(app.shows('id:keys-detail')).toBe(true)
+})
+
+test('PaneHeader：compact 返回只出现在第二层，按下回到第一层；关闭回调', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderPanel')
+  expect(app.shows('id:demo-panel-return')).toBe(false)
+  await app.press('id:demo-panel-all')
+  expect(app.shows('id:demo-panel-return')).toBe(true)
+  expect(app.accessibility('id:demo-panel-return')?.label).toBe('返回')
+  await app.press('id:demo-panel-return')
+  expect(app.shows('id:demo-panel-return')).toBe(false)
+  await app.press('id:demo-panel-close')
+  expect(app.shows('id:demo-panel-title')).toBe(false)
+  await app.press('id:demo-panel-reopen')
+  expect(app.shows('id:demo-panel-title')).toBe(true)
+})
+
+test('PaneHeader：带标签的返回显示上一层标题，读屏名同文字；返回后 detail 消失', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderBack')
+  expect(app.texts()).toContain('返回 通话详情')
+  expect(app.texts()).toContain('CS-20261126-0042')
+  expect(app.accessibility('id:demo-back-return')?.label).toBe('返回 通话详情')
+  await app.press('id:demo-back-return')
+  expect(app.texts()).toContain('通话详情')
+  expect(app.shows('id:demo-back-detail')).toBe(false)
+})
+
+test('PaneHeader：children 占标题区，可键入', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderCustom')
+  await app.type('id:demo-custom-search', '林嘉怡')
+  expect(app.value('id:demo-custom-search')).toBe('林嘉怡')
+})
+
+test('PaneHeader：detail、actions、children 各只建一次，被替换的标题区不建 detail', async () => {
+  const app = await open('./fixtures/pane-header-slots.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 400 })
+  await app.waitFor('id:made')
+  await app.wait(100)
+  // 函数形式的插槽也只建一次；被 children 替换掉的标题区里的 detail 不建
+  expect(JSON.parse(app.texts().find((t) => t.startsWith('{')) ?? '{}')).toEqual({ detail: 1, actions: 1, children: 1, 'fn-detail': 1 })
+})
+
+test('PaneHeader：长的元素 detail 收缩，不挤掉标题，不压到关闭钮', async () => {
+  const app = await open('./fixtures/pane-header-detail.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 600 })
+  await app.waitFor('id:long-title')
+  const title = app.layout('id:long-title')!
+  const detail = app.layout('id:long-detail')!
+  const close = app.layout('id:long-close')!
+  // 标题保持自然宽度（与没有 detail 挤压的同长标题一样宽）
+  expect(Math.round(title.width)).toBeGreaterThanOrEqual(Math.round(app.layout('id:num-title')!.width))
+  expect(detail.x + detail.width).toBeLessThanOrEqual(close.x)
+})
+
+test('PaneHeader：数字与条件渲染的 detail 显示为文字；children 条件不成立时回退标题', async () => {
+  const app = await open('./fixtures/pane-header-detail.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 600 })
+  await app.waitFor('id:num-title')
+  expect(app.texts()).toContain('3')
+  expect(app.texts()).toContain('CS-0042')
+  await app.press('id:toggle')
+  await app.waitUntil(() => !app.texts().includes('CS-0042'))
+  expect(app.shows('id:cond-detail')).toBe(false)
+  expect(app.texts()).toContain('会话')
+  await app.press('id:edit')
+  await app.waitFor('id:kids-search')
+  expect(app.shows('id:kids-title')).toBe(false)
+})
+
+test('PaneHeader：元素 detail 保持自身宽度不被拉伸；多个条件子元素都为空时回退标题；条件动作为空时不占宽', async () => {
+  const app = await open('./fixtures/pane-header-detail.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 600 })
+  await app.waitFor('id:badge-title')
+  expect(app.layout('label:3 条')!.width).toBeLessThan(40)
+  expect(app.texts()).toContain('回退标题')
+  expect(Math.round(app.layout('id:condact-title')!.width)).toBe(Math.round(app.layout('id:noact-title')!.width))
+})

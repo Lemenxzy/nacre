@@ -1,0 +1,13 @@
+{
+  "name": "nacre",
+  "version": "0.1.0",
+  "nsh": ">=0.7.0",
+  "exports": {
+    "nacre": "index.ts",
+    "nacre/chat": "chat.ts",
+    "nacre/call": "call.ts",
+    "nacre/testing": "testing.ts",
+    "nacre/theme.json": "theme.json",
+    "nacre/tailwind.json": "tailwind.json"
+  }
+}

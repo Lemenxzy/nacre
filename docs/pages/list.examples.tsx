@@ -1,0 +1,343 @@
+import { Text, View, signal } from 'nsh'
+import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { tx } from '../i18n'
+
+export function ListUsage() {
+  const picked = signal('hk')
+  const teams = [
+    { id: 'hk', name: tx('香港团队', 'Hong Kong team', '香港チーム', '香港團隊') },
+    { id: 'sg', name: tx('新加坡团队', 'Singapore team', 'シンガポールチーム', '新加坡團隊') },
+    { id: 'vip', name: tx('高净值专线', 'High-net-worth desk', '富裕層専用窓口', '高淨值專線') },
+  ]
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[240px] max-w-full rounded-xl border border-border'}`}>
+      <ListBox>
+        {teams.map((team) => (
+          <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
+        ))}
+      </ListBox>
+    </View>
+  )
+}
+
+const agents = () => [
+  { id: 'a', name: tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), busy: false },
+  { id: 'b', name: tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源'), busy: false },
+  { id: 'c', name: 'Michael Wong', busy: false },
+  { id: 'd', name: tx('周可欣', 'Zhou Kexin', 'Zhou Kexin', '周可欣'), busy: true },
+]
+
+export function ListSelectable() {
+  const AGENTS = agents()
+  const picked = signal<string[]>(['a'])
+  const toggle = (id: string) => picked.update((list) => (list.includes(id) ? list.filter((v) => v !== id) : [...list, id]))
+  const names = () => AGENTS.filter((agent) => picked().includes(agent.id)).map((agent) => agent.name)
+  return (
+    <View class="flex-row flex-wrap items-start gap-3">
+      <View class="w-[280px] max-w-full rounded-xl border border-border">
+        <ListBox>
+          {AGENTS.map((agent) => (
+            <ListRow
+              testID={`list-${agent.id}`}
+              title={agent.name}
+              leading={<Avatar name={agent.name} size={22} />}
+              selected={picked().includes(agent.id)}
+              disabled={agent.busy}
+              onPress={() => toggle(agent.id)}
+              trailingWidth={agent.busy ? 44 : 16}
+              trailing={agent.busy ? <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('已在', 'Added', '追加済み', '已在')}</Text> : picked().includes(agent.id) ? <Icon name="check" size={14} color="selection-indicator" /> : undefined}
+            />
+          ))}
+        </ListBox>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已选：', 'Selected: ', '選択済み：', '已選：')}${names().join(tx('、', ', ', '、', '、')) || tx('无', 'None', 'なし', '無')}`}</Text>
+    </View>
+  )
+}
+
+export function ListTwoLine() {
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'}`}>
+      <ListBox>
+        <ListRow title={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} subtitle={tx('港股开户 · 一线', 'HK account opening · Tier 1', '香港株口座開設 · 一次対応', '港股開戶 · 一線')} leading={<Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={22} />} onPress={() => {}} />
+        <ListRow
+          title={tx('Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）', 'Michael Wong (support lead, Tier 2 support for HK and US account opening and funding issues)', 'Michael Wong（サポート主任、香港・米国株の口座開設と資金関連の二次対応を担当）', 'Michael Wong（客服主管，負責港美股開戶與資金問題的二線支援）')}
+          subtitle={tx('二线支持 · 资金与出入金 · 港股美股 · 夜班', 'Tier 2 support · Funding and transfers · HK and US stocks · Night shift', '二次対応 · 資金と入出金 · 香港株・米国株 · 夜勤', '二線支援 · 資金與出入金 · 港股美股 · 夜班')}
+          leading={<Avatar name="Michael Wong" size={22} />}
+          onPress={() => {}}
+        />
+        <ListRow title={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源')} leading={<Avatar name={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源')} size={22} />} onPress={() => {}} />
+      </ListBox>
+    </View>
+  )
+}
+
+export function ListActionRows() {
+  const views = signal([
+    tx('有效会话', 'Valid chats', '有効な会話', '有效會話'),
+    tx('本周差评', 'Negative reviews this week', '今週の低評価', '本週差評'),
+    tx('港股开户 · 未解决 · 近 30 天 · 二线', 'HK account opening · Unresolved · Last 30 days · Tier 2', '香港株口座開設 · 未解決 · 直近 30 日 · 二次対応', '港股開戶 · 未解決 · 近 30 天 · 二線'),
+  ])
+  const applied = signal('')
+  // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
+  const remove = (name: string) => {
+    views.update((list) => list.filter((v) => v !== name))
+    if (applied() === name) applied.set('')
+  }
+  return (
+    <View class="flex-row flex-wrap items-start gap-3">
+      <View class="w-[260px] max-w-full rounded-xl border border-border">
+        <ListBox>
+          <Each of={views()} key={(name) => name}>
+            {(name) => (
+              <ListActionRow
+                testID={`action-row-${name()}`}
+                title={name()}
+                selected={applied() === name()}
+                onPress={() => applied.set(name())}
+                action={<IconButton icon="close" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} testID={`action-row-delete-${name()}`} onPress={() => remove(name())} />}
+              />
+            )}
+          </Each>
+          <ListActionRow title={tx('管理员共享的视图', 'View shared by an admin', '管理者が共有したビュー', '管理員共享的視圖')} disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} disabled onPress={() => {}} />} />
+        </ListBox>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已套用：', 'Applied: ', '適用中：', '已套用：')}${applied() || tx('无', 'None', 'なし', '無')}`}</Text>
+    </View>
+  )
+}
+
+const notices = () => [
+  {
+    id: 'n1',
+    title: tx('港股开户流程更新', 'HK account opening process updated', '香港株口座開設フローの更新', '港股開戶流程更新'),
+    body: tx('自 12 月 1 日起，港股开户需要补充税务居民身份声明，请在会话中提醒客户上传。', 'From 1 December, HK account opening needs a tax residency declaration; remind customers to upload it in chats.', '12 月 1 日より、香港株口座開設には税務上の居住者宣言が必要です。会話でお客様にアップロードを案内してください。', '自 12 月 1 日起，港股開戶需要補充稅務居民身份聲明，請在會話中提醒客戶上載。'),
+    at: '14:32',
+    tag: tx('重要', 'Important', '重要', '重要'),
+  },
+  {
+    id: 'n2',
+    title: tx('今晚 22:00 系统维护', 'System maintenance tonight at 22:00', '今夜 22:00 システムメンテナンス', '今晚 22:00 系統維護'),
+    body: tx('维护期间会话会自动转入留言，预计 30 分钟。', 'Chats go to messages during maintenance, which takes about 30 minutes.', 'メンテナンス中の会話は自動的にメッセージへ転送されます（約 30 分）。', '維護期間會話會自動轉入留言，預計 30 分鐘。'),
+    at: tx('昨天', 'Yesterday', '昨日', '昨天'),
+  },
+]
+
+export function ListCompound() {
+  const NOTICES = notices()
+  const opened = signal('n1')
+  const last = signal('')
+  return (
+    <View class="flex-row flex-wrap items-start gap-3">
+      <View class="w-[340px] max-w-full rounded-xl border border-border">
+        <ListBox>
+          {NOTICES.map((notice) => (
+            <ListRow
+              testID={`compound-${notice.id}`}
+              accessibilityLabel={[notice.title, notice.at, notice.tag, notice.body].filter(Boolean).join(' · ')}
+              selected={opened() === notice.id}
+              onPress={() => opened.set(notice.id)}
+              onContextMenu={() => last.set(`${tx('右键：', 'Right-click: ', '右クリック：', '右鍵：')}${notice.title}`)}
+              leading={
+                <View class="w-8 h-8 rounded-lg items-center justify-center bg-muted">
+                  <Icon name="bell" size={16} color="muted-foreground" />
+                </View>
+              }
+              content={
+                <View class="gap-0.5">
+                  <View class="flex-row items-center gap-2 h-5">
+                    <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
+                    <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
+                  </View>
+                  <Text class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
+                  {notice.tag ? (
+                    <View class="flex-row pt-0.5">
+                      <Tag variant="soft" tone="warning" label={notice.tag} />
+                    </View>
+                  ) : undefined}
+                </View>
+              }
+              actions={<IconButton icon="trash" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} testID={`compound-delete-${notice.id}`} onPress={() => last.set(`${tx('删除：', 'Delete: ', '削除：', '刪除：')}${notice.title}`)} />}
+            />
+          ))}
+        </ListBox>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() || (TOUCH ? tx('点行尾按钮试试', 'Try the buttons at the end of a row', '行末のボタンを試してください', '點行尾按鈕試試') : tx('悬停看操作，右键试试', 'Hover for actions, or right-click', 'ホバーで操作、右クリックも可', '懸停看操作，右鍵試試'))}</Text>
+    </View>
+  )
+}
+
+export function ListSelectedCurrent() {
+  const items = [tx('您好，请问有什么可以帮您？', 'Hello, how can I help you?', 'こんにちは、ご用件をお伺いします。', '您好，請問有甚麼可以幫您？'), tx('请稍等，我帮您查询一下。', 'One moment, let me check.', '少々お待ちください、確認いたします。', '請稍等，我幫您查詢一下。'), tx('感谢您的耐心等待。', 'Thanks for waiting.', 'お待たせいたしました。', '感謝您的耐心等待。')]
+  const current = signal(1)
+  return (
+    <View class="flex-row flex-wrap items-start gap-3">
+      <View class="w-[300px] max-w-full rounded-xl border border-border">
+        <ListBox>
+          <ListRow testID="sc-selected" title={tx('香港团队（已选中）', 'Hong Kong team (selected)', '香港チーム（選択済み）', '香港團隊（已選中）')} selected onPress={() => {}} trailing={<Icon name="check" size={14} color="selection-indicator" />} />
+        </ListBox>
+      </View>
+      <View class="w-[300px] max-w-full rounded-xl border border-border">
+        <ListBox>
+          {items.map((text, index) => (
+            <ListRow testID={`sc-current-${index}`} size="sm" title={text} current={current() === index} currentTone="strong" onPress={() => current.set(index)} />
+          ))}
+        </ListBox>
+      </View>
+    </View>
+  )
+}
+
+export function ListManage() {
+  const names = signal([tx('开户', 'Account opening', '口座開設', '開戶'), tx('出入金', 'Transfers', '入出金', '出入金'), tx('交易', 'Trading', '取引', '交易')])
+  const move = (index: number, offset: -1 | 1) =>
+    names.update((list) => {
+      const next = [...list]
+      const [item] = next.splice(index, 1)
+      next.splice(index + offset, 0, item as string)
+      return next
+    })
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+      <ListBox>
+        <Each of={names()} key={(name) => name}>
+          {(name, index) => (
+            <ListRow
+              testID={`manage-${index()}`}
+              size="sm"
+              title={name()}
+              revealActions="always"
+              actions={
+                <>
+                  <IconButton icon="chevron-up" size="xs" label={tx('上移', 'Move up', '上へ移動', '上移')} testID={`manage-up-${index()}`} disabled={index() === 0} onPress={() => move(index(), -1)} />
+                  <IconButton icon="chevron-down" size="xs" label={tx('下移', 'Move down', '下へ移動', '下移')} disabled={index() === names().length - 1} onPress={() => move(index(), 1)} />
+                  <IconButton icon="trash" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} onPress={() => names.update((list) => list.filter((v) => v !== name()))} />
+                </>
+              }
+            />
+          )}
+        </Each>
+      </ListBox>
+    </View>
+  )
+}
+
+export function ListDisabledCompound() {
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+      <ListBox>
+        <ListRow
+          testID="compound-disabled"
+          accessibilityLabel={tx('已归档的公告', 'Archived notice', 'アーカイブ済みのお知らせ', '已歸檔的公告')}
+          disabled
+          onPress={() => {}}
+          content={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('已归档的公告', 'Archived notice', 'アーカイブ済みのお知らせ', '已歸檔的公告')}</Text>}
+        />
+      </ListBox>
+    </View>
+  )
+}
+
+export function ListFixedHeight() {
+  const rows = [
+    { id: 'f1', name: tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), preview: tx('好的，我把资料补上', 'OK, I will add the documents', '了解です、資料を追加します', '好的，我把資料補上'), at: '14:32' },
+    { id: 'f2', name: 'Michael Wong', preview: tx('请问港股开户需要多久？', 'How long does opening an HK account take?', '香港株の口座開設はどのくらいかかりますか？', '請問港股開戶需要多久？'), at: tx('昨天', 'Yesterday', '昨日', '昨天') },
+  ]
+  const opened = signal('f1')
+  const hovered = signal('')
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+      <ListBox>
+        {rows.map((row) => (
+          <ListRow
+            testID={`fixed-${row.id}`}
+            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            height={64}
+            selected={opened() === row.id}
+            onPress={() => opened.set(row.id)}
+            onHoverChange={(on) => hovered.set(on ? row.id : hovered() === row.id ? '' : hovered())}
+            leading={<Avatar name={row.name} size={40} />}
+            content={
+              <View class="gap-0.5">
+                <View class="h-5 flex-row items-center gap-1.5">
+                  <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{row.name}</Text>
+                  <Text testID={`fixed-hint-${row.id}`} class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'opacity-0': hovered() !== row.id }}>
+                    {tx('悬停', 'Hover', 'ホバー', '懸停')}
+                  </Text>
+                  <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{row.at}</Text>
+                </View>
+                <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+              </View>
+            }
+          />
+        ))}
+      </ListBox>
+    </View>
+  )
+}
+
+export function InlineChoices() {
+  const selected = signal<string[]>([])
+  const options = [
+    { value: 'hk', label: tx('香港', 'Hong Kong', '香港', '香港') },
+    { value: 'sg', label: tx('新加坡', 'Singapore', 'シンガポール', '新加坡') },
+  ]
+  return (
+    <View class="w-60">
+      <ChoiceList mode="tags" height={88} testID="demo-choices"
+        options={options} value={selected()} onChange={(next) => selected.set(next)}
+        placeholder={tx('搜索地区', 'Search regions', '地域を検索', '搜尋地區')}
+        emptyText={tx('没有匹配地区', 'No matching regions', '一致する地域なし', '沒有匹配地區')} />
+    </View>
+  )
+}
+
+export function ListTouchContent() {
+  const opened = signal('')
+  return <TouchGroup>
+    <TouchRow
+      testID="demo-touch-content"
+      chevron
+      onPress={() => opened.set('note')}
+      content={
+        <View testID="demo-touch-content-body" class="gap-1.5">
+          <View class="flex-row items-center gap-2">
+            <Text class={`flex-1 ${TEXT_SIZE.body} font-semibold text-foreground`}>{tx('已解决', 'Resolved', '解決済み', '已解決')}</Text>
+            <Text class={`${TEXT_SIZE.small} text-text-tertiary tabular-nums`}>11-26 14:02</Text>
+          </View>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('港股开户 / 资料补充', 'HK account / Documents', '香港口座 / 書類', '港股開戶 / 資料補充')}</Text>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('客户已补交住址证明，待复核。', 'Proof of address received, pending review.', '住所証明を受領、確認待ち。', '客戶已補交住址證明，待覆核。')}</Text>
+        </View>
+      }
+    />
+    <TouchRow
+      testID="demo-touch-field"
+      content={
+        <View class="flex-row items-start gap-3">
+          <Text class={`w-[88px] shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>{tx('联系电话', 'Phone', '電話番号', '聯絡電話')}</Text>
+          <Text class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground tabular-nums`}>+852 9123 4567</Text>
+        </View>
+      }
+    />
+    <If when={opened()}>
+      <Text testID="demo-touch-opened" class={`px-4 py-2 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('已打开', 'Opened', '開きました', '已打開')}</Text>
+    </If>
+  </TouchGroup>
+}
+
+export function ListTouchActions() {
+  const pinned = signal(false)
+  const label = () => pinned() ? tx('取消收藏', 'Unpin', 'ピンを外す', '取消收藏') : tx('收藏', 'Pin', 'ピン留め', '收藏')
+  const archived = () => tx('已归档', 'Archived', 'アーカイブ済み', '已歸檔')
+  return <TouchGroup>
+    <TouchRow label={label()} trailing={<TouchAction testID="demo-touch-action" label={label()} onPress={() => pinned.update((v) => !v)}>
+      {/* 开关类图标：开态换实心 + 品牌色，换态时弹一下（Swap toggle）；不只换颜色 */}
+      <Swap value={pinned()} motion="toggle">
+        <Icon name={pinned() ? 'star-filled' : 'star'} size={22} color={pinned() ? 'brand-text' : 'muted-foreground'} />
+      </Swap>
+    </TouchAction>} />
+    <TouchRow disabled label={archived()} trailing={<TouchAction disabled label={label()} onPress={() => {}}>
+      <Icon name="star" size={22} color="muted-foreground" />
+    </TouchAction>} />
+  </TouchGroup>
+}

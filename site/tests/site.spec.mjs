@@ -1,0 +1,365 @@
+import { test, expect } from '@playwright/test'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parse } from 'parse5'
+import { pages, pagePath } from '../src/catalog.mjs'
+import { render as renderTokens } from '../scripts/site-tokens.mjs'
+
+test('all canonical pages ship in both languages with all component API tables', async () => {
+  for (const language of ['', 'en/']) for (const page of pages) {
+    const html = readFileSync(join('dist', language, pagePath(page), 'index.html'), 'utf8')
+    expect(html).toContain('data-pagefind-body')
+    for (const component of page.components) expect(html).toContain('>' + component + '</h3>')
+    if (page.kind === 'component') expect(html).toContain('/playground/?component=' + page.key)
+  }
+})
+
+test('all internal links, anchors and assets resolve in the production output', () => {
+  const origin = new URL(process.env.NACRE_SITE_ORIGIN || 'https://nacre.test').origin
+  const documents = new Map()
+  for (const name of readdirSync('dist', { recursive: true }).filter((name) => name.endsWith('.html'))) {
+    const url = new URL(name.replace(/index\.html$/, ''), origin)
+    const links = new Set()
+    const ids = new Set()
+    function visit(node) {
+      for (const attr of node.attrs ?? []) {
+        if (attr.name === 'href' || attr.name === 'src') links.add(attr.value)
+        if (attr.name === 'id') ids.add(attr.value)
+      }
+      for (const child of node.childNodes ?? []) visit(child)
+    }
+    visit(parse(readFileSync(join('dist', name), 'utf8')))
+    documents.set(url.pathname, { links, ids })
+  }
+  const broken = []
+  for (const [path, page] of documents) for (const href of page.links) {
+    const url = new URL(href, origin + path)
+    if (url.origin !== origin) continue
+    const next = documents.get(url.pathname)
+    const file = join('dist', decodeURIComponent(url.pathname))
+    if (next ? url.hash && !next.ids.has(decodeURIComponent(url.hash.slice(1))) : !existsSync(file) || !statSync(file).isFile())
+      broken.push(path + ' → ' + href)
+  }
+  expect(broken).toEqual([])
+})
+
+test('documentation and the component catalog are readable without JavaScript', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  await page.goto('/en/components/')
+  await page.locator('.catalog-layout a[href="/en/components/select/"]').click()
+  await expect(page.getByRole('heading', { name: 'API', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'SelectMenu', exact: true })).toBeVisible()
+  expect(await page.locator('main').textContent()).toContain("from 'nacre'")
+  await page.locator('.nacre-language').click()
+  await expect(page).toHaveURL(/\/components\/select\/$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await ctx.close()
+})
+
+test('the component catalog keeps its layout on direct entry, navigation and reload', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const catalog = page.locator('.catalog-layout')
+  const list = catalog.locator('section ul').first()
+  async function expectCatalogLayout() {
+    await expect(catalog).toHaveCSS('display', 'grid')
+    await expect(list).toHaveCSS('list-style-type', 'none')
+    const sidebar = await catalog.locator('nav').boundingBox()
+    const items = await list.boundingBox()
+    expect(items.x).toBeGreaterThan(sidebar.x + sidebar.width)
+  }
+  await page.goto('/components/')
+  await expectCatalogLayout()
+  await page.goto('/en/')
+  await page.getByRole('link', { name: 'Browse components' }).click()
+  await expect(page).toHaveURL(/\/en\/components\/$/)
+  await expectCatalogLayout()
+  await page.reload()
+  await expectCatalogLayout()
+})
+
+test('keyboard search finds SelectMenu, the clipboard contains the actual runnable snippet', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const runtime = []
+  page.on('request', r => { if (r.url().includes('/runtime/')) runtime.push(r.url()) })
+  await page.goto('/en/')
+  await expect(page.locator('site-search button[data-open-modal]')).toBeEnabled()
+  await page.keyboard.press('Control+k')
+  const search = page.locator('site-search input')
+  await expect(search).toBeVisible()
+  await search.fill('SelectMenu')
+  await page.locator('site-search dialog a[href*="/components/select/"]').first().click()
+  await expect(page).toHaveURL(/\/en\/components\/select\//)
+  const copy = page.locator('.copy button[data-code*="export function SelectUsage"]')
+  await expect(copy).toHaveAttribute('title', 'Copy to clipboard')
+  await copy.click()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain("import { SelectMenu, SelectTrigger } from 'nacre'")
+  expect(text).toContain('export function SelectUsage()')
+  mkdirSync('test-results', { recursive: true })
+  writeFileSync('test-results/select-consumer.tsx', text)
+  expect(runtime).toEqual([])
+  await page.locator('a.try-component').click()
+  await expect(page.frameLocator('iframe').getByTestId('example-SelectUsage')).toBeVisible()
+})
+
+test('one real SelectUsage opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
+  const requests = []
+  page.on('request', r => { if (r.url().includes('/runtime/')) requests.push(r.url()) })
+  await page.goto('/')
+  const poster = page.locator('.poster-img')
+  await expect(poster).toBeVisible()
+  await expect.poll(() => poster.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: '触控', exact: true }).click()
+  await expect(poster).toHaveAttribute('src', /touch-light/)
+  await page.getByRole('button', { name: '桌面', exact: true }).click()
+  expect(requests).toEqual([])
+  await page.getByRole('button', { name: '运行示例' }).click()
+  const preview = page.frameLocator('iframe')
+  await preview.getByRole('button', { name: /简体中文/ }).first().click()
+  await preview.getByRole('option', { name: 'English', exact: true }).click()
+  await expect(preview.getByRole('button', { name: /English/ }).first()).toHaveAttribute('aria-expanded','false')
+  await page.getByRole('button', { name: '触控', exact: true }).click()
+  await preview.getByRole('button', { name: /简体中文/ }).first().click()
+  await expect(preview.getByRole('dialog', { name: '语言' })).toBeVisible()
+  await preview.getByRole('radio', { name: 'English', exact: true }).click()
+  await expect(preview.getByRole('button', { name: /English/ }).first()).toBeVisible()
+})
+
+test('the full gallery restores component, device and language through history and refresh', async ({ page }) => {
+  await page.goto('/playground/?component=select&mode=desktop')
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByTestId('example-SelectUsage')).toBeVisible()
+  const preset = frame.getByTestId('gallery-preset')
+  await preset.getByRole('radio', { name: '琥珀' }).click()
+  await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
+  await frame.getByTestId('gallery-go-button').click()
+  await expect(page).toHaveURL(/component=button/)
+  await page.goBack()
+  await expect(frame.getByTestId('example-SelectUsage')).toBeVisible()
+  await page.goForward()
+  await expect(frame.getByTestId('example-ButtonUsage')).toBeVisible()
+  await page.reload()
+  await expect(frame.getByTestId('example-ButtonUsage')).toBeVisible()
+  await page.getByRole('button', { name: '触控', exact: true }).click()
+  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  await page.locator('.nacre-language').click()
+  await expect(page).toHaveURL(/\/en\/playground\/\?component=button&mode=touch/)
+  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
+})
+
+test('a phone can enter the gallery, use the touch catalog and recover a desktop-only link', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' })
+  const page = await ctx.newPage()
+  await page.goto('/en/')
+  await expect(page.locator('.poster-img')).toHaveAttribute('src', /dark.webp/)
+  await page.getByRole('link', { name: 'Playground', exact: true }).click()
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.goto('/en/playground/?component=select&mode=touch')
+  await expect(frame.getByRole('heading', { name: 'Select', exact: true })).toBeVisible()
+  await frame.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page).toHaveURL(/component=catalog/)
+  await page.goBack()
+  await expect(frame.getByRole('heading', { name: 'Select', exact: true })).toBeVisible()
+  await page.goto('/en/playground/?component=table&mode=touch')
+  await expect(page.locator('.preview-status')).toContainText('unavailable')
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+  await expect(frame.getByTestId('ui-gallery')).toBeVisible()
+  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
+  await ctx.close()
+})
+
+test('the lab switches between the real samples and keeps each API link with its control', async ({ page }) => {
+  await page.goto('/en/')
+  const lab = page.locator('.home-lab')
+  const frame = page.frameLocator('iframe')
+  const run = lab.getByRole('button', { name: 'Run example' })
+  await run.focus()
+  await page.keyboard.press('Enter')
+  await expect(frame.getByRole('button', { name: /Language/ }).first()).toBeFocused()
+  const segmented = lab.getByRole('radio', { name: /Segmented/ })
+  await segmented.check()
+  await expect(lab.getByRole('link', { name: /Read API/ })).toHaveAttribute('href', /components\/segmented\/$/)
+  const today = frame.getByRole('radio', { name: 'Today', exact: true })
+  await today.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(frame.getByRole('radio', { name: 'This week', exact: true })).toHaveAttribute('aria-checked', 'true')
+  await lab.getByRole('radio', { name: /Button/ }).check()
+  await lab.getByRole('button', { name: 'Touch', exact: true }).click()
+  await frame.getByRole('button', { name: 'Save' }).click()
+  await expect(frame.getByTestId('site-button-sample').getByText('1', { exact: true })).toBeVisible()
+  await lab.getByRole('link', { name: /Read API/ }).click()
+  await expect(page).toHaveURL(/\/en\/components\/button\/$/)
+  await expect(page.locator('.copy button').first()).toHaveAttribute('title', 'Copy to clipboard')
+  await page.goBack()
+  await expect(lab.getByRole('radio', { name: /Button/ })).toBeChecked()
+  await expect(lab.getByRole('link', { name: /Read API/ })).toBeFocused()
+  await expect(lab.getByRole('button', { name: 'Touch', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(frame.getByRole('button', { name: 'Save' })).toBeVisible()
+})
+
+test('320px navigation targets are on screen, independently hittable, and language switching retains the section', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  for (const route of ['/en/', '/en/components/', '/en/components/select/']) {
+    await page.goto(route)
+    const targets = page.locator('.nacre-nav a, .nacre-tools button[data-open-modal], .nacre-tools select, starlight-menu-button button')
+    for (const target of await targets.all()) {
+      await expect(target).toBeVisible()
+      expect(await target.evaluate(el => {
+        const r = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return r.x >= 0 && r.right <= innerWidth && r.height >= 43 && el.contains(hit)
+      })).toBe(true)
+    }
+    const swatch = page.locator('.nacre-palette label:visible')
+    await expect(swatch).toHaveCount(1)
+    expect(await swatch.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      return r.width >= 43 && r.right <= innerWidth && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+    })).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  }
+  await page.locator('.nacre-palette label:visible').tap()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'neutral')
+  await page.goto('/en/components/select/#usage')
+  await page.locator('.nacre-language').click()
+  await expect(page).toHaveURL(/\/components\/select\/#(%E7%94%A8%E6%B3%95|用法)$/)
+  await page.locator('.nacre-language').click()
+  await expect(page).toHaveURL(/\/en\/components\/select\/#usage$/)
+  const table = page.locator('.nacre-api-table').first()
+  await expect(table.getByText('Text for the selected value.', { exact: false })).toBeVisible()
+  expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await ctx.close()
+})
+
+test('the touch sample exposes one actionable trigger and returns focus after selection', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.goto('/en/')
+  await page.getByRole('button', { name: 'Run example' }).click()
+  const frame = page.frameLocator('iframe')
+  const trigger = frame.getByRole('button', { name: /Language/ })
+  await expect(trigger).toHaveCount(1)
+  await trigger.click()
+  await frame.getByRole('radio', { name: 'English', exact: true }).click()
+  await expect(trigger).toHaveAttribute('aria-expanded','false')
+  await expect(trigger).toBeFocused()
+  await ctx.close()
+})
+
+test('a broken runtime can be retried without changing the selected sample', async ({ page }) => {
+  await page.clock.install()
+  await page.route('**/runtime/?**', route => route.fulfill({ status: 503, contentType: 'text/html', body: '<p>Unavailable</p>' }))
+  await page.goto('/en/')
+  await page.getByRole('radio', { name: /Segmented/ }).check()
+  // 错误页会触发 load：不用等超时就该进失败态
+  await expect(page.getByRole('status').filter({ hasText: 'Could not load' })).toBeVisible()
+  await page.unroute('**/runtime/?**')
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.frameLocator('iframe').getByRole('radio', { name: 'Today', exact: true })).toBeVisible()
+})
+
+test('reduced motion keeps the artwork still and Chinese search reports an empty result', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const hero = page.locator('.nacre-hero')
+  await page.locator('.hero-word').hover()
+  await expect(hero).toHaveAttribute('data-shader', /^(still|none)$/)
+  await expect(page.locator('.hero-word')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none')
+  await page.locator('site-search button[data-open-modal]').click()
+  await page.locator('site-search input').fill('"zzzzxq43791"')
+  await expect(page.locator('site-search [role=status]')).toContainText('没有找到')
+  const longQuery = 'z'.repeat(240)
+  await page.locator('site-search input').fill('"' + longQuery + '"')
+  await expect(page.locator('site-search [role=status]')).toContainText(longQuery)
+  expect(await page.locator('.pagefind-ui__message').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('site-search button[data-open-modal]')).toBeFocused()
+})
+
+
+test('both languages explain every prop in the three lab examples', async ({ page }) => {
+  for (const prefix of ['', '/en']) for (const key of ['select', 'segmented', 'button']) {
+    await page.goto(prefix + '/components/' + key + '/')
+    const descriptions = await page.locator('.nacre-api-table tbody tr td:last-child').allTextContents()
+    expect(descriptions.length).toBeGreaterThan(0)
+    expect(descriptions.every(value => value.trim())).toBe(true)
+    if (prefix) expect(descriptions.join(' ')).not.toMatch(/[\u3400-\u9fff]/)
+    await expect(page.locator('.copy button').first()).toHaveAttribute('title', prefix ? 'Copy to clipboard' : '复制代码')
+  }
+})
+
+
+test('site colors come only from the component library tokens', () => {
+  expect(readFileSync('src/styles/tokens.generated.css', 'utf8')).toBe(renderTokens())
+  const hex = /#[0-9a-f]{3,8}\b/gi
+  expect(readFileSync('src/styles/site.css', 'utf8').match(hex)).toBeNull()
+  // 首页只允许两个中性基准（--shade / --hi）与遮罩里的纯黑
+  const home = readFileSync('src/styles/home.css', 'utf8').replace(/--shade: #000; --hi: #fff;/, '').replace(/#000(?= |\)|,)/g, '')
+  expect(home.match(hex)).toBeNull()
+  for (const file of ['src/components/Home.astro', 'src/components/Catalog.astro', 'src/components/PageTitle.astro', 'src/components/Playground.astro'])
+    expect(readFileSync(file, 'utf8').match(hex), file).toBeNull()
+})
+
+test('the header palette recolors the shell, persists, and stays in sync with the gallery both ways', async ({ page }) => {
+  await page.goto('/playground/?component=button&mode=desktop')
+  const frame = page.frameLocator('iframe')
+  const preset = frame.getByTestId('gallery-preset')
+  await expect(preset.getByRole('radio', { name: '鲸紫' })).toHaveAttribute('aria-checked', 'true')
+  const brand = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--n-brand').trim())
+  expect(await brand()).toBe('#7245f2')
+  await page.locator('.nacre-palette label', { hasText: '长桥青' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'olo')
+  await expect(preset.getByRole('radio', { name: '长桥青' })).toHaveAttribute('aria-checked', 'true')
+  await preset.getByRole('radio', { name: '琥珀' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
+  await expect(page.locator('.nacre-palette input[value=amber]')).toBeChecked()
+  await page.waitForTimeout(1500)
+  await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
+  await page.goto('/components/')
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
+  await page.locator('.nacre-palette label', { hasText: '鲸紫' }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.+/)
+})
+
+test('the catalog filters by component name and says when nothing matches', async ({ page }) => {
+  await page.goto('/en/components/')
+  const filter = page.getByRole('searchbox', { name: 'Filter components' })
+  await filter.fill('SelectTrigger')
+  const matches = pages.filter((item) => item.kind === 'component' && [item.title, item.en, ...item.components].join(' ').toLowerCase().includes('selecttrigger'))
+  await expect(page.locator('.catalog-layout li:visible')).toHaveCount(matches.length)
+  await expect(page.locator('.catalog-layout li:visible a[href="/en/components/select/"]')).toBeVisible()
+  await expect(page.locator('.catalog-layout nav a:visible')).toHaveCount(new Set(matches.map((item) => item.group)).size)
+  await filter.fill('zzzz')
+  await expect(page.getByText('No component matches that name.')).toBeVisible()
+  await filter.press('Escape')
+  await expect(page.locator('.catalog-layout li:visible')).toHaveCount(pages.filter((item) => item.kind === 'component').length)
+})
+
+test('a component page runs its live example only on request', async ({ page }) => {
+  await page.goto('/components/button/')
+  const preview = page.locator('.doc-preview')
+  await expect(preview.locator('iframe')).toHaveCount(0)
+  await expect(page.locator('.doc-status')).toHaveText('stable')
+  await preview.getByRole('button', { name: '运行示例' }).click()
+  await expect(page.frameLocator('.doc-preview iframe').getByTestId('example-ButtonUsage')).toBeVisible()
+  await expect(page).toHaveURL(/\/components\/button\/$/)
+})
+
+test('after a fresh load the full gallery takes keyboard input without a click', async ({ page }) => {
+  await page.goto('/playground/?component=button&mode=desktop')
+  await expect(page.frameLocator('iframe').getByTestId('example-ButtonUsage')).toBeVisible()
+  await expect(page.locator('.preview-status')).toHaveText('画廊已就绪')
+  await page.keyboard.press('ArrowDown')
+  await expect(page).toHaveURL(/component=icon-button/)
+  await page.reload()
+  await expect(page.locator('.preview-status')).toHaveText('画廊已就绪')
+  await page.keyboard.press('ArrowUp')
+  await expect(page).toHaveURL(/component=button/)
+})

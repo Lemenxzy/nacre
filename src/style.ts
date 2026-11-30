@@ -1,0 +1,145 @@
+/**
+ * 结构 token 与风格种子（ADR 0015）：控件的高、内边距、圆角、间距、图标尺寸都由 token 决定，组件用
+ * `h-(--control-h-sm)` 这类类名引用。值由两个种子推导：圆角（none / subtle / default / full）与密度
+ * （compact / default / comfy）；默认种子推出的就是 component-standard §2 的数（24 / 28 / 32 / 36 …）。
+ *
+ * NSH 的主题值不认 `calc()`，推导在这里算好再交给 `setTheme`；类名在编译时解析，所以每个 token 都要在
+ * 默认主题（theme/extensions.json 的 theme 段，由 theme/theme-import.ts 生成进 theme.json）里先声明。
+ * 纯函数、不依赖 nsh，主题脚本与画廊共用一份。
+ */
+
+export type ControlSize = 'xs' | 'sm' | 'md' | 'lg'
+export type RadiusSeed = 'none' | 'subtle' | 'default' | 'full'
+export type DensitySeed = 'compact' | 'default' | 'comfy'
+/** 表面：standard 现有配方；lit 光照（参考 Björk UI，codex 2026-11-24）：小卡加顶部内高光 + 柔影、输入框换浅灰填充，不改几何 */
+export type SurfaceSeed = 'standard' | 'lit'
+export type StyleSeed = { radius: RadiusSeed; density: DensitySeed; surface?: SurfaceSeed }
+
+export const DEFAULT_SEED: StyleSeed = { radius: 'default', density: 'default', surface: 'standard' }
+export const CONTROL_SIZES: readonly ControlSize[] = ['xs', 'sm', 'md', 'lg']
+
+/**
+ * 风格预设：一组种子，不新增组件代码（ADR 0015 第 6 条）。standard 就是默认种子；compact 给高密度表格页，
+ * 微圆角 + 紧凑；soft 给面向客户的轻量界面，胶囊 + 宽松；lit 光照表面
+ */
+export type StylePreset = 'standard' | 'compact' | 'soft' | 'lit'
+export const STYLE_PRESETS: Record<StylePreset, StyleSeed> = {
+  standard: DEFAULT_SEED,
+  compact: { radius: 'subtle', density: 'compact', surface: 'standard' },
+  soft: { radius: 'full', density: 'comfy', surface: 'standard' },
+  /** 光照：默认圆角与密度 + lit 表面（表面种子不暗中改几何） */
+  lit: { radius: 'default', density: 'default', surface: 'lit' },
+}
+
+/** 种子正好等于某套预设时返回它，否则 null（用户单独调过圆角或密度） */
+export function presetOf(seed: StyleSeed): StylePreset | null {
+  for (const [key, value] of Object.entries(STYLE_PRESETS) as [StylePreset, StyleSeed][]) {
+    if (value.radius === seed.radius && value.density === seed.density && (value.surface ?? 'standard') === (seed.surface ?? 'standard')) return key
+  }
+  return null
+}
+
+/** 默认密度下的高 / 左右内边距 / 圆角（component-standard §2：≤ 28 圆角 8，≥ 32 圆角 10） */
+/**
+ * px：按钮左右内边距；field：输入类（TextField、SearchField、SelectTrigger 左侧）左右内边距；
+ * inset：分段控件轨道的内缩，内层（选中块、标签）圆角 = 外圆角 − inset，保持同心
+ */
+const BASE: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
+  xs: { h: 24, px: 8, field: 6, r: 8, gap: 4, icon: 12, inset: 2 },
+  sm: { h: 28, px: 10, field: 8, r: 8, gap: 4, icon: 14, inset: 3 },
+  md: { h: 32, px: 10, field: 10, r: 10, gap: 6, icon: 14, inset: 3 },
+  lg: { h: 36, px: 12, field: 12, r: 10, gap: 6, icon: 16, inset: 3 },
+}
+
+/** 菜单项默认 32 高、高亮圆角 8（component-standard §2） */
+const MENU_ITEM = { h: 32, r: 8 }
+
+/** 密度：整档高度与内边距一起挪（紧凑 −4 / −2，宽松 +4 / +2），图标与间距不动 */
+const DENSITY: Record<DensitySeed, { h: number; px: number }> = {
+  compact: { h: -4, px: -2 },
+  default: { h: 0, px: 0 },
+  comfy: { h: 4, px: 2 },
+}
+
+function radius(seed: RadiusSeed, base: number, height: number): number {
+  if (seed === 'none') return 0
+  if (seed === 'subtle') return Math.round(base / 2)
+  if (seed === 'full') return height / 2
+  return base
+}
+
+/** 种子推出的整套结构 token（值是 `px` 字符串，可直接放进主题的 cssVars.theme） */
+export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, string> {
+  const out: Record<string, string> = {}
+  const d = DENSITY[seed.density]
+  for (const size of CONTROL_SIZES) {
+    const b = BASE[size]
+    const h = b.h + d.h
+    out[`control-h-${size}`] = `${h}px`
+    out[`control-px-${size}`] = `${b.px + d.px}px`
+    out[`field-px-${size}`] = `${b.field + d.px}px`
+    const r = radius(seed.radius, b.r, h)
+    out[`r-control-${size}`] = `${r}px`
+    out[`r-control-inner-${size}`] = `${Math.max(0, r - b.inset)}px`
+    out[`control-gap-${size}`] = `${b.gap}px`
+    out[`control-icon-${size}`] = `${b.icon}px`
+  }
+  // 菜单项（下拉、组合框、级联、命令面板、快捷回复建议…）：高随密度、高亮圆角随圆角种子；左右内边距不变
+  const menuH = MENU_ITEM.h + d.h
+  out['menu-item-h'] = `${menuH}px`
+  out['r-menu-item'] = `${radius(seed.radius, MENU_ITEM.r, menuH)}px`
+  return out
+}
+
+/**
+ * 触控档（手机端）：按 iOS HIG 的 44pt 触控目标排，不是桌面密度的平移——高、内边距、图标、圆角一起放大。
+ * sm 是表单与搜索的默认档（44），md 是主要按钮（48），xs 给行内小钮（32，配 hitSlop 补足触控区）。
+ * 手机端启动时由 app 的 applySkin 合进主题；桌面不用它。
+ */
+const TOUCH: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
+  xs: { h: 32, px: 12, field: 10, r: 10, gap: 6, icon: 16, inset: 2 },
+  sm: { h: 44, px: 14, field: 12, r: 10, gap: 6, icon: 18, inset: 3 },
+  md: { h: 48, px: 16, field: 14, r: 12, gap: 8, icon: 20, inset: 3 },
+  lg: { h: 52, px: 20, field: 16, r: 14, gap: 8, icon: 20, inset: 3 },
+}
+
+/** 触控档的整套结构 token；菜单项 44 高 */
+export function touchStructureTokens(): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const size of CONTROL_SIZES) {
+    const b = TOUCH[size]
+    out[`control-h-${size}`] = `${b.h}px`
+    out[`control-px-${size}`] = `${b.px}px`
+    out[`field-px-${size}`] = `${b.field}px`
+    out[`r-control-${size}`] = `${b.r}px`
+    out[`r-control-inner-${size}`] = `${Math.max(0, b.r - b.inset)}px`
+    out[`control-gap-${size}`] = `${b.gap}px`
+    out[`control-icon-${size}`] = `${b.icon}px`
+  }
+  out['menu-item-h'] = '44px'
+  out['r-menu-item'] = '10px'
+  return out
+}
+
+/** 读结构 token 的控件族：button 文字按钮；icon-button 方形图标钮；field 输入、搜索、选择；segmented 分段 */
+export type TokenFamily = 'button' | 'icon-button' | 'field' | 'segmented' | 'menu-item'
+
+/** 一个尺寸档在文档里要标出的 token（画廊「由 token 决定」那张表），按控件族列它实际读的那几个 */
+export function controlTokenNames(size: ControlSize, family: TokenFamily = 'button'): { label: string; token: string }[] {
+  const h = { label: '高', token: `control-h-${size}` }
+  const r = { label: '圆角', token: `r-control-${size}` }
+  if (family === 'menu-item') return [{ label: '项高', token: 'menu-item-h' }, { label: '高亮圆角', token: 'r-menu-item' }]
+  if (family === 'icon-button') return [{ label: '宽与高', token: `control-h-${size}` }, r]
+  if (family === 'field') return [h, r, { label: '左右内边距', token: `field-px-${size}` }]
+  if (family === 'segmented') return [h, { label: '外圆角', token: `r-control-${size}` }, { label: '内圆角', token: `r-control-inner-${size}` }]
+  return [
+    h,
+    r,
+    { label: '左右内边距', token: `control-px-${size}` },
+    { label: '图标间距', token: `control-gap-${size}` },
+    { label: '图标', token: `control-icon-${size}` },
+  ]
+}
+
+/** lit 表面下输入框的「井」填充（浅灰，不加内阴影：NSH 上 box-shadow 会盖掉聚焦光晕） */
+export const LIT_FIELD = { light: '#f8f8f8', dark: '#242427' }

@@ -1,0 +1,47 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'motion',
+  title: '动效',
+  summary: '动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。',
+  status: 'experimental',
+  components: ['ContentSwap', 'Enter', 'Presence', 'PopLayer', 'Swap', 'Chevron'],
+  usage: { fn: 'MotionEnter', title: '进场 Enter', description: '挂载时播一次 spec（这里是 MOTION.popIn）；要重播就换 key 让它重新挂载。' },
+  examples: [
+    { fn: 'MotionPresence', title: '退场 Presence', description: '像 If，但 when 变空时先让子组件播完退场再卸载：子组件拿到 leave，leaving() 变真时播退场，播完调 done()。' },
+    { fn: 'MotionPopLayer', title: '小浮层 PopLayer', description: '放在 Presence 里的小浮层（回到底部胶囊、新消息提示）：进 150ms、退 100ms 只淡入淡出，自己处理 leave。' },
+    { fn: 'MotionContentSwap', title: '换内容 ContentSwap', description: '同一位置换内容身份（层级切换、分段内容）：旧内容 80ms 淡出、新内容 150ms 淡入，不缩放不位移；首次挂载与同 key 数据更新不播。新代码用它，不用 Swap。' },
+    { fn: 'MotionContentSwapBlur', title: '换内容 + 模糊', description: 'effect="blur" 申请 4pt 内容模糊（实底上的小内容层才给；平台不支持、玻璃面上、减少动态效果时自动退成纯淡化。macOS 的 NSH 目前不画内容模糊，FINDINGS 74，这里实际是淡化）。快速连点只演到最新一页，不排队。' },
+    { fn: 'MotionSwap', title: '旧 Swap', description: '兼容保留（库与应用里已无调用点）：value 变了让内容从下 6pt 淡入一次，不冻结旧内容。新代码用 ContentSwap。' },
+    { fn: 'MotionChevron', title: '箭头 Chevron', description: '折叠区的箭头：收起朝右，展开用弹簧顺时针转 90° 朝下。' },
+  ],
+  a11y: [
+    '系统「减少动态效果」打开时：Presence 直接卸载，animateLayout 不做，弹簧直接落位，ContentSwap 直接换。',
+    'ContentSwap 离场期间旧内容不接指针，读屏上报 busy。',
+    '动效不改变读屏树：Chevron 所在的触发器自己写 accessibilityState.expanded。',
+  ],
+  dos: ['先选语法（出现、变形、换内容、移动、反馈），再取配方', '颜色过渡用 TRANSITION.color；按下缩放（TRANSITION.press + PRESS）只给独立的命令按钮', '离场比进场快', '键盘高亮、焦点瞬时，不加过渡'],
+  donts: ['在组件里写 duration-* / transitionDuration / 新弹簧（CI 的 ui-motion 拦）', '玻璃浮层上做内容模糊或逐项错峰', '位置不变的换内容加位移或缩放', '高频操作（打开下拉）用弹簧拖长时间', '字段、行、卡片、标签、弹浮层的触发器按下缩放（只变底色）'],
+  related: ['disclosure', 'dialog', 'toast'],
+  en: {
+    title: 'Motion',
+    summary: 'Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.',
+    examples: {
+      MotionEnter: { title: 'Enter', description: 'Plays a spec once on mount (MOTION.popIn here); remount with a new key to replay it.' },
+      MotionPresence: { title: 'Presence', description: 'Like If, but when `when` turns empty the child plays its exit before unmounting: it gets leave, plays when leaving() turns true, and calls done().' },
+      MotionPopLayer: { title: 'PopLayer', description: 'A small layer inside Presence (back-to-bottom pill, new-message hint): fades in over 150ms and out over 100ms.' },
+      MotionContentSwap: { title: 'ContentSwap', description: 'Changes what sits in one place (levels, segment content): the old fades out in 80ms, the new fades in over 150ms, without scaling or moving; no animation on first mount or for data updates of the same key. Use it instead of Swap in new code.' },
+      MotionContentSwapBlur: { title: 'Swap with blur', description: 'effect="blur" asks for a 4pt content blur (only for small content on solid surfaces; where the platform cannot draw it, on glass and with Reduce Motion it falls back to a plain fade — NSH on macOS does not draw content blur yet, FINDINGS 74, so this is a fade here). Rapid presses play only to the latest page, without queuing.' },
+      MotionSwap: { title: 'Legacy Swap', description: 'Kept for compatibility (no callers left in the library or the app): fades the content in from 6pt below when value changes, without keeping the old content. Use ContentSwap in new code.' },
+      MotionChevron: { title: 'Chevron', description: 'A disclosure’s arrow: right when collapsed, springing 90° clockwise to point down when expanded.' },
+    },
+    a11y: [
+      'With Reduce Motion: Presence unmounts at once, animateLayout does nothing, springs land directly, ContentSwap swaps at once.',
+      'While ContentSwap’s old content leaves it takes no pointer, and reads as busy.',
+      'Motion does not change the accessibility tree: the trigger around a Chevron sets accessibilityState.expanded itself.',
+    ],
+    dos: ['Pick the kind first (presence, morph, swap, move, feedback), then the recipe', 'Color transitions use TRANSITION.color; press scaling (TRANSITION.press with PRESS) is only for standalone command buttons', 'Exits are faster than entrances', 'Keyboard highlight and focus are instant'],
+    donts: ['Write duration-* / transitionDuration / new springs in a component (CI’s ui-motion check stops it)', 'Blur content or stagger items on glass popups', 'Move or scale content whose place does not change', 'Stretch high-frequency actions (opening a dropdown) with springs', 'Scale fields, rows, cards, tags or popup triggers on press (change their fill only)'],
+  },
+}

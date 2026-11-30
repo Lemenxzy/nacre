@@ -1,0 +1,41 @@
+import { View } from 'nsh'
+import { Icon } from './Icon'
+import type { ColorToken, IconName, IconRender } from './Icon'
+
+export type IconBadgeTone = 'neutral' | 'success' | 'warning' | 'destructive'
+export type IconBadgeProps = {
+  icon: IconName | IconRender
+  tone?: IconBadgeTone
+  /** sm 是 24pt 底座和 14pt 图标，md / lg 分别是 32 / 36pt 底座与 16pt 图标 */
+  size?: 'sm' | 'md' | 'lg'
+  round?: boolean
+  /** 与文字并排时作装饰；独立表达含义时给读屏名 */
+  label?: string
+  class?: string
+  testID?: string
+}
+
+const COLORS: Record<IconBadgeTone, { fill: string; icon: ColorToken }> = {
+  neutral: { fill: 'bg-muted', icon: 'muted-foreground' },
+  success: { fill: 'bg-success/10', icon: 'success-text' },
+  warning: { fill: 'bg-warning/10', icon: 'warning-text' },
+  destructive: { fill: 'bg-destructive/10', icon: 'destructive-text' },
+}
+
+const SIZES = { sm: 'w-6 h-6', md: 'w-8 h-8', lg: 'w-9 h-9' } as const
+
+/** 列表行首的类型图标。父行负责交互，徽记本身不进入键盘焦点序列。 */
+export function IconBadge(props: IconBadgeProps) {
+  const colors = () => COLORS[props.tone ?? 'neutral']
+  const glyph = {
+    get size() { return props.size === 'sm' ? 14 : 16 },
+    get color() { return colors().icon },
+  }
+  return (
+    <View testID={props.testID} accessible={props.label !== undefined} accessibilityLabel={props.label}
+      class={`shrink-0 items-center justify-center ${SIZES[props.size ?? 'md']} ${props.round ? 'rounded-full' : 'rounded-lg'} ${colors().fill} ${props.class ?? ''}`}>
+      <If when={typeof props.icon === 'string' ? props.icon : undefined}>{(name) => <Icon name={name()} size={glyph.size} color={glyph.color} />}</If>
+      <If when={typeof props.icon === 'function' ? props.icon : undefined}>{(render) => render()(glyph)}</If>
+    </View>
+  )
+}

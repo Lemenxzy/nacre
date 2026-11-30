@@ -1,0 +1,150 @@
+import { Text, View } from 'nsh'
+import type { JSX, PressEvent, ViewRef } from 'nsh'
+import { Icon } from './Icon'
+import type { ColorToken, IconName, IconRender } from './Icon'
+import { FOCUS_RING, FOCUS_RING_INVERSE, PRESS, POINTER } from './motion'
+import { textTooltip } from './HelpTip'
+import type { TooltipContent } from './HelpTip'
+import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
+import { TEXT_SIZE, TOUCH } from './textSize'
+
+/** 同 IconRender（Icon.tsx），先有的名字留着 */
+export type ToolbarIconRender = IconRender
+
+export type ToolbarButtonProps = {
+  /** 读屏名，同时是文字与悬停提示 */
+  label: string
+  /** 图标：库图标名，或自带图标的渲染函数 */
+  icon?: IconName | ToolbarIconRender
+  /** 文字图形（表情），代替图标居中显示；读屏名仍是 label */
+  children?: JSX.Element
+  /** 只显示图标：文字退为读屏名与悬停提示（工具栏变窄、格式钮） */
+  compact?: boolean
+  /** 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 */
+  pressed?: boolean
+  /** 弹浮层的触发器报给读屏的展开态；给了就不做按下缩放（ADR 0020） */
+  expanded?: boolean
+  /** 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 */
+  shortcut?: string
+  /** 悬停提示，默认同 label；null 不显示（按钮上方已有气泡） */
+  tooltip?: TooltipContent | null
+  disabled?: boolean
+  /**
+   * xs 24 / sm 28（默认）/ md 32；keypad 桌面 40、触控 44 高的拨号键：悬停时显底、children 放数字（title 字号、等宽数字），
+   * 宽度不定，由 class 给（flex-1 均分一行）
+   */
+  size?: 'xs' | 'sm' | 'md' | 'keypad'
+  /** default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底 */
+  surface?: 'default' | 'inverse'
+  /**
+   * toolbar（默认）静止无底、按下极淡底，给不常看的工具；control 是关键状态的切换（通话中的静音、保持），
+   * 静止就有可见底（背景色底 + 描边），按下翻成主色实底，一眼分得清开关。inverse 表面上两者相同（淡底 / 白底）
+   */
+  variant?: 'toolbar' | 'control'
+  /** 根节点的布局类（flex-1、外边距），不改颜色 */
+  class?: string
+  /** 根节点（Tab 焦点邻居、交还焦点） */
+  viewRef?: (node: ViewRef) => void
+  onFocus?: () => void
+  onBlur?: () => void
+  onPress?: (event: PressEvent) => void
+  testID?: string
+}
+
+/** keypad 桌面 40、触控 44：拨号键是整块触控面，比控件档高（键距 8、键高 44，同 iOS 电话） */
+const HEIGHT = { xs: 'h-(--control-h-xs)', sm: 'h-(--control-h-sm)', md: 'h-(--control-h-md)', keypad: TOUCH ? 'h-11' : 'h-10' } as const
+/** 只图标时宽 = 高；拨号键的宽由 class 给 */
+const WIDTH = { xs: 'w-(--control-h-xs)', sm: 'w-(--control-h-sm)', md: 'w-(--control-h-md)', keypad: '' } as const
+/** 工具栏比独立按钮紧一档：sm 的左右内边距取 xs 档，一行能多放一个钮 */
+const PAD = { xs: 'px-1.5', sm: 'px-(--control-px-xs)', md: 'px-(--control-px-sm)', keypad: 'px-2' } as const
+const RADIUS = { xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', keypad: 'rounded-(--r-control-lg)' } as const
+/** 带文字时图标 14，只图标时 16（同 IconButton sm） */
+const GLYPH = { xs: { text: 12, compact: 14 }, sm: { text: 14, compact: 16 }, md: { text: 14, compact: 16 }, keypad: { text: 16, compact: 16 } } as const
+
+/**
+ * 工具栏按钮：图标 + 文字（可只留图标）、切换态、快捷键提示。只有悬停极淡底，不改光标；
+ * 命令按钮按下缩到 0.98，弹浮层的触发器（给了 expanded）不缩放（ADR 0020）。
+ */
+export function ToolbarButton(props: ToolbarButtonProps) {
+  const size = () => props.size ?? 'sm'
+  const inverse = () => props.surface === 'inverse'
+  const on = () => props.pressed === true
+  const compact = () => props.compact === true
+  const keypad = () => size() === 'keypad'
+  const control = () => props.variant === 'control' && !inverse() && !keypad()
+  const plain = () => !inverse() && !keypad() && !control()
+  // plain 开态：selected-tint 底 + 前景换选中标记色（底色以外的第二路指示，同 IconButton 开态）
+  const fg = (): ColorToken =>
+    inverse() ? (on() ? 'primary' : 'primary-foreground') : keypad() ? 'foreground' : control() ? (on() ? 'primary-foreground' : 'foreground') : on() ? 'selection-indicator' : 'muted-foreground'
+  const glyph = () => GLYPH[size()][compact() ? 'compact' : 'text']
+  // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着切换态与只图标变
+  const iconState = {
+    get size() {
+      return glyph()
+    },
+    get color() {
+      return fg()
+    },
+  }
+  const state = () => ({
+    ...(props.pressed === undefined ? {} : { pressed: on() }),
+    ...(props.expanded === undefined ? {} : { expanded: props.expanded }),
+    disabled: props.disabled === true,
+  })
+  return (
+    <View
+      role="button"
+      testID={props.testID}
+      ref={(node) => props.viewRef?.(node)}
+      onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
+      onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
+      accessibilityLabel={props.label}
+      accessibilityState={state()}
+      tooltip={props.tooltip === null ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
+      disabled={props.disabled}
+      onPress={(e) => props.onPress?.(e)}
+      style={PRESS_TRANSITION_STYLE}
+      class={`flex-row items-center justify-center gap-1 ${TRANSITION.press} ${props.expanded === undefined ? PRESS : ''} disabled:opacity-40 ${inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${HEIGHT[size()]} ${RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
+      classList={{
+        [WIDTH[size()]]: compact(),
+        [PAD[size()]]: !compact(),
+        'hover:bg-hover-tint active:bg-selected-tint': plain() && !on(),
+        'bg-selected-tint': plain() && on(),
+        'bg-background border border-border hover:bg-accent': control() && !on(),
+        'bg-primary hover:bg-primary-hover': control() && on(),
+        'hover:bg-hover-tint active:bg-secondary': !inverse() && !on() && keypad(),
+        'bg-secondary': !inverse() && on() && keypad(),
+        'bg-primary-foreground/10 hover:bg-primary-foreground/20 active:bg-primary-foreground/25': inverse() && !on(),
+        'bg-primary-foreground': inverse() && on(),
+      }}
+    >
+      <If when={typeof props.icon === 'string' ? props.icon : undefined}>{(name) => <Icon name={name()} size={glyph()} color={fg()} />}</If>
+      <If when={typeof props.icon === 'function'}>{(props.icon as ToolbarIconRender)(iconState)}</If>
+      <If when={props.children !== undefined && props.children !== null && props.children !== ''}>
+        <Text class={TEXT_SIZE.title} classList={{ 'tabular-nums': keypad(), 'text-foreground': keypad() && !inverse(), 'text-primary-foreground': keypad() && inverse() }}>
+          {props.children}
+        </Text>
+      </If>
+      <If when={!compact()}>
+        <Text
+          class={`shrink min-w-0 truncate ${TEXT_SIZE.small}`}
+          classList={{
+            'font-medium': inverse() || control(),
+            'text-muted-foreground': plain() && !on(),
+            'text-foreground': (plain() && on()) || (control() && !on()),
+            'text-primary-foreground': (control() && on()) || (inverse() && !on()),
+            'text-primary': inverse() && on(),
+          }}
+        >
+          {props.label}
+        </Text>
+        {/* 快捷键提示只在桌面画：手机没有键盘快捷键 */}
+        <If when={!TOUCH && props.shortcut}>
+          <Text class={`${TEXT_SIZE.caption} tabular-nums`} classList={{ 'text-muted-foreground': !inverse(), 'text-primary-foreground': inverse() }}>
+            {props.shortcut}
+          </Text>
+        </If>
+      </If>
+    </View>
+  )
+}

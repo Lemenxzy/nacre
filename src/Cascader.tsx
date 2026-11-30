@@ -1,0 +1,359 @@
+import { Text, View, computed, effect, keymap, signal, untracked } from 'nsh'
+import { floatStyle } from './surface'
+import { Command, Popover } from 'nsh/base'
+import type { CommandRef, OpenChangeReason } from 'nsh/base'
+import type { ViewRef } from 'nsh'
+import { ContentSwap, FOCUS_RING, popupMotion, POINTER } from './motion'
+import { COMBOBOX_POPUP_CLASS } from './Combobox'
+import { Icon } from './Icon'
+import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
+import { IconButton } from './IconButton'
+import { trackPopup } from './menu'
+import { Input } from 'nsh/base'
+import { SelectTrigger } from './SelectTrigger'
+import { uiText } from '../text'
+import { estimateTextWidth, textTooltip } from './HelpTip'
+import { TRANSITION } from './motionTokens'
+import { useActive } from './Activity'
+import { TOUCH, TEXT_SIZE } from './textSize'
+import { labelsAt, leavesOf, levelAt } from './cascaderTree'
+import type { CascaderNode } from './cascaderTree'
+import { TouchCascader } from './touch/Cascader'
+
+export type { CascaderNode } from './cascaderTree'
+
+/** 列表当前显示的层：key 是身份（`/a/b` 一层、`?` 搜索） */
+type View_ = { key: string; path: readonly string[] }
+
+export type CascaderProps = {
+  testID: string
+  /** 字段名：无障碍名、面包屑根（「‹ 分类」） */
+  label: string
+  tree: readonly CascaderNode[]
+  /** 已选叶子的完整路径（从根到叶的 value） */
+  value: readonly string[]
+  /** 只在选中叶子时回调；clearable 时清除回调 [] */
+  onChange: (path: string[]) => void
+  placeholder?: string
+  searchPlaceholder?: string
+  /** 树为空时的提示 */
+  emptyText?: string
+  invalid?: boolean
+  disabled?: boolean
+  clearable?: boolean
+}
+
+const SEARCH_LIMIT = 50
+/** 浮层宽：与触发器同宽；内容（整棵树最长的节点、搜索提示）放不下才加宽，最大 360（触发器更宽时随触发器）；还没量到触发器时 256 */
+const FALLBACK_WIDTH = 256
+const MAX_WIDTH = 360
+
+/** 整棵树最长节点要的行宽：行内边距 28 + 文字 + 勾 24 + 箭头 20。按整棵树算：每下钻一层浮层不变宽 */
+function treeWidth(nodes: readonly CascaderNode[]): number {
+  return Math.max(0, ...nodes.map((node) => Math.max(estimateTextWidth(node.label, 13) + 72, treeWidth(node.children))))
+}
+
+// 菜单行：瞬时不过渡（键盘移动高亮不做动效）。当前导航行（↑↓ 与指针共用，Command 的 focus:）是 menu-current 淡底（只有底色，不加内环），
+// 只挂 focus: 不挂 hover:，方向键移走后指针停着的旧行不留第二条高亮（菜单族一致，menuRow.tsx MENU_CURRENT_ROW）。
+// 已展开 / 已选的路径与当前导航行分开：路径在面包屑里，路径上的项只打勾，不用实底；← 回上一层时高亮落在刚才下钻的那一项
+const ITEM_CLASS = `h-(--menu-item-h) px-2 mx-1.5 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+
+/**
+ * 逐级下钻的分类选择（网页版 complaint/CategoryPicker、ServiceNoteForm 分类同款交互）：
+ * 浮层顶部搜索（三语命中叶子，结果是整条路径）；下钻后出面包屑「‹ 分类 / A / B」，点任一级回退；
+ * 有子级的行右侧 ›，点了下钻、列表淡入；只能落在叶子上，选中即关闭。打开时停在已选叶子所在的那一级并高亮它。
+ * 面、间距、行高与 Combobox / SelectMenu 一致。
+ * 键盘：焦点一直在搜索框里（Command 是 searchable={false}，只在自己有焦点时才认 ↑↓ ⏎，所以方向键要由这里转给它）：
+ * ↑↓ 在当前层移动高亮（到头回绕），→ 下钻高亮的有子级行，← 回上一层（搜索框有字时 ←→ 归光标），⏎ 有子级下钻、叶子选中，Esc 关闭。
+ */
+export function Cascader(props: CascaderProps) {
+  // 触控端：底部面板里的导航栈（touch/Cascader.tsx）；同一个 props 对象原样交过去，保留响应性
+  if (TOUCH) return TouchCascader(props)
+  const open = signal(false)
+  const anchorWidth = signal(0)
+  const contentWidth = computed(() =>
+    Math.ceil(Math.max(treeWidth(props.tree), estimateTextWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'), 13) + 46)),
+  )
+  const width = () => {
+    const anchor = anchorWidth()
+    if (anchor <= 0) return FALLBACK_WIDTH
+    return Math.min(Math.max(MAX_WIDTH, anchor), Math.max(anchor, contentWidth()))
+  }
+  const draft = signal<string[]>([])
+  const query = signal('')
+  trackPopup(open)
+
+  const selectedLabels = computed(() => labelsAt(props.tree, props.value))
+  const keyword = computed(() => query().trim().toLowerCase())
+  const results = computed(() => {
+    const q = keyword()
+    if (!q) return []
+    return leavesOf(props.tree)
+      .filter((leaf) => leaf.texts.some((text) => text.toLowerCase().includes(q)))
+      .slice(0, SEARCH_LIMIT)
+  })
+  const level = computed(() => levelAt(props.tree, draft()))
+
+  const setOpen = (next: boolean) => {
+    if (next && props.disabled) return
+    if (next) {
+      const path = untracked(() => props.value)
+      draft.set(path.length > 0 ? path.slice(0, -1) : [])
+      query.set('')
+    }
+    open.set(next)
+  }
+  // 当前层（与 view() 同 key）的 Command 与它的高亮行：键盘从这里走；换层时离场的旧层不再登记
+  let current: { ref: CommandRef; at: View_ } | undefined
+  const highlighted = signal<string | null>(null)
+  // ← 回到上一层时要高亮的行（刚才下钻的那一项），新层挂上时用掉
+  let returnTo: string | undefined
+  // 关闭后焦点回触发器（同库 Popover）：选完、Esc 都回；点外面关的不抢（焦点已随指针去了别处）。
+  // 不归还时焦点留在已卸载的搜索框上，⏎ / Space 再也打不开它
+  let triggerRef: ViewRef | undefined
+  let lastReason: OpenChangeReason | null = null
+  let wasOpen = false
+  effect(() => {
+    const now = open()
+    if (wasOpen && !now && lastReason !== 'pressOutside') triggerRef?.focus()
+    lastReason = null
+    wasOpen = now
+  })
+  const choose = (path: string[]) => {
+    props.onChange(path)
+    open.set(false)
+  }
+  const select = (id: string, at: View_) => {
+    // 正在离场的旧层：回车不生效（视图层还没换到当前路径）
+    if (at.key !== untracked(view).key) return
+    if (untracked(keyword)) {
+      const hit = untracked(results).find((leaf) => leaf.path.join('\n') === id)
+      if (hit) choose(hit.path)
+      return
+    }
+    const node = untracked(level).find((n) => n.value === id)
+    if (!node) return
+    if (node.children.length) draft.set([...untracked(draft), node.value])
+    else choose([...untracked(draft), node.value])
+  }
+  // 列表显示的「层」：换层是换内容（ContentSwap，旧层 80 淡出 → 新层 150 淡入，不左右滑）；搜索是同一个层原地刷新，不逐字换
+  const view = computed<View_>(() => (keyword() ? { key: '?', path: [] } : { key: `/${draft().join('/')}`, path: draft() }))
+  // 按显示中的层取行：离场的旧层保持旧行，不跟着 draft 先变
+  const itemsOf = (at: View_) =>
+    at.key === '?'
+      ? results().map((leaf) => ({ id: leaf.path.join('\n'), label: leaf.labels.join(' / '), checked: leaf.path.join('\n') === props.value.join('\n') }))
+      : levelAt(props.tree, at.path).map((node) => ({ id: node.value, label: node.label, checked: node.value === onPathOf(at.path) }))
+  // 某层里落在已选路径上的那一项（中间节点或叶子）
+  const onPathOf = (path: readonly string[]) => (path.every((v, i) => props.value[i] === v) ? props.value[path.length] : undefined)
+  const parentIdsOf = (at: View_) => new Set(at.key === '?' ? [] : levelAt(props.tree, at.path).filter((n) => n.children.length > 0).map((n) => n.value))
+  const rowWidthOf = (count: number) => width() - 28 - (count > 8 ? 10 : 0)
+  // 每次换层都重建列表：把已选项（← 回来时是刚才下钻的那一项）滚到视野里并高亮
+  const attach = (ref: CommandRef, at: View_) => {
+    if (at.key !== untracked(view).key) return
+    current = { ref, at }
+    highlighted.set(null)
+    const target = at.key === '?' ? undefined : returnTo ?? onPathOf(at.path)
+    returnTo = undefined
+    if (target) ref.highlight(target)
+  }
+  const onHighlight = (id: string | null, at: View_) => {
+    if (at.key === untracked(view).key) highlighted.set(id)
+  }
+  // 当前层显示的行 id；高亮还没报上来时按第一行算（Command 换层时默认高亮第一行）
+  const currentIds = () => untracked(() => itemsOf(view()).map((item) => item.id))
+  const currentIndex = (ids: string[]) => Math.max(0, ids.indexOf(untracked(highlighted) ?? ids[0]))
+  const move = (delta: number) => {
+    const ids = currentIds()
+    // 换层的 80ms 里新层还没挂上：不动
+    if (!current || current.at.key !== untracked(view).key || ids.length === 0) return
+    current.ref.highlight(ids[(currentIndex(ids) + delta + ids.length) % ids.length])
+  }
+  const enter = () => {
+    const ids = currentIds()
+    if (ids.length === 0) return
+    select(ids[currentIndex(ids)], untracked(view))
+  }
+  const drill = () => {
+    const ids = currentIds()
+    const id = ids[currentIndex(ids)]
+    if (id !== undefined && untracked(() => parentIdsOf(view())).has(id)) select(id, untracked(view))
+  }
+  const back = () => {
+    const path = untracked(draft)
+    if (path.length === 0) return
+    returnTo = path[path.length - 1]
+    draft.set(path.slice(0, -1))
+  }
+  // 浮层开着时才接管方向键：↑↓ 在输入框里也归列表（单行输入框的 ↑↓ 只挪光标到首尾）；←→ 只在没有搜索词时接管，有字时留给光标。
+  // 所在页面隐藏（保活）时不接管
+  const active = useActive()
+  effect(() => {
+    if (!open() || !active()) return
+    return keymap.bind({ up: () => move(-1), down: () => move(1) }, { when: 'always' })
+  })
+  effect(() => {
+    if (!open() || !active() || keyword()) return
+    return keymap.bind({ right: drill, left: back }, { when: 'always' })
+  })
+
+  const clearable = () => props.clearable === true && props.value.length > 0 && props.disabled !== true
+  // 选择框（弹出按钮）：上下双箭头；可清除时箭头位让给清除钮（清除钮叠在外层，见下）
+  const trigger = (
+    <SelectTrigger
+      testID={props.testID}
+      variant="field"
+      block
+      value={selectedLabels().length ? selectedLabels().join(' / ') : null}
+      placeholder={props.placeholder ?? props.label}
+      accessibilityLabel={props.label}
+      expanded={open()}
+      invalid={props.invalid}
+      disabled={props.disabled}
+      trailing={clearable() ? <View class="w-3 h-3" /> : undefined}
+      viewRef={(node) => (triggerRef = node)}
+    />
+  )
+
+  return (
+    // 路径会被截断：悬停看全文挂在外层（SelectTrigger 没有 tooltip 口）
+    <View
+      class="relative self-stretch flex-row"
+      tooltip={textTooltip(selectedLabels().length ? selectedLabels().join(' / ') : undefined)}
+      onLayout={(e) => anchorWidth.set(e.bounds.size.width)}
+    >
+      <Popover
+        // 分类字段占满所在行：Popover 宿主撑开，触发器的 flex-1 才有效
+        class="flex-1 min-w-0 flex-row"
+        open={open()}
+        onOpenChange={(e) => {
+          lastReason = e.reason
+          setOpen(e.open)
+        }}
+        placement="bottom"
+        align="start"
+        offset={4}
+        popupClass={`${COMBOBOX_POPUP_CLASS} ${popupMotion('menu').transition}`}
+        popupStyle={floatStyle()}
+        popupStartingClass={popupMotion('menu').starting}
+        popupEndingClass={popupMotion('menu').ending}
+        trigger={trigger}
+      >
+        <View testID={`${props.testID}-popup`} style={{ width: width() }}>
+          {/* 搜索行与 Combobox 同：无边框、放大镜在前、底部分隔线；浮层里只留键盘当前行一个焦点指示（不再是带描边的输入框） */}
+          <View class="flex-row items-center gap-2 h-9 px-3 border-b border-border">
+            <Icon name="search" size={14} color="muted-foreground" />
+            <Input
+              testID={`${props.testID}-search`}
+              value={query()}
+              placeholder={props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}
+              accessibilityLabel={props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}
+              autoFocus
+              submitBehavior="submit"
+              onChange={(e) => query.set(e.value)}
+              onSubmit={enter}
+              class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+            />
+          </View>
+          <ContentSwap value={view()} keyOf={(v) => v.key}>
+            {(shown) => {
+              const at = untracked(shown)
+              const items = computed(() => itemsOf(at))
+              const parentIds = computed(() => parentIdsOf(at))
+              const rowWidth = () => rowWidthOf(items().length)
+              // 面包屑随层一起换：离场的 80ms 里路径与列表都还是旧层的
+              const crumbs = labelsAt(props.tree, at.path)
+              return (
+                <View>
+              <If when={at.key !== '?' && at.path.length > 0}>
+                <View testID={`${props.testID}-crumbs`} class="flex-row flex-wrap items-center gap-0.5 px-1.5 py-1 border-b border-border">
+                  <View
+                    role="button"
+                    testID={`${props.testID}-crumb-root`}
+                    accessibilityLabel={props.label}
+                    onPress={() => draft.set([])}
+                    hitSlop={{ top: 2, bottom: 2 }}
+                    class={`${TRANSITION.color} h-5 flex-row items-center gap-0.5 px-1 rounded-sm hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                  >
+                    <Icon name="chevron-left" size={12} color="muted-foreground" />
+                    <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{props.label}</Text>
+                  </View>
+                  <Each of={crumbs} key={(_, i) => String(i)}>
+                    {(crumb, index) => (
+                      <View class="flex-row items-center gap-0.5">
+                        <Text class={`${TEXT_SIZE.caption} text-text-tertiary`}>/</Text>
+                        <If
+                          when={index() < crumbs.length - 1}
+                          else={<Text class={`px-1 ${TEXT_SIZE.caption} text-foreground`}>{crumb()}</Text>}
+                        >
+                          <View
+                            role="button"
+                            accessibilityLabel={crumb()}
+                            onPress={() => draft.set(at.path.slice(0, index() + 1))}
+                            hitSlop={{ top: 2, bottom: 2 }}
+                            class={`${TRANSITION.color} h-5 justify-center px-1 rounded-sm hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                          >
+                            <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{crumb()}</Text>
+                          </View>
+                        </If>
+                      </View>
+                    )}
+                  </Each>
+                </View>
+              </If>
+                {/* 上下 6 的留白在外层（外圆角 14 − 6 = 行圆角 8）：listClass 的内边距不算进内容高（FINDINGS 51） */}
+                <View class="py-1.5">
+                <Command
+                  ref={(ref) => attach(ref, at)}
+                  testID={`${props.testID}-list`}
+                  items={items()}
+                  searchable={false}
+                  accessibilityLabel={props.label}
+                  onSelect={(e) => select(e.id, at)}
+                  onHighlightChange={(e) => onHighlight(e.highlighted, at)}
+                  onCancel={() => open.set(false)}
+                  listClass="max-h-[264px]"
+                  itemClass={ITEM_CLASS}
+                  empty={
+                    <Text class={`h-8 px-3 leading-8 ${TEXT_SIZE.small} text-muted-foreground`}>
+                      {at.key === '?' || at.path.length > 0 ? uiText('ui.select.no_options') : props.emptyText ?? uiText('ui.select.no_options')}
+                    </Text>
+                  }
+                  renderItem={(entry) => (
+                    // 勾在行尾（同 Combobox）；有下级的行最右是箭头，已选路径上的中间层勾在箭头前；列表会滚动时右侧让出 10 给滚动条
+                    <View class="h-full flex-row items-center gap-2" style={{ width: rowWidth() }}>
+                      <Text
+                        class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_TEXT}`}
+                        tooltip={estimateTextWidth(entry.label, 13) > rowWidth() - 44 ? textTooltip(entry.label) : undefined}
+                      >
+                        {entry.label}
+                      </Text>
+                      <View class="w-4 h-4 items-center justify-center opacity-0 group-checked:opacity-100">
+                        <Icon name="check" size={14} color="menu-indicator" />
+                      </View>
+                      <If when={untracked(parentIds).has(entry.id)}>
+                        <Icon name="chevron-right" size={12} color="muted-foreground" />
+                      </If>
+                    </View>
+                  )}
+                />
+                </View>
+                </View>
+              )
+            }}
+          </ContentSwap>
+        </View>
+      </Popover>
+      <If when={clearable()}>
+        {/* 清除钮在 Popover 外：按它不开浮层；16 见方的钮压在 12 宽的箭头位上，圆心与其他选择框的上下箭头同一条竖线（距右缘 12），竖直居中于 28 高 */}
+        <IconButton
+          testID={`${props.testID}-clear`}
+          icon="circle-x"
+          size="2xs"
+          label={uiText('ui.common.clear')}
+          onPress={() => props.onChange([])}
+          class="absolute right-1 top-1.5"
+        />
+      </If>
+    </View>
+  )
+}

@@ -1,0 +1,66 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'filter',
+  title: '筛选栏 FilterBar',
+  summary: '查询页的筛选：关键字搜索（KeywordSearch）+ 一行筛选芯片（FilterChip），放不下的收进「更多 N」；选中即生效，没有「查询」按钮。芯片按字段 type 自动配编辑器：select 单选、multi 多选（MultiEditor）、tree 树形（TreeEditor）、intRange 区间（RangeEditor）、dateRange / dateTimeRange 日期（DateRangeEditor）。可服务表格、列表与卡片。',
+  status: 'stable',
+  components: ['FilterBar', 'FilterChip', 'KeywordSearch', 'MultiEditor', 'TreeEditor', 'RangeEditor', 'DateRangeEditor', 'TextEditor', 'SkinnedCalendar'],
+  usage: {
+    fn: 'FilterBarUsage',
+    title: '用法',
+    description: 'fields 描述字段，values 是「字段 key → 字符串值」；text / int 字段并进左侧搜索框（keywordField 记住搜哪个），其余各成一枚芯片。',
+    wide: true,
+  },
+  examples: [
+    { fn: 'FilterChipEditors', title: '芯片与编辑器', description: '有值时芯片写「标签：值」：长值截断并悬停看全文，多选 / 树形写「首项 +N」。多选、树形、区间勾完点「应用」才生效，日期可选预设或在日历上选区间；text 字段给 chip: true 会使用 TextEditor，回车提交；DateRangeEditor 使用 SkinnedCalendar 提供本地化日历。', touch: '手机上芯片是 32 高的胶囊、长值截断（点开编辑器看全文），点击区补到 44；多选、树形、区间勾完点「应用」才生效。' },
+    { fn: 'FilterChipStates', title: '状态', description: '空值只有描边；有值换填充，悬停或聚焦时右侧出清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。', touch: '空值只有描边；有值换填充，右侧常显清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。' },
+    { fn: 'FilterChipCompact', title: '紧凑尺寸与再点清空', description: 'size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右栏的记录筛选）；筛选栏里用默认的 sm。clearOnReselect 让单选再点已选项清空。禁用时给 disabledReason，悬停芯片说明为什么不能选。值模型不变：多选仍是逗号拼接的字符串，数组与它的转换留在调用方。', touch: '手机上 xs 是 28 高的胶囊、字 12；clearOnReselect 与值模型同桌面。' },
+    { fn: 'KeywordSearchUsage', title: '关键字搜索 KeywordSearch', description: '多个文本字段合成一个搜索框，左侧切换搜哪个；回车、清空时查询，int 字段只收数字。FilterBar 已内置，单独用时才直接写它。', touch: '多个文本字段合成一个搜索框，左侧切换搜哪个；键盘上点搜索或清空时查询，int 字段只收数字。' },
+    { fn: 'FilterBarCollapsed', title: '收起档', description: 'mode="collapsed" 给卡片、抽屉这类窄区域：工具行只有一个「筛选」按钮（带生效条件数），点开挑字段，挑中的字段以芯片出现在下一行并打开它的编辑器；已生效的条件是可删的芯片，没有条件时不出这一行。不带外边距，放在哪由调用方定。' },
+    { fn: 'FilterBarOverflow', title: '放不下时', description: '芯片默认一行，放不下的收进「更多 N」，点开展开、再点收起；有值的芯片一定留在可见行，pinned 的优先留下。memoryKey 让展开态在本次运行内按页记住。', wide: true },
+  ],
+  keyboard: [
+    { keys: 'Tab', action: '在搜索框、芯片、「更多」与刷新 / 清空之间移动' },
+    { keys: 'Return', action: '在搜索框、文本编辑器、区间编辑器里：提交' },
+    { keys: 'Backspace / Delete', action: '清除当前聚焦芯片的值（required、disabled 除外）' },
+    { keys: 'Esc', action: '收起编辑器，焦点回到芯片' },
+  ],
+  a11y: [
+    '芯片的读屏名是「标签：值」（「问题类型：入金 +2」），空值时只读标签。',
+    '清除钮的读屏名是「清除」；关键字搜索左侧的字段切换读作按钮，名字是当前字段。',
+    '编辑器开着时，表格的全局 ↑↓ ⏎ 让给编辑器。',
+    '芯片读作按钮，读屏带「已展开」；禁用时读 disabled，disabledReason 作为悬停提示。',
+  ],
+  dos: ['选中值即时生效', '长值截断并悬停看全文', '常用的条件给 pinned，留在第一行', '空结果时在表格里给「清空筛选」'],
+  donts: ['把筛选做成表单 + 查询按钮', '把必填条件做成可清除', '一页放两个筛选栏'],
+  related: ['table', 'search-field', 'combobox', 'select'],
+  en: {
+    title: 'FilterBar',
+    summary: 'Filters for query pages: a keyword search (KeywordSearch) plus a row of filter chips (FilterChip), with the ones that don’t fit tucked into “More N”. A choice takes effect immediately; there is no “Search” button. Each chip gets an editor from its field type: select for single choice, multi for multiple choice (MultiEditor), tree for a tree (TreeEditor), intRange for a range (RangeEditor), dateRange / dateTimeRange for dates (DateRangeEditor). Works with tables, lists and cards.',
+    examples: {
+      FilterBarUsage: { title: 'Usage', description: 'fields describes the fields, and values maps “field key → string value”; text / int fields merge into the search box on the left (keywordField remembers which one is searched), and each of the rest becomes a chip.' },
+      FilterChipEditors: { title: 'Chips and editors', description: 'With a value, a chip reads “Label: value”: long values are truncated with the full text on hover, and multi / tree read “first item +N”. Multi, tree and range take effect only after “Apply”; dates offer presets or a range picked on the calendar. A text field with chip: true uses TextEditor and commits on Return. DateRangeEditor uses SkinnedCalendar for the localized calendar.', touch: 'On phones chips are 32 pills with a 44 tap area; long values truncate (open the editor to see them in full). Multi, tree and range editors apply only after “Apply”.' },
+      FilterChipStates: { title: 'States', description: 'An empty chip has only an outline; with a value it gets a fill, and a clear button appears on the right on hover or focus. required chips have no clear button; disabled chips can be neither opened nor cleared.', touch: 'Empty chips are outlined; with a value they fill and always show a clear button; required chips have no clear; disabled chips can’t be opened or cleared.' },
+      FilterChipCompact: { title: 'Compact size and clear on reselect', description: 'size="xs" is 20 high with caption text, for a row of small text inside a panel or card (the record filters in the right panel); filter bars keep the default sm. clearOnReselect clears a single choice when its selected option is picked again. A disabled chip takes disabledReason, shown on hover to explain why it can’t be used. The value model is unchanged: multi is still a comma-joined string, and converting to and from arrays stays with the caller.', touch: 'On phones xs is a 28 pill with 12 pt text; clearOnReselect and the value model work as on desktop.' },
+      KeywordSearchUsage: { title: 'KeywordSearch', description: 'Merges several text fields into one search box, with a switch on the left for which one to search; it queries on Return and on clear, and int fields accept digits only. FilterBar has it built in; use it directly only on its own.', touch: 'Several text fields share one search box, with a switcher on the left; it searches when you tap the keyboard’s search key or clear it, and int fields accept digits only.' },
+      FilterBarCollapsed: { title: 'Collapsed', description: 'mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip on the next row with its editor open. Active filters are removable chips, and with none the row is gone. It has no outer padding; the caller places it.' },
+      FilterBarOverflow: { title: 'When chips don’t fit', description: 'Chips stay on one row by default, and the ones that don’t fit go into “More N”, which expands on click and collapses on a second click; chips with a value always stay in the visible row, and pinned ones are kept first. memoryKey remembers the expanded state per page for the current run.' },
+    },
+    keyboard: [
+      'Move between the search box, chips, “More” and Refresh / Clear',
+      'In the search box, text editor or range editor: submit',
+      'Clear the focused chip’s value (except required and disabled chips)',
+      'Close the editor and return focus to the chip',
+    ],
+    a11y: [
+      'A chip’s screen reader name is “Label: value” (“Issue type: Deposit +2”); an empty chip reads only its label.',
+      'The clear button reads “Clear”; the field switch on the left of the keyword search reads as a button named after the current field.',
+      'While an editor is open, the table’s global ↑↓ ⏎ go to the editor.',
+      'A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip.',
+    ],
+    dos: ['Apply a value as soon as it’s chosen', 'Truncate long values and show the full text on hover', 'Pin common filters so they stay in the first row', 'Offer “Clear filters” in the table when there are no results'],
+    donts: ['Build filters as a form with a Search button', 'Make required filters clearable', 'Put two filter bars on one page'],
+  },
+}

@@ -1,0 +1,136 @@
+import { Text, View } from 'nsh'
+import type { JSX } from 'nsh'
+import { Icon } from './Icon'
+import type { ColorToken, IconName } from './Icon'
+import { IconButton } from './IconButton'
+import { uiText } from '../text'
+import { TEXT_SIZE, TOUCH } from './textSize'
+
+/** 语气：neutral 一般说明，info 提醒，success 已完成，warning 结果不完整或要留意，destructive 失败 */
+export type AlertTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructive'
+
+/** 读屏宣读：polite 等读屏空闲时读，assertive 立即打断（role="alert"），off 不宣读 */
+export type AlertAnnounce = 'polite' | 'assertive' | 'off'
+
+export type AlertProps = {
+  tone?: AlertTone
+  /** 一行粗体标题；有标题时正文降为次要色，操作放在正文下面 */
+  title?: string
+  /** 正文：一句话文案，或自己排的文字节点 */
+  children?: JSX.Element
+  /** 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info */
+  icon?: IconName
+  /** 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面 */
+  actions?: JSX.Element
+  /** 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 */
+  dismissible?: boolean
+  onDismiss?: () => void
+  /** 关闭钮的读屏名，默认「关闭」 */
+  dismissLabel?: string
+  /** 出现与内容变化时读屏怎么宣读；默认 destructive 是 assertive，其余 polite */
+  announce?: AlertAnnounce
+  /** xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级 */
+  size?: 'xs' | 'sm' | 'md'
+  /** inverse 放在主色实底上，图标、文字与关闭钮统一使用对应的前景色 */
+  surface?: 'default' | 'inverse'
+  testID?: string
+  /** 根节点的布局类（外边距、宽度） */
+  class?: string
+}
+
+const FILL: Record<AlertTone, string> = {
+  neutral: 'bg-secondary',
+  info: 'bg-info/10',
+  success: 'bg-success/10',
+  warning: 'bg-warning/10',
+  destructive: 'bg-destructive/10',
+}
+
+/** 语气色字：在 10% 底上浅深两套都 ≥ 4.5:1（深色 card 上 info 最低 4.8） */
+const TEXT: Record<AlertTone, string> = {
+  neutral: 'text-foreground',
+  info: 'text-info-text',
+  success: 'text-success-text',
+  warning: 'text-warning-text',
+  destructive: 'text-destructive-text',
+}
+
+const ICON: Record<AlertTone, { name: IconName; color: ColorToken }> = {
+  neutral: { name: 'info', color: 'muted-foreground' },
+  info: { name: 'info', color: 'info-text' },
+  success: { name: 'check', color: 'success-text' },
+  warning: { name: 'warning', color: 'warning-text' },
+  // 错误与警告不共用三角：错误是圆圈叉，只看图标也分得开（同 Toast）
+  destructive: { name: 'circle-x', color: 'destructive-text' },
+}
+
+const SIZE = {
+  xs: { frame: 'gap-1', gap: 'gap-1', text: 'text-caption', icon: 12, dismiss: '2xs' },
+  sm: { frame: 'gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-md', gap: 'gap-1.5', text: 'text-small', icon: 12, dismiss: '2xs' },
+  md: { frame: 'gap-2 pl-3 pr-2 py-2 rounded-lg', gap: 'gap-2', text: 'text-small', icon: 14, dismiss: 'xs' },
+} as const
+
+/**
+ * 状态提示条：放在内容流里、一直在的说明（加载失败、结果被截断、未匹配、冲突、邀评提示）。
+ * 淡语气底 + 图标 + 文字 + 可选操作；不浮起、不自动消失。几秒就该消失的结果用 toast，要用户做决定用对话框。
+ */
+export function Alert(props: AlertProps) {
+  const tone = () => props.tone ?? 'neutral'
+  const size = () => SIZE[props.size ?? 'md']
+  const inverse = () => props.surface === 'inverse'
+  const fill = () => props.size === 'xs' ? '' : inverse() ? 'bg-primary-foreground/15' : FILL[tone()]
+  const foreground = () => inverse() ? 'text-primary-foreground' : TEXT[tone()]
+  const announce = (): AlertAnnounce => props.announce ?? (tone() === 'destructive' ? 'assertive' : 'polite')
+  const live = () => {
+    const mode = announce()
+    return mode === 'off' ? 'none' : mode
+  }
+  const titled = () => !!props.title
+  const stacked = () => TOUCH || titled()
+  const icon = () => ICON[tone()]
+  return (
+    <View
+      testID={props.testID}
+      role={announce() === 'assertive' ? 'alert' : undefined}
+      accessibilityLiveRegion={live()}
+      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? 'gap-2 pl-3.5 pr-2 py-3 rounded-xl' : size().frame} ${fill()} ${props.class ?? ''}`}
+    >
+      <View class={`flex-1 min-w-0 flex-row items-start ${size().gap}`} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
+        <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-[18px]'}`}>
+          <Icon name={props.icon ?? icon().name} size={TOUCH ? 18 : size().icon} color={inverse() ? 'primary-foreground' : icon().color} />
+        </View>
+        <View class="flex-1 min-w-0 gap-0.5">
+          <If when={props.title}>
+            {(title) => (
+              <Text testID={props.testID ? `${props.testID}-title` : undefined} class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.smallLoose} font-medium ${foreground()}`}>
+                {title()}
+              </Text>
+            )}
+          </If>
+          <If when={props.children}>
+            <Text testID={props.testID ? `${props.testID}-text` : undefined} class={`${!TOUCH && props.size === 'xs' ? 'text-caption leading-[18px]' : TEXT_SIZE.smallLoose} ${titled() && !inverse() ? 'text-text-secondary' : foreground()}`}>
+              {props.children}
+            </Text>
+          </If>
+          <If when={stacked() ? props.actions : undefined}>
+            <View class="flex-row flex-wrap gap-2 mt-1.5">{props.actions}</View>
+          </If>
+        </View>
+      </View>
+      <If when={stacked() ? undefined : props.actions}>
+        <View class="shrink-0 flex-row items-center gap-2">{props.actions}</View>
+      </If>
+      <If when={props.dismissible}>
+        <IconButton
+          testID={props.testID ? `${props.testID}-dismiss` : undefined}
+          icon="close"
+          size={TOUCH ? 'sm' : size().dismiss}
+          surface={inverse() ? 'inverse' : 'card'}
+          iconColor={inverse() ? 'primary-foreground' : 'muted-foreground'}
+          label={props.dismissLabel ?? uiText('ui.common.close')}
+          onPress={() => props.onDismiss?.()}
+        />
+      </If>
+    </View>
+  )
+}

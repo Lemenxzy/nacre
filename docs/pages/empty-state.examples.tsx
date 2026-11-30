@@ -1,0 +1,108 @@
+import { Text, View, signal } from 'nsh'
+import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { tx } from '../i18n'
+
+export function EmptyStateUsage() {
+  const refreshed = signal(false)
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+      <EmptyState
+        icon="chat"
+        title={tx('暂无会话', 'No chats', 'チャットはありません', '暫無會話')}
+        description={refreshed() ? tx('已刷新，暂无新会话', 'Up to date. No new chats.', '更新しました。新しい会話はありません。', '已重新整理，暫無新會話') : tx('新的会话接入后会出现在这里', 'New chats will appear here', '新しいチャットはここに表示されます', '新的會話接入後會出現在這裡')}
+        action={<Button size="sm" onPress={() => refreshed.set(true)}>{tx('刷新', 'Refresh', '更新', '重新整理')}</Button>}
+      />
+    </View>
+  )
+}
+
+export function EmptyStateSmall() {
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'}`}>
+      <EmptyState
+        size="sm"
+        icon="clipboard-list"
+        title={tx('暂无客诉记录', 'No cases', '苦情記録はありません', '暫無客訴記錄')}
+        description={tx('客户提交的客诉会出现在这里', 'Cases submitted by customers will appear here', '顧客から提出された苦情はここに表示されます', '客戶提交的客訴會出現在這裡')}
+      />
+    </View>
+  )
+}
+
+export function EmptyStateFiltered() {
+  const filters = signal([tx('渠道：网页', 'Channel: Web', 'チャネル：Web', '渠道：網頁'), tx('状态：未解决', 'Status: Unresolved', 'ステータス：未解決', '狀態：未解決')])
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+      <EmptyState
+        icon="filter"
+        title={
+          filters().length > 0
+            ? tx('没有符合条件的会话记录', 'No chat records match the filters', '条件に一致するチャット記録はありません', '沒有符合條件的會話記錄')
+            : tx('暂无会话记录', 'No chat records', 'チャット記録はありません', '暫無會話記錄')
+        }
+        description={
+          filters().length > 0
+            ? `${tx('当前筛选：', 'Current filters: ', '現在の絞り込み：', '目前篩選：')}${filters().join(tx('、', ', ', '、', '、'))}`
+            : tx('结束的会话会出现在这里', 'Ended chats will appear here', '終了したチャットはここに表示されます', '結束的會話會出現在這裡')
+        }
+        action={
+          filters().length > 0 ? (
+            <Button size="sm" variant="outline" onPress={() => filters.set([])}>
+              {tx('清空筛选', 'Clear filters', '絞り込みをクリア', '清空篩選')}
+            </Button>
+          ) : undefined
+        }
+      />
+    </View>
+  )
+}
+
+export function EmptyStateError() {
+  const loaded = signal(false)
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+      <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('客户资料已载入', 'Customer profile loaded', '顧客情報を読み込みました', '客戶資料已載入')}</Text>}>
+        <EmptyState
+          icon="warning"
+          title={tx('加载失败', 'Failed to load', '読み込みに失敗しました', '載入失敗')}
+          description={tx('网络异常，客户资料没有加载出来', 'Network error: the customer profile didn’t load', 'ネットワークエラーのため、顧客情報を読み込めませんでした', '網絡異常，客戶資料沒有載入出來')}
+          action={
+            <Button size="sm" variant="outline" icon="refresh" onPress={() => loaded.set(true)}>
+              {tx('重试', 'Retry', '再試行', '重試')}
+            </Button>
+          }
+        />
+      </If>
+    </View>
+  )
+}
+
+function Sketch() {
+  return (
+    <View class="flex-row items-end gap-2">
+      <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
+        <View class="h-1.5 w-[46px] rounded-full bg-border" />
+        <View class="h-1.5 w-[30px] rounded-full bg-border" />
+      </View>
+      <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
+        <View class="w-1.5 h-1.5 rounded-full bg-primary" />
+        <View class="w-1.5 h-1.5 rounded-full bg-primary" />
+        <View class="w-1.5 h-1.5 rounded-full bg-primary" />
+      </View>
+    </View>
+  )
+}
+
+export function EmptyStateIllustration() {
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[220px]`}>
+      <EmptyState
+        testID="empty-illustration"
+        illustration={<Sketch />}
+        icon="chat"
+        title={tx('选择一个会话开始', 'Pick a chat to start', 'チャットを選んで開始', '選擇一個會話開始')}
+        description={tx('左侧有 3 个进行中的会话', '3 chats in progress on the left', '左側に進行中のチャットが 3 件あります', '左側有 3 個進行中的會話')}
+      />
+    </View>
+  )
+}

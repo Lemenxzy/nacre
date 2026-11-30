@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nacre",
+      "version": "0.1.0",
+      "path": "..",
+      "exports": {
+        "nacre": "index.ts",
+        "nacre/call": "call.ts",
+        "nacre/chat": "chat.ts",
+        "nacre/tailwind.json": "tailwind.json",
+        "nacre/testing": "testing.ts",
+        "nacre/theme.json": "theme.json"
+      }
+    }
+  ]
+}

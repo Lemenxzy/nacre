@@ -1,0 +1,248 @@
+# 输入框 TextField
+
+> 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
+
+状态：stable · 组件：TextField、TouchTextArea
+
+## 引入
+
+```tsx
+import { TextField, TouchTextArea } from 'nacre'
+```
+
+## 用法
+
+```tsx
+import { signal } from 'nsh'
+import { TextField, TOUCH } from 'nacre'
+
+export function TextFieldUsage() {
+  const name = signal('')
+  return <TextField class={TOUCH ? 'w-full' : 'w-[240px] max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="客户姓名" accessibilityLabel="客户姓名" />
+}
+```
+
+## 示例
+
+### 手机多行备注
+
+标签和字数随输入更新，maxLength 限制可输入的字符数。
+
+```tsx
+import { signal } from 'nsh'
+import { TouchGroup, TouchTextArea } from 'nacre'
+
+export function TextFieldTouchNote() {
+  const note = signal('')
+  return <TouchGroup>
+    <TouchTextArea testID="demo-touch-note" label="备注" maxLength={120} value={note()} onChange={(v) => note.set(v)} />
+  </TouchGroup>
+}
+```
+
+### 拨号输入
+
+使用 NSH 的 phone-pad 键盘提示；dial 外观为 40pt 单行框和大号等宽数字。号码格式、校验和拨号动作由应用决定。
+
+手机：手机上拨号框和普通输入框同为 44 高，数字用 17 的等宽大字。
+
+```tsx
+import { signal } from 'nsh'
+import { TextField } from 'nacre'
+
+export function TextFieldDial() {
+  const number = signal('+852')
+  return <TextField variant="dial" keyboardType="phone-pad" autoCorrect={false} value={number()} onChange={(value) => number.set(value)} accessibilityLabel="电话号码" />
+}
+```
+
+### 状态
+
+可输入、出错（invalid）、禁用。禁用：40% 不透明、不可编辑、不进 Tab 序列；出错时配 Field 写错误文字。
+
+```tsx
+import { View, signal } from 'nsh'
+import { TextField } from 'nacre'
+
+export function TextFieldStates() {
+  const name = signal('')
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <TextField class="w-[200px] max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="点进来看聚焦" accessibilityLabel="示例" />
+      <TextField class="w-[200px] max-w-full" size="md" value="138 0000" invalid accessibilityLabel="出错" />
+      <TextField class="w-[200px] max-w-full" size="md" value="禁用" disabled accessibilityLabel="禁用" />
+    </View>
+  )
+}
+```
+
+### 多行与计数
+
+计数与原生 maxLength 都按 Unicode 码点（😀 算一字）。counter 配 maxLength 显示「已输入 / 上限」；单行在右侧，多行在右下角。counterWarnAt 是绝对字数，本例到 180/200 换警示色，仍可继续输入。
+
+```tsx
+import { signal } from 'nsh'
+import { TextField } from 'nacre'
+
+export function TextFieldMultiline() {
+  const note = signal('已核实身份')
+  return (
+    <TextField
+      testID="example-notes-field"
+      class="w-[320px] max-w-full"
+      multiline
+      rows={3}
+      maxLength={200}
+      counter
+      counterWarnAt={180}
+      value={note()}
+      onChange={(value) => note.set(value)}
+      placeholder="写一段会话小记"
+      accessibilityLabel="会话小记"
+    />
+  )
+}
+```
+
+### 尺寸
+
+xs 24 / sm 28（默认）/ md 32 / lg 36；对话框表单用 md，同一行的控件用同一档。
+
+手机：手机档 xs 32 / sm 44（默认）/ md 48 / lg 52，字 16，浅灰实底、静止无描边，聚焦换白底与点缀色描边。
+
+```tsx
+import { View } from 'nsh'
+import { TextField } from 'nacre'
+
+export function TextFieldSizes() {
+  return (
+    <View class="gap-2">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <TextField testID={`demo-textfield-${size}`} class="w-[200px] max-w-full" size={size} placeholder="输入" accessibilityLabel={`$输入 ${size}`} />
+      ))}
+    </View>
+  )
+}
+```
+
+### 前后附加
+
+leading / trailing 放图标、单位或小按钮，焦点环包住整个框。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Icon, TextField, TEXT_SIZE } from 'nacre'
+
+export function TextFieldAffixes() {
+  const amount = signal('5000')
+  const email = signal('')
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <TextField testID="example-counted-name" class="w-[200px]" defaultValue="Sam" maxLength={12} counter
+        accessibilityLabel="显示名" />
+      <TextField
+        class="w-[200px] max-w-full"
+        value={amount()}
+        onChange={(value) => amount.set(value)}
+        accessibilityLabel="入金金额"
+        trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>}
+      />
+      <TextField
+        class="w-[220px] max-w-full"
+        value={email()}
+        onChange={(value) => email.set(value)}
+        placeholder="客户邮箱"
+        accessibilityLabel="客户邮箱"
+        leading={<Icon name="mail" size={14} color="muted-foreground" />}
+      />
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab | 聚焦到输入框（禁用的跳过） |
+| Return | 单行：提交（onSubmit）；多行：换行 |
+
+## 无障碍
+
+- 没有可见标签时 accessibilityLabel 必填；放在 Field 里时写成和标签同一句（NSH 没有 label-for）。
+- 出错不只靠红边：配 Field 的 error 给警示图标 + 文字。
+- 禁用：40% 不透明、不可编辑，读屏报 disabled，不进 Tab 序列。
+
+## 该用 / 不该用
+
+**该用**
+
+- 配 Field 给标签与错误文字
+- 没有可见标签时给 accessibilityLabel
+- 有长度上限的多行输入开计数
+
+**不该用**
+
+- 占位符代替标签
+- 只用颜色表示出错
+- 用它做搜索（用 SearchField）
+
+## API
+
+### TextField
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` | `string` | — |  |
+| `defaultValue` | `string` | — |  |
+| `onChange` | `(value: string) => void` | — |  |
+| `onSubmit` | `(value: string) => void` | — |  |
+| `submitBehavior` | `'submit' \| 'blurAndSubmit' \| 'newline'` | — | 回车的行为：多行默认换行，单行默认提交 |
+| `placeholder` | `string` | — |  |
+| `multiline` | `boolean` | — |  |
+| `height` | `number` | — | 多行的固定高（pt）；不给时按 rows 行算 |
+| `rows` | `number` | — | 多行的行数（默认 3），每行 20 |
+| `maxLength` | `number` | — |  |
+| `counter` | `boolean` | — | 显示「已输入 / 上限」（配 maxLength）：单行在行尾，多行在右下角 |
+| `counterWarnAt` | `number` | — | 计数达到此字数时换警示色，不影响输入与校验 |
+| `disabled` | `boolean` | — |  |
+| `invalid` | `boolean` | — |  |
+| `autoFocus` | `boolean` | — |  |
+| `autoCorrect` | `boolean` | — |  |
+| `keyboardType` | `KeyboardType` | — | 原生软键盘布局；phone-pad 用于拨号，不负责号码格式化与校验 |
+| `variant` | `'default' \| 'dial'` | — | 单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框 |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（对话框表单用 md） |
+| `class` | `string` | — | 框的宽度、外边距等 |
+| `leading` | `JSX.Element` | — | 单行的前缀或多行输入上方的内容（如引用） |
+| `trailing` | `JSX.Element` | — | 行尾操作，多行时贴齐输入区域底部 |
+| `footer` | `JSX.Element` | — | 多行框底部一行（计数之外的东西：附件、提示） |
+| `testID` | `string` | — |  |
+| `accessibilityLabel` | `string` | — |  |
+| `inputRef` | `(node: InputRef) => void` | — |  |
+| `onFocus` | `() => void` | — |  |
+| `onBlur` | `() => void` | — |  |
+| `onContentSizeChange` | `(event: { size: { width: number; height: number } }) => void` | — |  |
+| `scrollbar` | `boolean` | — |  |
+
+\* 必填
+
+### TouchTextArea
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `label` * | `string` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string) => void` | — |  |
+| `placeholder` | `string` | — |  |
+| `maxLength` | `number` | — |  |
+| `minHeight` | `number` | — | 输入区最小高，默认 120 |
+| `onFocus` | `() => void` | — |  |
+
+\* 必填
+
+## 相关
+
+- 表单字段 Field（field）
+- 搜索框 SearchField（search-field）
+- 选择 Select（select）

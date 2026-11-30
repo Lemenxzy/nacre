@@ -1,0 +1,72 @@
+---
+import { groups, localized, pages, pagePath, titleOf } from '../catalog.mjs'
+const en = Astro.locals.starlightRoute.lang === 'en'
+const components = pages.filter((page) => page.kind === 'component')
+const markdown = import.meta.glob<string>('../../../docs/md/**/*.md', { query: '?raw', import: 'default', eager: true })
+const summary = (key: string) => /^> (.+)$/m.exec(markdown['../../../docs/md/' + (en ? 'en/' : '') + key + '.md'] ?? '')?.[1] ?? ''
+const sections = Object.entries(groups)
+  .map(([group, label]) => ({ group, label: en ? label : group, items: components.filter((page) => page.group === group) }))
+  .filter((section) => section.items.length)
+const total = new Set(components.flatMap((page) => page.components)).size
+---
+<div class="nacre-hub catalog">
+  <header class="catalog-head">
+    <div class="section-intro">
+      <p class="eyebrow" lang="en">Nacre / Components</p>
+      <h1 id="_top">{en ? 'Components' : '组件目录'}</h1>
+      <p>{en ? `${total} components across ${components.length} pages. Each page includes working TSX examples and its API.` : `${components.length} 页文档，共 ${total} 个组件。每一页都附有可运行的 TSX 示例和 API。`}</p>
+    </div>
+    <label class="catalog-filter" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
+      <span class="sr-only">{en ? 'Filter components' : '筛选组件'}</span>
+      <input type="search" placeholder={en ? 'Filter by name…' : '按名称筛选…'} autocomplete="off" />
+      <output class="catalog-count" aria-live="polite"></output>
+    </label>
+  </header>
+  <div class="catalog-layout">
+    <nav aria-label={en ? 'Categories' : '组件分类'}>
+      {sections.map(({ group, label, items }) => <a href={'#' + encodeURIComponent(group)}><span>{label}</span><small>{items.length}</small></a>)}
+    </nav>
+    <div>
+      {sections.map(({ group, label, items }) => <section id={group} aria-labelledby={'catalog-' + group}>
+        <h2 id={'catalog-' + group}>{label}</h2>
+        <ul>{items.map((page) => <li data-search={[page.title, page.en, ...page.components].join(' ').toLowerCase()}>
+          <a href={localized(en, pagePath(page))}>
+            <strong>{titleOf(page, en)}</strong>
+            <small class="catalog-summary">{summary(page.key)}</small>
+            <span class="catalog-chips" lang="en">{page.components.slice(0, 4).map((name) => <code>{name}</code>)}{page.components.length > 4 && <code>+{page.components.length - 4}</code>}</span>
+          </a>
+        </li>)}</ul>
+      </section>)}
+      <p class="catalog-empty" role="status" hidden>{en ? 'No component matches that name.' : '没有匹配的组件。'}</p>
+    </div>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('.catalog')
+  const filter = root?.querySelector<HTMLLabelElement>('.catalog-filter')
+  const input = filter?.querySelector('input')
+  if (root && filter && input) {
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('li[data-search]'))
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.catalog-layout section'))
+    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('.catalog-layout nav a'))
+    const empty = root.querySelector<HTMLElement>('.catalog-empty')!
+    const count = filter.querySelector('output')!
+    const en = document.documentElement.lang === 'en'
+    const apply = () => {
+      const query = input.value.trim().toLowerCase()
+      let shown = 0
+      for (const item of items) { item.hidden = !!query && !item.dataset.search!.includes(query); if (!item.hidden) shown++ }
+      sections.forEach((section, index) => {
+        const visible = section.querySelectorAll('li:not([hidden])').length
+        section.hidden = !visible
+        links[index]!.hidden = !visible
+      })
+      empty.hidden = shown > 0
+      count.textContent = query ? (en ? `${shown} shown` : `${shown} 项`) : ''
+    }
+    input.addEventListener('input', apply)
+    input.addEventListener('keydown', (event) => { if (event.key === 'Escape' && input.value) { input.value = ''; apply() } })
+    filter.hidden = false
+  }
+</script>

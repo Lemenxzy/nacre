@@ -1,0 +1,56 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'toolbar-button',
+  title: '工具栏按钮 ToolbarButton',
+  summary: '工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态、文字后带快捷键提示。只有图标且不在工具栏里时用 IconButton；独立的提交动作用 Button。',
+  touchSummary: '工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态；手机上不显示快捷键。',
+  status: 'experimental',
+  components: ['ToolbarButton'],
+  usage: { fn: 'ToolbarButtonUsage', title: '用法' },
+  examples: [
+    { fn: 'ToolbarButtonCompact', title: '只留图标', description: 'compact 只显示图标，label 退为读屏名与悬停提示；工具栏变窄时整排一起切 compact。shortcut 在只图标时只出现在悬停提示里。', touch: 'compact 只显示图标，label 退为读屏名；工具栏变窄时整排一起切 compact。' },
+    { fn: 'ToolbarButtonStates', title: '状态', description: '切换类（自动翻译、加粗）用 pressed，读屏报「已按下」；弹浮层的触发器同时传 expanded（报展开态，按下不缩放）。tooltip 可以和 label 不同（说明当前为什么不可用），传 null 不出提示。' },
+    { fn: 'ToolbarButtonCustomIcon', title: '自带图标', description: 'icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与 color 交给它，用来放应用自己的图标或图标上的叠层（提醒涟漪）。state 是 getter，在 JSX 属性里读才会跟着切换态变。' },
+    { fn: 'ToolbarButtonEmoji', title: '文字图形', description: 'children 放表情这类文字图形，代替图标居中；配 compact，label 写读屏名。' },
+    { fn: 'ToolbarButtonInverse', title: '反色表面', description: 'surface="inverse" 放在主色实底上：静止带一层淡底，按下态翻成白底主色字；焦点环改用 primary-foreground。class 只放布局（flex-1）。' },
+    { fn: 'ToolbarButtonControl', title: '关键状态切换', description: 'variant="control" 给必须一眼看清开关的状态（通话中的静音、保持）：静止就有背景色底 + 描边，按下翻成主色实底、白字；工具栏那种静止无底、按下极淡底的外观在深色下分不清开关。主色实底上（surface="inverse"）两种外观相同。' },
+    { fn: 'ToolbarButtonKeypad', title: '拨号键', description: 'size="keypad" 是 40 高的拨号键：ghost，静止无底、按下才有底色（macOS 电话键盘），children 放数字（title 字号、等宽数字），配 compact，label 写读屏名；宽度由 class 给（flex-1 均分一行），键距 8。数字本身就是文字，tooltip 传 null。', touch: 'size="keypad" 是拨号键：静止无底、按下才有底色，children 放数字（等宽），label 写读屏名；宽度由 class 给（flex-1 均分一行）。' },
+  ],
+  keyboard: [
+    { keys: 'Tab', action: '聚焦，显示焦点环' },
+    { keys: 'Space / Return', action: '按下' },
+  ],
+  a11y: [
+    'role 是 button，读屏名始终是 label，只图标、放表情时也一样。',
+    '传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。',
+    '禁用时不可点、40% 透明。',
+  ],
+  dos: ['一条工具栏的按钮用同一档尺寸，一起切 compact', '切换类用 pressed，弹浮层的触发器加 expanded', '快捷键写进 shortcut，不拼进 label'],
+  donts: ['当提交按钮用（用 Button）', '在 class 里改颜色（用 surface）', '把说明写进 label（写进 tooltip）'],
+  related: ['icon-button', 'button', 'tooltip'],
+  en: {
+    title: 'ToolbarButton',
+    summary: 'An icon + text button for toolbars (the composer toolbar, call controls): it can collapse to an icon, has a toggle state, and shows a shortcut hint after the text. Icon-only buttons outside a toolbar are IconButtons; standalone submit actions are Buttons.',
+    touchSummary: 'Icon-and-text buttons in a toolbar (composer toolbar, call controls): can be icon-only and toggle; phones show no shortcut.',
+    examples: {
+      ToolbarButtonUsage: { title: 'Usage' },
+      ToolbarButtonCompact: { title: 'Icon only', description: 'compact shows only the icon; label becomes the screen reader name and tooltip. When the toolbar gets narrow, switch the whole row to compact together. In compact mode the shortcut only appears in the tooltip.', touch: 'compact shows only the icon and label becomes the screen reader name; the whole toolbar switches to compact when it narrows.' },
+      ToolbarButtonStates: { title: 'States', description: 'Toggles (auto-translate, bold) use pressed, read as pressed; triggers that open a popover also pass expanded (read as expanded, and they don’t scale when pressed). tooltip can differ from label (to explain why it’s unavailable); pass null for no tooltip.' },
+      ToolbarButtonCustomIcon: { title: 'Custom icon', description: 'Besides a library icon name, icon can be a render function: the button hands it the size and color to use, for the app’s own icons or an overlay on the icon (a reminder ripple). state is made of getters; read them in JSX attributes so they follow the toggle state.' },
+      ToolbarButtonEmoji: { title: 'Text glyphs', description: 'children holds a text glyph such as an emoji, centered in place of the icon; use it with compact, with label as the screen reader name.' },
+      ToolbarButtonControl: { title: 'Key state toggles', description: 'variant="control" is for states that must read at a glance (mute and hold during a call): at rest it has a background fill and an outline, and pressed flips to a solid primary fill with white text; the toolbar look (no fill at rest, a faint fill when pressed) is hard to tell apart in dark mode. On a solid primary fill (surface="inverse") both looks are the same.' },
+      ToolbarButtonKeypad: { title: 'Dial keys', description: 'size="keypad" is a 40pt dial key: ghost, with no fill until pressed (like the macOS Phone keypad), with the digit in children (title size, tabular numbers); use it with compact, with label as the screen reader name. class sets the width (flex-1 to share a row), with 8pt between keys. The digit is already the text, so pass tooltip null.', touch: 'size="keypad" is a dial key: no fill at rest and a fill on press, digits as children (tabular), label as the screen reader name; width comes from class (flex-1 to share a row).' },
+      ToolbarButtonInverse: { title: 'Inverse surface', description: 'surface="inverse" goes on a solid primary fill: at rest it has a faint fill, and pressed flips to a white fill with primary text; the focus ring uses primary-foreground. class is for layout only (flex-1).' },
+    },
+    keyboard: ['Focus and show the focus ring', 'Press'],
+    a11y: [
+      'The role is button and the screen reader name is always label, also when it shows only an icon or an emoji.',
+      'With pressed, the pressed state is exposed; with expanded, it reads expanded / collapsed.',
+      'Disabled buttons can’t be pressed and are 40% transparent.',
+    ],
+    dos: ['Use one size for a toolbar, and switch the row to compact together', 'Use pressed for toggles, and add expanded to popover triggers', 'Put shortcuts in shortcut, not in label'],
+    donts: ['Use it as a submit button (use Button)', 'Change colors in class (use surface)', 'Put explanations in label (put them in tooltip)'],
+  },
+}

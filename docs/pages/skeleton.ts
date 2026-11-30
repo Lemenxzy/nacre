@@ -1,0 +1,33 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'skeleton',
+  title: '骨架 Skeleton',
+  summary: '首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。',
+  status: 'stable',
+  components: ['Skeleton'],
+  usage: { fn: 'SkeletonUsage', title: '用法', description: '一个 Skeleton 是一块：用 h-* / w-* 给出和真实文字行一样的高宽。' },
+  examples: [
+    { fn: 'SkeletonListRow', title: '列表行', description: '头像用 rounded-full，标题与副行一长一短；行高与真实 ListRow 相同。' },
+    { fn: 'SkeletonCard', title: '卡片', description: '指标卡的标题、数值、环比各占一块，卡片外框照常画。', wide: true },
+    { fn: 'SkeletonLoading', title: '加载切换', description: '首次加载出骨架，数据到了换成真实内容；占位和内容同高，切换不跳。' },
+  ],
+  a11y: ['骨架块不进读屏树；加载中的区域另给读屏可读的状态（例如列表的「加载中」）。'],
+  dos: ['行高、列宽与真实内容相同', '只在首屏（没有旧数据时）用骨架', '一屏的骨架行数和真实内容差不多，只画可视区以内的', '加载态过 SKELETON_DELAY 才出骨架（delayed，或自己的状态用 delayed(when)）', '一组灰条由外层容器统一脉动，灰条传 pulse={false}'],
+  donts: ['翻页、刷新时整块换成骨架（保留旧数据，给 loading）', '骨架块用品牌色或自定义动画', '加载超过几秒还只有骨架（给错误或重试）'],
+  related: ['empty-state', 'table', 'stat-card'],
+  en: {
+    title: 'Skeleton',
+    summary: 'A placeholder block for first-load content (muted fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.',
+    examples: {
+      SkeletonUsage: { title: 'Usage', description: 'One Skeleton is one block: give it the same height and width as the real text line with h-* / w-*.' },
+      SkeletonListRow: { title: 'List row', description: 'The avatar uses rounded-full; the title and subtitle are one long, one short. The row height matches a real ListRow.' },
+      SkeletonCard: { title: 'Card', description: 'The stat card’s title, value and change each get a block; the card frame is drawn as usual.' },
+      SkeletonLoading: { title: 'Loading transition', description: 'The first load shows a skeleton, replaced by real content when data arrives; placeholder and content are the same height, so nothing jumps.' },
+    },
+    a11y: ['Skeleton blocks are not in the accessibility tree; give the loading region a separate readable state (such as the list’s “Loading”).'],
+    dos: ['Match the row height and column width of the real content', 'Use skeletons only on first load (when there is no previous data)', 'Show about as many skeleton rows as the real content fills, and only what is in view', 'Show the skeleton only after SKELETON_DELAY of loading (delayed, or delayed(when) for your own state)', 'Let one container pulse a group of bars, with pulse={false} on each bar'],
+    donts: ['Swap the whole block for a skeleton on paging or refresh (keep the old data and show loading)', 'Use brand colors or custom animation on skeleton blocks', 'Show only a skeleton after several seconds of loading (show an error or retry)'],
+  },
+}

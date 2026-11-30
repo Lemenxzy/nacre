@@ -1,0 +1,61 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'sidebar',
+  title: '侧栏 Sidebar',
+  summary: '应用主导航：Sidebar 是整列容器（展开 256 / 收起成 52 的图标栏，右缘可拖宽），SidebarGroup 分组、可折叠，SidebarItem 是导航项，SidebarAccount 是底部账号入口、按下原地长出账号菜单。',
+  status: 'stable',
+  components: ['Sidebar', 'SidebarGroup', 'SidebarItem', 'SidebarAccount', 'FocusRegion'],
+  usage: { fn: 'SidebarUsage', title: '用法', description: '当前页用 active；计数放 trailing（收起后叠在图标右上角）。侧栏不画底色，透出窗口材质。' },
+  examples: [
+    { fn: 'SidebarCollapse', title: '收起与拖宽', description: '改 collapsed 之前调 animateLayout("spatial")；给 onResize 能拖右缘调宽（200–320、双击回 256），给 onCollapsedChange 能拖到窄处收起。收起后每项悬停有提示。' },
+    { fn: 'SidebarGroups', title: '可折叠分组', description: 'collapsible 让组标题变成开合按钮；open / onOpenChange 受控，开合按钮的读屏名由 expandLabel / collapseLabel 给。侧栏收起时组内项全部显示。' },
+    { fn: 'SidebarAccountMenu', title: '账号入口', description: 'SidebarAccount 放在侧栏最底部：头像带在线状态，名字下一行写状态与时长；按下长出账号菜单，切状态、退出登录。' },
+  ],
+  keyboard: [
+    { keys: 'F6 / Shift+F6', action: '在页面的 FocusRegion 之间前后循环。每个区域有唯一 id 和顺序 order，entry 返回聚焦当前导航项的函数，例如 entry={() => item ? () => item.focus() : null}。空区域返回 null，键盘自动跳过。' },
+    { keys: 'Tab', action: '在导航项、可折叠组标题、账号入口之间移动' },
+    { keys: 'Space / Return', action: '打开导航项；切换分组开合；打开账号菜单' },
+    { keys: '↑ ↓ / Home / End', action: '焦点在导航项上时，按显示顺序走到上 / 下一项、首尾（到头停住，跳过折叠分组）；arrowActivates 时直接打开那一项（画廊），否则只移焦点、回车才打开。焦点不在侧栏时方向键不归侧栏' },
+    { keys: '→（画廊）', action: '进入所选页的正文。正文入口按 ← 回当前导航项，组件页再按 → 操作首个示例。进入页签、输入框或菜单后，方向键只操作该控件。' },
+    { keys: '↑ ↓ / Home / End（菜单）', action: '账号菜单开着时在菜单项之间移动，到头回绕' },
+    { keys: 'Esc', action: '收起账号菜单，焦点回到账号入口' },
+  ],
+  a11y: [
+    'SidebarItem 是 button，读屏名是 label，当前项读作已选中；收起成图标后 label 同时是悬停提示。',
+    '可折叠的组标题是 button，展开态读作 expanded，读屏名取 expandLabel / collapseLabel（库不带文案）。',
+    'SidebarAccount 的 accessibilityLabel 必填（「账号操作」），入口读作 expanded / collapsed；菜单是 role="menu"。',
+    '拖宽条的读屏名由 resizeLabel 给。',
+  ],
+  dos: ['当前项用 active（实底 + 品牌字色）', '收起后每项有提示（label 自动当 tooltip）', '开合前调 animateLayout("spatial")', '账号入口放在侧栏最底部'],
+  donts: ['当前项加粗（宽度会跳）', '在侧栏里放业务内容或筛选', '组标题和导航项混用不同尺寸'],
+  related: ['grow-menu', 'avatar', 'badge'],
+  en: {
+    title: 'Sidebar',
+    summary: 'The app’s main navigation: Sidebar is the full-height column (256 expanded / a 52 icon rail collapsed, resizable from the right edge), SidebarGroup groups items and can collapse, SidebarItem is a navigation item, and SidebarAccount is the account entry at the bottom whose account menu grows out of it in place when pressed.',
+    examples: {
+      SidebarUsage: { title: 'Usage', description: 'Mark the current page with active; counts go in trailing (on the icon’s top right when collapsed). The sidebar draws no fill, letting the window material show through.' },
+      SidebarCollapse: { title: 'Collapse and resize', description: 'Call animateLayout("spatial") before changing collapsed; give onResize to drag the right edge to resize (200–320, double-click returns to 256), and onCollapsedChange to collapse by dragging it narrow. Collapsed, each item shows a tooltip on hover.' },
+      SidebarGroups: { title: 'Collapsible groups', description: 'collapsible turns the group title into a disclosure button; open / onOpenChange are controlled, and expandLabel / collapseLabel give the button’s screen reader name. When the sidebar is collapsed, every item in the group shows.' },
+      SidebarAccountMenu: { title: 'Account entry', description: 'SidebarAccount goes at the very bottom of the sidebar: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu, for switching status and signing out.' },
+    },
+    keyboard: [
+      'Cycle through the page’s FocusRegion boundaries in either direction. Each has a unique id and an order. Use entry={() => item ? () => item.focus() : null} to focus the current destination or skip an empty region.',
+      'Move between navigation items, collapsible group titles and the account entry',
+      'Open a navigation item; toggle a group; open the account menu',
+      'With focus on a navigation item, move to the previous / next item or the first / last in display order (stopping at the ends, skipping collapsed groups); with arrowActivates the item opens at once (the gallery), otherwise focus moves and Return opens it. Arrow keys are not the sidebar’s while focus is elsewhere',
+      'Enter the selected page. At the reading pane, Left returns to navigation; on a component page, Right again enters the first example. Tabs, fields and menus keep their own arrow keys.',
+      'With the account menu open, move between menu items, wrapping at the ends',
+      'Close the account menu and return focus to the account entry',
+    ],
+    a11y: [
+      'SidebarItem is a button whose screen reader name is label, and the current item reads as selected; collapsed to an icon, label is also the hover tooltip.',
+      'A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).',
+      'SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role="menu".',
+      'resizeLabel gives the resize handle’s screen reader name.',
+    ],
+    dos: ['Mark the current item with active (solid fill + brand text color)', 'Give each item a tooltip when collapsed (label becomes the tooltip automatically)', 'Call animateLayout("spatial") before toggling', 'Put the account entry at the very bottom of the sidebar'],
+    donts: ['Bold the current item (its width jumps)', 'Put business content or filters in the sidebar', 'Mix sizes between group titles and navigation items'],
+  },
+}

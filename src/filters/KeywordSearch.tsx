@@ -1,0 +1,101 @@
+import { Text, View, computed, effect, signal, untracked } from 'nsh'
+import type { InputRef } from 'nsh'
+import { Icon } from '../Icon'
+import { SearchField } from '../SearchField'
+import { SelectMenu } from '../SelectMenu'
+import { FOCUS_RING, POINTER } from '../motion'
+import { uiText } from '../../text'
+import type { FilterField, FilterValues } from './types'
+import { TRANSITION } from '../motionTokens'
+import { TEXT_SIZE, TOUCH } from '../textSize'
+
+const digitsOnly = (text: string) => text.replace(/[^\d]/g, '')
+
+export type KeywordSearchProps = {
+  /** 文本类字段（text / int） */
+  fields: FilterField[]
+  /** 选中的字段 key，空时取第一个；由调用方持久化 */
+  field: string
+  onField: (key: string) => void
+  values: FilterValues
+  /** 回车、清空时：文本字段只保留选中的那一个 */
+  onSearch: (values: FilterValues) => void
+  inputRef?: (node: InputRef) => void
+}
+
+/** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（网页版 ComplexInput） */
+export function KeywordSearch(props: KeywordSearchProps) {
+  let input: InputRef | null = null
+  const field = computed(() => props.fields.find((f) => f.key === props.field) ?? props.fields[0])
+  const draft = signal('')
+  // 已提交的关键词变了就同步进输入框：换字段之外，「清空筛选」、套用常用筛选也会从外面改它。
+  // 经 computed 只在这一个值变化时触发，改别的筛选项不会冲掉正在输入、还没回车的内容
+  const committed = computed(() => {
+    const key = field()?.key
+    return key ? (props.values[key] ?? '') : ''
+  })
+  effect(() => draft.set(committed()))
+  const commit = (value: string) => {
+    const key = untracked(field)?.key
+    if (!key) return
+    const current = untracked(() => props.values)
+    const textKeys = props.fields.map((f) => f.key)
+    if (value === (current[key] ?? '') && textKeys.every((k) => k === key || !current[k])) return
+    const next = { ...current }
+    for (const k of textKeys) delete next[k]
+    if (value) next[key] = value
+    props.onSearch(next)
+  }
+  const placeholder = () => {
+    const current = field()
+    if (!current) return uiText('ui.common.search')
+    if (current.placeholder) return current.placeholder
+    return props.fields.length > 1 ? uiText('ui.keyword_search.placeholder') : uiText('ui.keyword_search.field_placeholder', { value: current.label })
+  }
+
+  return (
+    <SearchField
+      testID="filter-search"
+      // 手机上撑满所在行（筛选栏第一行），桌面按字段数给固定宽
+      class={TOUCH ? 'flex-1 min-w-0' : `shrink max-w-full min-w-[160px] ${props.fields.length > 1 ? 'w-[340px]' : 'w-[220px]'}`}
+      inputRef={(node) => {
+        input = node
+        props.inputRef?.(node)
+      }}
+      value={draft()}
+      // 手机窄屏放不下「输入后按回车搜索…」这类长占位，用短的「搜索」（字段名在左侧切换器上）
+      placeholder={TOUCH ? uiText('ui.common.search') : placeholder()}
+      onChange={(value) => draft.set(field()?.type === 'int' ? digitsOnly(value) : value)}
+      onCommit={commit}
+      leading={
+        <If when={props.fields.length > 1}>
+          {/* 搜哪个字段：与其他单选下拉同一个 SelectMenu（原来是系统菜单，样式不统一、在指针处弹出） */}
+          <SelectMenu
+            testID="filter-search-field-select"
+            accessibilityLabel={uiText('ui.keyword_search.field')}
+            options={props.fields.map((f) => ({ value: f.key, label: f.label }))}
+            value={field()?.key ?? ''}
+            minWidth={180}
+            onChange={(key) => {
+              props.onField(key)
+              input?.focus()
+            }}
+            trigger={
+              <View
+                role="button"
+                testID="filter-search-field"
+                accessibilityLabel={field()?.label}
+                // 铺满搜索框边框以内的左段（抵消 8pt 内边距、高随内框）：分隔线和按下底色不压到边框；弹层仍对齐搜索框左缘
+                hitSlop={TOUCH ? { top: 5, bottom: 5 } : undefined}
+                class={`${TOUCH ? 'h-[34px]' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch -ml-2 pl-2.5 pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+              >
+                <Text class={`${TOUCH ? 'max-w-[80px]' : 'max-w-[96px]'} truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                <Icon name="chevron-down" size={12} color="muted-foreground" />
+              </View>
+            }
+          />
+        </If>
+      }
+    />
+  )
+}

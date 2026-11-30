@@ -1,0 +1,133 @@
+import { Text, View, context } from 'nsh'
+import type { JSX } from 'nsh'
+import { CopyText } from './CopyText'
+import { textTooltip } from './HelpTip'
+import { uiText } from '../text'
+import { TEXT_SIZE, TOUCH } from './textSize'
+
+type ListSettings = { labelWidth: number; density: 'compact' | 'comfortable'; truncateLabel: boolean }
+
+const DEFAULT_LABEL_WIDTH = 72
+
+const Settings = context<() => ListSettings>(() => ({ labelWidth: DEFAULT_LABEL_WIDTH, density: 'comfortable', truncateLabel: false }))
+
+export type DescriptionListProps = {
+  /** 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel */
+  labelWidth?: number
+  /** comfortable（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认） */
+  density?: 'compact' | 'comfortable'
+  /** 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） */
+  truncateLabel?: boolean
+  testID?: string
+  class?: string
+  children?: JSX.Element
+}
+
+/**
+ * 只读的 label / value 列表（详情、右栏资料、预览）：标签列定宽灰字、值 12pt 可折行。不是表单：可编辑的字段用 Field。
+ * 标签宽、行距在这里定一次，DescriptionItem 跟着走；条件行直接用 If 包 Item。
+ */
+export function DescriptionList(props: DescriptionListProps) {
+  const settings = (): ListSettings => ({
+    labelWidth: props.labelWidth ?? DEFAULT_LABEL_WIDTH,
+    density: props.density ?? 'comfortable',
+    truncateLabel: props.truncateLabel === true,
+  })
+  return (
+    <Settings.Provider value={settings}>
+      <View testID={props.testID} class={props.class ?? ''} classList={{ 'gap-1.5': settings().density === 'comfortable', 'gap-0.5': settings().density === 'compact' }}>
+        {props.children}
+      </View>
+    </Settings.Provider>
+  )
+}
+
+export type DescriptionItemProps = {
+  label: string
+  /** 纯文字的值：12pt、数字等宽，可折行；空串 / undefined 显示 emptyText（写了这个属性就按文字值排，哪怕值是 undefined）。和 children 二选一 */
+  value?: string
+  /** 自定义的值（标签、链接、多段），横排可折行；给了 value 时不渲染 */
+  children?: JSX.Element
+  /** 值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出 */
+  copyValue?: string
+  /** 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 */
+  copyLabel?: string
+  /** 空值占位，默认 `--`（弱化灰） */
+  emptyText?: string
+  /** 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 */
+  masked?: boolean
+  /** value 单行截断、悬停看全文（编号、号码这类不该折行的值） */
+  truncate?: boolean
+  /** 只这一行改标签宽（一般在 DescriptionList 上统一给） */
+  labelWidth?: number
+  /** 值的 testID：value 时在文字上，children 时在值容器上 */
+  testID?: string
+  copyTestID?: string
+}
+
+/** DescriptionList 的一行：标签与值首行对齐，值折行时标签停在顶上 */
+export function DescriptionItem(props: DescriptionItemProps) {
+  const list = Settings()
+  const width = () => props.labelWidth ?? list().labelWidth
+  const truncateLabel = () => list().truncateLabel
+  // comfortable 行高 20：Tag（md 20）那一行和纯文字行一样高，文字 18 行高上下各补 1
+  const roomy = () => list().density === 'comfortable'
+  /** 复制钮的读屏名默认带字段名（「复制会话编号」）：同一列表里多个复制钮读屏分得开 */
+  const copyLabel = () => props.copyLabel ?? uiText('ui.common.copy_field', { label: props.label })
+  // 写了 value 属性（哪怕此刻是 undefined）就是文字值：属性在不在是静态的，组件只跑一次
+  const textMode = 'value' in props
+  const text = () => props.value ?? ''
+  const copyable = () => !!props.copyValue && props.masked !== true
+  // 写了 copyValue 属性才套 CopyText（它按内容收宽，不可复制的自定义内容要能撑满值列）：属性在不在是静态的，内容只建一份。
+  // 能不能点交给 CopyText 的值：空、脱敏时传空串，它就不可点、不出图标——字段后来有值或变成脱敏都跟着变（2026-11-26 codex 评审）
+  const wrapCopy = 'copyValue' in props
+  const copyText = () => (copyable() ? props.copyValue ?? '' : '')
+  const rowHeight = () => TOUCH ? (roomy() ? 'min-h-6' : 'min-h-5') : (roomy() ? 'min-h-5' : 'min-h-[18px]')
+  const valueText = () => (
+    <Text
+      testID={props.testID}
+      accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
+      tooltip={props.truncate === true && text() ? textTooltip(text()) : undefined}
+      class={`shrink min-w-0 ${TOUCH && roomy() ? TEXT_SIZE.body : TEXT_SIZE.small} ${TOUCH ? '' : 'leading-[18px]'} tabular-nums`}
+      classList={{ truncate: props.truncate === true, 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'text-foreground': !!text(), 'text-muted-foreground': !text() }}
+    >
+      {text() || (props.emptyText ?? '--')}
+    </Text>
+  )
+  return (
+    <View class={`flex-row items-start gap-2.5 ${rowHeight()}`}>
+      <Text
+        class={`shrink-0 ${TEXT_SIZE.small} ${TOUCH ? '' : 'leading-[18px]'} text-muted-foreground`}
+        classList={{ truncate: truncateLabel(), 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'pt-0.5': TOUCH && !copyable() && roomy() }}
+        style={{ width: width() }}
+        tooltip={truncateLabel() ? textTooltip(props.label) : undefined}
+      >
+        {props.label}
+      </Text>
+      <If
+        when={textMode}
+        else={
+          <View testID={props.testID} class={`flex-1 min-w-0 flex-row flex-wrap items-center gap-x-1.5 gap-y-1 ${rowHeight()}`}>
+            {wrapCopy ? (
+              <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID}>
+                {props.children}
+              </CopyText>
+            ) : (
+              props.children
+            )}
+          </View>
+        }
+      >
+        <View class="flex-1 min-w-0 flex-row items-start">
+          {wrapCopy ? (
+            <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID} class="shrink">
+              {valueText()}
+            </CopyText>
+          ) : (
+            valueText()
+          )}
+        </View>
+      </If>
+    </View>
+  )
+}

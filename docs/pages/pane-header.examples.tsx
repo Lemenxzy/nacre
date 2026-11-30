@@ -1,0 +1,111 @@
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Badge, Button, PaneHeader, SearchField, Swap } from 'nacre'
+import { tx } from '../i18n'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-[13px] text-body text-muted-foreground">{tx('面板内容', 'Panel content', 'パネルの内容', '面板內容')}</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderUsage() {
+  const n = signal(0)
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-pane"
+        title={tx('服务小记', 'Service notes', 'サービスメモ', '服務小記')}
+        detail={<Badge count={3} />}
+        actions={
+          <Button testID="demo-pane-new" size="sm" variant="secondary" icon="plus" onPress={() => n.set(n() + 1)}>
+            {tx('新建', 'New', '新規', '新建')}
+          </Button>
+        }
+      />
+      <If when={n() > 0}>
+        <Text testID="demo-pane-count" class="px-[13px] pt-2 text-small text-muted-foreground">{tx('已新建', 'Created', '作成済み', '已新建')} {n()}</Text>
+      </If>
+    </Frame>
+  )
+}
+
+export function PaneHeaderPanel() {
+  const open = signal(true)
+  const view = signal<'recent' | 'history'>('recent')
+  return (
+    <If
+      when={open()}
+      else={
+        <Button testID="demo-panel-reopen" size="sm" variant="secondary" onPress={() => open.set(true)}>
+          {tx('重新打开', 'Reopen', '再度開く', '重新打開')}
+        </Button>
+      }
+    >
+      <Frame width={360}>
+        <PaneHeader
+          size="panel"
+          testID="demo-panel"
+          title={tx('下载中心', 'Downloads', 'ダウンロード', '下載中心')}
+          back={view() === 'history' ? { label: tx('返回', 'Back', '戻る', '返回'), compact: true, onPress: () => view.set('recent') } : undefined}
+          actions={
+            <If when={view() === 'recent'}>
+              <Button testID="demo-panel-all" variant="ghost" size="xs" onPress={() => view.set('history')}>
+                {tx('查看全部', 'View all', 'すべて表示', '查看全部')}
+              </Button>
+            </If>
+          }
+          close={{ label: tx('关闭', 'Close', '閉じる', '關閉'), onPress: () => open.set(false) }}
+        />
+      </Frame>
+    </If>
+  )
+}
+
+export function PaneHeaderBack() {
+  const level = signal(2)
+  // 前进 / 返回换层：整层（栏头 + 内容）用 Swap 按方向滑入，进下一级从右、返回从左，不瞬切（component-standard §7）
+  let direction: 'forward' | 'back' = 'forward'
+  const go = (to: number) => {
+    direction = to > level() ? 'forward' : 'back'
+    level.set(to)
+  }
+  return (
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+      <Swap value={level()} motion={() => direction}>
+        <PaneHeader
+          size="panel"
+          testID="demo-back"
+          title={level() === 2 ? tx('客诉工单', 'Complaint ticket', '苦情チケット', '客訴工單') : tx('通话详情', 'Call details', '通話詳細', '通話詳情')}
+          detail={level() === 2 ? 'CS-20261126-0042' : undefined}
+          back={level() === 2 ? { label: tx('返回 通话详情', 'Back to Call details', '通話詳細に戻る', '返回 通話詳情'), onPress: () => go(1) } : undefined}
+          actions={
+            <If when={level() === 1}>
+              <Button testID="demo-back-open" size="xs" variant="ghost" onPress={() => go(2)}>
+                {tx('打开工单', 'Open ticket', 'チケットを開く', '打開工單')}
+              </Button>
+            </If>
+          }
+        />
+        <Text class="p-[13px] text-body text-muted-foreground">
+          {level() === 2 ? tx('工单内容', 'Ticket content', 'チケットの内容', '工單內容') : tx('通话内容', 'Call content', '通話の内容', '通話內容')}
+        </Text>
+      </Swap>
+    </View>
+  )
+}
+
+export function PaneHeaderCustom() {
+  const q = signal('')
+  return (
+    <Frame width={264}>
+      <PaneHeader>
+        <SearchField testID="demo-custom-search" class="flex-1" value={q()} onChange={(v) => q.set(v)} />
+      </PaneHeader>
+    </Frame>
+  )
+}

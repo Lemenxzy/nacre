@@ -1,0 +1,132 @@
+import { View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import type { InputRef, JSX } from 'nsh'
+import { Input } from 'nsh/base'
+import { uiText } from '../text'
+import { Icon } from './Icon'
+import { useActive } from './Activity'
+import { IconButton } from './IconButton'
+import { TRANSITION } from './motionTokens'
+import { TEXT_SIZE, TOUCH } from './textSize'
+
+export type SearchFieldProps = {
+  value: string
+  onChange: (value: string) => void
+  /** 给了就是提交式（回车、清空、删空时提交，走服务端的搜索用）；不给就只有 onChange 实时过滤 */
+  onCommit?: (value: string) => void
+  placeholder?: string
+  /** 宽度与外边距；不给就撑满父容器 */
+  class?: string
+  testID?: string
+  autoFocus?: boolean
+  inputRef?: (node: InputRef) => void
+  /** 放大镜之前的附加控件（如搜索字段的切换） */
+  leading?: JSX.Element
+  /** 清除钮之后的附加控件（查找栏的「3/12」与上下跳转） */
+  trailing?: JSX.Element
+  /** 回车：给了就交给它（查找栏跳到下一处），不再按提交式处理 */
+  onSubmit?: (value: string) => void
+  /** 失焦（查找栏失焦时收起高亮） */
+  onBlur?: () => void
+  /** xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） */
+  size?: 'xs' | 'sm' | 'md' | 'lg'
+  /** 读屏名；不给时是「搜索」（placeholder 不算名字） */
+  accessibilityLabel?: string
+}
+
+/** 内边距按档，与 TextField 一致（component-standard.md §2：xs 6 / sm 8 / md 10 / lg 12） */
+/** 高、内边距、圆角由结构 token 决定（ADR 0015） */
+const SIZE = {
+  xs: 'h-(--control-h-xs) px-(--field-px-xs) rounded-(--r-control-xs)',
+  sm: 'h-(--control-h-sm) px-(--field-px-sm) rounded-(--r-control-sm)',
+  md: 'h-(--control-h-md) px-(--field-px-md) rounded-(--r-control-md)',
+  lg: 'h-(--control-h-lg) px-(--field-px-lg) rounded-(--r-control-lg)',
+}
+
+/** 手机档：xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，圆角统一 10；四档有区别，尺寸示例不再并成一档 */
+const TOUCH_SIZE = {
+  xs: 'h-8 px-2.5 rounded-[10px]',
+  sm: 'h-9 px-2.5 rounded-[10px]',
+  md: 'h-10 px-3 rounded-[10px]',
+  lg: 'h-11 px-3 rounded-[12px]',
+}
+
+/** 全应用唯一的搜索框：28pt 高、12pt 字、放大镜 + 有字时的清除钮；Esc 先清空再失焦。底用半透明 fill-subtle：深色浮层里 secondary 与 popover 同色会看不见；不借 selected-tint（那是选中 / 按下的量，静止框会显得发灰） */
+export function SearchField(props: SearchFieldProps) {
+  let input: InputRef | null = null
+  const focused = signal(false)
+  let offEscape: (() => void) | null = null
+
+  const commit = (value: string) => props.onCommit?.(value.trim())
+  const clear = () => {
+    props.onChange('')
+    commit('')
+  }
+  const escape = () => {
+    if (untracked(() => props.value)) clear()
+    else input?.blur()
+  }
+  const unbindEscape = () => {
+    offEscape?.()
+    offEscape = null
+  }
+  cleanup(unbindEscape)
+  // 所在页面隐藏（保活）时焦点留在框里也不再收 Esc
+  const active = useActive()
+  effect(() => {
+    if (!active()) unbindEscape()
+  })
+
+  return (
+    <View // ui-detail-allow pressable-pointer: 只在触屏上点外框把焦点交给输入框，不是动作；输入区是 I 形
+      // 手机：iOS 搜索栏的 36 可见高（TOUCH_SIZE），上下补 4 的点击区；桌面按结构 token 的四档
+      hitSlop={TOUCH ? { top: 4, bottom: 4 } : undefined}
+      onPress={TOUCH ? () => input?.focus() : undefined}
+      focusable={TOUCH ? false : undefined}
+      class={`gap-1.5 border flex-row items-center bg-fill-subtle ${TRANSITION.color} ${TOUCH ? TOUCH_SIZE[props.size ?? 'sm'] : SIZE[props.size ?? 'sm']} ${props.class ?? ''}`}
+      // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；静止时边透明，填充底与浮层里的 secondary 分得开
+      classList={{ 'border-transparent': !focused(), 'border-ring ring-2 ring-ring/20': focused() }}
+    >
+      {props.leading}
+      <Icon name="search" size={TOUCH ? 15 : 14} color="muted-foreground" />
+      <Input
+        testID={props.testID}
+        accessibilityLabel={props.accessibilityLabel ?? uiText('ui.common.search')}
+        ref={(node) => {
+          input = node
+          props.inputRef?.(node)
+        }}
+        value={props.value}
+        placeholder={props.placeholder ?? uiText('ui.common.search')}
+        autoFocus={props.autoFocus}
+        autoCorrect={false}
+        submitBehavior="submit"
+        onChange={(e) => {
+          props.onChange(e.value)
+          if (!e.value) commit('')
+        }}
+        onSubmit={(e) => (props.onSubmit ? props.onSubmit(e.text) : commit(e.text))}
+        onFocus={() => {
+          focused.set(true)
+          unbindEscape()
+          if (untracked(active)) offEscape = keymap.bind('escape', escape, { when: 'always' })
+        }}
+        onBlur={() => {
+          focused.set(false)
+          unbindEscape()
+          props.onBlur?.()
+        }}
+        class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH || props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small}`}
+      />
+      <If when={props.value}>
+        <IconButton
+          testID={props.testID ? `${props.testID}-clear` : undefined}
+          icon="circle-x"
+          size={TOUCH ? 'xs' : '2xs'}
+          label={uiText('ui.common.clear')}
+          onPress={clear}
+        />
+      </If>
+      {props.trailing}
+    </View>
+  )
+}

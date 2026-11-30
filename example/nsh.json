@@ -1,0 +1,112 @@
+{
+  "name": "Nacre Gallery",
+  "id": "dev.nacre.gallery",
+  "version": "0.0.1",
+  "build": 1,
+  "appearance": "system",
+  "web": {
+    "host": "gallery/webPreviewHost.js"
+  },
+  "theme": "../theme.json",
+  "tailwind": {
+    "radius": {
+      "sm": 6,
+      "md": 8,
+      "lg": 10,
+      "xl": 14
+    },
+    "fontSize": {
+      "caption": [
+        11,
+        1.27
+      ],
+      "small": [
+        12,
+        1.333
+      ],
+      "small-loose": [
+        12,
+        1.5
+      ],
+      "body": [
+        13,
+        1.538
+      ],
+      "title": [
+        16,
+        1.5
+      ],
+      "heading": [
+        21,
+        1.333
+      ],
+      "metric": [
+        34,
+        1.176
+      ],
+      "m-caption": [
+        12,
+        1.333
+      ],
+      "m-small": [
+        14,
+        1.429
+      ],
+      "m-small-loose": [
+        14,
+        1.571
+      ],
+      "m-body": [
+        16,
+        1.5
+      ],
+      "m-large": [
+        28,
+        1.214
+      ]
+    },
+    "ease": {
+      "ui": [
+        0.4,
+        0,
+        0.2,
+        1
+      ],
+      "out": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "popup": [
+        0.25,
+        0.1,
+        0.25,
+        1
+      ],
+      "enter": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "exit": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "press": [
+        0,
+        0,
+        0.2,
+        1
+      ]
+    }
+  },
+  "dependencies": {
+    "nacre": {
+      "path": ".."
+    }
+  }
+}

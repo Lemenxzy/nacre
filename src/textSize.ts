@@ -1,0 +1,50 @@
+import { touchTarget } from './touchTarget'
+
+/**
+ * 字阶按端取值：桌面是 theme 的 caption 11 / small 12 / body 13 / title 16 / heading 21；
+ * 手机按 App 规范放大到 12 / 14 / 16 / 17 / 20（docs/design/2026-11-workbench/tokens.md 的 m-* 字阶），
+ * 桌面面板在手机弹层里复用时不再是 12、13 号的桌面小字。
+ * 字号不是主题 token，setTheme 换不了，只能在类名层按端选；平台在运行期不变，取一次即可。
+ *
+ * `smallLoose`：两行以上的小号正文（摘要、小记、说明）用的宽松行高，桌面 12 / 18、手机 14 / 22（同 Apple `.leading(.loose)` 加 2）。
+ * 字号与行高打包在一个类里，不要在 small 上再叠 `leading-*`：叠的值不随端变，手机上 14 号字配 18 行反而比默认 20 更紧。
+ */
+export const TOUCH = touchTarget
+
+export const TEXT_SIZE = TOUCH
+  ? {
+      caption: 'text-m-caption',
+      small: 'text-m-small',
+      smallLoose: 'text-m-small-loose',
+      body: 'text-m-body',
+      title: 'text-[17px] leading-[24px]',
+      heading: 'text-[20px] leading-[26px]',
+    }
+  : {
+      caption: 'text-caption',
+      small: 'text-small',
+      smallLoose: 'text-small-loose',
+      body: 'text-body',
+      title: 'text-title',
+      heading: 'text-heading',
+    }
+
+/**
+ * 图标尺寸按端取值：桌面原样；手机端小图标随字阶放大，桌面面板里的 12 / 14 号行内图标在手机上不再比文字小一截。
+ * 映射必须单调：原来「≤ 14 乘 1.25、其余不动」让 14 变 18、比 16 还大（尺寸示例里 14 号反而最大）。
+ * 现在按档补：≤ 12 加 3（12→15）、13–14 加 2（14→16）、15–17 加 1（16→17），18 及以上已是手机尺寸不动；
+ * 相邻两档最多并成一档，不会倒挂。Icon、ToolIcon 都过它。
+ */
+export function iconSize(size: number): number {
+  if (!TOUCH) return size
+  if (size <= 12) return size + 3
+  if (size <= 14) return size + 2
+  if (size <= 17) return size + 1
+  return size
+}
+
+/**
+ * 悬停才露出的次要按钮（复制、插入）：桌面平时透明、悬停或键盘聚焦才显示；触控端没有悬停，常显。
+ * 业务视图只用这个常量，不自己判断端。
+ */
+export const HOVER_REVEAL = TOUCH ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'

@@ -1,0 +1,303 @@
+import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { FLOAT_INSET } from '../surface'
+import type { JSX, ViewRef } from 'nsh'
+import { useActive } from '../Activity'
+import { Popover } from '../Popover'
+import { Combobox } from '../Combobox'
+import { Icon } from '../Icon'
+import { IconButton } from '../IconButton'
+import { estimateTextWidth, textTooltip } from '../HelpTip'
+import { FOCUS_RING, POINTER } from '../motion'
+import { uiText } from '../../text'
+import { DateRangeEditor } from './calendar'
+import type { DatePreset } from './calendar'
+import { MultiEditor, RangeEditor, TextEditor, TreeEditor } from './editors'
+import type { EditorProps } from './editors'
+import { flattenTree, splitValues } from './options'
+import type { FilterField } from './types'
+import { TRANSITION } from '../motionTokens'
+import { TEXT_SIZE, TOUCH } from '../textSize'
+
+export type FilterChipProps = {
+  field: FilterField
+  /** 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` */
+  value: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onChange: (value: string | undefined) => void
+  onRemove: () => void
+  /** sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token */
+  size?: 'xs' | 'sm'
+  /** 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 */
+  clearOnReselect?: boolean
+  /** 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 */
+  disabledReason?: string
+  /** 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` */
+  testID?: string
+}
+
+type Size = NonNullable<FilterChipProps['size']>
+
+/** 两档的几何：xs 高 20（与 Tag / Pill 的行内高度一致）、字 caption；箭头 lane 与 2xs 清除钮同为 16 见方 */
+/** 手机档：可见 32 的胶囊（Ionic chip、Material filter chip），上下补到 44 的点击区；箭头 lane 与清除钮同宽 32 */
+const TOUCH_FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
+  sm: { box: 'h-8 gap-1 pl-3 pr-1 rounded-full', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
+  xs: { box: 'h-7 gap-0.5 pl-2.5 pr-0.5 rounded-full', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
+}
+const FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
+  sm: { box: 'h-(--control-h-sm) gap-1 pl-(--control-px-sm) pr-1 rounded-(--r-control-sm)', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5 top-1.5', maxValue: 220 },
+  xs: { box: 'h-5 gap-0.5 pl-(--field-px-xs) pr-0.5 rounded-(--r-control-inner-xs)', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 8, clear: 'right-0.5 top-0.5', maxValue: 160 },
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const formatDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const shortDay = (part: string) => part.trim().replace('T', ' ')
+
+/** chip 上「标签：值」的值部分 */
+export function summarize(field: FilterField, raw: string | undefined): string {
+  if (!raw) return ''
+  switch (field.type) {
+    case 'dateRange':
+    case 'dateTimeRange': {
+      const [start = '', end = ''] = raw.split(',')
+      if (!start || !end) return ''
+      return start === end ? shortDay(start) : `${shortDay(start)} – ${shortDay(end)}`
+    }
+    case 'select':
+      return field.options?.find((o) => o.value === raw)?.label ?? raw
+    case 'multi':
+    case 'tree': {
+      const picked = splitValues(raw)
+      const labels = field.type === 'tree' ? flattenTree(field.options) : (field.options ?? [])
+      const first = labels.find((o) => o.value === picked[0])?.label ?? picked[0] ?? ''
+      return picked.length > 1 ? `${first} +${picked.length - 1}` : first
+    }
+    case 'intRange': {
+      const [min = '', max = ''] = raw.split(',')
+      if (min && max) return `${min} – ${max}`
+      return min ? `≥ ${min}` : max ? `≤ ${max}` : ''
+    }
+    default:
+      return raw
+  }
+}
+
+/** 芯片值是否会超出限宽被截断：按字号粗估，全角一字、半角半字 */
+const overflows = (text: string, max: number) => estimateTextWidth(text) > max
+
+type ChipFaceProps = {
+  field: FilterField
+  value: string
+  size: Size
+  testID: string
+  open: boolean
+  revealed: boolean
+  disabledReason?: string
+  onFocus: () => void
+  onBlur: () => void
+  viewRef: (node: ViewRef) => void
+}
+
+/** 标签后的冒号按文字取：中日文用全角「：」，其余用半角「: 」（英文界面不出全角冒号） */
+function colonOf(label: string): string {
+  return /[\u3000-\u9fff\uff00-\uffef]/.test(label) ? '：' : ': '
+}
+
+/** 空值只有 1pt 描边、悬停 hover-tint、打开与按下 selected-tint；有值换成 secondary 填充、去掉描边，悬停 secondary-hover、打开与按下 secondary-pressed；按下不缩放（弹浮层的触发器只变底色）、键盘焦点环（FOCUS_RING）/ 禁用 40%。右侧固定 lane 放下拉箭头，可清除的有值芯片在悬停或键盘焦点时箭头淡出、换成清除钮，宽度不变 */
+function ChipFace(props: ChipFaceProps) {
+  const summary = () => (props.field.summary && props.value ? props.field.summary(props.value) : summarize(props.field, props.value))
+  const hint = () => (props.value ? props.field.hint?.(props.value) : undefined)
+  const geo = () => FACE[props.size]
+  const maxValue = () => geo().maxValue
+  const disabled = () => props.field.disabled === true
+  return (
+    <View
+      ref={props.viewRef}
+      role="button"
+      testID={props.testID}
+      accessibilityLabel={summary() ? `${props.field.label}${colonOf(props.field.label)}${summary()}` : props.field.label}
+      accessibilityState={{ expanded: props.open, disabled: disabled() }}
+      focusable
+      disabled={disabled()}
+      tooltip={disabled() ? textTooltip(props.disabledReason) : undefined}
+      hitSlop={TOUCH ? { top: 6, bottom: 6 } : props.size === 'xs' ? { top: 2, bottom: 2 } : undefined}
+      onFocus={props.onFocus}
+      onBlur={props.onBlur}
+      class={`max-w-full flex-row items-center ${geo().box} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+      classList={{
+        // 打开态底色常亮、不挂 hover（NSH 的 hover 是替换底色，打开时指针还在芯片上会把打开底换回悬停底）
+        'border-border': !summary(),
+        'hover:bg-hover-tint active:bg-selected-tint': !summary() && !props.open,
+        'bg-selected-tint': !summary() && props.open,
+        'border-transparent': !!summary(),
+        // 有值：悬停 secondary-hover，按下与打开 secondary-pressed（比悬停深一档，打开时和悬停分得开）
+        'bg-secondary hover:bg-secondary-hover active:bg-secondary-pressed': !!summary() && !props.open,
+        'bg-secondary-pressed': !!summary() && props.open,
+      }}
+    >
+      {/* 字段名一律 muted，值是 foreground（components.md 筛选芯片：标签 muted、值深一档） */}
+      <Text class={`${geo().text} text-muted-foreground`}>
+        {summary() ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label}
+      </Text>
+      <If when={summary()}>
+        {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示 */}
+        {/* 限宽放在外层 View：只给 Text 写 max-w 时芯片仍按全文宽度排版，截断后留一大段空白尾巴 */}
+        <View class="shrink min-w-0" style={{ maxWidth: maxValue() }}>
+          <Text class={`truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open ? undefined : hint() ? textTooltip(hint()) : overflows(summary(), maxValue()) ? textTooltip(summary()) : undefined}>
+            {summary()}
+          </Text>
+        </View>
+      </If>
+      <View class={`${TOUCH && props.revealed ? 'w-8' : geo().lane} shrink-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': props.revealed }}>
+        <Icon name="chevron-down" size={geo().chevron} color="muted-foreground" />
+      </View>
+    </View>
+  )
+}
+
+function datePresets(withTime: boolean): DatePreset[] {
+  const today = new Date()
+  const day = (offset: number) => formatDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset))
+  const range = (from: number) => (withTime ? `${day(from)} 00:00,${day(0)} 23:59` : `${day(from)},${day(0)}`)
+  return [
+    { id: 'today', label: uiText('ui.date_range.today'), value: range(0) },
+    { id: '7d', label: uiText('ui.date_range.last_7_days'), value: range(-6) },
+    { id: '30d', label: uiText('ui.date_range.last_30_days'), value: range(-29) },
+  ]
+}
+
+function editorFor(field: FilterField): ((props: EditorProps) => JSX.Element) | null {
+  switch (field.type) {
+    case 'multi':
+      return MultiEditor
+    case 'select':
+      return SelectEditor
+    case 'tree':
+      return TreeEditor
+    case 'intRange':
+      return RangeEditor
+    case 'dateRange':
+    case 'dateTimeRange':
+      return null
+    default:
+      return TextEditor
+  }
+}
+
+/** 单选：Combobox 点一项即生效 */
+function SelectEditor(props: EditorProps) {
+  return (
+    <Combobox
+      testID={props.testID ?? `filter-editor-${props.field.key}`}
+      options={(props.field.options ?? []).filter((o) => o.value)}
+      value={props.value ? [props.value] : []}
+      onChange={(values) => props.onChange(values[0])}
+      onDone={props.onDone}
+      searchPlaceholder={props.field.searchPlaceholder}
+      accessibilityLabel={props.field.label}
+      anchorWidth={props.anchorWidth}
+    />
+  )
+}
+
+/** 一个筛选项：「标签：值」，点开改值；有值且非必填时，悬停或键盘焦点在芯片内右侧淡入 ×，聚焦时 Backspace / Delete 也清除。浮层用库的 Popover：锚在芯片下沿 4pt、左对齐，下方放不下翻到上方，不盖住芯片；关掉后焦点回到芯片 */
+export function FilterChip(props: FilterChipProps) {
+  const id = props.field.key
+  const size = (): Size => props.size ?? 'sm'
+  const hovered = signal(false)
+  const focused = signal(false)
+  const clearable = () => !!props.value && !props.field.required && props.field.disabled !== true
+  const revealed = () => clearable() && (TOUCH || hovered() || focused())
+  const clear = () => {
+    if (untracked(clearable)) props.onRemove()
+  }
+  let offKeys: (() => void) | null = null
+  const unbindKeys = () => {
+    offKeys?.()
+    offKeys = null
+  }
+  cleanup(unbindKeys)
+  // 所在页面隐藏（保活）时焦点留在芯片上也不再收键
+  const active = useActive()
+  effect(() => {
+    if (!active()) unbindKeys()
+  })
+  const onFocus = () => {
+    unbindKeys()
+    if (untracked(active)) offKeys = keymap.bind({ backspace: clear, delete: clear })
+  }
+  const anchorWidth = signal(0)
+  // 单选再点已选项：clearOnReselect 时清空，否则原样回传
+  const change = (next: string | undefined) => {
+    if (props.clearOnReselect && props.field.type === 'select' && next !== undefined && next === untracked(() => props.value)) props.onChange(undefined)
+    else props.onChange(next)
+  }
+  const kind = props.field.render ? 'custom' : props.field.type
+  const Editor = editorFor(props.field)
+  const close = () => props.onOpenChange(false)
+  const editorID = () => (props.testID ? `${props.testID}-options` : undefined)
+  // 单选 / 多选 / 树形是菜单（换了编辑器的树形也是），日期、区间等编辑器是内容卡（tokens.md §7）
+  const menu = kind === 'select' || kind === 'multi' || props.field.type === 'tree' || (kind === 'custom' && props.field.surface === 'menu')
+  const date = kind === 'dateRange' || kind === 'dateTimeRange'
+  const editor = () =>
+    date ? (
+      <DateRangeEditor
+        testID={editorID() ?? `filter-date-${id}`}
+        value={props.value}
+        withTime={kind === 'dateTimeRange'}
+        presets={datePresets(kind === 'dateTimeRange')}
+        onApply={(value) => {
+          props.onChange(value)
+          close()
+        }}
+      />
+    ) : Editor ? (
+      <Editor field={props.field} value={props.value} onChange={change} onDone={close} anchorWidth={anchorWidth()} testID={editorID()} />
+    ) : null
+  return (
+    <View
+      class="min-w-0 max-w-full flex-row items-center"
+      onLayout={(e) => anchorWidth.set(e.bounds.size.width)}
+      onMouseEnter={() => hovered.set(true)}
+      onMouseLeave={() => hovered.set(false)}
+      onFocusIn={() => focused.set(true)}
+      onFocusOut={() => focused.set(false)}
+    >
+      {/* 菜单类编辑器（Combobox、树）自带行内缩，面不再内缩；区间、文本这类小表单内缩 6；日历是内容卡，内缩 12 */}
+      <Popover
+        open={props.open}
+        onOpenChange={(open) => props.onOpenChange(open)}
+        surface={menu ? 'menu' : 'card'}
+        flush={!date}
+        trigger={(state) => (
+          <ChipFace
+            field={props.field}
+            value={props.value}
+            size={size()}
+            testID={props.testID ?? `filter-chip-${id}`}
+            open={state.open()}
+            revealed={revealed()}
+            disabledReason={props.disabledReason}
+            onFocus={onFocus}
+            onBlur={unbindKeys}
+            viewRef={state.ref}
+          />
+        )}
+      >
+        <If when={props.field.render} else={menu || date ? editor() : <View class={FLOAT_INSET}>{editor()}</View>}>
+          {(render) => render()({ field: props.field, value: props.value, setValue: change, close })}
+        </If>
+      </Popover>
+      <If when={clearable()}>
+        {/* 叠在芯片箭头 lane 的正中：2xs 16 见方；显隐由外层管，IconButton 的 class 只放布局 */}
+        <View
+          class={`absolute ${TOUCH ? 'right-0 top-0 bottom-0 justify-center' : FACE[size()].clear} ${TRANSITION.fade}`}
+          classList={{ 'opacity-0': !revealed(), 'opacity-100': revealed() }}
+          style={{ pointerEvents: revealed() ? 'auto' : 'none' }}
+        >
+          <IconButton testID={`filter-clear-${id}`} icon="circle-x" size={TOUCH ? 'xs' : '2xs'} label={uiText('ui.common.clear')} onPress={clear} />
+        </View>
+      </If>
+    </View>
+  )
+}

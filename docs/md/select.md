@@ -1,0 +1,157 @@
+# 选择 Select
+
+> 从一组选项里选一个。SelectMenu 管弹层与选项，SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行（见组合框）。
+
+状态：stable · 组件：SelectTrigger、SelectMenu
+
+## 引入
+
+```tsx
+import { SelectTrigger, SelectMenu } from 'nacre'
+```
+
+## 用法
+
+```tsx
+import { signal } from 'nsh'
+import { SelectMenu, SelectTrigger } from 'nacre'
+
+const LANGS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'hk', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+]
+
+const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
+
+export function SelectUsage() {
+  const lang = signal('zh')
+  return (
+    <SelectMenu
+      testID="demo-select-lang"
+      accessibilityLabel="语言"
+      options={LANGS}
+      value={lang()}
+      onChange={(value) => lang.set(value)}
+      searchable={false}
+      trigger={(open) => <SelectTrigger class="w-40" expanded={open()} value={labelOf(lang())} accessibilityLabel="语言" />}
+    />
+  )
+}
+```
+
+## 示例
+
+### 状态
+
+占位、出错（invalid）、禁用。出错时配 Field 给错误文字，不只靠红边。
+
+```tsx
+import { View } from 'nsh'
+import { SelectTrigger } from 'nacre'
+
+export function SelectStates() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <SelectTrigger class="w-40" placeholder="请选择" accessibilityLabel="分类" />
+      <SelectTrigger class="w-40" placeholder="必填未选" invalid accessibilityLabel="状态" />
+      <SelectTrigger class="w-40" value="已解决" disabled accessibilityLabel="结果" />
+    </View>
+  )
+}
+```
+
+### 尺寸
+
+与 TextField、Button 同一套尺寸档，同一行的控件用同一档。
+
+```tsx
+import { View } from 'nsh'
+import { SelectTrigger } from 'nacre'
+
+export function SelectSizes() {
+  return (
+    <View class="gap-2">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <SelectTrigger class="w-40" size={size} value="简体中文" accessibilityLabel={'语言' + ` ${size}`} />
+      ))}
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Space / Return / ↓ | 展开 |
+| ↑ ↓ | 在选项间移动 |
+| Return | 选中并收起 |
+| Esc | 收起，焦点回到触发器 |
+
+## 无障碍
+
+- 触发器的读屏名是「字段名：当前值」（「语言：简体中文」），展开态读作 expanded。
+- accessibilityLabel 必填，写字段名。
+
+## 该用 / 不该用
+
+**该用**
+
+- 5–10 个互斥选项
+- 表单里配 Field 给标签与错误文字
+
+**不该用**
+
+- 2–5 个且都要一眼看到时用（用 Segmented）
+- 选项超过 10 个不给搜索（用组合框）
+
+## API
+
+### SelectTrigger
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` | `string \| null` | — | 当前值的显示文字；空时显示 placeholder |
+| `placeholder` | `string` | — | 当前未选值时展示的占位文字。 |
+| `prefix` | `string` | — | 值前的前缀（「热线：」），muted 色 |
+| `leading` | `JSX.Element` | — | 值前的附加元素（在线点、图标） |
+| `trailing` | `JSX.Element` | — | 占掉箭头位置的元素（给了就不画箭头）。可清除的选择框放一个同宽的空位，清除钮叠在触发器外层： 清除钮放进触发器里，按它会连带打开浮层 |
+| `variant` | `'field' \| 'filled' \| 'ghost'` | `'field'` | - `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速） |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认，12pt）/ md 32 / lg 36（13pt） |
+| `invalid` | `boolean` | — | 展示错误状态并向读屏报告字段无效。 |
+| `disabled` | `boolean` | — | 禁用触发器。 |
+| `block` | `boolean` | — | 撑满所在行（配 SelectMenu 的 block） |
+| `class` | `string` | — | 宽度等附加类 |
+| `expanded` | `boolean` | — | 反映菜单的开合状态，同时更新外观与读屏状态。 |
+| `testID` | `string` | — | 触发器的测试标识。 |
+| `valueTestID` | `string` | — | 值文字自己的 testID（测试读当前值） |
+| `accessibilityLabel` | `string` | — | 字段名，读屏念「字段名：当前值」；没有可见标签时必须给 |
+| `onLayout` | `(event: { bounds: { size: { width: number } } }) => void` | — | 触发器完成测量后返回布局结果。 |
+| `viewRef` | `(node: ViewRef) => void` | — | 根节点（浮层关闭后交还焦点用） |
+
+\* 必填
+
+### SelectMenu
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` * | `string` | — | 菜单和选项测试标识的前缀。 |
+| `accessibilityLabel` * | `string` | — | 字段的读屏名称，也是触控选择面板的标题。 |
+| `options` * | `readonly ComboboxOption[]` | — | 按显示顺序排列的备选项。 |
+| `value` * | `string` | — | 当前选中项的值。 |
+| `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |
+| `minWidth` | `number` | — | 浮层最小宽；默认与触发器同宽，内容（最长选项、搜索提示）放不下才加宽，最大 320 |
+| `searchable` | `boolean` | — | 控制搜索行是否可见，默认在选项多于十个时显示。 |
+| `placement` | `'top' \| 'bottom'` | `'bottom'` | 弹出方向，默认 bottom；贴着窗口底部的（分页）用 top |
+| `disabled` | `boolean` | — | 禁用时不弹出（触发器自己负责禁用样式） |
+| `block` | `boolean` | — | 触发器撑满所在行（表单里的整行选择框）；触发器自己要写 flex-1 |
+
+\* 必填
+
+## 相关
+
+- 组合框 Combobox（combobox）
+- 分段 Segmented（segmented）
+- 表单字段 Field（field）

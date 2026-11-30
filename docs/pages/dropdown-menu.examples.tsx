@@ -1,0 +1,84 @@
+import { Text, View, signal } from 'nsh'
+import { Button, DropdownMenu, IconButton, Switch, TEXT_SIZE } from 'nacre'
+import { tx } from '../i18n'
+
+export function DropdownMenuUsage() {
+  const last = signal('')
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        trigger={(open) => <IconButton icon="more" label={tx('行操作', 'Row actions', '行の操作', '行操作')} pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
+        items={() => [
+          { label: tx('查看', 'View', '表示', '查看'), onSelect: () => last.set(tx('查看', 'View', '表示', '查看')) },
+          { label: tx('分配', 'Assign', '割り当て', '分配'), onSelect: () => last.set(tx('分配', 'Assign', '割り当て', '分配')) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || '—'}`}</Text>
+    </View>
+  )
+}
+
+export function DropdownMenuEntries() {
+  const last = signal('')
+  const pinned = signal(true)
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" icon="more" trailingIcon="chevron-down" expanded={open()} pressed={open()} tooltip={open() ? null : undefined}>
+            {tx('操作', 'Actions', '操作', '操作')}
+          </Button>
+        )}
+        items={() => [
+          { type: 'heading', label: tx('会话', 'Chat', 'チャット', '會話') },
+          { label: tx('复制链接', 'Copy link', 'リンクをコピー', '複製連結'), icon: 'copy', shortcut: '⌘C', onSelect: () => last.set(tx('复制链接', 'Copy link', 'リンクをコピー', '複製連結')) },
+          { label: tx('导出…', 'Export…', 'エクスポート…', '匯出…'), icon: 'export', shortcut: '⇧⌘E', onSelect: () => last.set(tx('导出', 'Export', 'エクスポート', '匯出')) },
+          { label: tx('置顶', 'Pin', 'ピン留め', '置頂'), checked: pinned(), onSelect: () => pinned.update((v) => !v) },
+          { label: tx('转接（无权限）', 'Transfer (no permission)', '転送（権限なし）', '轉接（無權限）'), icon: 'reply', disabled: true },
+          { type: 'separator' },
+          { label: tx('删除会话', 'Delete chat', 'チャットを削除', '刪除會話'), icon: 'trash', destructive: true, onSelect: () => last.set(tx('删除', 'Delete', '削除', '刪除')) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('选了：', 'Selected: ', '選択：', '選了：')}${last() || '—'}`}</Text>
+    </View>
+  )
+}
+
+export function DropdownMenuConditional() {
+  const canTransfer = signal(false)
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <DropdownMenu
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            {tx('会话操作', 'Chat actions', 'チャットの操作', '會話操作')}
+          </Button>
+        )}
+        items={() => [
+          { label: tx('标记为待跟进', 'Mark for follow-up', 'フォローアップに設定', '標記為待跟進'), icon: 'star', onSelect: () => {} },
+          canTransfer() && { label: tx('转接给其他坐席', 'Transfer to another agent', '他のエージェントに転送', '轉接給其他坐席'), icon: 'reply', onSelect: () => {} },
+          { type: 'separator' },
+          { label: tx('结束会话', 'End chat', 'チャットを終了', '結束會話'), icon: 'close', destructive: true, onSelect: () => {} },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('有转接权限', 'Can transfer', '転送権限あり', '有轉接權限')}</Text>
+      <Switch checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel={tx('有转接权限', 'Can transfer', '転送権限あり', '有轉接權限')} />
+    </View>
+  )
+}
+
+export function DropdownMenuHover() {
+  return (
+    <DropdownMenu
+      openOnHover
+      trigger={(open) => <IconButton icon="more" label={tx('更多操作', 'More actions', 'その他の操作', '更多操作')} pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
+      items={() => [
+        { label: tx('查看详情', 'View details', '詳細を表示', '查看詳情'), icon: 'eye', onSelect: () => {} },
+        { label: tx('复制工单号', 'Copy ticket number', 'チケット番号をコピー', '複製工單號'), icon: 'copy', onSelect: () => {} },
+        { label: tx('完结', 'Close', '完了', '完結'), icon: 'check', onSelect: () => {} },
+      ]}
+    />
+  )
+}

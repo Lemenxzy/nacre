@@ -1,0 +1,148 @@
+import { Text, View, cleanup, untracked } from 'nsh'
+import type { ViewRef } from 'nsh'
+import type { GrowMenuMark } from './GrowMenu'
+import type { MenuEntryType } from './menu'
+import { MENU_HEADING, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
+import { PopoverClose, PopoverInitialFocus } from './Popover'
+import { bindMenuKeys, createMenuStops, focusOnPointer, markMenuStop } from './menuKeys'
+import type { MenuStop } from './menuKeys'
+
+/**
+ * MenuContent 的一项：`type` 显式区分普通项 / 组标题（`heading`）/ 分隔线（`separator`）；
+ * 行首可带标识（`icon` 图标、`swatch` 色点、`presence` 状态点、`mark` 字块，同 GrowMenu）；
+ * `value` 与 MenuContent 的 `value` 相等时打勾（也可直接给 `checked`）
+ */
+export type MenuContentItem = GrowMenuMark & {
+  type?: MenuEntryType
+  label?: string
+  /** 勾选值：与 MenuContent 的 `value` 相等（或在其数组里）时这一项打勾 */
+  value?: string
+  /** 直接指定勾没勾；给了就不看 `value` */
+  checked?: boolean
+  disabled?: boolean
+  destructive?: boolean
+  /** 行尾快捷键的显示（`keymap.label(...)` 的结果），只显示、不绑定 */
+  shortcut?: string
+  onSelect?: () => void
+}
+/** 条件项写成 `cond && { … }`，假值跳过（与 DropdownMenu、GrowMenu 一致） */
+export type MenuContentEntry = MenuContentItem | null | undefined | false
+
+export type MenuContentProps = {
+  /** 项：普通项、组标题、分隔线、勾选项 */
+  entries: readonly MenuContentEntry[]
+  /** 选了一项（项自己的 `onSelect` 先跑） */
+  onSelect?: (item: MenuContentItem) => void
+  /**
+   * 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着，
+   * Esc、点外面、再点触发器才收起（由外面的 Popover 负责）
+   */
+  closeOnSelect?: boolean
+  /** 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 */
+  onClose?: () => void
+  /** 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 */
+  value?: string | readonly string[]
+  /** 宽度（pt）；不给时随外面的面 */
+  width?: number
+  /** 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） */
+  testID?: string
+  /** 读屏对这个菜单的称呼 */
+  accessibilityLabel?: string
+}
+
+/**
+ * 可嵌入的菜单内容：一列菜单行（项、组标题、分隔线、勾选项），放进 Popover（`flush`）或别的浮层里用。
+ * 行、标识、勾与 GrowMenu 同一套（menuRow.tsx）：勾在行尾，当前行是 menu-current 淡底（只有底色）。
+ * 自带 ↑↓ / Home / End / 首字母跳转（menuKeys.ts，与 GrowMenu 共用）；挂着时这些键归它，所以只放在浮层里，不铺在页面上。
+ * 与 DropdownMenu 的区别：DropdownMenu 自带触发器、选完必收；这里只是内容，`closeOnSelect={false}` 时选了不收
+ */
+export function MenuContent(props: MenuContentProps) {
+  const entries = () => props.entries.filter((entry): entry is MenuContentItem => Boolean(entry))
+  const checkedOf = (item: MenuContentItem): boolean | undefined => {
+    if (item.checked !== undefined) return item.checked
+    if (item.value === undefined || props.value === undefined) return undefined
+    return typeof props.value === 'string' ? props.value === item.value : props.value.includes(item.value)
+  }
+  const markSlot = () => entries().some(hasMenuMark)
+  const checkSlot = () => entries().some((item) => item.type !== 'heading' && item.type !== 'separator' && checkedOf(item) !== undefined)
+  const stops = createMenuStops()
+  const order = new Map<MenuStop, number>()
+  // 没给 onClose 时用所在 Popover 的关闭（标题栏外观弹层）：菜单开着按 Tab 也能收起，焦点回到触发器
+  const popoverClose = PopoverClose()
+  const close = () => (props.onClose ?? popoverClose)?.()
+  bindMenuKeys(stops, props.onClose || popoverClose ? close : undefined)
+  /**
+   * 放在 Popover 里时登记初始焦点：已勾选的那一行（同 macOS 弹出按钮打开时停在当前值），没有就第一个可用行。
+   * 不然 Popover 会把焦点给整个面板、画一整圈环（2026-11-27 组件交互复评；component-standard §9：浮层里只留当前行一个焦点指示）
+   */
+  const registerInitialFocus = PopoverInitialFocus()
+  let initial: 'none' | 'first' | 'checked' = 'none'
+  const offerInitialFocus = (ref: ViewRef, checked: boolean, disabled: boolean) => {
+    if (!registerInitialFocus || disabled) return
+    if (checked && initial !== 'checked') {
+      initial = 'checked'
+      registerInitialFocus(ref)
+    } else if (initial === 'none') {
+      initial = 'first'
+      registerInitialFocus(ref)
+    }
+  }
+  const select = (item: MenuContentItem) => {
+    item.onSelect?.()
+    props.onSelect?.(item)
+    if (props.closeOnSelect ?? true) props.onClose?.()
+  }
+
+  function Row(p: { item: MenuContentItem; index: number }) {
+    let ref: ViewRef | undefined
+    const disabled = () => p.item.disabled === true
+    const stop: MenuStop = { ref: () => ref, reachable: () => !disabled(), label: () => p.item.label ?? '' }
+    // 按在 entries 里的位置插进方向键序列（entries 变了、中间新长出一行时顺序也对）；卸载时拿掉
+    order.set(stop, p.index)
+    const at = stops.list.findIndex((other) => (order.get(other) ?? 0) > p.index)
+    stops.list.splice(at < 0 ? stops.list.length : at, 0, stop)
+    cleanup(() => {
+      stops.list.splice(stops.list.indexOf(stop), 1)
+      order.delete(stop)
+    })
+    const checked = () => checkedOf(p.item)
+    return (
+      <View
+        role={checked() === undefined ? 'menuitem' : 'menuitemcheckbox'}
+        testID={props.testID ? `${props.testID}-item-${p.index}` : undefined}
+        ref={(view: ViewRef) => {
+          ref = view
+          offerInitialFocus(view, untracked(checked) === true, untracked(disabled))
+        }}
+        onFocus={() => markMenuStop(stops, stop)}
+        onMouseMove={() => focusOnPointer(stops, stop)}
+        accessibilityLabel={p.item.label ?? ''}
+        accessibilityState={{ checked: checked() === true, disabled: disabled() }}
+        disabled={disabled()}
+        onPress={() => select(p.item)}
+        class={`${MENU_ROW} mx-1.5`}
+      >
+        <MenuRowBody item={{ ...p.item, checked: checked() }} markSlot={markSlot()} checkSlot={checkSlot()} />
+      </View>
+    )
+  }
+
+  return (
+    <View testID={props.testID} role="menu" accessibilityLabel={props.accessibilityLabel} class="py-1.5" style={props.width !== undefined ? { width: props.width } : undefined}>
+      <Each of={entries()} key={(_, index) => index}>
+        {(item, index) => (
+          <If
+            when={item().type === 'separator'}
+            else={
+              <If when={item().type !== 'heading'} else={<Text class={`${MENU_HEADING} mx-1.5`}>{item().label}</Text>}>
+                <Row item={item()} index={index()} />
+              </If>
+            }
+          >
+            <View class="h-px my-1 mx-3 bg-border" />
+          </If>
+        )}
+      </Each>
+    </View>
+  )
+}

@@ -1,0 +1,53 @@
+import { iconSize } from './textSize'
+import { Image, signal, token } from 'nsh'
+import type { JSX, Tokens } from 'nsh'
+import { UNIFORM_ICONS, ICONS_VARIABLE } from './icons.generated'
+
+export const ICONS = UNIFORM_ICONS
+
+export type IconName = keyof typeof ICONS
+
+/**
+ * 图标风格：uniform 等宽描边（默认）；variable 可变线宽（拐弯处粗、两端细，参考 weihuasongguo.com/variable-width，
+ * 由 scripts/icons-variable-width.py 生成）。实验，画廊种子栏可切
+ */
+export type IconStyle = 'uniform' | 'variable'
+const iconStyle = signal<IconStyle>('uniform')
+export function setIconStyle(style: IconStyle): void {
+  iconStyle.set(style)
+}
+export const getIconStyle = (): IconStyle => iconStyle()
+
+/** theme.json 里取值为颜色的 token 名 */
+export type ColorToken = { [K in keyof Tokens]: Tokens[K] extends string ? K : never }[keyof Tokens]
+
+/**
+ * 自带图标的渲染函数（ToolbarButton / Button / IconButton 的 icon 都收）：按钮把当前该用的尺寸与颜色交给它，
+ * 放应用自己的图标集、图标上的叠层。只调用一次；state 是 getter，在返回的 JSX 属性里读 `state.size` / `state.color` 才会跟着变
+ */
+export type IconRender = (state: { size: number; color: ColorToken }) => JSX.Element
+
+export type IconProps = {
+  name: IconName
+  size?: number
+  /** SVG 用 tintColor 着色，`text-*` 类管不到图片，所以颜色走 token 名 */
+  color?: ColorToken
+  class?: string
+  accessibilityLabel?: string
+}
+
+export function Icon(props: IconProps) {
+  return (
+    <Image
+      src={iconStyle() === 'variable' ? ICONS_VARIABLE[props.name] : ICONS[props.name]}
+      class={props.name === 'loader' ? `motion-safe:animate-spin ${props.class ?? ''}` : props.class}
+      accessibilityLabel={props.accessibilityLabel}
+      accessible={props.accessibilityLabel !== undefined}
+      style={{
+        width: iconSize(props.size ?? 16),
+        height: iconSize(props.size ?? 16),
+        tintColor: token(props.color ?? 'foreground'),
+      }}
+    />
+  )
+}

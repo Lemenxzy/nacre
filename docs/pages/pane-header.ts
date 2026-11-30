@@ -1,0 +1,35 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'pane-header',
+  title: '栏头 PaneHeader',
+  summary: '一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。',
+  status: 'experimental',
+  components: ['PaneHeader'],
+  usage: { fn: 'PaneHeaderUsage', title: '用法', description: '布局里的一栏（右栏、通话信息栏）用默认的 pane：标题 13 medium，与正文同号；detail 放计数这类小元素，actions 放 sm 档的按钮。' },
+  examples: [
+    { fn: 'PaneHeaderPanel', title: '浮层面板', description: 'size="panel"：标题 16 medium，同标题条的页面标题。close 给最右的关闭钮，右内边随之收到 8；back.compact 只显示箭头。下面紧接页签或列表自带上边线时 divider={false}。' },
+    { fn: 'PaneHeaderBack', title: '返回上一层', description: '多级面板的「返回 上一层」显示上一层标题，太长时先截断返回、再截断 detail，标题与右侧按钮不被挤出；完整文字在悬停提示与读屏名里。DrawerHeader 就是这样搭在 PaneHeader 上的。' },
+    { fn: 'PaneHeaderCustom', title: '自定义标题区', description: '不给 title 时 children 占标题区：会话列表栏的搜索框、会话头的头像与身份。高度、内边和分隔线仍由栏头给。' },
+  ],
+  keyboard: [{ keys: 'Tab', action: '依次到返回、动作、关闭；标题不可聚焦' }],
+  a11y: ['返回与关闭都是带读屏名的按钮，compact 返回只显示箭头时读屏名就是 label。', '标题是普通文字，页面的标题层级由所在面板决定，不额外标 heading。'],
+  dos: ['一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致', '布局里的栏用 pane，浮层与抽屉用 panel', '关闭用 close，不放进 actions', 'testID 给前缀，部件是 -bar（整行）、-return、-title、-detail、-close'],
+  donts: ['自己写 h-12 px-[13px] border-b 的标题行', '同一层级的栏一处 13 号、一处 16 号', '在 actions 里放两个以上的主要按钮（收进更多菜单）', '用它做卡片里的小节标题（用 SectionHeader）'],
+  related: ['drawer', 'card', 'popover'],
+  en: {
+    title: 'PaneHeader',
+    summary: 'The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).',
+    examples: {
+      PaneHeaderUsage: { title: 'Usage', description: 'A pane in the layout (the right panel, the call info pane) uses the default pane: a 13pt medium title, the same size as body text. detail holds small elements such as a count; actions holds sm buttons.' },
+      PaneHeaderPanel: { title: 'Popover panel', description: 'size="panel": a 16pt medium title, matching the page title in the title bar. close adds the rightmost close button and tightens the right inset to 8; back.compact shows only the arrow. Turn divider off when tabs follow directly or the list draws its own top line.' },
+      PaneHeaderBack: { title: 'Back to the previous level', description: 'In a stacked panel, Back shows the previous level’s title. When space runs out the back label truncates first, then detail, so the title and right-hand buttons stay visible; the full text is in the tooltip and screen reader name. DrawerHeader is built on PaneHeader this way.' },
+      PaneHeaderCustom: { title: 'Custom title area', description: 'Without title, children fill the title area: the search field of the conversation list, the avatar and identity of the conversation header. Height, insets and the divider still come from the header.' },
+    },
+    keyboard: ['Tab moves through back, actions and close; the title is not focusable'],
+    a11y: ['Back and Close are buttons with screen reader names; a compact Back reads its label.', 'The title is plain text; the heading level belongs to the surrounding panel.'],
+    dos: ['Use it at the top of every pane, popover panel and drawer so height, insets and the line stay consistent', 'Use pane in the layout, panel in popovers and drawers', 'Put Close in close, not in actions', 'Give testID as a prefix; parts are -bar (the row), -return, -title, -detail, -close'],
+    donts: ['Hand-write an h-12 px-[13px] border-b title row', 'Mix 13pt and 16pt titles across panes of the same level', 'Put more than one primary button in actions (move the rest into a More menu)', 'Use it for section titles inside a card (use SectionHeader)'],
+  },
+}

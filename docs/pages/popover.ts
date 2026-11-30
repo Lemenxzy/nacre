@@ -1,0 +1,61 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'popover',
+  title: '浮层 Popover',
+  summary: '有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。',
+  touchSummary: '有触发按钮的表单或日历用 Popover；手机上悬停预览改为点按打开。',
+  status: 'experimental',
+  components: ['Popover', 'HoverPreview', 'FloatingLayer'],
+  usage: { fn: 'PopoverUsage', title: '用法', description: '受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。默认 card 面：内容卡动效、内缩 12。' },
+  examples: [
+    { fn: 'FloatingAnchor', title: '独立锚点与停靠', description: '参照 Floating UI 虚拟元素（https://floating-ui.com/docs/virtual-elements）：原生 Overlay 直接接选区矩形、点或视图，也可传窗口 left/bottom。与 Presence 配合退场；不移动焦点，只有显式提供回调才响应 Esc 和点外。' },
+    { fn: 'HoverPreviewUsage', title: '只读悬停预览', description: '参照 Radix Hover Card 的延迟显示和移入卡片后继续阅读：https://www.radix-ui.com/primitives/docs/components/hover-card 。NSH 原生浮层在桌面悬停 300ms 后打开；另外提供键盘和触屏可用的独立按钮，预览不执行行的主动作。含表单时用 Popover。', touch: '手机没有悬停：预览改为点按打开，再点外面收起。' },
+    { fn: 'PopoverObscured', title: '子菜单接管', description: 'obscured 暂时隐藏整张面，保留内容与定位；子菜单关闭后恢复，避免玻璃叠影。' },
+    { fn: 'PopoverMenu', title: '菜单型', description: 'surface="menu"：一列可选的行，菜单档动效（ADR 0020：直接出现、退场淡出）。里面的 Combobox 自带内缩，所以加 flush。' },
+    { fn: 'PopoverCard', title: '内容卡型', description: '带标题栏、分隔线通栏的面板：flush 让内容自己排内边距；width 定宽；标题栏的关闭钮直接把 open 设成 false。' },
+    { fn: 'PopoverControlled', title: '受控关闭', description: '按 reason 决定关不关：写了一半的备注点外面不关（忽略 pressOutside），Esc、触发器、取消、保存才关；关闭后焦点回到「备注」按钮。', touch: '按 reason 决定关不关：写了一半的备注点外面不关，点取消、保存或触发器才关。' },
+    { fn: 'PopoverFocusInside', title: '打开时焦点移进浮层', description: 'onOpen 在内容渲染后回调，在这里 focus 第一项：指针点开时焦点本来留在原处（比如旁边的编辑器），⏎、方向键会落到它上面。选完关闭，焦点回到触发器。', touch: 'onOpen 在内容渲染后回调，在这里把焦点交给第一项（外接键盘与读屏时有用）。' },
+  ],
+  keyboard: [
+    { keys: 'Space / Return', action: '在触发器上：开合' },
+    { keys: 'Esc', action: '关闭（reason 为 cancel），焦点回到触发器' },
+    { keys: 'Tab', action: '在浮层内容里的控件之间移动' },
+  ],
+  a11y: [
+    '触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。',
+    'accessibilityLabel 给浮层本身起名（「客户等级说明」「转接给…」），内容里没有标题时必填。',
+    '关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。',
+  ],
+  dos: ['一列可选的行用 surface="menu"，表单、日历、面板用 card', '带标题栏或自带内缩的内容加 flush', '大块日历浮在密集文字上时加 solid', '触发器写成函数，把 ref 交给 viewRef', '触发器旁边有吃 ⏎ / 方向键的编辑器时，用 onOpen 把焦点移进浮层'],
+  donts: ['一列动作（用 DropdownMenu）', '选一个值（用 SelectMenu / Combobox）', '直接用 nsh/base 的 Popover 拼 FLOAT_CLASS、popupMotion', '浮层里再开浮层', '要打断当前操作的确认（用 Dialog）'],
+  related: ['dropdown-menu', 'select', 'combobox', 'dialog', 'tooltip'],
+  en: {
+    title: 'Popover',
+    summary: 'Use Popover for a form or calendar with a trigger and HoverPreview for a hover preview. Use FloatingLayer for selection actions or a panel docked to the window. Its caller controls dismissal.',
+    touchSummary: 'Use Popover for a form or calendar opened by a trigger; on phones the hover preview opens on tap.',
+    examples: {
+      FloatingAnchor: { title: 'Independent anchor or window dock', description: 'Like Floating UI virtual elements (https://floating-ui.com/docs/virtual-elements), NSH can anchor to selection bounds, a point or a view, or dock by left/bottom. Presence owns the exit. Focus stays in place; Escape and outside presses are opt-in.' },
+      HoverPreviewUsage: { title: 'Read-only hover preview', description: 'Like Radix Hover Card (https://www.radix-ui.com/primitives/docs/components/hover-card), this delays opening and stays visible during pointer travel into the card. NSH positions the surface. Hover for 300ms or use the separate keyboard and touch button. Previewing does not run the row action. Use Popover for forms.', touch: 'Phones have no hover: the preview opens on tap and closes when you tap outside.' },
+      PopoverObscured: { title: 'Covered by a child menu', description: 'obscured hides the surface while preserving content and position, avoiding stacked translucent surfaces.' },
+      PopoverUsage: { title: 'Usage', description: 'Controlled: open + onOpenChange(open, reason). Write the trigger as a function: pass open() to expanded / pressed and ref to viewRef so focus can return to the trigger on close. The default card surface uses the content-card motion and a 12pt inset.' },
+      PopoverMenu: { title: 'Menu', description: 'surface="menu": a list of choosable rows, with the menu motion (ADR 0020: appears at once, fades out). The Combobox inside has its own inset, hence flush.' },
+      PopoverCard: { title: 'Content card', description: 'A panel with a header and full-width dividers: flush lets the content lay out its own padding; width fixes the width; the close button in the header sets open to false.' },
+      PopoverControlled: { title: 'Controlled close', description: 'Decide by reason: a half-written note does not close on a press outside (pressOutside is ignored); Escape, the trigger, Cancel and Save close it, and focus returns to the Note button.', touch: 'Decide by reason whether to close: a half-written note stays open on an outside tap and closes only on cancel, save or the trigger.' },
+      PopoverFocusInside: { title: 'Moving focus inside on open', description: 'onOpen runs once the content is rendered; focus the first item there. Opened with the pointer, focus otherwise stays where it was (an editor next to the trigger, say), and Return and the arrow keys go to it. Picking closes it and focus returns to the trigger.', touch: 'onOpen fires after the content renders; move focus to the first item there (useful with an external keyboard or a screen reader).' },
+    },
+    keyboard: [
+      'On the trigger: open or close',
+      'Close (reason cancel) and return focus to the trigger',
+      'Move between the controls inside the popover',
+    ],
+    a11y: [
+      'The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.',
+      'accessibilityLabel names the popover itself (“Customer tier notes”, “Transfer to…”); required when its content has no title.',
+      'Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.',
+    ],
+    dos: ['Use surface="menu" for a list of choosable rows, card for forms, calendars and panels', 'Add flush when the content has a header or its own inset', 'Add solid for a large calendar over dense text', 'Write the trigger as a function and pass ref to viewRef', 'Use onOpen to move focus inside when an editor next to the trigger takes Return and the arrow keys'],
+    donts: ['A list of actions (use DropdownMenu)', 'Picking one value (use SelectMenu / Combobox)', 'Styling nsh/base’s Popover with FLOAT_CLASS and popupMotion by hand', 'A popover inside a popover', 'A confirmation that interrupts the task (use Dialog)'],
+  },
+}

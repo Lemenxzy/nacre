@@ -1,0 +1,717 @@
+{
+  "pages": [
+    {
+      "key": "call-status-card",
+      "kind": "component",
+      "group": "展示",
+      "title": "软电话 · 热线通话卡与来电表头 CallStatusCard",
+      "en": "Softphone and CallStatusCard",
+      "components": [
+        "CallStatusCard",
+        "CallPanelHeader"
+      ]
+    },
+    {
+      "key": "sidebar-status-entry",
+      "kind": "component",
+      "group": "导航",
+      "title": "侧栏状态入口 SidebarStatusEntry",
+      "en": "SidebarStatusEntry",
+      "components": [
+        "SidebarStatusEntry"
+      ]
+    },
+    {
+      "key": "grow-menu-trigger",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "状态菜单触发行 GrowMenuTrigger",
+      "en": "GrowMenuTrigger",
+      "components": [
+        "GrowMenuTrigger"
+      ]
+    },
+    {
+      "key": "inline-action",
+      "kind": "component",
+      "group": "展示",
+      "title": "行内动作 InlineAction",
+      "en": "InlineAction",
+      "components": [
+        "InlineAction",
+        "InlineLink"
+      ]
+    },
+    {
+      "key": "intro",
+      "kind": "guide",
+      "group": "开始",
+      "title": "介绍",
+      "en": "Introduction",
+      "components": []
+    },
+    {
+      "key": "quick-start",
+      "kind": "guide",
+      "group": "开始",
+      "title": "快速开始",
+      "en": "Quick start",
+      "components": []
+    },
+    {
+      "key": "i18n",
+      "kind": "guide",
+      "group": "开始",
+      "title": "多语言",
+      "en": "Internationalization",
+      "components": []
+    },
+    {
+      "key": "typography",
+      "kind": "guide",
+      "group": "开始",
+      "title": "字阶与正文排版",
+      "en": "Type scale and prose",
+      "components": []
+    },
+    {
+      "key": "button",
+      "kind": "component",
+      "group": "操作",
+      "title": "按钮 Button",
+      "en": "Button",
+      "components": [
+        "Button"
+      ]
+    },
+    {
+      "key": "checkbox",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "勾选 Checkbox",
+      "en": "Checkbox",
+      "components": [
+        "CheckBox",
+        "CheckRow",
+        "CheckMark"
+      ]
+    },
+    {
+      "key": "choice-chip",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "选择芯片 ChoiceChip",
+      "en": "ChoiceChip",
+      "components": [
+        "ChoiceChip"
+      ]
+    },
+    {
+      "key": "select",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "选择 Select",
+      "en": "Select",
+      "components": [
+        "SelectTrigger",
+        "SelectMenu"
+      ]
+    },
+    {
+      "key": "dialog",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "对话框 Dialog",
+      "en": "Dialog",
+      "components": [
+        "Dialog",
+        "DialogPanel",
+        "TouchSheet",
+        "TouchSearchField",
+        "TouchTrigger"
+      ]
+    },
+    {
+      "key": "table",
+      "kind": "component",
+      "group": "集合",
+      "title": "表格 QueryTable",
+      "en": "QueryTable",
+      "components": [
+        "QueryTable",
+        "Pager",
+        "ColumnSettingsButton",
+        "RowActionsCell",
+        "SelectionBar"
+      ]
+    },
+    {
+      "key": "icon",
+      "kind": "component",
+      "group": "基础",
+      "title": "图标 Icon",
+      "en": "Icon",
+      "components": [
+        "Icon",
+        "IconBadge"
+      ]
+    },
+    {
+      "key": "motion",
+      "kind": "component",
+      "group": "基础",
+      "title": "动效",
+      "en": "Motion",
+      "components": [
+        "ContentSwap",
+        "Enter",
+        "Presence",
+        "PopLayer",
+        "Swap",
+        "Chevron"
+      ]
+    },
+    {
+      "key": "icon-button",
+      "kind": "component",
+      "group": "操作",
+      "title": "图标钮 IconButton",
+      "en": "IconButton",
+      "components": [
+        "IconButton"
+      ]
+    },
+    {
+      "key": "toolbar-button",
+      "kind": "component",
+      "group": "操作",
+      "title": "工具栏按钮 ToolbarButton",
+      "en": "ToolbarButton",
+      "components": [
+        "ToolbarButton"
+      ]
+    },
+    {
+      "key": "text-field",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "输入框 TextField",
+      "en": "TextField",
+      "components": [
+        "TextField",
+        "TouchTextArea"
+      ]
+    },
+    {
+      "key": "search-field",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "搜索框 SearchField",
+      "en": "SearchField",
+      "components": [
+        "SearchField",
+        "KeywordSearch"
+      ]
+    },
+    {
+      "key": "field",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "表单字段 Field",
+      "en": "Field",
+      "components": [
+        "Field"
+      ]
+    },
+    {
+      "key": "segmented",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "分段 Segmented",
+      "en": "Segmented",
+      "components": [
+        "Segmented"
+      ]
+    },
+    {
+      "key": "rail-tabs",
+      "kind": "component",
+      "group": "导航",
+      "title": "图标页签 RailTabs",
+      "en": "RailTabs",
+      "components": [
+        "RailTabs",
+        "TouchNavigationBar",
+        "TouchTabBar"
+      ]
+    },
+    {
+      "key": "tabs",
+      "kind": "component",
+      "group": "导航",
+      "title": "下划线页签 Tabs",
+      "en": "Tabs",
+      "components": [
+        "Tabs"
+      ]
+    },
+    {
+      "key": "media-button",
+      "kind": "component",
+      "group": "展示",
+      "title": "媒体按钮 MediaButton",
+      "en": "MediaButton",
+      "components": [
+        "MediaButton"
+      ]
+    },
+    {
+      "key": "combobox",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "组合框 Combobox",
+      "en": "Combobox",
+      "components": [
+        "Combobox",
+        "SelectMenu",
+        "ComboboxPopover",
+        "TouchComboboxSheet",
+        "TouchValueRow"
+      ]
+    },
+    {
+      "key": "cascader",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "级联 Cascader",
+      "en": "Cascader",
+      "components": [
+        "Cascader",
+        "TouchCascader",
+        "TouchCascaderSheet"
+      ]
+    },
+    {
+      "key": "radio",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "单选 Radio",
+      "en": "Radio",
+      "components": [
+        "RadioGroup",
+        "RadioRow",
+        "RadioMark"
+      ]
+    },
+    {
+      "key": "switch",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "开关 Switch",
+      "en": "Switch",
+      "components": [
+        "Switch"
+      ]
+    },
+    {
+      "key": "slider",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "滑条 Slider",
+      "en": "Slider",
+      "components": [
+        "Slider"
+      ]
+    },
+    {
+      "key": "time-field",
+      "kind": "component",
+      "group": "输入与选择",
+      "title": "时间输入 TimeField",
+      "en": "TimeField",
+      "components": [
+        "TimeField"
+      ]
+    },
+    {
+      "key": "tag",
+      "kind": "component",
+      "group": "展示",
+      "title": "标签 Tag",
+      "en": "Tag",
+      "components": [
+        "Tag"
+      ]
+    },
+    {
+      "key": "badge",
+      "kind": "component",
+      "group": "展示",
+      "title": "徽标 Badge",
+      "en": "Badge",
+      "components": [
+        "Badge"
+      ]
+    },
+    {
+      "key": "presence",
+      "kind": "component",
+      "group": "展示",
+      "title": "在线状态",
+      "en": "Presence",
+      "components": [
+        "PresenceDot",
+        "Pill"
+      ]
+    },
+    {
+      "key": "avatar",
+      "kind": "component",
+      "group": "展示",
+      "title": "头像 Avatar",
+      "en": "Avatar",
+      "components": [
+        "Avatar"
+      ]
+    },
+    {
+      "key": "stat-card",
+      "kind": "component",
+      "group": "展示",
+      "title": "指标卡 StatCard",
+      "en": "StatCard",
+      "components": [
+        "StatCard"
+      ]
+    },
+    {
+      "key": "description-list",
+      "kind": "component",
+      "group": "展示",
+      "title": "描述列表 DescriptionList",
+      "en": "DescriptionList",
+      "components": [
+        "DescriptionList",
+        "DescriptionItem",
+        "CopyButton",
+        "RevealableValue",
+        "CopyText"
+      ]
+    },
+    {
+      "key": "timeline",
+      "kind": "component",
+      "group": "展示",
+      "title": "时间轴 Timeline",
+      "en": "Timeline",
+      "components": [
+        "Timeline"
+      ]
+    },
+    {
+      "key": "highlight",
+      "kind": "component",
+      "group": "展示",
+      "title": "高亮 Highlight",
+      "en": "Highlight",
+      "components": [
+        "Highlight"
+      ]
+    },
+    {
+      "key": "kbd",
+      "kind": "component",
+      "group": "展示",
+      "title": "键帽 Kbd",
+      "en": "Kbd",
+      "components": [
+        "Kbd"
+      ]
+    },
+    {
+      "key": "card",
+      "kind": "component",
+      "group": "布局与容器",
+      "title": "卡片 Card",
+      "en": "Card",
+      "components": [
+        "Card",
+        "SectionHeader"
+      ]
+    },
+    {
+      "key": "divider",
+      "kind": "component",
+      "group": "布局与容器",
+      "title": "分隔线 Divider",
+      "en": "Divider",
+      "components": [
+        "Divider"
+      ]
+    },
+    {
+      "key": "scroll-area",
+      "kind": "component",
+      "group": "布局与容器",
+      "title": "滚动区 ScrollArea",
+      "en": "ScrollArea",
+      "components": [
+        "ScrollArea"
+      ]
+    },
+    {
+      "key": "disclosure",
+      "kind": "component",
+      "group": "布局与容器",
+      "title": "展开收起 Disclosure",
+      "en": "Disclosure",
+      "components": [
+        "Disclosure",
+        "DisclosureRow"
+      ]
+    },
+    {
+      "key": "drawer",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "抽屉 Drawer",
+      "en": "Drawer",
+      "components": [
+        "Drawer",
+        "DrawerHeader"
+      ]
+    },
+    {
+      "key": "pane-header",
+      "kind": "component",
+      "group": "布局与容器",
+      "title": "栏头 PaneHeader",
+      "en": "PaneHeader",
+      "components": [
+        "PaneHeader"
+      ]
+    },
+    {
+      "key": "list",
+      "kind": "component",
+      "group": "集合",
+      "title": "列表 List",
+      "en": "List",
+      "components": [
+        "ListRow",
+        "ListBox",
+        "ListActionRow",
+        "ChoiceList",
+        "TouchAction",
+        "TouchGroup",
+        "TouchRow"
+      ]
+    },
+    {
+      "key": "sidebar",
+      "kind": "component",
+      "group": "导航",
+      "title": "侧栏 Sidebar",
+      "en": "Sidebar",
+      "components": [
+        "Sidebar",
+        "SidebarGroup",
+        "SidebarItem",
+        "SidebarAccount",
+        "FocusRegion"
+      ]
+    },
+    {
+      "key": "dropdown-menu",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "下拉菜单 DropdownMenu",
+      "en": "DropdownMenu",
+      "components": [
+        "DropdownMenu"
+      ]
+    },
+    {
+      "key": "grow-menu",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "账号菜单 GrowMenu",
+      "en": "GrowMenu",
+      "components": [
+        "GrowMenu",
+        "GrowMenuFooter",
+        "MenuMark"
+      ]
+    },
+    {
+      "key": "popover",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "浮层 Popover",
+      "en": "Popover",
+      "components": [
+        "Popover",
+        "HoverPreview",
+        "FloatingLayer"
+      ]
+    },
+    {
+      "key": "menu-content",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "菜单内容 MenuContent",
+      "en": "MenuContent",
+      "components": [
+        "MenuContent"
+      ]
+    },
+    {
+      "key": "command-palette",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "命令面板 CommandPalette",
+      "en": "CommandPalette",
+      "components": [
+        "CommandPalette",
+        "CommandTrigger"
+      ]
+    },
+    {
+      "key": "tooltip",
+      "kind": "component",
+      "group": "菜单与浮层",
+      "title": "提示 Tooltip",
+      "en": "Tooltip",
+      "components": [
+        "HelpTip",
+        "TooltipLabel"
+      ]
+    },
+    {
+      "key": "toast",
+      "kind": "component",
+      "group": "反馈",
+      "title": "通知 Toast",
+      "en": "Toast",
+      "components": [
+        "ToastHost"
+      ]
+    },
+    {
+      "key": "alert",
+      "kind": "component",
+      "group": "反馈",
+      "title": "提示条 Alert",
+      "en": "Alert",
+      "components": [
+        "Alert"
+      ]
+    },
+    {
+      "key": "chat-message",
+      "kind": "component",
+      "group": "聊天",
+      "title": "消息 ChatMessage",
+      "en": "ChatMessage",
+      "components": [
+        "ChatMessage",
+        "ChatBubble",
+        "ChatDeliveryIndicator",
+        "ChatCollapsibleMessage"
+      ]
+    },
+    {
+      "key": "chat-reply",
+      "kind": "component",
+      "group": "聊天",
+      "title": "引用 ChatReplyReference",
+      "en": "ChatReplyReference",
+      "components": [
+        "ChatReplyReference"
+      ]
+    },
+    {
+      "key": "chat-timeline",
+      "kind": "component",
+      "group": "聊天",
+      "title": "时间线 ChatDatePill",
+      "en": "ChatDatePill",
+      "components": [
+        "ChatDatePill",
+        "ChatSystemPill",
+        "ChatUnreadDivider",
+        "ChatJumpToLatestButton"
+      ]
+    },
+    {
+      "key": "chat-composer",
+      "kind": "component",
+      "group": "聊天",
+      "title": "输入区 ChatComposerFrame",
+      "en": "ChatComposerFrame",
+      "components": [
+        "ChatComposerFrame"
+      ]
+    },
+    {
+      "key": "composer",
+      "kind": "component",
+      "group": "聊天",
+      "title": "输入外框 ComposerFrame",
+      "en": "ComposerFrame",
+      "components": [
+        "ComposerFrame"
+      ]
+    },
+    {
+      "key": "skeleton",
+      "kind": "component",
+      "group": "反馈",
+      "title": "骨架 Skeleton",
+      "en": "Skeleton",
+      "components": [
+        "Skeleton"
+      ]
+    },
+    {
+      "key": "empty-state",
+      "kind": "component",
+      "group": "反馈",
+      "title": "空态 EmptyState",
+      "en": "EmptyState",
+      "components": [
+        "EmptyState"
+      ]
+    },
+    {
+      "key": "progress",
+      "kind": "component",
+      "group": "反馈",
+      "title": "进度条 Progress",
+      "en": "Progress",
+      "components": [
+        "Progress",
+        "RatioBar"
+      ]
+    },
+    {
+      "key": "filter",
+      "kind": "component",
+      "group": "筛选与查询",
+      "title": "筛选栏 FilterBar",
+      "en": "FilterBar",
+      "components": [
+        "FilterBar",
+        "FilterChip",
+        "KeywordSearch",
+        "MultiEditor",
+        "TreeEditor",
+        "RangeEditor",
+        "DateRangeEditor",
+        "TextEditor",
+        "SkinnedCalendar"
+      ]
+    }
+  ],
+  "api": []
+}

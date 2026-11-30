@@ -1,0 +1,119 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro'
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+import { getEntry, render } from 'astro:content'
+import { localized } from '../catalog.mjs'
+import { palettes, swatches } from '../../scripts/site-tokens.mjs'
+const colors = swatches()
+const en = Astro.locals.starlightRoute.lang === 'en'
+const path = Astro.locals.starlightRoute.entry.id === '404' ? '' : Astro.url.pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\/|\/$/g, '')
+const translation = /^(components|guides)\//.test(path) && await getEntry('docs', (en ? '' : 'en/') + path)
+const here = Astro.locals.starlightRoute.headings
+const there = translation ? (await render(translation)).headings : []
+const anchors = Object.fromEntries(here.flatMap((heading, index) => {
+  const target = there.find((item) => item.slug === heading.slug) ?? (here.length === there.length && there[index]?.depth === heading.depth ? there[index] : null)
+  return target ? [[encodeURIComponent(heading.slug), target.slug]] : []
+}))
+---
+<div class="nacre-nav">
+  <a href={localized(en)} class="nacre-brand"><svg class="nacre-mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+    <defs>
+      <linearGradient id="nacre-mark-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--n-brand-strong)" /><stop offset="1" style="stop-color: color-mix(in srgb, var(--n-brand-strong) 45%, #000)" /></linearGradient>
+      <linearGradient id="nacre-mark-pearl" x1=".15" y1=".1" x2=".85" y2=".95"><stop offset="0" stop-color="#fff" /><stop offset=".38" style="stop-color: color-mix(in srgb, var(--n-brand) 22%, #fff)" /><stop offset=".62" style="stop-color: color-mix(in srgb, var(--pearl-1, #9fe3ff) 45%, #fff)" /><stop offset="1" style="stop-color: color-mix(in srgb, var(--pearl-2, #ffc2ea) 45%, #fff)" /></linearGradient>
+      <radialGradient id="nacre-mark-shine" cx=".34" cy=".3" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".95" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+    </defs>
+    <rect width="48" height="48" rx="12" fill="url(#nacre-mark-tile)" />
+    <path d="M13 34V15.5c0-1.4 1.7-2.1 2.7-1.1L32.3 31c1 1 2.7.3 2.7-1.1V22" fill="none" stroke="url(#nacre-mark-pearl)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle class="nacre-mark-pearl" cx="35" cy="13" r="4.4" fill="url(#nacre-mark-pearl)" /><circle class="nacre-mark-pearl" cx="35" cy="13" r="4.4" fill="url(#nacre-mark-shine)" />
+  </svg>Nacre</a>
+  <nav aria-label={en ? 'Main navigation' : '主导航'}>
+    <a href={localized(en, 'components')} aria-current={/^(components|guides)/.test(path) ? 'page' : undefined}>{en ? 'Components' : '组件文档'}</a>
+    <a href={localized(en, 'playground')} aria-current={path === 'playground' ? 'page' : undefined}>{en ? 'Playground' : '交互画廊'}</a>
+  </nav>
+  <fieldset class="nacre-palette" disabled>
+    <legend class="sr-only">{en ? 'Color palette' : '组件配色'}</legend>
+    {palettes.map((palette, index) => <label title={en ? palette.en : palette.zh}>
+      <input type="radio" name="nacre-palette" value={palette.key} checked={index === 0} />
+      <span class="palette-dot" style={'--swatch:' + colors[palette.key]} aria-hidden="true"></span>
+      <span class="sr-only">{en ? palette.en : palette.zh}</span>
+    </label>)}
+  </fieldset>
+  <div class="nacre-tools"><Search /><ThemeSelect /><a class="nacre-language" href={localized(!en, path)} data-anchors={JSON.stringify(anchors)} hreflang={en ? 'zh-CN' : 'en'} lang={en ? 'zh-CN' : 'en'}>{en ? '中文' : 'EN'}</a></div>
+</div>
+<script>
+  const switcher = document.querySelector<HTMLAnchorElement>('.nacre-language')
+  if (switcher) {
+    const target = new URL(switcher.href)
+    const anchors = JSON.parse(switcher.dataset.anchors!) as Record<string, string>
+    const sync = () => {
+      target.search = location.search
+      target.hash = anchors[location.hash.slice(1)] ?? location.hash
+      switcher.href = target.href
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    switcher.addEventListener('click', sync)
+  }
+  const palette = document.querySelector<HTMLFieldSetElement>('.nacre-palette')
+  if (palette) {
+    const current = document.documentElement.dataset.palette
+    const radios = Array.from(palette.querySelectorAll<HTMLInputElement>('input'))
+    const narrow = matchMedia('(max-width: 35rem)')
+    for (const radio of radios) {
+      if (current) radio.checked = radio.value === current
+      radio.closest('label')!.addEventListener('click', (event) => {
+        if (!narrow.matches || !radio.checked) return
+        event.preventDefault()
+        const next = radios[(radios.indexOf(radio) + 1) % radios.length]!
+        next.checked = true
+        next.focus()
+        next.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return
+        if (radio === radios[0]) delete document.documentElement.dataset.palette
+        else document.documentElement.dataset.palette = radio.value
+        try { localStorage.setItem('nacre-palette', radio.value) } catch {}
+      })
+    }
+    new MutationObserver(() => {
+      const value = document.documentElement.dataset.palette ?? radios[0]!.value
+      for (const radio of radios) radio.checked = radio.value === value
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] })
+    palette.disabled = false
+  }
+  // 横向能滚的代码块、表格要能用键盘到达（axe scrollable-region-focusable）：只给真的溢出的加 Tab 停点。
+  // 不加 role=region：一页十几个同名区域会变成重复地标（axe landmark-unique）
+  const markScrollable = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.expressive-code pre, .sl-markdown-content table')) {
+      const scrolls = box.scrollWidth > box.clientWidth + 1
+      if (scrolls && !box.hasAttribute('tabindex')) { box.tabIndex = 0; box.dataset.scrollFocus = '' }
+      else if (!scrolls && 'scrollFocus' in box.dataset) { box.removeAttribute('tabindex'); delete box.dataset.scrollFocus }
+    }
+  }
+  markScrollable()
+  new ResizeObserver(markScrollable).observe(document.documentElement)
+  const search = document.querySelector('site-search .search-container')
+  if (search) {
+    const live = document.createElement('span')
+    live.className = 'sr-only'
+    live.setAttribute('role', 'status')
+    search.before(live)
+    new MutationObserver(() => {
+      const message = search.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? ''
+      if (live.textContent !== message) live.textContent = message
+    }).observe(search, { childList: true, subtree: true, characterData: true })
+  }
+  const outbound = document.querySelector<HTMLAnchorElement>('.try-component, .specimen-doc')
+  if (outbound) {
+    outbound.addEventListener('click', (event) => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+        history.replaceState({ ...history.state, nacreReturnToReference: true }, '')
+    })
+    window.addEventListener('pageshow', (event) => {
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      if ((event.persisted || navigation?.type === 'back_forward') && history.state?.nacreReturnToReference && document.activeElement === document.body)
+        outbound.focus({ preventScroll: true })
+    })
+  }
+</script>

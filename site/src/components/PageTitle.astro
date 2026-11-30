@@ -1,0 +1,16 @@
+---
+import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro'
+import Preview from './Preview.astro'
+import { localized, pages, pagePath } from '../catalog.mjs'
+const { entry, lang } = Astro.locals.starlightRoute
+const en = lang === 'en'
+const path = entry.id.replace(/^en\//, '')
+const page = pages.find((item) => pagePath(item) === path)
+const markdown = import.meta.glob<string>('../../../docs/md/**/*.md', { query: '?raw', import: 'default', eager: true })
+const source = page ? markdown['../../../docs/md/' + (en ? 'en/' : '') + page.key + '.md'] ?? '' : ''
+const status = /^(?:状态|Status)[：:]\s*([a-z-]+)/m.exec(source)?.[1] ?? ''
+---
+{entry.data.template !== 'splash' && <><DefaultTitle />{page?.kind === 'component' &&
+  <div class="doc-entry">{status && <span class:list={['doc-status', status]} lang="en">{status}</span>}<span data-pagefind-weight="10">{page.components.join(' · ')}</span>
+  <a class="try-component" href={localized(en, 'playground') + '?component=' + page.key}>{en ? 'Open in playground' : '在画廊运行'} <span aria-hidden="true">↗</span></a></div>
+  <Preview en={en} scene="doc" component={page.key} title={page.components[0]} />}</>}

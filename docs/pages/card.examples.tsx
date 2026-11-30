@@ -1,0 +1,97 @@
+import { Text, View, signal } from 'nsh'
+import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { tx } from '../i18n'
+
+export function CardUsage() {
+  return (
+    <Card testID="card-outline-md">
+      <SectionHeader title={tx('服务小记', 'Service Notes', '対応メモ', '服務小記')} action={<Button size="sm" variant="outline">{tx('新建', 'New', '新規作成', '新建')}</Button>} />
+      <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('客户咨询港股开户进度，已提醒补充地址证明，约定明天回访。', 'Customer asked about their HK stock account opening; reminded them to add proof of address. Follow-up call set for tomorrow.', '顧客から香港株口座開設の進捗について問い合わせ。住所証明の追加提出を案内し、明日折り返し連絡予定。', '客戶諮詢港股開戶進度，已提醒補充地址證明，約定明天回訪。')}</Text>
+    </Card>
+  )
+}
+
+export function CardTile() {
+  return (
+    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH }}>
+      <View class="grow basis-[240px]">
+        <Card variant="tile" testID="card-tile-md">
+          <SectionHeader title={tx('通知方式', 'Notifications', '通知方法', '通知方式')} hint={tx('新消息到达时如何提醒', 'How you’re alerted to new messages', '新着メッセージの通知方法', '新訊息到達時如何提醒')} action={<Button size="sm" variant="ghost">{tx('编辑', 'Edit', '編集', '編輯')}</Button>} />
+          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('声音提醒 · Dock 角标 · 系统通知', 'Sound · Dock badge · System notifications', 'サウンド · Dock バッジ · システム通知', '聲音提醒 · Dock 角標 · 系統通知')}</Text>
+        </Card>
+      </View>
+      <View class="grow basis-[240px]">
+        <Card variant="tile" size="sm" testID="card-tile-sm">
+          <SectionHeader title={tx('排队中', 'Queued', '待機中', '排隊中')} extra={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>3</Text>} />
+          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('最长等待 2 分 14 秒', 'Longest wait 2 min 14 s', '最長待ち時間 2 分 14 秒', '最長等待 2 分 14 秒')}</Text>
+        </Card>
+      </View>
+    </View>
+  )
+}
+
+export function CardSizes() {
+  return (
+    <View class="flex-row flex-wrap gap-[21px]">
+      <View class="grow basis-[240px]">
+        <Card>
+          <SectionHeader title={tx('客户资料', 'Customer info', '顧客情報', '客戶資料')} hint={TOUCH ? tx('md：内边 16', 'md: 16 padding', 'md：内側余白 16', 'md：內邊 16') : tx('md：内边 21', 'md: 21 padding', 'md：内側余白 21', 'md：內邊 21')} />
+          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('林嘉怡 · 港股账户 · 已开户', 'Lin Jiayi · HK stock account · Opened', 'Lin Jiayi · 香港株口座 · 開設済み', '林嘉怡 · 港股帳戶 · 已開戶')}</Text>
+        </Card>
+      </View>
+      <View class="grow basis-[240px]">
+        <Card size="sm" testID="card-outline-sm">
+          <SectionHeader title={tx('最近工单', 'Recent tickets', '最近のチケット', '最近工單')} hint={TOUCH ? tx('sm：内边 12', 'sm: 12 padding', 'sm：内側余白 12', 'sm：內邊 12') : tx('sm：右栏、记录详情', 'sm: right panel, record details', 'sm：右パネル、履歴詳細', 'sm：右欄、記錄詳情')} />
+          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('T023 · 出金未到账 · 处理中', 'T023 · Withdrawal not received · In progress', 'T023 · 出金未着 · 対応中', 'T023 · 出金未到帳 · 處理中')}</Text>
+        </Card>
+      </View>
+      <View class="grow basis-[240px]">
+        <Card variant="muted" size="sm" testID="card-muted">
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('客户近 30 天没有来访记录。', 'No customer visits in the last 30 days.', '過去 30 日間、顧客の来訪記録はありません。', '客戶近 30 天沒有來訪記錄。')}</Text>
+        </Card>
+      </View>
+    </View>
+  )
+}
+
+export function CardSectionHeader() {
+  const sound = signal(true)
+  return (
+    <View class="gap-4">
+      <SectionHeader title={tx('个人设置', 'Personal settings', '個人設定', '個人設定')} hint={TOUCH ? tx('卡片外的分区标题：16 semibold 标题 + 14 说明', 'Section title outside a card: 16 semibold title + 14 hint', 'カード外のセクション見出し：16 semibold の見出し + 14 の説明', '卡片外的分區標題：16 semibold 標題 + 14 說明') : tx('卡片外的分区标题：13 semibold 标题 + 12 说明', 'Section title outside a card: 13 semibold title + 12 hint', 'カード外のセクション見出し：13 semibold の見出し + 12 の説明', '卡片外的分區標題：13 semibold 標題 + 12 說明')} />
+      <Card size="sm">
+        <SectionHeader icon={<Icon name="bell" size={14} color="muted-foreground" />} title={tx('新消息提示音', 'New message sound', '新着メッセージの通知音', '新訊息提示音')} action={<Switch accessibilityLabel={tx('新消息提示音', 'New message sound', '新着メッセージの通知音', '新訊息提示音')} checked={sound()} onChange={(v) => sound.set(v)} />} />
+        <SectionHeader title={tx('快捷回复', 'Quick Reply', '定型文', '快捷回覆')} extra={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>12</Text>} action={<Button size="sm" variant="ghost">{tx('管理', 'Manage', '管理', '管理')}</Button>} />
+      </Card>
+    </View>
+  )
+}
+
+export function CardFlush() {
+  const open = signal(false)
+  return (
+    <Card size="sm" flush testID="card-flush" classList={{ 'bg-selected-tint': open() }}>
+      <DisclosureRow testID="card-flush-row" expanded={open()} onPress={() => open.set(!open())}>
+        <View class="flex-row items-center gap-1.5">
+          <Icon name={open() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
+          <Text class={`flex-1 ${TEXT_SIZE.small} text-foreground`}>{tx('11-17 12:02 · 呼入 · 已接通', '11-17 12:02 · Inbound · Answered', '11-17 12:02 · 着信 · 通話済み', '11-17 12:02 · 呼入 · 已接通')}</Text>
+        </View>
+      </DisclosureRow>
+      <If when={open()}>
+        {/* 展开的内容与标题文字左对齐（行内边距 10 + 箭头 12 + 间距 6 = 28），与标题行隔 4，底边距同行的上内边距 10：上下对称 */}
+        <Text class={`pl-7 pr-2.5 pt-1 pb-2.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('通话 3 分 12 秒，客户咨询出金到账时间。', 'Call 3 min 12 s; asked when a withdrawal arrives.', '通話 3 分 12 秒、出金の着金時期について問い合わせ。', '通話 3 分 12 秒，客戶諮詢出金到帳時間。')}</Text>
+      </If>
+    </Card>
+  )
+}
+
+export function CardSurfaces() {
+  return (
+    <View class="flex-row flex-wrap gap-2">
+      <Card size="xs" testID="card-xs"><Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('空闲', 'Idle', '待機中', '空閒')}</Text></Card>
+      <Card size="xs" tone="success" testID="card-success"><Text class={`${TEXT_SIZE.small} text-success-text`}>{tx('响铃中', 'Ringing', '着信中', '響鈴中')}</Text></Card>
+      <Card size="xs" tone="success" surface="secondary"><Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('已连接', 'Connected', '接続中', '已連接')}</Text></Card>
+      <Card size="xs" surface="inverse" testID="card-inverse"><Text class={`${TEXT_SIZE.small} text-primary-foreground`}>{tx('强调面', 'Emphasized surface', '強調面', '強調表面')}</Text></Card>
+    </View>
+  )
+}

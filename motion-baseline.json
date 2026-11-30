@@ -1,0 +1,11 @@
+{
+  "src/HelpTip.tsx": {
+    "tw-duration": 1
+  },
+  "src/surface.ts": {
+    "blur": 1
+  },
+  "src/table/QueryTable.tsx": {
+    "tw-duration": 1
+  }
+}

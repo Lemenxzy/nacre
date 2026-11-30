@@ -1,0 +1,115 @@
+import { Text, View } from 'nsh'
+import type { Bounds, JSX, ViewRef } from 'nsh'
+import { TILE_CLASS, outlineCardStyle, tileStyle } from './surface'
+import { TEXT_SIZE, TOUCH } from './textSize'
+
+export type CardVariant = 'tile' | 'outline' | 'muted'
+export type CardSize = 'md' | 'sm' | 'xs'
+
+export type CardProps = {
+  /**
+   * tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16；
+   * outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14；
+   * muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。
+   */
+  variant?: CardVariant
+  /** md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小 */
+  size?: CardSize
+  /** outline 的描边与底色；success 标出需要关注的状态 */
+  tone?: 'neutral' | 'success'
+  /** outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底 */
+  surface?: 'default' | 'secondary' | 'inverse'
+  /** 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 */
+  accessibilityLabel?: string
+  /** 子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0 */
+  gap?: number
+  /**
+   * 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。
+   * 行要裁进圆角时再加 `class="overflow-hidden"`
+   */
+  flush?: boolean
+  class?: string
+  /** 随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }` */
+  classList?: Record<string, boolean | null | undefined>
+  /** 拿外框节点：滚动到可见（reveal）、量位置 */
+  viewRef?: (node: ViewRef) => void
+  /** 外框尺寸变化：按卡宽决定内容排法（图表刻度、放不下时换下拉） */
+  onLayout?: (event: { bounds: Bounds }) => void
+  testID?: string
+  children?: JSX.Element
+}
+
+const PADDING: Record<CardSize, string> = { md: TOUCH ? 'p-4' : 'p-[21px]', sm: TOUCH ? 'p-3' : 'p-[13px]', xs: 'px-2 py-1' }
+const GAP: Record<CardSize, number> = { md: TOUCH ? 12 : 13, sm: 8, xs: 2 }
+
+/**
+ * 卡片：页面里所有「一块内容装在一个圆角框里」的唯一写法，不再手写 `rounded-* bg-card border p-*`。
+ * 层级见 ADR 0009：plane → tile → float → overlay；outline 是白底上的同层分组，不浮起。
+ */
+export function Card(props: CardProps) {
+  const variant = () => props.variant ?? 'outline'
+  const size = (): CardSize => props.size ?? 'md'
+  const outline = () => {
+    if (props.surface === 'inverse') return 'bg-primary border-primary'
+    if (props.surface === 'secondary') return props.tone === 'success' ? 'bg-secondary border-success/60' : 'bg-secondary border-border'
+    if (props.tone === 'success') return 'bg-success/10 border-success/40'
+    return size() === 'xs' ? 'bg-card border-border' : 'bg-card border-foreground/10'
+  }
+  const frame = () => {
+    if (variant() === 'tile') return TILE_CLASS
+    if (variant() === 'muted') return 'rounded-lg bg-muted'
+    return `border ${size() === 'xs' ? 'rounded-lg' : 'rounded-xl'} ${outline()}`
+  }
+  const standardOutline = () => variant() === 'outline' && size() !== 'xs' && (props.tone ?? 'neutral') === 'neutral' && (props.surface ?? 'default') === 'default'
+  return (
+    <View
+      testID={props.testID}
+      accessibilityLabel={props.accessibilityLabel}
+      ref={(node) => props.viewRef?.(node)}
+      onLayout={props.onLayout ? (e) => props.onLayout?.(e) : undefined}
+      class={`${frame()} ${props.flush ? '' : PADDING[size()]} ${props.class ?? ''}`}
+      classList={props.classList}
+      style={{ gap: props.gap ?? (props.flush ? 0 : GAP[size()]), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
+    >
+      {props.children}
+    </View>
+  )
+}
+
+export type SectionHeaderProps = {
+  title: string
+  /** 标题下一行说明，12 muted */
+  hint?: string
+  /** 标题前的图标 */
+  icon?: JSX.Element
+  /** 标题后面紧跟的小字或徽标（条数） */
+  extra?: JSX.Element
+  /** 右侧操作（按钮、开关、状态），与标题行底对齐 */
+  action?: JSX.Element
+  testID?: string
+}
+
+/**
+ * 区块标题：13 semibold 标题 + 可选 12 muted 说明 + 右侧操作。卡片外（设置分区）和卡片内（图表卡、右栏分区）同一个，
+ * 字号字重不再各写各的（原有 13 medium / 13 semibold / 16 medium 三种）。行高至少 28（与按钮 sm 同高），操作放得下。
+ */
+export function SectionHeader(props: SectionHeaderProps) {
+  return (
+    // 操作与标题行：桌面底对齐（28 的按钮与标题同高）；手机按钮 44 高，底对齐时标题沉到按钮下沿，改成居中（有说明时仍底对齐说明行）
+    <View testID={props.testID} class={`min-h-7 flex-row gap-3 ${TOUCH && !props.hint ? 'items-center' : 'items-end'}`}>
+      <View class="flex-1 min-w-0 gap-0.5">
+        <View class="min-h-7 flex-row items-center gap-1.5">
+          <If when={props.icon}>{props.icon}</If>
+          <Text class={`shrink truncate ${TEXT_SIZE.body} font-semibold text-foreground`}>{props.title}</Text>
+          <If when={props.extra}>
+            <View class="shrink-0">{props.extra}</View>
+          </If>
+        </View>
+        <If when={props.hint}>{(hint) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{hint()}</Text>}</If>
+      </View>
+      <If when={props.action}>
+        <View class="shrink-0 min-h-7 flex-row items-center gap-2">{props.action}</View>
+      </If>
+    </View>
+  )
+}
