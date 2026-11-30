@@ -27,7 +27,7 @@ const pages = () => [
 export function SidebarUsage() {
   const current = signal('chat')
   return (
-    <View class="h-[240px] rounded-xl border border-border overflow-hidden">
+    <View class="h-60 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <SidebarGroup title="Workbench">
           {pages().map((page) => (
@@ -72,7 +72,7 @@ export function SidebarCollapse() {
   }
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-[240px] rounded-xl border border-border overflow-hidden">
+      <View class="h-60 rounded-xl border border-border overflow-hidden">
         <Sidebar
           collapsed={collapsed()}
           width={width()}
@@ -114,7 +114,7 @@ export function SidebarGroups() {
   const current = signal('profile')
   const settingsOpen = signal(true)
   return (
-    <View class="h-[280px] rounded-xl border border-border overflow-hidden">
+    <View class="h-70 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <SidebarGroup title="Workbench">
           <SidebarItem icon="chat" label="Chat" active={current() === 'chat'} onPress={() => current.set('chat')} />
@@ -148,7 +148,7 @@ export function SidebarAccountMenu() {
   const open = signal(false)
   const away = signal(false)
   return (
-    <View class="h-[160px] rounded-xl border border-border overflow-hidden">
+    <View class="h-40 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}

@@ -468,6 +468,7 @@ export function ComboboxAsync() {
 | `trigger` * | `JSX.Element` | — | 触发器（芯片、按钮）；按下开合 |
 | `title` * | `string` | — | 触控端面板标题：字段名 |
 | `disabled` | `boolean` | — |  |
+| `block` | `boolean` | — | 触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开 |
 
 \* required
 

@@ -18,7 +18,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="港股开户需要准备身份证与地址证明"
@@ -49,7 +49,7 @@ const faq = () => [
 export function HighlightSearch() {
   const keyword = signal('资金')
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <SearchField value={keyword()} onChange={(v) => keyword.set(v)} placeholder="搜索常见问题" />
       <View class="gap-1.5">
         {faq().map((text) => (
@@ -71,7 +71,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightMatches() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="VIP 客户升级为 vip 专线后由专人跟进"

@@ -28,7 +28,7 @@ export function ChatTimelineUsage() {
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatDatePill testID="demo-date" label="昨天" />
       {line('incoming', '资金什么时候退回？', true, true)}
       {line('outgoing', '一般 1–3 个工作日', true)}
@@ -55,7 +55,7 @@ import { ChatSystemPill } from 'nacre/chat'
 
 export function ChatTimelineNotice() {
   return (
-    <View class="w-[180px] gap-2">
+    <View class="w-45 gap-2">
       <ChatSystemPill testID="demo-notice-short" label="已创建工单" />
       <ChatSystemPill testID="demo-notice-long" label="客服已创建跟进工单，将在下一个工作日与客户联系。" />
     </View>
@@ -77,7 +77,7 @@ export function ChatTimelineJump() {
   const fresh = signal(3)
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-[480px] h-[120px] rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>（正在看历史消息）</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"

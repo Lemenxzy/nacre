@@ -54,7 +54,7 @@ export function TablePaged() {
   const pageSize = 10
   const data = rows()
   return (
-    <View class="h-[420px] rounded-xl border border-border overflow-hidden">
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
       <QueryTable
         columns={columns()}
         rows={data.slice((page() - 1) * pageSize, page() * pageSize)}

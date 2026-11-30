@@ -16,7 +16,7 @@ export type ProseKind = 'message' | 'article'
 /** TextView 的 classes 里排版相关的几项 */
 export type ProseClasses = { root: string; paragraph: string; listItem: string; heading: string; link: string }
 
-const LEADING: Record<ProseKind, string> = TOUCH ? { message: 'leading-[24px]', article: 'leading-[28px]' } : { message: 'leading-[20px]', article: 'leading-[24px]' }
+const LEADING: Record<ProseKind, string> = TOUCH ? { message: 'leading-6', article: 'leading-7' } : { message: 'leading-5', article: 'leading-6' }
 
 /**
  * Markdown 正文的排版：`<TextView classes={proseClasses('article')} />`。

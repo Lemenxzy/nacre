@@ -72,7 +72,7 @@ export function Pager(props: PagerProps) {
     destination?.focus()
   })
   return (
-    <View testID={`${id()}-pager`} class="flex-row items-center h-12 px-[13px] gap-3 border-t border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
+    <View testID={`${id()}-pager`} class="flex-row items-center h-12 px-(--space-panel) gap-3 border-t border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
       <View class="flex-1 min-w-0 flex-row items-center">
         <If
           when={props.leading}

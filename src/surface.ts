@@ -74,6 +74,7 @@ export function shellShadow(): string {
  */
 export const SHELL_CARD_CLASS = 'rounded-2xl bg-background dark:border dark:border-foreground/10'
 /** 卡内内容按内圆角 15（16 − 1pt 描边）裁切 */
+// scale-allow: 内圆角 = 外圆角 16 − 1pt 描边
 export const SHELL_CARD_INNER_CLASS = 'flex-1 rounded-[15px] overflow-hidden'
 
 export function shellCardStyle(): Record<string, string> {

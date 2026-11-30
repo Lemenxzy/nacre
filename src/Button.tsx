@@ -8,6 +8,7 @@ import { textTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH, iconSize as renderedIconSize } from './textSize'
+import { touchHitSlop } from './style'
 
 /** subtle：次要文字操作（查看、收起、编辑），muted 字、悬停加深，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影 */
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link'
@@ -95,7 +96,7 @@ const TOUCH_ACTIVE: Partial<Record<ButtonVariant, string>> = {
 const SIZES: Record<ButtonSize, string> = {
   inline: `${TEXT_SIZE.caption} ${TOUCH ? 'min-h-11 min-w-11' : ''} gap-1`,
   xs: `h-(--control-h-xs) px-(--control-px-xs) gap-(--control-gap-xs) ${TEXT_SIZE.small}`,
-  // 手机 sm 是 44 高的常规按钮，字随之用正文 16（Vant normal、Ionic iOS 默认按钮）；xs 32 高仍是 14
+  // 手机 sm 是 36 高的常规按钮（iOS 中号按钮），字用正文 16；xs 28 高是 14；点击区由 touchHitSlop 补到 44
   sm: `h-(--control-h-sm) px-(--control-px-sm) gap-(--control-gap-sm) ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small}`,
   md: `h-(--control-h-md) px-(--control-px-md) gap-(--control-gap-md) ${TEXT_SIZE.body}`,
   lg: `h-(--control-h-lg) px-(--control-px-lg) gap-(--control-gap-lg) ${TEXT_SIZE.body}`,
@@ -217,7 +218,7 @@ export function Button(props: ButtonProps) {
       accessibilityLabel={props.accessibilityLabel}
       disabled={props.disabled === true || props.loading === true}
       accessibilityState={{ busy: props.loading === true, ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.pressed === undefined ? {} : { pressed: props.pressed }) }}
-      hitSlop={TOUCH && props.size === 'xs' ? { top: 6, bottom: 6 } : undefined}
+      hitSlop={TOUCH && props.size !== 'inline' ? touchHitSlop(props.size ?? 'sm') : undefined}
       tooltip={textTooltip(props.tooltip, 'bottom', props.shortcut)}
       // 提交中不走禁用的 40% 淡出：按钮还是「正在做这件事」，只是不能再点
       classList={{ 'disabled:opacity-40': props.loading !== true, 'disabled:opacity-70': props.loading === true }}

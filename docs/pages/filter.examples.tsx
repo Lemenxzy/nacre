@@ -239,7 +239,7 @@ export function FilterBarCollapsed() {
   ]
   const values = signal<FilterValues>({ status: 'open' })
   return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-[360px] max-w-full rounded-xl border border-border'} p-3`}>
+    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
       <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
     </View>
   )

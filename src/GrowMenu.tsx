@@ -1,4 +1,4 @@
-import { Overlay, Text, View, cleanup, context, createMotion, effect, signal, untracked, windowSize } from 'nsh'
+import { Overlay, Text, View, cleanup, context, createMotion, effect, keymap, signal, untracked, windowSize } from 'nsh'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { ScrollArea } from './ScrollArea'
@@ -20,7 +20,8 @@ export { MenuMark } from './menuRow'
 /** 文字前 16 宽的标识，四选一：`presence` 状态圆点（坐席状态项）、`icon` 图标、`swatch` 色点（主题色项，传颜色值）、`mark` 一两个字的字块（语言项） */
 export type GrowMenuMark = { presence?: PresenceKind; icon?: IconName; swatch?: string; mark?: string }
 /**
- * 与系统菜单项同形（`nsh/desktop` 的 `MenuItem` 可直接传）：`type: 'separator'` 是分隔线，带 `submenu` 的原地展开；
+ * 与系统菜单项同形（`nsh/desktop` 的 `MenuItem` 可直接传）：`type: 'separator'` 是分隔线；带 `submenu` 的在桌面上从所在行右侧弹出（ADR 0025），
+ * 手机上原地展开（触控菜单里子菜单占面板的位置，同 NSH 的 Menu）；
  * `destructive` 危险项红字，`shortcut` 行尾快捷键（同 DropdownMenu 的 MenuEntry）
  */
 export type GrowMenuItem = GrowMenuMark & {
@@ -59,8 +60,26 @@ export type GrowMenuProps = {
   focusFirst?: boolean
 }
 
-/** 同一时间只展开一个子菜单（再点收起）：面板最高也只多出一组，矮窗口里不至于顶出去 */
+/** 手机：同一时间只原地展开一个子菜单（再点收起） */
 type Accordion = { open: () => GrowMenuItem | null; toggle: (item: GrowMenuItem) => void }
+
+/**
+ * 桌面：子菜单从所在行右侧弹出（NSH Design Guides「Nest menu items with Submenu」，ADR 0025 取代 ADR 0008 的原地展开）。
+ * 指针在父行上停 HOVER_MS 弹出、移到别的行上 HOVER_MS 收起；点按、Enter / Space、→ 打开，键盘打开时焦点进第一项；← / Esc 只收子菜单、焦点回父行。
+ */
+type Cascade = {
+  open: () => { item: GrowMenuItem; anchor: ViewRef } | null
+  show: (item: GrowMenuItem, anchor: ViewRef, focusFirst: boolean) => void
+  hoverOver: (item: GrowMenuItem | null, anchor?: ViewRef) => void
+  close: (refocus: boolean) => void
+  /**
+   * 点外面收起：只收这一个子菜单，而且推迟 DISMISS_MS。onPressOutside 在按下时就触发，当场卸下子菜单会让这次按下的手势被取消，
+   * 落在主菜单另一个父行上的点按就丢了（headless 实测约两成）；推迟后那一行先把子菜单换成它的，这里看到换了就不收
+   */
+  dismiss: (item: GrowMenuItem) => void
+}
+const HOVER_MS = 120
+const DISMISS_MS = 150
 
 /** 面板上缘离窗口顶至少这么多：让开标题条（48）里的红绿灯 */
 const TOP_CLEARANCE = 52
@@ -99,10 +118,13 @@ function FooterFeedback(props: { testID?: string; account?: boolean; inMenu: boo
   )
 }
 
-function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops; shown: () => boolean; accordion: Accordion; nested?: boolean }) {
-  const expanded = () => props.accordion.open() === props.item
+function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops; shown: () => boolean; accordion: Accordion; cascade?: Cascade; nested?: boolean }) {
+  const cascading = () => !TOUCH && props.cascade !== undefined && props.item.submenu !== undefined
+  const expanded = () => (cascading() ? props.cascade?.open()?.item === props.item : props.accordion.open() === props.item)
   let content: ViewRef | undefined
   let ref: ViewRef | undefined
+  let unbindRight: (() => void) | undefined
+  cleanup(() => unbindRight?.())
   const submenu = () => props.item.submenu
   // 组标题（状态摘要、「主题色」）：小字、次要色、不响应、键盘跳过
   if (props.item.type === 'heading') {
@@ -119,12 +141,25 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
       // 菜单行语义同 MenuContent：有勾的是 menuitemcheckbox（才报勾选），其余 menuitem；子菜单行报展开
       role={!submenu() && props.item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
       ref={(view: ViewRef) => (ref = view)}
-      onFocus={() => markMenuStop(props.stops, stop)}
-      onMouseMove={() => focusOnPointer(props.stops, stop)}
+      onFocus={() => {
+        markMenuStop(props.stops, stop)
+        // → 打开侧边子菜单并进第一项（WAI-ARIA 菜单）
+        if (cascading()) unbindRight = keymap.bind({ right: () => { if (ref) props.cascade?.show(props.item, ref, true) } })
+      }}
+      onBlur={() => { unbindRight?.(); unbindRight = undefined }}
+      onMouseMove={() => {
+        focusOnPointer(props.stops, stop)
+        props.cascade?.hoverOver(cascading() ? props.item : null, ref)
+      }}
       accessibilityLabel={props.item.label ?? ''}
       accessibilityState={submenu() ? { expanded: expanded() } : props.item.checked !== undefined ? { checked: props.item.checked, disabled: props.item.disabled === true } : { disabled: props.item.disabled === true }}
       disabled={props.item.disabled}
-      onPress={() => {
+      onPress={(event: PressEvent) => {
+        if (cascading()) {
+          // 键盘（clickCount 0）打开时焦点进第一项；指针打开时焦点留在父行
+          if (ref) props.cascade?.show(props.item, ref, event.clickCount === 0)
+          return
+        }
         if (submenu()) {
           props.accordion.toggle(props.item)
           // 面板限高时展开的那组可能落在可视区外：等它排好版，滚到整组可见
@@ -137,11 +172,11 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
       }}
       class={`${ROW} ${props.nested ? 'pl-6' : ''} ${POINTER}`}
     >
-      <MenuRowBody item={props.item} markSlot={hasMenuMark(props.item)} expanded={submenu() ? expanded : undefined} />
+      <MenuRowBody item={props.item} markSlot={hasMenuMark(props.item)} expanded={submenu() ? (cascading() ? () => false : expanded) : undefined} />
     </View>
   )
   return (
-    <If when={submenu()} else={row}>
+    <If when={cascading() ? undefined : submenu()} else={row}>
       {(items) => (
         // 子菜单原地展开（面板跟着长高），不再弹第二层
         <Collapsible open={expanded()} reveal revealSpring={SPRING.crisp} content={<View ref={(view: ViewRef) => (content = view)} class="pb-1">{rows(items(), props.onClose, props.stops, () => props.shown() && expanded(), props.accordion, true)}</View>}>
@@ -152,8 +187,8 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
   )
 }
 
-function rows(items: readonly GrowMenuEntry[], onClose: () => void, stops: MenuStops, shown: () => boolean, accordion: Accordion, nested = false): JSX.Element {
-  return items.filter((item): item is GrowMenuItem => Boolean(item)).map((item) => (item.type === 'separator' ? <View class="h-px my-1 mx-3 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} nested={nested} />))
+function rows(items: readonly GrowMenuEntry[], onClose: () => void, stops: MenuStops, shown: () => boolean, accordion: Accordion, nested = false, cascade?: Cascade): JSX.Element {
+  return items.filter((item): item is GrowMenuItem => Boolean(item)).map((item) => (item.type === 'separator' ? <View class="h-px my-1 mx-3 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} cascade={cascade} nested={nested} />))
 }
 
 function Panel(props: GrowMenuProps & { leave: Leave }) {
@@ -165,9 +200,47 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
   const stops = createMenuStops()
   const opened = signal<GrowMenuItem | null>(null)
   const accordion: Accordion = { open: opened, toggle: (item) => opened.update((current) => (current === item ? null : item)) }
+  // 桌面侧边子菜单：开着时同一套按键（bindMenuKeys）改走子菜单的行
+  const sideOpen = signal<{ item: GrowMenuItem; anchor: ViewRef } | null>(null)
+  const subStops = createMenuStops()
+  let focusSubFirst = false
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined
+  let dismissTimer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => { clearTimeout(hoverTimer); clearTimeout(dismissTimer) })
+  const cascade: Cascade = {
+    open: sideOpen,
+    show: (item, anchor, focusFirst) => {
+      clearTimeout(hoverTimer)
+      focusSubFirst = focusFirst
+      if (untracked(sideOpen)?.item !== item) {
+        subStops.list.length = 0
+        subStops.current = undefined
+        sideOpen.set({ item, anchor })
+      } else if (focusFirst) {
+        subStops.list.find((stop) => untracked(stop.reachable))?.ref()?.focus()
+      }
+    },
+    hoverOver: (item, anchor) => {
+      clearTimeout(hoverTimer)
+      const current = untracked(sideOpen)
+      if (item && anchor && current?.item !== item) hoverTimer = setTimeout(() => cascade.show(item, anchor, false), HOVER_MS)
+      else if (!item && current) hoverTimer = setTimeout(() => cascade.close(false), HOVER_MS)
+    },
+    dismiss: (item) => {
+      clearTimeout(dismissTimer)
+      dismissTimer = setTimeout(() => { if (untracked(sideOpen)?.item === item) sideOpen.set(null) }, DISMISS_MS)
+    },
+    close: (refocus) => {
+      clearTimeout(hoverTimer)
+      const current = untracked(sideOpen)
+      if (!current) return
+      sideOpen.set(null)
+      if (refocus) current.anchor.focus()
+    },
+  }
   // 窗口矮、项多时面板不顶出窗口：项区限高、内部滚动，底行始终留在原位
   const maxHeight = () => Math.max(120, windowSize().height - props.bottom - TOP_CLEARANCE - FOOTER_HEIGHT)
-  bindMenuKeys(stops, props.onClose)
+  bindMenuKeys(() => (sideOpen() ? subStops : stops), props.onClose)
   if (untracked(() => props.focusFirst === true)) {
     // 推到下一拍：浮层挂载当拍同步 focus 在真窗口里落空（FINDINGS 53）
     const first = setTimeout(() => stops.list.find((stop) => untracked(stop.reachable))?.ref()?.focus(), 0)
@@ -190,11 +263,48 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
       >
         <View testID={props.testID ? `${props.testID}-content` : undefined}>
           <ScrollArea fade testID={props.testID ? `${props.testID}-scroll` : undefined} style={{ maxHeight: maxHeight() }}>
-            <View class="py-1.5">{rows(props.items, props.onClose, stops, () => true, accordion)}</View>
+            <View class="py-1.5">{rows(props.items, props.onClose, stops, () => true, accordion, false, TOUCH ? undefined : cascade)}</View>
           </ScrollArea>
           <View class="h-px bg-border" />
         </View>
         <FooterStops.Provider value={stops}>{props.footer}</FooterStops.Provider>
+      </View>
+      <If when={sideOpen()}>
+        {(side) => (
+          <SidePanel testID={props.testID ? `${props.testID}-submenu` : undefined} item={side().item} anchor={side().anchor} panelRight={props.left + props.width}
+            stops={subStops} focusFirst={focusSubFirst} onClose={props.onClose} cascade={cascade} />
+        )}
+      </If>
+    </Overlay>
+  )
+}
+
+/** 侧边子菜单：贴着主面板右缘弹出，第一项与父行同高；放不下就往上收，不出窗口 */
+function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef; panelRight: number; stops: MenuStops; focusFirst: boolean; onClose: () => void; cascade: Cascade }) {
+  const top = signal<number | null>(null)
+  const height = signal(0)
+  void props.anchor.measure().then((m) => {
+    // 子菜单自己的上内边距（py-1.5）让第一项与父行对齐
+    if (m) top.set(m.pagePosition.y - 6)
+  })
+  if (props.focusFirst) {
+    // 推到下一拍：浮层挂载当拍同步 focus 在真窗口里落空（FINDINGS 53）
+    const first = setTimeout(() => props.stops.list.find((stop) => untracked(stop.reachable))?.ref()?.focus(), 0)
+    cleanup(() => clearTimeout(first))
+  }
+  // ← 只收子菜单，焦点回父行（Esc 由 Overlay onCancel 收这一层）
+  keymap.bind({ left: () => props.cascade.close(true) })
+  const clampedTop = () => {
+    const y = top()
+    if (y === null) return 0
+    return Math.max(TOP_CLEARANCE, Math.min(y, windowSize().height - height() - 8))
+  }
+  return (
+    <Overlay onPressOutside={() => props.cascade.dismiss(props.item)} onCancel={() => props.cascade.close(true)} class="absolute" style={{ left: props.panelRight - 4, top: clampedTop(), opacity: top() === null ? 0 : 1 }}>
+      <View testID={props.testID} role="menu" accessibilityLabel={props.item.label} class={`${FLOAT_CLASS} min-w-48`} style={floatStyle()}
+        onLayout={(e) => height.set(e.bounds.size.height)}
+        onMouseMove={() => props.cascade.hoverOver(props.item, props.anchor)}>
+        <View class="py-1.5">{rows(props.item.submenu ?? [], props.onClose, props.stops, () => true, { open: () => null, toggle: () => {} })}</View>
       </View>
     </Overlay>
   )

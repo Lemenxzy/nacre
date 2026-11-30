@@ -78,7 +78,7 @@ export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
       placement="bottom"
       align="end"
       offset={4}
-      popupClass={`${FLOAT_CLASS} w-[240px] ${popupMotion('card').transition}`}
+      popupClass={`${FLOAT_CLASS} w-60 ${popupMotion('card').transition}`}
       popupStyle={floatStyle()}
       popupStartingClass={popupMotion('card').starting}
       popupEndingClass={popupMotion('card').ending}

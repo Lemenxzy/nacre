@@ -75,7 +75,7 @@ export function Pill(props: PillProps) {
     // 底用 fill-subtle（同 Segmented 轨道）：浅色半透明，白底与 plane 上都看得见；深色亮一档
     <View testID={props.testID} class="flex-row items-center gap-1 h-5 px-2 rounded-full" classList={{ 'bg-fill-subtle': !inverse(), 'bg-primary-foreground/15': inverse() }}>
       <If when={props.kind}>{(kind) => <View class={`w-2 h-2 rounded-full ${DOTS[kind()]}`}><DotMark kind={kind()} /></View>}</If>
-      <Text class={`max-w-[160px] truncate ${TEXT_SIZE.caption}`} classList={{ 'text-text-secondary': !inverse(), 'text-primary-foreground': inverse() }}>
+      <Text class={`max-w-40 truncate ${TEXT_SIZE.caption}`} classList={{ 'text-text-secondary': !inverse(), 'text-primary-foreground': inverse() }}>
         {props.label}
       </Text>
     </View>

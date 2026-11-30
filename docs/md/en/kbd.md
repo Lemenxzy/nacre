@@ -79,7 +79,7 @@ import { Icon, Kbd, TEXT_SIZE } from 'nacre'
 
 export function KbdBare() {
   return (
-    <View class="w-[240px] max-w-full h-7 flex-row items-center gap-1.5 px-2 rounded-md bg-fill-subtle">
+    <View class="w-60 max-w-full h-7 flex-row items-center gap-1.5 px-2 rounded-md bg-fill-subtle">
       <Icon name="search" size={14} color="muted-foreground" />
       <Text class={`flex-1 ${TEXT_SIZE.small} text-muted-foreground`}>Search chats</Text>
       <Kbd bare>⌘K</Kbd>

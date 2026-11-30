@@ -81,7 +81,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsOverflow() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-[240px] rounded-lg border border-border bg-card">
+    <View class="w-60 rounded-lg border border-border bg-card">
       <Tabs
         testID="tabs-overflow"
         size="md"

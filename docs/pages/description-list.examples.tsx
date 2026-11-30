@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function DescriptionListUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-usage">
         <DescriptionItem label={tx('会话编号', 'Chat ID', 'チャット ID', '會話編號')} value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label={tx('接入渠道', 'Channel', 'チャネル', '接入渠道')} value={tx('长桥 App', 'Longbridge app', 'Longbridge アプリ', '長橋 App')} />
@@ -17,7 +17,7 @@ export function DescriptionListUsage() {
 
 export function DescriptionListRich() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label={tx('状态', 'Status', 'ステータス', '狀態')} testID="desc-rich-status">
           <Tag variant="dot" size="md" label={tx('处理中', 'In progress', '対応中', '處理中')} tone="info" />
@@ -50,14 +50,14 @@ export function DescriptionListRich() {
 export function DescriptionListDensity() {
   return (
     <View class="flex-row flex-wrap gap-8">
-      <View class="w-[300px] max-w-full rounded-lg bg-secondary px-3 py-2.5">
+      <View class="w-75 max-w-full rounded-lg bg-secondary px-3 py-2.5">
         <DescriptionList testID="desc-compact" density="compact" labelWidth={92}>
           <DescriptionItem label={tx('主工单', 'Main ticket', 'メインチケット', '主工單')} value="T20261101002" />
           <DescriptionItem label={tx('处理人', 'Handler', '担当者', '處理人')} value={tx('林嘉怡', 'Jiayi Lin', 'リン・ジアイー', '林嘉怡')} />
           <DescriptionItem label={tx('关联记录数', 'Related records', '関連レコード数', '關聯記錄數')} value="12" />
         </DescriptionList>
       </View>
-      <View class="w-[260px] max-w-full">
+      <View class="w-65 max-w-full">
         <DescriptionList testID="desc-truncate" labelWidth={96} truncateLabel>
           <DescriptionItem label={tx('呼叫中心通话编号', 'Contact center call ID', 'コンタクトセンター通話 ID', '呼叫中心通話編號')} value="a1b2c3d4-e5f6-7890-abcd-ef1234567890" copyValue="a1b2c3d4-e5f6-7890-abcd-ef1234567890" truncate testID="desc-truncate-value" />
           <DescriptionItem label={tx('客户号码', 'Customer number', 'お客様の番号', '客戶號碼')} value="+852 9123 4567" copyValue="+852 9123 4567" truncate />

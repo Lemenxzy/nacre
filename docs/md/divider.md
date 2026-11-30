@@ -20,7 +20,7 @@ import { Divider, TEXT_SIZE } from 'nacre'
 
 export function DividerUsage() {
   return (
-    <View class="w-[320px] max-w-full gap-3">
+    <View class="w-80 max-w-full gap-3">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>进行中的会话</Text>
       <Divider testID="demo-divider-h" />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>已结束的会话</Text>

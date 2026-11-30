@@ -8,7 +8,7 @@ export function SidebarStatusEntryUsage() {
   const title = () => tx('电话', 'Phone', '電話', '電話')
   const status = () => (online() ? tx('香港热线 · 在线', 'HK line · Online', '香港回線 · オンライン', '香港熱線 · 在線') : tx('离线', 'Offline', 'オフライン', '離線'))
   return (
-    <View class="w-[240px] p-2 rounded-xl border border-border">
+    <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}

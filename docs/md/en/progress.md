@@ -22,7 +22,7 @@ export function ProgressUsage() {
   const done = signal(3)
   const total = 8
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text testID="progress-usage-text" class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>
         {'Checking item {n} of {total}'
           .replace('{n}', String(Math.min(done() + 1, total)))
@@ -55,7 +55,7 @@ import { RatioBar, TEXT_SIZE } from 'nacre'
 export function RatioReading() {
   const label = 'Remaining credit'
   return (
-    <View class="w-[200px] gap-2">
+    <View class="w-50 gap-2">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
       <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
     </View>
@@ -75,7 +75,7 @@ import { Progress } from 'nacre'
 
 export function ProgressSizes() {
   return (
-    <View class="w-[280px] max-w-full gap-4">
+    <View class="w-70 max-w-full gap-4">
       <Progress value={40} label="Import" />
       <Progress testID="progress-md" size="md" value={72} label="Uploading attachment" />
     </View>
@@ -93,7 +93,7 @@ import { Progress, TEXT_SIZE } from 'nacre'
 
 export function ProgressIndeterminate() {
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Queued, waiting for the server…</Text>
       <Progress testID="progress-indeterminate" indeterminate value={0} label="Exporting chat records" />
     </View>

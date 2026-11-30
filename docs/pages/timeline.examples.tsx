@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function TimelineUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-usage"
         items={[
@@ -25,7 +25,7 @@ export function TimelineUsage() {
 
 export function TimelineCurrent() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-current"
         size="md"
@@ -52,7 +52,7 @@ export function TimelineCurrent() {
 
 export function TimelineRich() {
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Timeline
         testID="timeline-rich"
         items={[

@@ -34,7 +34,7 @@ export function ComposerUsage() {
     chips.set([])
   }
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <ComposerFrame
         testID="demo-composer-frame"
         value={text()}
@@ -67,7 +67,7 @@ export function ComposerStreaming() {
   const text = signal('')
   const streaming = signal(true)
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <ComposerFrame
         testID="demo-composer-streaming"
         value={text()}
@@ -95,7 +95,7 @@ import { ComposerFrame } from 'nacre/chat'
 export function ComposerDisabled() {
   const started = signal(false)
   return (
-    <View class="w-[420px] max-w-full h-[120px]">
+    <View class="w-105 max-w-full h-30">
       <ComposerFrame
         testID="demo-composer-disabled"
         class="flex-1"

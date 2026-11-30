@@ -675,7 +675,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       </If>
       </View>
       <If when={updatingLine()}>
-        <Text accessibilityLiveRegion="polite" class={`h-[26px] px-3 py-1 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.table.updating')}</Text>
+        <Text accessibilityLiveRegion="polite" class={`h-6.5 px-3 py-1 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.table.updating')}</Text>
       </If>
       <If when={selectionBar()}>
         <View class="flex-row items-center h-12 px-5 border-t border-border">

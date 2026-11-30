@@ -113,8 +113,8 @@ export function PaneHeader(props: PaneHeaderProps) {
   return (
     <View
       testID={id('bar')}
-      class="flex-row items-center h-12 shrink-0 pl-[13px] gap-2"
-      classList={{ 'pr-2': !!props.close, 'pr-[13px]': !props.close, 'border-b border-border': props.divider !== false }}
+      class="flex-row items-center h-12 shrink-0 pl-(--space-panel) gap-2"
+      classList={{ 'pr-2': !!props.close, 'pr-(--space-panel)': !props.close, 'border-b border-border': props.divider !== false }}
     >
       <If when={props.back}>{(back) => <BackButton back={back()} testID={id('return')} />}</If>
       <If

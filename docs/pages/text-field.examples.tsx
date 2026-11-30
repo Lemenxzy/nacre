@@ -9,16 +9,16 @@ export function TextFieldDial() {
 
 export function TextFieldUsage() {
   const name = signal('')
-  return <TextField class={TOUCH ? 'w-full' : 'w-[240px] max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} />
+  return <TextField class={TOUCH ? 'w-full' : 'w-60 max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} />
 }
 
 export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField class="w-[200px] max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder={tx('点进来看聚焦', 'Click to see focus', 'クリックしてフォーカスを確認', '點進來看聚焦')} accessibilityLabel={tx('示例', 'Example', '例', '示例')} />
-      <TextField class="w-[200px] max-w-full" size="md" value="138 0000" invalid accessibilityLabel={tx('出错', 'Error', 'エラー', '出錯')} />
-      <TextField class="w-[200px] max-w-full" size="md" value={tx('禁用', 'Disabled', '無効', '停用')} disabled accessibilityLabel={tx('禁用', 'Disabled', '無効', '停用')} />
+      <TextField class="w-50 max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder={tx('点进来看聚焦', 'Click to see focus', 'クリックしてフォーカスを確認', '點進來看聚焦')} accessibilityLabel={tx('示例', 'Example', '例', '示例')} />
+      <TextField class="w-50 max-w-full" size="md" value="138 0000" invalid accessibilityLabel={tx('出错', 'Error', 'エラー', '出錯')} />
+      <TextField class="w-50 max-w-full" size="md" value={tx('禁用', 'Disabled', '無効', '停用')} disabled accessibilityLabel={tx('禁用', 'Disabled', '無効', '停用')} />
     </View>
   )
 }
@@ -28,7 +28,7 @@ export function TextFieldMultiline() {
   return (
     <TextField
       testID="example-notes-field"
-      class="w-[320px] max-w-full"
+      class="w-80 max-w-full"
       multiline
       rows={3}
       maxLength={200}
@@ -46,7 +46,7 @@ export function TextFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <TextField testID={`demo-textfield-${size}`} class="w-[200px] max-w-full" size={size} placeholder={tx('输入', 'Enter text', '入力', '輸入')} accessibilityLabel={`${tx('输入', 'Enter text', '入力', '輸入')} ${size}`} />
+        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder={tx('输入', 'Enter text', '入力', '輸入')} accessibilityLabel={`${tx('输入', 'Enter text', '入力', '輸入')} ${size}`} />
       ))}
     </View>
   )
@@ -57,17 +57,17 @@ export function TextFieldAffixes() {
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField testID="example-counted-name" class="w-[200px]" defaultValue="Sam" maxLength={12} counter
+      <TextField testID="example-counted-name" class="w-50" defaultValue="Sam" maxLength={12} counter
         accessibilityLabel={tx('显示名', 'Display name', '表示名', '顯示名')} />
       <TextField
-        class="w-[200px] max-w-full"
+        class="w-50 max-w-full"
         value={amount()}
         onChange={(value) => amount.set(value)}
         accessibilityLabel={tx('入金金额', 'Deposit amount', '入金額', '入金金額')}
         trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>}
       />
       <TextField
-        class="w-[220px] max-w-full"
+        class="w-55 max-w-full"
         value={email()}
         onChange={(value) => email.set(value)}
         placeholder={tx('客户邮箱', 'Customer email', '顧客のメールアドレス', '客戶郵箱')}

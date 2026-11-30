@@ -80,19 +80,20 @@ function BadgeBody(props: { count: number; leave: Leave; label?: string; ring?: 
       style={motion.style}
       classList={{
         'min-w-5 h-5 px-1.5': TOUCH && !props.ring,
-        'min-w-[18px] h-[18px] px-1': !TOUCH && !props.ring,
+        'min-w-4.5 h-4.5 px-1': !TOUCH && !props.ring,
         'min-w-4 h-4': TOUCH && props.ring === true,
-        'min-w-[14px] h-[14px]': !TOUCH && props.ring === true,
+        'min-w-3.5 h-3.5': !TOUCH && props.ring === true,
+        // scale-allow: 叠角 14 高里两位数居中的光学内边距
         'px-[3px]': props.ring === true && props.count <= 99,
-        'px-[2px]': props.ring === true && props.count > 99,
+        'px-0.5': props.ring === true && props.count > 99,
       }}
     >
       <Text
         class="font-medium tabular-nums text-brand-foreground"
         classList={{
           [TEXT_SIZE.caption]: TOUCH || props.ring !== true,
-          // 唯一低于 caption 11 的字号：叠角 14 高放不下 11pt（component-standard.md §2 指示类例外）
-          'text-[10px] leading-[14px]': !TOUCH && props.ring === true,
+          // 唯一低于 caption 11 的字号：叠角 14 高放不下 11pt（component-standard.md §2 指示类例外）；scale-allow: 指示类字号例外
+          'text-[10px] leading-3.5': !TOUCH && props.ring === true,
         }}
       >
         {formatBadge(props.count)}

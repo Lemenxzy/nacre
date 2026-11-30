@@ -17,7 +17,7 @@ export function TooltipUsage() {
 export function TooltipTruncated() {
   const company = tx('长桥证券（香港）有限公司机构客户服务部大中华区高净值客户专属服务通道二级子账户', 'Longbridge Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account', '長橋証券（香港）有限公司 機関顧客サービス部 大中華圏 富裕層顧客専用サービス窓口 第二サブアカウント', '長橋證券（香港）有限公司機構客戶服務部大中華區高淨值客戶專屬服務通道二級子賬戶')
   return (
-    <View class="w-[240px] max-w-full flex-row items-center gap-2">
+    <View class="w-60 max-w-full flex-row items-center gap-2">
       <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('客户', 'Customer', '顧客', '客戶')}</Text>
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
         {company}

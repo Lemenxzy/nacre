@@ -62,7 +62,7 @@ export function EmptyState(props: EmptyStateProps) {
           {props.title}
         </Text>
         <If when={props.description}>
-          <Text class="mt-1 max-w-[280px] text-muted-foreground text-center" classList={{ [TEXT_SIZE.small]: !compact() || TOUCH, [TEXT_SIZE.caption]: compact() && !TOUCH }}>
+          <Text class="mt-1 max-w-70 text-muted-foreground text-center" classList={{ [TEXT_SIZE.small]: !compact() || TOUCH, [TEXT_SIZE.caption]: compact() && !TOUCH }}>
             {props.description}
           </Text>
         </If>

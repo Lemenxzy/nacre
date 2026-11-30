@@ -24,7 +24,7 @@ export function SidebarStatusEntryUsage() {
   const title = () => '电话'
   const status = () => (online() ? '香港热线 · 在线' : '离线')
   return (
-    <View class="w-[240px] p-2 rounded-xl border border-border">
+    <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}

@@ -20,7 +20,7 @@ import { Alert } from 'nacre'
 
 export function AlertUsage() {
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <Alert tone="warning" testID="alert-usage">
         未匹配到客户档案，可手动关联客户
       </Alert>
@@ -59,7 +59,7 @@ import { Alert } from 'nacre'
 
 export function AlertTones() {
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Alert testID="alert-neutral">结束会话后客户会收到满意度邀请</Alert>
       <Alert tone="info" testID="alert-info">未识别客户，小记不会进入客户服务记录</Alert>
       <Alert tone="success" testID="alert-success">已邀请客户评价</Alert>
@@ -84,7 +84,7 @@ export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
         else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>已重新加载</Text>}
@@ -125,7 +125,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 
 export function AlertTitled() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[300px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
       <Alert
         tone="destructive"
         testID="alert-titled"
@@ -154,7 +154,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 export function AlertCompact() {
   const open = signal(true)
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[300px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={

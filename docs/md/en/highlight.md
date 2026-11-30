@@ -18,7 +18,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="Opening an HK stock account requires an ID card and proof of address"
@@ -49,7 +49,7 @@ const faq = () => [
 export function HighlightSearch() {
   const keyword = signal('funds')
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <SearchField value={keyword()} onChange={(v) => keyword.set(v)} placeholder="Search FAQs" />
       <View class="gap-1.5">
         {faq().map((text) => (
@@ -71,7 +71,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightMatches() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="VIP customers moved to the vip line get a dedicated agent"

@@ -16,7 +16,7 @@ export const doc: ComponentDoc = {
   keyboard: [{ keys: 'Tab', action: '依次到返回、动作、关闭；标题不可聚焦' }],
   a11y: ['返回与关闭都是带读屏名的按钮，compact 返回只显示箭头时读屏名就是 label。', '标题是普通文字，页面的标题层级由所在面板决定，不额外标 heading。'],
   dos: ['一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致', '布局里的栏用 pane，浮层与抽屉用 panel', '关闭用 close，不放进 actions', 'testID 给前缀，部件是 -bar（整行）、-return、-title、-detail、-close'],
-  donts: ['自己写 h-12 px-[13px] border-b 的标题行', '同一层级的栏一处 13 号、一处 16 号', '在 actions 里放两个以上的主要按钮（收进更多菜单）', '用它做卡片里的小节标题（用 SectionHeader）'],
+  donts: ['自己写 h-12 px-(--space-panel) border-b 的标题行', '同一层级的栏一处 13 号、一处 16 号', '在 actions 里放两个以上的主要按钮（收进更多菜单）', '用它做卡片里的小节标题（用 SectionHeader）'],
   related: ['drawer', 'card', 'popover'],
   en: {
     title: 'PaneHeader',
@@ -30,6 +30,6 @@ export const doc: ComponentDoc = {
     keyboard: ['Tab moves through back, actions and close; the title is not focusable'],
     a11y: ['Back and Close are buttons with screen reader names; a compact Back reads its label.', 'The title is plain text; the heading level belongs to the surrounding panel.'],
     dos: ['Use it at the top of every pane, popover panel and drawer so height, insets and the line stay consistent', 'Use pane in the layout, panel in popovers and drawers', 'Put Close in close, not in actions', 'Give testID as a prefix; parts are -bar (the row), -return, -title, -detail, -close'],
-    donts: ['Hand-write an h-12 px-[13px] border-b title row', 'Mix 13pt and 16pt titles across panes of the same level', 'Put more than one primary button in actions (move the rest into a More menu)', 'Use it for section titles inside a card (use SectionHeader)'],
+    donts: ['Hand-write an h-12 px-(--space-panel) border-b title row', 'Mix 13pt and 16pt titles across panes of the same level', 'Put more than one primary button in actions (move the rest into a More menu)', 'Use it for section titles inside a card (use SectionHeader)'],
   },
 }

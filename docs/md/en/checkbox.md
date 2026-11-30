@@ -63,7 +63,7 @@ export function CheckboxIndeterminate() {
   const some = () => picked().length > 0 && !all()
   const toggle = (team: string, on: boolean) => picked.update((list) => (on ? [...list, team] : list.filter((t) => t !== team)))
   return (
-    <View class="w-[240px] max-w-full gap-1">
+    <View class="w-60 max-w-full gap-1">
       <CheckRow label="All teams" checked={all()} mixed={some()} onChange={(on) => picked.set(on ? [...TEAMS] : [])} />
       <View class="pl-6 gap-1">
         {TEAMS.map((team) => (
@@ -87,7 +87,7 @@ export function CheckboxRows() {
   const sound = signal(true)
   const badge = signal(false)
   return (
-    <View class="w-[260px] max-w-full gap-1">
+    <View class="w-65 max-w-full gap-1">
       <CheckRow label="Play a sound for new messages" checked={sound()} onChange={(v) => sound.set(v)} />
       <CheckRow label="Show unread count in the Dock" checked={badge()} onChange={(v) => badge.set(v)} />
       <CheckRow label="Set by your administrator" checked={false} disabled onChange={() => {}} />

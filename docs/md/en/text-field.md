@@ -18,7 +18,7 @@ import { TextField, TOUCH } from 'nacre'
 
 export function TextFieldUsage() {
   const name = signal('')
-  return <TextField class={TOUCH ? 'w-full' : 'w-[240px] max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="Customer name" accessibilityLabel="Customer name" />
+  return <TextField class={TOUCH ? 'w-full' : 'w-60 max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="Customer name" accessibilityLabel="Customer name" />
 }
 ```
 
@@ -44,7 +44,7 @@ export function TextFieldTouchNote() {
 
 Requests NSH’s native phone-pad keyboard. The dial variant uses a 40pt field and large tabular digits. Formatting, validation and dialing remain with the caller.
 
-Phone: On phones the dial field is 44 tall like other inputs, with 17 pt tabular digits.
+Phone: On phones the dial field is 44 tall, a step above ordinary inputs (36), with 17 pt tabular digits.
 
 ```tsx
 import { signal } from 'nsh'
@@ -68,9 +68,9 @@ export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField class="w-[200px] max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="Click to see focus" accessibilityLabel="Example" />
-      <TextField class="w-[200px] max-w-full" size="md" value="138 0000" invalid accessibilityLabel="Error" />
-      <TextField class="w-[200px] max-w-full" size="md" value="Disabled" disabled accessibilityLabel="Disabled" />
+      <TextField class="w-50 max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="Click to see focus" accessibilityLabel="Example" />
+      <TextField class="w-50 max-w-full" size="md" value="138 0000" invalid accessibilityLabel="Error" />
+      <TextField class="w-50 max-w-full" size="md" value="Disabled" disabled accessibilityLabel="Disabled" />
     </View>
   )
 }
@@ -89,7 +89,7 @@ export function TextFieldMultiline() {
   return (
     <TextField
       testID="example-notes-field"
-      class="w-[320px] max-w-full"
+      class="w-80 max-w-full"
       multiline
       rows={3}
       maxLength={200}
@@ -108,7 +108,7 @@ export function TextFieldMultiline() {
 
 xs 24 / sm 28 (default) / md 32 / lg 36; dialog forms use md, and controls in one row share one size.
 
-Phone: On phones: xs 32 / sm 44 (default) / md 48 / lg 52 with 16 pt text, a light gray fill with no idle border, switching to a white fill and accent outline on focus.
+Phone: On phones: xs 28 / sm 36 (default) / md 44 / lg 50 with 16 pt text and the tap area padded to 44, a light gray fill with no idle border, switching to a white fill and accent outline on focus.
 
 ```tsx
 import { View } from 'nsh'
@@ -118,7 +118,7 @@ export function TextFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <TextField testID={`demo-textfield-${size}`} class="w-[200px] max-w-full" size={size} placeholder="Enter text" accessibilityLabel={`$Enter text ${size}`} />
+        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder="Enter text" accessibilityLabel={`$Enter text ${size}`} />
       ))}
     </View>
   )
@@ -138,17 +138,17 @@ export function TextFieldAffixes() {
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField testID="example-counted-name" class="w-[200px]" defaultValue="Sam" maxLength={12} counter
+      <TextField testID="example-counted-name" class="w-50" defaultValue="Sam" maxLength={12} counter
         accessibilityLabel="Display name" />
       <TextField
-        class="w-[200px] max-w-full"
+        class="w-50 max-w-full"
         value={amount()}
         onChange={(value) => amount.set(value)}
         accessibilityLabel="Deposit amount"
         trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>}
       />
       <TextField
-        class="w-[220px] max-w-full"
+        class="w-55 max-w-full"
         value={email()}
         onChange={(value) => email.set(value)}
         placeholder="Customer email"

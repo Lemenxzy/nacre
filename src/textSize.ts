@@ -17,8 +17,8 @@ export const TEXT_SIZE = TOUCH
       small: 'text-m-small',
       smallLoose: 'text-m-small-loose',
       body: 'text-m-body',
-      title: 'text-[17px] leading-[24px]',
-      heading: 'text-[20px] leading-[26px]',
+      title: 'text-m-title',
+      heading: 'text-m-heading',
     }
   : {
       caption: 'text-caption',

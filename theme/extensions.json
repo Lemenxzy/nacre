@@ -352,6 +352,11 @@
       "light": "rgba(0,0,0,0.14)",
       "dark": "rgba(255,255,255,0.16)"
     },
+    "switch-thumb": {
+      "note": "开关关态的滑块：深浅色都是白（同 iOS UISwitch、macOS 开关）；开态滑块用 primary-foreground，随皮肤与主色轨道成对",
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
     "selection-foreground": {
       "note": "选中项文字：保持中性",
       "light": "#0a0a0a",

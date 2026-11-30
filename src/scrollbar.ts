@@ -13,11 +13,13 @@ const theme: ScrollbarTheme = {
   motion: { idle: 1200, enter: 120, exit: 300 },
   minThumbLength: 36,
   vertical: {
-    class: `absolute inset-y-0 right-0 w-[11px] py-[3px] pr-[2px] pl-[4px] hover:pl-[2px] ${BAR}`,
+    // scale-allow: 覆盖式滚动条照 macOS 11pt 轨道
+    class: `absolute inset-y-0 right-0 w-[11px] py-[3px] pr-0.5 pl-1 hover:pl-0.5 ${BAR}`,
     thumbClass: THUMB,
   },
   horizontal: {
-    class: `absolute inset-x-0 bottom-0 h-[11px] px-[3px] pb-[2px] pt-[4px] hover:pt-[2px] ${BAR}`,
+    // scale-allow: 覆盖式滚动条照 macOS 11pt 轨道
+    class: `absolute inset-x-0 bottom-0 h-[11px] px-[3px] pb-0.5 pt-1 hover:pt-0.5 ${BAR}`,
     thumbClass: THUMB,
   },
 }

@@ -2755,6 +2755,12 @@
       "from": "src/touch/list.tsx",
       "entry": "nacre"
     },
+    "touchHitSlop": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/style.ts",
+      "entry": "nacre"
+    },
     "TouchNavigationAction": {
       "status": "experimental",
       "kind": "type",

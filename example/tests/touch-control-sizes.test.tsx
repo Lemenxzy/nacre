@@ -73,7 +73,8 @@ for (const [width, colorScheme] of [[320, 'light'], [390, 'dark']] as const) {
     const retry = app.layout('id:toast-action')!
     const close = app.layout('id:toast-close')!
     expect(retry.y).toBeGreaterThanOrEqual(message.y + message.height)
-    expect(retry.height).toBeGreaterThanOrEqual(44)
+    // 重试是 sm 按钮：可见 36（iOS 中号按钮），点击区由 touchHitSlop 上下各补 4 到 44（布局量不到 hitSlop）
+    expect(retry.height).toBe(36)
     expect(close.width).toBeGreaterThanOrEqual(44)
     await shotOf(app, `.nsh/shots/touch-toast-${width}-${colorScheme}.png`)
     await app.press('id:toast-action')

@@ -1,4 +1,5 @@
 import { View } from 'nsh'
+import { Checkbox } from 'nsh/base'
 import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TOUCH } from './textSize'
@@ -9,7 +10,7 @@ export function CheckMark(props: { checked: boolean; mixed?: boolean }) {
   const on = () => props.checked || props.mixed === true
   return (
     <View
-      class={`${TOUCH ? 'w-[22px] h-[22px] rounded-full border-[1.5px]' : 'w-4 h-4 rounded-[4px] border'} shrink-0 items-center justify-center ${TRANSITION.state}`}
+      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full border-[1.5px]' : 'w-4 h-4 rounded-xs border'} shrink-0 items-center justify-center ${TRANSITION.state}`}
       classList={{ 'bg-primary border-primary': on(), 'bg-background border-control-border': !on() }}
     >
       <If when={on()}>
@@ -31,20 +32,20 @@ export type CheckBoxProps = {
   testID?: string
 }
 
-/** 勾选框：桌面 24 方形点击区、16 方框；手机 22 圆、hitSlop 补到 44 的点击区；只要框不要字。带文字的用 `CheckRow`，两者回调同为 `onChange(checked)` */
+/** 勾选框：桌面 24 方形点击区、16 方框；手机 22 圆、hitSlop 补到 44 的点击区；只要框不要字。带文字的用 `CheckRow`，两者回调同为 `onChange(checked)`。
+ * 套 nsh/base `Checkbox`（ADR 0026）：角色、勾选 / 半选读屏、空格与回车切换由原语负责，框由 `CheckMark` 画在 `indicator` 里 */
 export function CheckBox(props: CheckBoxProps) {
   return (
-    <View
-      role="checkbox"
+    <Checkbox
       testID={props.testID}
       accessibilityLabel={props.label}
-      accessibilityState={{ checked: props.mixed ? 'mixed' : props.checked, disabled: props.disabled === true }}
+      checked={props.checked}
+      indeterminate={props.mixed === true}
       disabled={props.disabled}
-      onPress={() => props.onChange(props.mixed === true ? true : !props.checked)}
+      onChange={(e) => props.onChange(props.mixed === true ? true : e.checked)}
       hitSlop={TOUCH ? 11 : undefined}
-      class={`${TOUCH ? 'w-[22px] h-[22px] rounded-full' : 'w-6 h-6 rounded-md'} shrink-0 items-center justify-center disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
-    >
-      <CheckMark checked={props.checked} mixed={props.mixed} />
-    </View>
+      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full' : 'w-6 h-6 rounded-md'} shrink-0 items-center justify-center disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+      indicator={<CheckMark checked={props.checked} mixed={props.mixed} />}
+    />
   )
 }

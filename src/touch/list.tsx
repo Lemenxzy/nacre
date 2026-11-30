@@ -33,6 +33,7 @@ export function TouchGroup(props: { testID?: string; title?: string; hint?: stri
         <Text role="header" class="text-m-small font-medium text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.title}</Text>
       </If>
       {/* plain：弹层里与面板同底，不再套圆角卡片，行文字和分隔线与标题、搜索框同一条 16 的左边线，分隔线通到右边缘 */}
+      {/* scale-allow: iOS 分组列表卡片圆角 12 */}
       <View class="bg-card overflow-hidden" classList={{ 'mx-4 rounded-[12px]': !props.plain }}>{props.children}</View>
       <If when={props.hint}>
         <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.hint}</Text>
@@ -149,7 +150,7 @@ export function TouchRow(props: TouchRowProps) {
           </If>
           <If when={props.trailing}><View class="shrink-0 items-end justify-center">{props.trailing}</View></If>
           <If when={props.checked !== undefined}>
-            <View class="shrink-0 w-[22px] h-[22px] items-center justify-center">
+            <View class="shrink-0 w-5.5 h-5.5 items-center justify-center">
               <If when={props.checkRole === 'checkbox'} else={
                 <If when={props.checked}><Icon name="check" size={20} color="brand-text" /></If>
               }>

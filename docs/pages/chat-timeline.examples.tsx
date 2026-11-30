@@ -12,7 +12,7 @@ export function ChatTimelineUsage() {
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatDatePill testID="demo-date" label={tx('昨天', 'Yesterday', '昨日', '昨天')} />
       {line('incoming', tx('资金什么时候退回？', 'When will the funds come back?', '資金はいつ戻りますか？', '資金甚麼時候退回？'), true, true)}
       {line('outgoing', tx('一般 1–3 个工作日', 'Usually 1–3 business days', '通常 1〜3 営業日です', '一般 1–3 個工作日'), true)}
@@ -31,7 +31,7 @@ export function ChatTimelineJump() {
   const fresh = signal(3)
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-[480px] h-[120px] rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('（正在看历史消息）', '(Reading history)', '（履歴を表示中）', '（正在看歷史訊息）')}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
@@ -56,7 +56,7 @@ export function ChatTimelineJump() {
 
 export function ChatTimelineNotice() {
   return (
-    <View class="w-[180px] gap-2">
+    <View class="w-45 gap-2">
       <ChatSystemPill testID="demo-notice-short" label={tx('已创建工单', 'Ticket created', 'チケット作成済み', '已建立工單')} />
       <ChatSystemPill testID="demo-notice-long" label={tx('客服已创建跟进工单，将在下一个工作日与客户联系。', 'A follow-up ticket was created. Support will contact the customer on the next business day.', 'フォローアップチケットを作成しました。翌営業日にお客様へご連絡します。', '客服已建立跟進工單，將在下一個工作日與客戶聯絡。')} />
     </View>

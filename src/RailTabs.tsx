@@ -81,6 +81,7 @@ export function RailTabs<T extends string>(props: RailTabsProps<T>) {
                 if (platform.desktop) tab?.focus()
                 press(item().value)
               }}
+              // scale-allow: 图标与两字标签的光学间距，落在 2 与 4 之间
               class={`rounded-lg items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
               classList={{ 'bg-selected-tint': selected(), 'hover:bg-hover-tint active:bg-selected-tint': !selected() }}
               style={{ width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}

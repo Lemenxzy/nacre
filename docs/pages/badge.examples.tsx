@@ -50,7 +50,7 @@ export function BadgeRing() {
 
 export function BadgeLabel() {
   return (
-    <View class="w-[220px] max-w-full gap-2">
+    <View class="w-55 max-w-full gap-2">
       <View class="flex-row items-center justify-between">
         <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('留言', 'Messages', '伝言', '留言')}</Text>
         <Badge count={3} label={tx('3 条待处理留言', '3 pending messages', '3 件の未処理の伝言', '3 條待處理留言')} />
@@ -65,7 +65,7 @@ export function BadgeLabel() {
 
 export function BadgeDot() {
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <View class="flex-row items-center gap-1.5">
         <Badge dot tone="recording" testID="badge-dot-recording" />
         <Text class={`${TEXT_SIZE.small} text-destructive-text`}>{tx('录音中', 'Recording', '録音中', '錄音中')}</Text>

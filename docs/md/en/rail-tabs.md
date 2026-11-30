@@ -32,21 +32,21 @@ export function RailTabsUsage() {
   const panel = signal<Panel | null>('member')
   const current = () => panels().find((p) => p.value === panel())
   return (
-    <View class="flex-row w-[440px] max-w-full h-[240px] rounded-lg border border-border overflow-hidden">
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
       <View class="flex-1 p-3 bg-card">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
       </View>
       {/* 面板开合：RailTabs 在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
       <If when={current()}>
         {(item) => (
-          <View testID="rail-tabs-usage-panel" class="w-[180px] p-3 border-l border-border bg-card overflow-hidden">
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
             <Swap value={item().value}>
               <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
             </Swap>
           </View>
         )}
       </If>
-      <View class="w-[60px] items-center py-2 border-l border-border bg-background">
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
         <RailTabs
           testID="rail-tabs-usage"
           accessibilityLabel="Panels"
@@ -77,7 +77,7 @@ export function RailTabsTouchNavigation() {
     { value: 'me', label: 'Me', icon: 'user' as const },
   ]
   const page = signal('chats')
-  return <View class="mx-4 h-[220px] rounded-xl overflow-hidden bg-plane">
+  return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
     <TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} />
     <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
   </View>

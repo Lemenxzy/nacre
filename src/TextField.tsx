@@ -6,6 +6,7 @@ import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
 import { FieldDetails } from './Field'
 import { uiText } from '../text'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { touchHitSlop } from './style'
 
 export type TextFieldProps = {
   value?: string
@@ -122,7 +123,7 @@ export function TextField(props: TextFieldProps) {
       // 框本身的 testID（输入框是 testID）：量高、截图用
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
       // 手机 xs 可见 32：框上下补 6 的点击区，点在框外缘也聚焦输入（同 SelectTrigger、Button 的 xs）
-      hitSlop={TOUCH && size() === 'xs' && !multiline() ? { top: 6, bottom: 6 } : undefined}
+      hitSlop={TOUCH && !multiline() && !dial() ? touchHitSlop(size()) : undefined}
       onPress={TOUCH && size() === 'xs' && !multiline() ? () => inputNode?.focus() : undefined}
       class={`${FIELD_BOX_BASE_SHAPE} ${props.class ?? ''}`}
       classList={{

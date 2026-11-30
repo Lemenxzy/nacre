@@ -12,7 +12,7 @@ import { Disclosure, DisclosureRow } from 'nacre'
 
 ## Usage
 
-Controlled expanded + onPress; write the expanded content with pl-[18px] so it aligns with the heading text.
+Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -21,10 +21,10 @@ import { Disclosure, TEXT_SIZE } from 'nacre'
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
       </If>
     </View>
   )
@@ -45,14 +45,14 @@ export function DisclosureGroups() {
   const result = signal(true)
   const hits = signal(false)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure title="Overall result" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
       </If>
       <Disclosure title="Live matches (3)" expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-[18px] gap-1">
+        <View class="pl-4.5 gap-1">
           {['Account opening', 'Withdrawal', 'Complaint'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Matched keyword: ${word}`}</Text>)}
         </View>
       </If>
@@ -75,7 +75,7 @@ export function DisclosureSubtle() {
   const tool = signal(false)
   const sources = signal(false)
   return (
-    <View class="w-[320px] max-w-full gap-1">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure
         testID="subtle-reasoning"
         variant="subtle"
@@ -125,7 +125,7 @@ import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure
         testID="section-remark"
         variant="section"
@@ -158,7 +158,7 @@ export function DisclosureActions() {
   const ended = signal(true)
   const endedCount = signal(12)
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Disclosure
         testID="group-active"
         variant="group"
@@ -205,7 +205,7 @@ const calls = () => [
 export function DisclosureRows() {
   const open = signal<string | null>(null)
   return (
-    <View class="w-[320px] max-w-full gap-1.5">
+    <View class="w-80 max-w-full gap-1.5">
       {calls().map((call) => (
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
@@ -248,10 +248,10 @@ import { Disclosure, TEXT_SIZE } from 'nacre'
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-[200px] max-w-full gap-2">
+    <View class="w-50 max-w-full gap-2">
       <Disclosure title="HK stock account opening · Unresolved · Last 30 days · Tier 2 support" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
       </If>
     </View>
   )

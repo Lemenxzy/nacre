@@ -173,7 +173,7 @@ export function SidebarStatusEntryUsage() {
   const title = () => 'Phone'
   const status = () => (online() ? 'HK line · Online' : 'Offline')
   return (
-    <View class="w-[240px] p-2 rounded-xl border border-border">
+    <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}
@@ -686,7 +686,7 @@ Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s parag
   classes={{
     content: 'px-2 py-1.5',
     placeholder: 'text-muted-foreground',
-    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-[96px] rounded-md' },
+    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}
 />
@@ -823,7 +823,7 @@ import { Button, Icon, TEXT_SIZE } from 'nacre'
 
 export function ButtonCustomIcon() {
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Button
         variant="primary"
         size="md"
@@ -1029,7 +1029,7 @@ export function CheckboxIndeterminate() {
   const some = () => picked().length > 0 && !all()
   const toggle = (team: string, on: boolean) => picked.update((list) => (on ? [...list, team] : list.filter((t) => t !== team)))
   return (
-    <View class="w-[240px] max-w-full gap-1">
+    <View class="w-60 max-w-full gap-1">
       <CheckRow label="All teams" checked={all()} mixed={some()} onChange={(on) => picked.set(on ? [...TEAMS] : [])} />
       <View class="pl-6 gap-1">
         {TEAMS.map((team) => (
@@ -1053,7 +1053,7 @@ export function CheckboxRows() {
   const sound = signal(true)
   const badge = signal(false)
   return (
-    <View class="w-[260px] max-w-full gap-1">
+    <View class="w-65 max-w-full gap-1">
       <CheckRow label="Play a sound for new messages" checked={sound()} onChange={(v) => sound.set(v)} />
       <CheckRow label="Show unread count in the Dock" checked={badge()} onChange={(v) => badge.set(v)} />
       <CheckRow label="Set by your administrator" checked={false} disabled onChange={() => {}} />
@@ -1871,7 +1871,7 @@ export function TablePaged() {
   const pageSize = 10
   const data = rows()
   return (
-    <View class="h-[420px] rounded-xl border border-border overflow-hidden">
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
       <QueryTable
         columns={columns()}
         rows={data.slice((page() - 1) * pageSize, page() * pageSize)}
@@ -2132,9 +2132,9 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-[104px] h-16 items-center justify-center gap-1.5 rounded-lg bg-plane" tooltip={textTooltip(name())}>
+            <View class="w-26 h-16 items-center justify-center gap-1.5 rounded-lg bg-plane" tooltip={textTooltip(name())}>
               <Icon name={name()} size={18} color="foreground" />
-              <Text class={`max-w-[96px] truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
+              <Text class={`max-w-24 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>
           )}
         </Each>
@@ -2223,7 +2223,7 @@ export function MotionEnter() {
   const round = signal(1)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button testID="demo-enter-replay" class="w-[96px]" onPress={() => round.update((n) => n + 1)}>
+      <Button testID="demo-enter-replay" class="w-24" onPress={() => round.update((n) => n + 1)}>
         重播
       </Button>
       {/* 换 key 重新挂载，Enter 就再播一次 */}
@@ -2268,10 +2268,10 @@ export function MotionPresence() {
   const shown = signal(true)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button class="w-[96px]" onPress={() => shown.update((v) => !v)}>
+      <Button class="w-24" onPress={() => shown.update((v) => !v)}>
         {shown() ? '收起' : '出现'}
       </Button>
-      <View class="w-[120px] h-10 justify-center">
+      <View class="w-30 h-10 justify-center">
         <Presence when={shown()}>{(_, leave) => <NoticeCard leave={leave} />}</Presence>
       </View>
     </View>
@@ -2293,10 +2293,10 @@ export function MotionPopLayer() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       {/* 按钮两态等宽、浮层放进固定占位：开合时同一行不被挤动 */}
-      <Button testID="demo-poplayer-toggle" class="w-[96px]" pressed={open()} onPress={() => open.update((v) => !v)}>
+      <Button testID="demo-poplayer-toggle" class="w-24" pressed={open()} onPress={() => open.update((v) => !v)}>
         {open() ? '关掉浮层' : '打开浮层'}
       </Button>
-      <View class="w-[120px] h-10 justify-center">
+      <View class="w-30 h-10 justify-center">
         <Presence when={open()}>
           {(_, leave) => (
             <PopLayer leave={leave} testID="demo-poplayer" class="self-start px-4 py-2 rounded-lg bg-popover border border-border">
@@ -2329,7 +2329,7 @@ export function MotionContentSwap() {
   return (
     <View class="gap-3">
       <Segmented testID="demo-swap-level" value={level()} onChange={(v) => level.set(v)} accessibilityLabel="Group" options={LEVELS.map((l) => ({ value: l, label: label(l) }))} />
-      <ContentSwap value={level()} testID="demo-swap" class="w-[260px] max-w-full h-[88px] p-3 rounded-lg border border-border">
+      <ContentSwap value={level()} testID="demo-swap" class="w-65 max-w-full h-22 p-3 rounded-lg border border-border">
         {(shown) => (
           <View class="gap-1.5">
             <Text testID="demo-swap-title" class={`${TEXT_SIZE.body} font-medium text-foreground`}>{label(shown())}</Text>
@@ -2363,7 +2363,7 @@ export function MotionContentSwapBlur() {
       <Button testID="demo-swap-blur-burst" variant="outline" onPress={() => page.update((p) => (p + 2) % 3)}>
         Skip two
       </Button>
-      <ContentSwap value={page()} effect="blur" testID="demo-swap-blur" class="w-[200px] max-w-full h-12 px-3 justify-center rounded-lg bg-muted">
+      <ContentSwap value={page()} effect="blur" testID="demo-swap-blur" class="w-50 max-w-full h-12 px-3 justify-center rounded-lg bg-muted">
         {(shown) => <Text testID="demo-swap-blur-title" class={`${TEXT_SIZE.body} text-foreground`}>{pages()[shown()]}</Text>}
       </ContentSwap>
     </View>
@@ -2393,7 +2393,7 @@ export function MotionSwap() {
           { value: 'b', label: '第二页' },
         ]}
       />
-      <Swap value={tab()} class="w-[200px] max-w-full">
+      <Swap value={tab()} class="w-50 max-w-full">
         <Text class={`${TEXT_SIZE.small} text-foreground`}>{tab() === 'a' ? '第一页的内容' : '第二页的内容'}</Text>
       </Swap>
     </View>
@@ -2916,7 +2916,7 @@ export function ToolbarButtonInverse() {
   const muted = signal(false)
   const held = signal(true)
   return (
-    <View class="w-[280px] max-w-full p-2 rounded-lg bg-primary flex-row gap-1">
+    <View class="w-70 max-w-full p-2 rounded-lg bg-primary flex-row gap-1">
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="volume" label="Mute" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="pause" label="Hold" pressed={held()} onPress={() => held.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="phone" label="Transfer" />
@@ -2937,7 +2937,7 @@ export function ToolbarButtonControl() {
   const muted = signal(true)
   const held = signal(false)
   return (
-    <View class="w-[280px] max-w-full p-2 rounded-lg border border-border bg-secondary flex-row gap-1">
+    <View class="w-70 max-w-full p-2 rounded-lg border border-border bg-secondary flex-row gap-1">
       <ToolbarButton variant="control" class="flex-1 min-w-0" icon="volume" label="Mute" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton variant="control" class="flex-1 min-w-0" icon="pause" label="Hold" pressed={held()} onPress={() => held.update((v) => !v)} />
     </View>
@@ -2958,7 +2958,7 @@ import { ToolbarButton, TEXT_SIZE } from 'nacre'
 export function ToolbarButtonKeypad() {
   const typed = signal('')
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <Text class={`h-6 ${TEXT_SIZE.title} tabular-nums text-foreground`}>{typed()}</Text>
       <Each of={[['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['*', '0', '#']]}>
         {(row) => (
@@ -3060,7 +3060,7 @@ import { TextField, TOUCH } from 'nacre'
 
 export function TextFieldUsage() {
   const name = signal('')
-  return <TextField class={TOUCH ? 'w-full' : 'w-[240px] max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="Customer name" accessibilityLabel="Customer name" />
+  return <TextField class={TOUCH ? 'w-full' : 'w-60 max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="Customer name" accessibilityLabel="Customer name" />
 }
 ```
 
@@ -3086,7 +3086,7 @@ export function TextFieldTouchNote() {
 
 Requests NSH’s native phone-pad keyboard. The dial variant uses a 40pt field and large tabular digits. Formatting, validation and dialing remain with the caller.
 
-Phone: On phones the dial field is 44 tall like other inputs, with 17 pt tabular digits.
+Phone: On phones the dial field is 44 tall, a step above ordinary inputs (36), with 17 pt tabular digits.
 
 ```tsx
 import { signal } from 'nsh'
@@ -3110,9 +3110,9 @@ export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField class="w-[200px] max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="Click to see focus" accessibilityLabel="Example" />
-      <TextField class="w-[200px] max-w-full" size="md" value="138 0000" invalid accessibilityLabel="Error" />
-      <TextField class="w-[200px] max-w-full" size="md" value="Disabled" disabled accessibilityLabel="Disabled" />
+      <TextField class="w-50 max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="Click to see focus" accessibilityLabel="Example" />
+      <TextField class="w-50 max-w-full" size="md" value="138 0000" invalid accessibilityLabel="Error" />
+      <TextField class="w-50 max-w-full" size="md" value="Disabled" disabled accessibilityLabel="Disabled" />
     </View>
   )
 }
@@ -3131,7 +3131,7 @@ export function TextFieldMultiline() {
   return (
     <TextField
       testID="example-notes-field"
-      class="w-[320px] max-w-full"
+      class="w-80 max-w-full"
       multiline
       rows={3}
       maxLength={200}
@@ -3150,7 +3150,7 @@ export function TextFieldMultiline() {
 
 xs 24 / sm 28 (default) / md 32 / lg 36; dialog forms use md, and controls in one row share one size.
 
-Phone: On phones: xs 32 / sm 44 (default) / md 48 / lg 52 with 16 pt text, a light gray fill with no idle border, switching to a white fill and accent outline on focus.
+Phone: On phones: xs 28 / sm 36 (default) / md 44 / lg 50 with 16 pt text and the tap area padded to 44, a light gray fill with no idle border, switching to a white fill and accent outline on focus.
 
 ```tsx
 import { View } from 'nsh'
@@ -3160,7 +3160,7 @@ export function TextFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <TextField testID={`demo-textfield-${size}`} class="w-[200px] max-w-full" size={size} placeholder="Enter text" accessibilityLabel={`$Enter text ${size}`} />
+        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder="Enter text" accessibilityLabel={`$Enter text ${size}`} />
       ))}
     </View>
   )
@@ -3180,17 +3180,17 @@ export function TextFieldAffixes() {
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField testID="example-counted-name" class="w-[200px]" defaultValue="Sam" maxLength={12} counter
+      <TextField testID="example-counted-name" class="w-50" defaultValue="Sam" maxLength={12} counter
         accessibilityLabel="Display name" />
       <TextField
-        class="w-[200px] max-w-full"
+        class="w-50 max-w-full"
         value={amount()}
         onChange={(value) => amount.set(value)}
         accessibilityLabel="Deposit amount"
         trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>}
       />
       <TextField
-        class="w-[220px] max-w-full"
+        class="w-55 max-w-full"
         value={email()}
         onChange={(value) => email.set(value)}
         placeholder="Customer email"
@@ -3321,7 +3321,7 @@ export function SearchFieldUsage() {
   const keyword = signal('')
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[240px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
       <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder="Search chats" />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join(', ') || 'No matching chats'}</Text>
     </View>
@@ -3347,7 +3347,7 @@ export function SearchFieldCommit() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <SearchField
-        class={TOUCH ? 'w-full' : 'w-[220px] max-w-full'}
+        class={TOUCH ? 'w-full' : 'w-55 max-w-full'}
         value={keyword()}
         onChange={(value) => keyword.set(value)}
         onCommit={(value) => committed.set(value)}
@@ -3373,7 +3373,7 @@ export function SearchFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SearchField class={TOUCH ? 'w-full' : 'w-[220px] max-w-full'} size={size} value="" onChange={() => {}} placeholder="Search" accessibilityLabel={`$Search ${size}`} />
+        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder="Search" accessibilityLabel={`$Search ${size}`} />
       ))}
     </View>
   )
@@ -3497,7 +3497,7 @@ import { Field, TextField } from 'nacre'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-[260px] max-w-full" label="Customer name" required>
+    <Field class="w-65 max-w-full" label="Customer name" required>
       <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel="Customer name" />
     </Field>
   )
@@ -3517,7 +3517,7 @@ import { Field, SelectTrigger, TextField } from 'nacre'
 export function FieldVertical() {
   const reason = signal('')
   return (
-    <View class="w-[260px] max-w-full gap-4">
+    <View class="w-65 max-w-full gap-4">
       <Field label="Category" required description="Choose the most specific level">
         <SelectTrigger block placeholder="Choose…" accessibilityLabel="Category" />
       </Field>
@@ -3548,7 +3548,7 @@ import { Button, Field, SelectTrigger } from 'nacre'
 export function FieldAction() {
   return (
     <Field
-      class="w-[260px] max-w-full"
+      class="w-65 max-w-full"
       label="Status"
       size="sm"
       action={
@@ -3575,7 +3575,7 @@ export function FieldHorizontal() {
   const nickname = signal('Jiayi')
   const quiet = signal(true)
   return (
-    <View testID="example-horizontal-fields" class="w-[420px] max-w-full gap-3">
+    <View testID="example-horizontal-fields" class="w-105 max-w-full gap-3">
       <Field orientation="horizontal" label="Nickname">
         <TextField size="md" value={nickname()} onChange={(value) => nickname.set(value)} accessibilityLabel="Nickname" />
       </Field>
@@ -3833,21 +3833,21 @@ export function RailTabsUsage() {
   const panel = signal<Panel | null>('member')
   const current = () => panels().find((p) => p.value === panel())
   return (
-    <View class="flex-row w-[440px] max-w-full h-[240px] rounded-lg border border-border overflow-hidden">
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
       <View class="flex-1 p-3 bg-card">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
       </View>
       {/* 面板开合：RailTabs 在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
       <If when={current()}>
         {(item) => (
-          <View testID="rail-tabs-usage-panel" class="w-[180px] p-3 border-l border-border bg-card overflow-hidden">
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
             <Swap value={item().value}>
               <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
             </Swap>
           </View>
         )}
       </If>
-      <View class="w-[60px] items-center py-2 border-l border-border bg-background">
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
         <RailTabs
           testID="rail-tabs-usage"
           accessibilityLabel="Panels"
@@ -3878,7 +3878,7 @@ export function RailTabsTouchNavigation() {
     { value: 'me', label: 'Me', icon: 'user' as const },
   ]
   const page = signal('chats')
-  return <View class="mx-4 h-[220px] rounded-xl overflow-hidden bg-plane">
+  return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
     <TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} />
     <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
   </View>
@@ -4086,7 +4086,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsOverflow() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-[240px] rounded-lg border border-border bg-card">
+    <View class="w-60 rounded-lg border border-border bg-card">
       <Tabs
         testID="tabs-overflow"
         size="md"
@@ -4833,6 +4833,7 @@ export function ComboboxAsync() {
 | `trigger` * | `JSX.Element` | — | 触发器（芯片、按钮）；按下开合 |
 | `title` * | `string` | — | 触控端面板标题：字段名 |
 | `disabled` | `boolean` | — |  |
+| `block` | `boolean` | — | 触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开 |
 
 \* required
 
@@ -4914,7 +4915,7 @@ const categories = (): CascaderNode[] => [
 export function CascaderUsage() {
   const path = signal<string[]>([])
   return (
-    <View class="w-[240px] max-w-full">
+    <View class="w-60 max-w-full">
       <Cascader testID="demo-cascader" label="Category" tree={categories()} value={path()} onChange={(next) => path.set(next)} placeholder="Choose a category" clearable />
     </View>
   )
@@ -4960,7 +4961,7 @@ const categories = (): CascaderNode[] => [
 
 export function CascaderStates() {
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <Cascader testID="demo-cascader-invalid" label="Category" tree={categories()} value={[]} onChange={() => {}} placeholder="Required" invalid />
       <Cascader testID="demo-cascader-disabled" label="Category" tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
     </View>
@@ -4992,7 +4993,7 @@ const trade = (): CascaderNode[] => [
 export function CascaderDeep() {
   const path = signal<string[]>(['trade', 'hk', 'order-failed'])
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Cascader testID="example-cascader-trade" label="Issue type" tree={trade()} value={path()} onChange={(next) => path.set(next)} clearable />
     </View>
   )
@@ -5023,7 +5024,7 @@ const trilingual = (): CascaderNode[] => [
 export function CascaderSearchText() {
   const path = signal<string[]>([])
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Cascader
         testID="example-cascader-trilingual"
         label="Inquiry category"
@@ -5177,7 +5178,7 @@ import { RadioGroup, RadioRow, TOUCH } from 'nacre'
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border p-1'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border p-1'}`}>
       <RadioGroup accessibilityLabel="Assignment method">
         <RadioRow label="Auto-assign" checked={mode() === 'auto'} onSelect={() => mode.set('auto')} />
         <RadioRow label="Specific agent" checked={mode() === 'agent'} onSelect={() => mode.set('agent')} />
@@ -5199,7 +5200,7 @@ import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full'}`}>
       <RadioGroup accessibilityLabel="New chat intake">
         <RadioRow label="Accept now" checked={reply() === 'now'} onSelect={() => reply.set('now')}>
           <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>Accept now</Text>
@@ -5381,7 +5382,7 @@ export function SwitchSettings() {
     <TouchRow label={badgeLabel()} trailing={badgeSwitch} />
   </View>
   return (
-    <View class="w-[360px] max-w-full gap-3">
+    <View class="w-90 max-w-full gap-3">
       <Field orientation="horizontal" label={quietLabel()} description={hint()}>{quietSwitch}</Field>
       <Field orientation="horizontal" label={badgeLabel()}>{badgeSwitch}</Field>
     </View>
@@ -5480,7 +5481,7 @@ export function SliderUsage() {
   const progress = signal(40)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <View class="w-[260px] max-w-full">
+      <View class="w-65 max-w-full">
         <Slider label="Progress" value={progress()} max={100} onChange={(value) => progress.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(progress())}</Text>
@@ -5507,7 +5508,7 @@ export function SliderSeek() {
   const dragging = signal(12)
   const playing = signal(12)
   return (
-    <View class="w-[300px] max-w-full gap-1">
+    <View class="w-75 max-w-full gap-1">
       <Slider
         label="Call recording"
         value={dragging()}
@@ -5538,7 +5539,7 @@ export function SliderStep() {
   const volume = signal(60)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <View class="w-[200px] max-w-full">
+      <View class="w-50 max-w-full">
         <Slider label="Alert volume" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${volume()}%`}</Text>
@@ -5559,7 +5560,7 @@ import { Slider } from 'nacre'
 
 export function SliderDisabled() {
   return (
-    <View class="w-[260px] max-w-full">
+    <View class="w-65 max-w-full">
       <Slider label="Disabled" value={30} max={100} disabled />
     </View>
   )
@@ -5852,7 +5853,7 @@ export function TagSelectable() {
     words.update((list) => (list.includes(word) ? list : [...list, word]))
   }
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <View class="flex-row flex-wrap items-center gap-1">
         <Each of={words()} key={(word) => word}>
           {(word) => (
@@ -6029,7 +6030,7 @@ import { Badge, TEXT_SIZE } from 'nacre'
 
 export function BadgeLabel() {
   return (
-    <View class="w-[220px] max-w-full gap-2">
+    <View class="w-55 max-w-full gap-2">
       <View class="flex-row items-center justify-between">
         <Text class={`${TEXT_SIZE.small} text-foreground`}>Messages</Text>
         <Badge count={3} label="3 pending messages" />
@@ -6053,7 +6054,7 @@ import { Badge, TEXT_SIZE } from 'nacre'
 
 export function BadgeDot() {
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <View class="flex-row items-center gap-1.5">
         <Badge dot tone="recording" testID="badge-dot-recording" />
         <Text class={`${TEXT_SIZE.small} text-destructive-text`}>Recording</Text>
@@ -6506,7 +6507,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'good' }} />
       <StatCard title="Avg. response time" value="38s" delta={{ label: '+12.0% vs. yesterday', trend: 'up', tone: 'bad' }} />
     </View>
@@ -6526,7 +6527,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardDetail() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard
         title="Chats handled"
         help="Chats accepted today"
@@ -6564,7 +6565,7 @@ import { StatCard, TOUCH } from 'nacre'
 export function StatCardSelectable() {
   const metric = signal('sessions')
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" selected={metric() === 'sessions'} onPress={() => metric.set('sessions')} />
       <StatCard title="Avg. response time" value="38s" selected={metric() === 'response'} onPress={() => metric.set('response')} />
       <StatCard title="Satisfaction" value="96.2%" selected={metric() === 'csat'} onPress={() => metric.set('csat')} />
@@ -6583,7 +6584,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardStates() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="First contact resolution" value="– –" muted note="Unavailable under current filters" />
       <StatCard title="Satisfaction" />
       <StatCard icon="headset" title="Online agents" value="42" delta={{ label: '+3 vs. yesterday', trend: 'up' }} />
@@ -6668,7 +6669,7 @@ import { DescriptionItem, DescriptionList } from 'nacre'
 
 export function DescriptionListUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-usage">
         <DescriptionItem label="Chat ID" value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label="Channel" value="Longbridge app" />
@@ -6714,7 +6715,7 @@ import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
 
 export function DescriptionListRich() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label="Status" testID="desc-rich-status">
           <Tag variant="dot" size="md" label="In progress" tone="info" />
@@ -6751,14 +6752,14 @@ import { DescriptionItem, DescriptionList } from 'nacre'
 export function DescriptionListDensity() {
   return (
     <View class="flex-row flex-wrap gap-8">
-      <View class="w-[300px] max-w-full rounded-lg bg-secondary px-3 py-2.5">
+      <View class="w-75 max-w-full rounded-lg bg-secondary px-3 py-2.5">
         <DescriptionList testID="desc-compact" density="compact" labelWidth={92}>
           <DescriptionItem label="Main ticket" value="T20261101002" />
           <DescriptionItem label="Handler" value="Jiayi Lin" />
           <DescriptionItem label="Related records" value="12" />
         </DescriptionList>
       </View>
-      <View class="w-[260px] max-w-full">
+      <View class="w-65 max-w-full">
         <DescriptionList testID="desc-truncate" labelWidth={96} truncateLabel>
           <DescriptionItem label="Contact center call ID" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890" copyValue="a1b2c3d4-e5f6-7890-abcd-ef1234567890" truncate testID="desc-truncate-value" />
           <DescriptionItem label="Customer number" value="+852 9123 4567" copyValue="+852 9123 4567" truncate />
@@ -6952,7 +6953,7 @@ import { Timeline } from 'nacre'
 
 export function TimelineUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-usage"
         items={[
@@ -6984,7 +6985,7 @@ import { Timeline, TEXT_SIZE } from 'nacre'
 
 export function TimelineCurrent() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-current"
         size="md"
@@ -7020,7 +7021,7 @@ import { Tag, Timeline, TEXT_SIZE } from 'nacre'
 
 export function TimelineRich() {
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Timeline
         testID="timeline-rich"
         items={[
@@ -7107,7 +7108,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="Opening an HK stock account requires an ID card and proof of address"
@@ -7138,7 +7139,7 @@ const faq = () => [
 export function HighlightSearch() {
   const keyword = signal('funds')
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <SearchField value={keyword()} onChange={(v) => keyword.set(v)} placeholder="Search FAQs" />
       <View class="gap-1.5">
         {faq().map((text) => (
@@ -7160,7 +7161,7 @@ import { Highlight, TEXT_SIZE } from 'nacre'
 
 export function HighlightMatches() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="VIP customers moved to the vip line get a dedicated agent"
@@ -7293,7 +7294,7 @@ import { Icon, Kbd, TEXT_SIZE } from 'nacre'
 
 export function KbdBare() {
   return (
-    <View class="w-[240px] max-w-full h-7 flex-row items-center gap-1.5 px-2 rounded-md bg-fill-subtle">
+    <View class="w-60 max-w-full h-7 flex-row items-center gap-1.5 px-2 rounded-md bg-fill-subtle">
       <Icon name="search" size={14} color="muted-foreground" />
       <Text class={`flex-1 ${TEXT_SIZE.small} text-muted-foreground`}>Search chats</Text>
       <Kbd bare>⌘K</Kbd>
@@ -7405,7 +7406,7 @@ import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function CardTile() {
   return (
-    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title="Notifications" hint="How you’re alerted to new messages" action={<Button size="sm" variant="ghost">Edit</Button>} />
@@ -7593,7 +7594,7 @@ import { Divider, TEXT_SIZE } from 'nacre'
 
 export function DividerUsage() {
   return (
-    <View class="w-[320px] max-w-full gap-3">
+    <View class="w-80 max-w-full gap-3">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>Ongoing chats</Text>
       <Divider testID="demo-divider-h" />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>Ended chats</Text>
@@ -7749,7 +7750,7 @@ const topics = () => [
 
 export function ScrollAreaUsage() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'} h-[180px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
       <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel="Inquiry topics" class="flex-1">
         <View class="p-3 gap-2">
           {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
@@ -7780,7 +7781,7 @@ const transcript = () => [
 
 export function ScrollAreaPlain() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} h-[160px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
       <ScrollArea class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
@@ -7810,7 +7811,7 @@ const replies = () => [
 
 export function ScrollAreaHorizontal() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
       <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
@@ -7832,8 +7833,8 @@ export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined
   const offset = signal(0)
   return (
-    <View class="w-[260px] max-w-full gap-2">
-      <View class="h-[160px] rounded-lg border border-border">
+    <View class="w-65 max-w-full gap-2">
+      <View class="h-40 rounded-lg border border-border">
         <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
@@ -7913,7 +7914,7 @@ import { Disclosure, DisclosureRow } from 'nacre'
 
 ## Usage
 
-Controlled expanded + onPress; write the expanded content with pl-[18px] so it aligns with the heading text.
+Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -7922,10 +7923,10 @@ import { Disclosure, TEXT_SIZE } from 'nacre'
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
       </If>
     </View>
   )
@@ -7946,14 +7947,14 @@ export function DisclosureGroups() {
   const result = signal(true)
   const hits = signal(false)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure title="Overall result" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
       </If>
       <Disclosure title="Live matches (3)" expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-[18px] gap-1">
+        <View class="pl-4.5 gap-1">
           {['Account opening', 'Withdrawal', 'Complaint'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Matched keyword: ${word}`}</Text>)}
         </View>
       </If>
@@ -7976,7 +7977,7 @@ export function DisclosureSubtle() {
   const tool = signal(false)
   const sources = signal(false)
   return (
-    <View class="w-[320px] max-w-full gap-1">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure
         testID="subtle-reasoning"
         variant="subtle"
@@ -8026,7 +8027,7 @@ import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Disclosure
         testID="section-remark"
         variant="section"
@@ -8059,7 +8060,7 @@ export function DisclosureActions() {
   const ended = signal(true)
   const endedCount = signal(12)
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Disclosure
         testID="group-active"
         variant="group"
@@ -8106,7 +8107,7 @@ const calls = () => [
 export function DisclosureRows() {
   const open = signal<string | null>(null)
   return (
-    <View class="w-[320px] max-w-full gap-1.5">
+    <View class="w-80 max-w-full gap-1.5">
       {calls().map((call) => (
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
@@ -8149,10 +8150,10 @@ import { Disclosure, TEXT_SIZE } from 'nacre'
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-[200px] max-w-full gap-2">
+    <View class="w-50 max-w-full gap-2">
       <Disclosure title="HK stock account opening · Unresolved · Last 30 days · Tier 2 support" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-[18px] ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
       </If>
     </View>
   )
@@ -8640,7 +8641,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">Panel content</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
   )
 }
@@ -8660,7 +8661,7 @@ export function PaneHeaderUsage() {
         }
       />
       <If when={n() > 0}>
-        <Text testID="demo-pane-count" class="px-[13px] pt-2 text-small text-muted-foreground">Created {n()}</Text>
+        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground">Created {n()}</Text>
       </If>
     </Frame>
   )
@@ -8683,7 +8684,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">Panel content</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
   )
 }
@@ -8754,7 +8755,7 @@ export function PaneHeaderBack() {
             </If>
           }
         />
-        <Text class="p-[13px] text-body text-muted-foreground">
+        <Text class="p-(--space-panel) text-body text-muted-foreground">
           {level() === 2 ? 'Ticket content' : 'Call content'}
         </Text>
       </Swap>
@@ -8777,7 +8778,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">Panel content</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
   )
 }
@@ -8816,7 +8817,7 @@ export function PaneHeaderCustom() {
 
 **Don’t**
 
-- Hand-write an h-12 px-[13px] border-b title row
+- Hand-write an h-12 px-(--space-panel) border-b title row
 - Mix 13pt and 16pt titles across panes of the same level
 - Put more than one primary button in actions (move the rest into a More menu)
 - Use it for section titles inside a card (use SectionHeader)
@@ -8875,7 +8876,7 @@ export function ListUsage() {
     { id: 'vip', name: 'High-net-worth desk' },
   ]
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[240px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-60 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {teams.map((team) => (
           <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
@@ -8944,7 +8945,7 @@ export function ListTouchContent() {
       testID="demo-touch-field"
       content={
         <View class="flex-row items-start gap-3">
-          <Text class={`w-[88px] shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>Phone</Text>
+          <Text class={`w-22 shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>Phone</Text>
           <Text class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground tabular-nums`}>+852 9123 4567</Text>
         </View>
       }
@@ -9003,7 +9004,7 @@ export function ListSelectable() {
   const names = () => AGENTS.filter((agent) => picked().includes(agent.id)).map((agent) => agent.name)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[280px] max-w-full rounded-xl border border-border">
+      <View class="w-70 max-w-full rounded-xl border border-border">
         <ListBox>
           {AGENTS.map((agent) => (
             <ListRow
@@ -9047,7 +9048,7 @@ export function ListActionRows() {
   }
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[260px] max-w-full rounded-xl border border-border">
+      <View class="w-65 max-w-full rounded-xl border border-border">
         <ListBox>
           <Each of={views()} key={(name) => name}>
             {(name) => (
@@ -9081,7 +9082,7 @@ import { Avatar, ListBox, ListRow, TOUCH } from 'nacre'
 
 export function ListTwoLine() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow title="Lin Jiayi" subtitle="HK account opening · Tier 1" leading={<Avatar name="Lin Jiayi" size={22} />} onPress={() => {}} />
         <ListRow
@@ -9129,7 +9130,7 @@ export function ListCompound() {
   const last = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[340px] max-w-full rounded-xl border border-border">
+      <View class="w-85 max-w-full rounded-xl border border-border">
         <ListBox>
           {NOTICES.map((notice) => (
             <ListRow
@@ -9183,12 +9184,12 @@ export function ListSelectedCurrent() {
   const current = signal(1)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           <ListRow testID="sc-selected" title="Hong Kong team (selected)" selected onPress={() => {}} trailing={<Icon name="check" size={14} color="selection-indicator" />} />
         </ListBox>
       </View>
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           {items.map((text, index) => (
             <ListRow testID={`sc-current-${index}`} size="sm" title={text} current={current() === index} currentTone="strong" onPress={() => current.set(index)} />
@@ -9218,7 +9219,7 @@ export function ListManage() {
       return next
     })
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <Each of={names()} key={(name) => name}>
           {(name, index) => (
@@ -9255,7 +9256,7 @@ import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ListDisabledCompound() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow
           testID="compound-disabled"
@@ -9288,7 +9289,7 @@ export function ListFixedHeight() {
   const opened = signal('f1')
   const hovered = signal('')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {rows.map((row) => (
           <ListRow
@@ -9521,7 +9522,7 @@ const pages = () => [
 export function SidebarUsage() {
   const current = signal('chat')
   return (
-    <View class="h-[240px] rounded-xl border border-border overflow-hidden">
+    <View class="h-60 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <SidebarGroup title="Workbench">
           {pages().map((page) => (
@@ -9566,7 +9567,7 @@ export function SidebarCollapse() {
   }
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-[240px] rounded-xl border border-border overflow-hidden">
+      <View class="h-60 rounded-xl border border-border overflow-hidden">
         <Sidebar
           collapsed={collapsed()}
           width={width()}
@@ -9608,7 +9609,7 @@ export function SidebarGroups() {
   const current = signal('profile')
   const settingsOpen = signal(true)
   return (
-    <View class="h-[280px] rounded-xl border border-border overflow-hidden">
+    <View class="h-70 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <SidebarGroup title="Workbench">
           <SidebarItem icon="chat" label="Chat" active={current() === 'chat'} onPress={() => current.set('chat')} />
@@ -9642,7 +9643,7 @@ export function SidebarAccountMenu() {
   const open = signal(false)
   const away = signal(false)
   return (
-    <View class="h-[160px] rounded-xl border border-border overflow-hidden">
+    <View class="h-40 rounded-xl border border-border overflow-hidden">
       <Sidebar collapsed={false}>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
@@ -10180,15 +10181,16 @@ export function GrowMenuCollapsed() {
 
 | Key | Action |
 |---|---|
-| ↑ ↓ | Move through available menu items and the footer, wrapping at the ends. Skip disabled items and collapsed children. |
+| ↑ ↓ | Move through available menu items and the footer, wrapping at the ends and skipping disabled items; while a submenu is open, move through the submenu |
 | Home / End | Go to the first available item or the footer |
-| Space / Return | Choose the current row; a row with a submenu expands or collapses in place |
-| Esc | Close and return focus to the entry point (returnFocus) |
+| Space / Return | Choose the current row; on the desktops a row with a submenu opens it at its right and moves into its first item, on phones it expands in place |
+| → / ← | Right opens the submenu at the row and moves into its first item; Left closes it and returns focus to its row (desktops) |
+| Esc | With a submenu open, close only the submenu and return focus to its row; otherwise close the menu and return focus to the entry point (returnFocus) |
 
 ## Accessibility
 
 - MenuMark draws the leading presence dot, icon, color swatch or language mark. The menu item supplies its accessible name.
-- The panel’s role is menu; checked items read as checked, and rows with a submenu read as expanded / collapsed.
+- The panel’s role is menu; checked items read as checked, rows with a submenu read as expanded / collapsed, and the submenu beside it is a menu named after its row.
 - GrowMenuFooter is a button whose screen reader name defaults to title; override it with accessibilityLabel.
 - Always pass returnFocus: after closing, keyboard focus returns to the entry point (WCAG 2.4.3).
 
@@ -11186,7 +11188,7 @@ import { textTooltip, TEXT_SIZE } from 'nacre'
 export function TooltipTruncated() {
   const company = 'Longbridge Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
   return (
-    <View class="w-[240px] max-w-full flex-row items-center gap-2">
+    <View class="w-60 max-w-full flex-row items-center gap-2">
       <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>Customer</Text>
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
         {company}
@@ -11474,7 +11476,7 @@ import { Alert } from 'nacre'
 
 export function AlertUsage() {
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <Alert tone="warning" testID="alert-usage">
         No customer profile matched. You can link a customer manually.
       </Alert>
@@ -11513,7 +11515,7 @@ import { Alert } from 'nacre'
 
 export function AlertTones() {
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Alert testID="alert-neutral">The customer gets a satisfaction survey when the chat ends</Alert>
       <Alert tone="info" testID="alert-info">Customer not identified; notes won’t be added to their service history</Alert>
       <Alert tone="success" testID="alert-success">Rating invitation sent</Alert>
@@ -11538,7 +11540,7 @@ export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
         else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reloaded</Text>}
@@ -11579,7 +11581,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 
 export function AlertTitled() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[300px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
       <Alert
         tone="destructive"
         testID="alert-titled"
@@ -11608,7 +11610,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 export function AlertCompact() {
   const open = signal(true)
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[300px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={
@@ -11707,7 +11709,7 @@ const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.cap
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
   return (
-    <View testID="demo-chat" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>What’s the allotment rate, roughly?</Text>
@@ -11793,7 +11795,7 @@ import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre/chat'
 export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
-    <View class="w-full max-w-[420px]">
+    <View class="w-full max-w-105">
       <ChatBubble side="incoming" first>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
@@ -12066,7 +12068,7 @@ import { ChatReplyReference } from 'nacre/chat'
 export function ChatReplyComposer() {
   const quoting = signal(true)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>Quote again</Button>}>
         <ChatReplyReference
           variant="composer"
@@ -12167,7 +12169,7 @@ export function ChatTimelineUsage() {
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatDatePill testID="demo-date" label="Yesterday" />
       {line('incoming', 'When will the funds come back?', true, true)}
       {line('outgoing', 'Usually 1–3 business days', true)}
@@ -12194,7 +12196,7 @@ import { ChatSystemPill } from 'nacre/chat'
 
 export function ChatTimelineNotice() {
   return (
-    <View class="w-[180px] gap-2">
+    <View class="w-45 gap-2">
       <ChatSystemPill testID="demo-notice-short" label="Ticket created" />
       <ChatSystemPill testID="demo-notice-long" label="A follow-up ticket was created. Support will contact the customer on the next business day." />
     </View>
@@ -12216,7 +12218,7 @@ export function ChatTimelineJump() {
   const fresh = signal(3)
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-[480px] h-[120px] rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>(Reading history)</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
@@ -12344,7 +12346,7 @@ export function ChatComposerUsage() {
   const text = signal('')
   const quoting = signal(true)
   return (
-    <View class="w-[520px] max-w-full h-[160px]">
+    <View class="w-130 max-w-full h-40">
       <ChatComposerFrame
         testID="demo-composer"
         class="flex-1"
@@ -12403,7 +12405,7 @@ import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ChatComposerCollapsed() {
   return (
-    <View class="w-[520px] max-w-full h-12">
+    <View class="w-130 max-w-full h-12">
       <ChatComposerFrame
         testID="demo-composer-collapsed"
         class="flex-1"
@@ -12514,7 +12516,7 @@ export function ComposerUsage() {
     chips.set([])
   }
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <ComposerFrame
         testID="demo-composer-frame"
         value={text()}
@@ -12547,7 +12549,7 @@ export function ComposerStreaming() {
   const text = signal('')
   const streaming = signal(true)
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <ComposerFrame
         testID="demo-composer-streaming"
         value={text()}
@@ -12575,7 +12577,7 @@ import { ComposerFrame } from 'nacre/chat'
 export function ComposerDisabled() {
   const started = signal(false)
   return (
-    <View class="w-[420px] max-w-full h-[120px]">
+    <View class="w-105 max-w-full h-30">
       <ComposerFrame
         testID="demo-composer-disabled"
         class="flex-1"
@@ -12693,7 +12695,7 @@ import { Skeleton } from 'nacre'
 
 export function SkeletonUsage() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Skeleton testID="demo-skeleton-line" class="h-2.5 w-full" />
       <Skeleton class="h-2.5 w-5/6" />
       <Skeleton class="h-2.5 w-2/3" />
@@ -12714,10 +12716,10 @@ import { Skeleton, TOUCH } from 'nacre'
 
 export function SkeletonListRow() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'} p-1.5 gap-0.5`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'} p-1.5 gap-0.5`}>
       {[0, 1, 2].map(() => (
-        <View class="h-[52px] px-2.5 flex-row items-center gap-2.5">
-          <Skeleton class="w-[22px] h-[22px] rounded-full" />
+        <View class="h-13 px-2.5 flex-row items-center gap-2.5">
+          <Skeleton class="w-5.5 h-5.5 rounded-full" />
           <View class="flex-1 gap-2">
             <Skeleton class="h-3 w-1/2" />
             <Skeleton class="h-2.5 w-3/4" />
@@ -12739,7 +12741,7 @@ import { Card, Skeleton, TOUCH } from 'nacre'
 
 export function SkeletonCard() {
   return (
-    <View classList={{ 'flex-row gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH, 'gap-3': TOUCH }}>
+    <View classList={{ 'flex-row gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH, 'gap-3': TOUCH }}>
       {[0, 1, 2].map(() => (
         <View class="flex-1">
           <Card variant="tile" size="sm">
@@ -12766,12 +12768,12 @@ export function SkeletonLoading() {
   const loading = signal(true)
   return (
     <View class="gap-3">
-      <View class="w-[280px] max-w-full h-[52px] px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border">
+      <View class="w-70 max-w-full h-13 px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border">
         <If
           when={!loading()}
           else={
             <>
-              <Skeleton class="w-[22px] h-[22px] rounded-full" />
+              <Skeleton class="w-5.5 h-5.5 rounded-full" />
               <View class="flex-1 gap-2">
                 <Skeleton class="h-3 w-1/2" />
                 <Skeleton class="h-2.5 w-3/4" />
@@ -12863,7 +12865,7 @@ import { Button, EmptyState, TOUCH } from 'nacre'
 export function EmptyStateUsage() {
   const refreshed = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="chat"
         title="No chats"
@@ -12889,7 +12891,7 @@ import { EmptyState, TOUCH } from 'nacre'
 
 export function EmptyStateSmall() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'}`}>
       <EmptyState
         size="sm"
         icon="clipboard-list"
@@ -12912,7 +12914,7 @@ import { Button, EmptyState, TOUCH } from 'nacre'
 export function EmptyStateFiltered() {
   const filters = signal(['Channel: Web', 'Status: Unresolved'])
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
         title={
@@ -12949,7 +12951,7 @@ import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
 export function EmptyStateError() {
   const loaded = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Customer profile loaded</Text>}>
         <EmptyState
           icon="warning"
@@ -12979,8 +12981,8 @@ function Sketch() {
   return (
     <View class="flex-row items-end gap-2">
       <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
-        <View class="h-1.5 w-[46px] rounded-full bg-border" />
-        <View class="h-1.5 w-[30px] rounded-full bg-border" />
+        <View class="h-1.5 w-11.5 rounded-full bg-border" />
+        <View class="h-1.5 w-7.5 rounded-full bg-border" />
       </View>
       <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
         <View class="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -12993,7 +12995,7 @@ function Sketch() {
 
 export function EmptyStateIllustration() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[220px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-55`}>
       <EmptyState
         testID="empty-illustration"
         illustration={<Sketch />}
@@ -13076,7 +13078,7 @@ export function ProgressUsage() {
   const done = signal(3)
   const total = 8
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text testID="progress-usage-text" class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>
         {'Checking item {n} of {total}'
           .replace('{n}', String(Math.min(done() + 1, total)))
@@ -13109,7 +13111,7 @@ import { RatioBar, TEXT_SIZE } from 'nacre'
 export function RatioReading() {
   const label = 'Remaining credit'
   return (
-    <View class="w-[200px] gap-2">
+    <View class="w-50 gap-2">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
       <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
     </View>
@@ -13129,7 +13131,7 @@ import { Progress } from 'nacre'
 
 export function ProgressSizes() {
   return (
-    <View class="w-[280px] max-w-full gap-4">
+    <View class="w-70 max-w-full gap-4">
       <Progress value={40} label="Import" />
       <Progress testID="progress-md" size="md" value={72} label="Uploading attachment" />
     </View>
@@ -13147,7 +13149,7 @@ import { Progress, TEXT_SIZE } from 'nacre'
 
 export function ProgressIndeterminate() {
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Queued, waiting for the server…</Text>
       <Progress testID="progress-indeterminate" indeterminate value={0} label="Exporting chat records" />
     </View>
@@ -13496,7 +13498,7 @@ export function FilterBarCollapsed() {
   ]
   const values = signal<FilterValues>({ status: 'open' })
   return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-[360px] max-w-full rounded-xl border border-border'} p-3`}>
+    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
       <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
     </View>
   )

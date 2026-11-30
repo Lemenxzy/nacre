@@ -1555,6 +1555,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "disabled",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "required": false,
+      "doc": "触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开"
     }
   ],
   "CommandPalette": [

@@ -28,7 +28,7 @@ export function ChatTimelineUsage() {
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatDatePill testID="demo-date" label="Yesterday" />
       {line('incoming', 'When will the funds come back?', true, true)}
       {line('outgoing', 'Usually 1–3 business days', true)}
@@ -55,7 +55,7 @@ import { ChatSystemPill } from 'nacre/chat'
 
 export function ChatTimelineNotice() {
   return (
-    <View class="w-[180px] gap-2">
+    <View class="w-45 gap-2">
       <ChatSystemPill testID="demo-notice-short" label="Ticket created" />
       <ChatSystemPill testID="demo-notice-long" label="A follow-up ticket was created. Support will contact the customer on the next business day." />
     </View>
@@ -77,7 +77,7 @@ export function ChatTimelineJump() {
   const fresh = signal(3)
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-[480px] h-[120px] rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>(Reading history)</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"

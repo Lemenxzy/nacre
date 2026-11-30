@@ -169,12 +169,13 @@ export function Tag(props: TagProps) {
         onPress={root() ? () => props.onPress?.() : undefined}
         // 手机上可点 / 可删的标签是 32 高的胶囊（Ionic chip、Konsta chip），上下补 6 到 44 的点击区；只读标签 20 / 24、圆角 5
         hitSlop={root() ? (TOUCH ? { top: 6, bottom: 6 } : { top: 4, bottom: 4 }) : undefined}
-        class={`flex-row items-center ${TOUCH ? (touchAction() ? 'rounded-full' : 'rounded-[5px]') : 'rounded-[4px]'} ${fill()} ${pressable() || split() ? `${hover()} ${TRANSITION.state}` : ''} ${props.class ?? ''} ${root() ? POINTER : ''}`}
+        // scale-allow: 手机 20 高标签的圆角 5，介于 xs 与 sm
+        class={`flex-row items-center ${TOUCH ? (touchAction() ? 'rounded-full' : 'rounded-[5px]') : 'rounded-xs'} ${fill()} ${pressable() || split() ? `${hover()} ${TRANSITION.state}` : ''} ${props.class ?? ''} ${root() ? POINTER : ''}`}
         classList={{
           'h-8 min-w-11': touchAction(),
           'h-6': TOUCH && !touchAction() && md(),
           'h-5': TOUCH ? !touchAction() && !md() : md(),
-          'h-[18px]': !TOUCH && !md(),
+          'h-4.5': !TOUCH && !md(),
           'gap-1.5': md(),
           'gap-1': !md(),
           'px-3': touchAction() && !plain() && !slot(),
@@ -194,7 +195,7 @@ export function Tag(props: TagProps) {
           tooltip={split() ? textTooltip(tip()) : undefined}
           onPress={inner() ? () => props.onPress?.() : undefined}
           hitSlop={inner() ? (TOUCH ? { top: 6, bottom: 6 } : 4) : undefined}
-          class={`flex-row items-center rounded-[4px] ${inner() ? POINTER : ''}`}
+          class={`flex-row items-center rounded-xs ${inner() ? POINTER : ''}`}
           classList={{
             'h-8 min-w-8 justify-center': TOUCH && inner(),
             'gap-1.5': md(),

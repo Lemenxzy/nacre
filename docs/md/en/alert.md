@@ -20,7 +20,7 @@ import { Alert } from 'nacre'
 
 export function AlertUsage() {
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <Alert tone="warning" testID="alert-usage">
         No customer profile matched. You can link a customer manually.
       </Alert>
@@ -59,7 +59,7 @@ import { Alert } from 'nacre'
 
 export function AlertTones() {
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Alert testID="alert-neutral">The customer gets a satisfaction survey when the chat ends</Alert>
       <Alert tone="info" testID="alert-info">Customer not identified; notes won’t be added to their service history</Alert>
       <Alert tone="success" testID="alert-success">Rating invitation sent</Alert>
@@ -84,7 +84,7 @@ export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
         else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reloaded</Text>}
@@ -125,7 +125,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 
 export function AlertTitled() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[300px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
       <Alert
         tone="destructive"
         testID="alert-titled"
@@ -154,7 +154,7 @@ import { Alert, Button, TOUCH } from 'nacre'
 export function AlertCompact() {
   const open = signal(true)
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[300px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={

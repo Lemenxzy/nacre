@@ -94,7 +94,7 @@ export function TagSelectable() {
     words.update((list) => (list.includes(word) ? list : [...list, word]))
   }
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <View class="flex-row flex-wrap items-center gap-1">
         <Each of={words()} key={(word) => word}>
           {(word) => (

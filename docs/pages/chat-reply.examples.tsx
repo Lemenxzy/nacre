@@ -57,7 +57,7 @@ export function ChatReplyKinds() {
 export function ChatReplyComposer() {
   const quoting = signal(true)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>{tx('再引用一次', 'Quote again', 'もう一度引用', '再引用一次')}</Button>}>
         <ChatReplyReference
           variant="composer"

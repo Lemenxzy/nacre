@@ -23,7 +23,7 @@ export function MotionEnter() {
   const round = signal(1)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button testID="demo-enter-replay" class="w-[96px]" onPress={() => round.update((n) => n + 1)}>
+      <Button testID="demo-enter-replay" class="w-24" onPress={() => round.update((n) => n + 1)}>
         重播
       </Button>
       {/* 换 key 重新挂载，Enter 就再播一次 */}
@@ -68,10 +68,10 @@ export function MotionPresence() {
   const shown = signal(true)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button class="w-[96px]" onPress={() => shown.update((v) => !v)}>
+      <Button class="w-24" onPress={() => shown.update((v) => !v)}>
         {shown() ? '收起' : '出现'}
       </Button>
-      <View class="w-[120px] h-10 justify-center">
+      <View class="w-30 h-10 justify-center">
         <Presence when={shown()}>{(_, leave) => <NoticeCard leave={leave} />}</Presence>
       </View>
     </View>
@@ -93,10 +93,10 @@ export function MotionPopLayer() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       {/* 按钮两态等宽、浮层放进固定占位：开合时同一行不被挤动 */}
-      <Button testID="demo-poplayer-toggle" class="w-[96px]" pressed={open()} onPress={() => open.update((v) => !v)}>
+      <Button testID="demo-poplayer-toggle" class="w-24" pressed={open()} onPress={() => open.update((v) => !v)}>
         {open() ? '关掉浮层' : '打开浮层'}
       </Button>
-      <View class="w-[120px] h-10 justify-center">
+      <View class="w-30 h-10 justify-center">
         <Presence when={open()}>
           {(_, leave) => (
             <PopLayer leave={leave} testID="demo-poplayer" class="self-start px-4 py-2 rounded-lg bg-popover border border-border">
@@ -129,7 +129,7 @@ export function MotionContentSwap() {
   return (
     <View class="gap-3">
       <Segmented testID="demo-swap-level" value={level()} onChange={(v) => level.set(v)} accessibilityLabel="Group" options={LEVELS.map((l) => ({ value: l, label: label(l) }))} />
-      <ContentSwap value={level()} testID="demo-swap" class="w-[260px] max-w-full h-[88px] p-3 rounded-lg border border-border">
+      <ContentSwap value={level()} testID="demo-swap" class="w-65 max-w-full h-22 p-3 rounded-lg border border-border">
         {(shown) => (
           <View class="gap-1.5">
             <Text testID="demo-swap-title" class={`${TEXT_SIZE.body} font-medium text-foreground`}>{label(shown())}</Text>
@@ -163,7 +163,7 @@ export function MotionContentSwapBlur() {
       <Button testID="demo-swap-blur-burst" variant="outline" onPress={() => page.update((p) => (p + 2) % 3)}>
         Skip two
       </Button>
-      <ContentSwap value={page()} effect="blur" testID="demo-swap-blur" class="w-[200px] max-w-full h-12 px-3 justify-center rounded-lg bg-muted">
+      <ContentSwap value={page()} effect="blur" testID="demo-swap-blur" class="w-50 max-w-full h-12 px-3 justify-center rounded-lg bg-muted">
         {(shown) => <Text testID="demo-swap-blur-title" class={`${TEXT_SIZE.body} text-foreground`}>{pages()[shown()]}</Text>}
       </ContentSwap>
     </View>
@@ -193,7 +193,7 @@ export function MotionSwap() {
           { value: 'b', label: '第二页' },
         ]}
       />
-      <Swap value={tab()} class="w-[200px] max-w-full">
+      <Swap value={tab()} class="w-50 max-w-full">
         <Text class={`${TEXT_SIZE.small} text-foreground`}>{tab() === 'a' ? '第一页的内容' : '第二页的内容'}</Text>
       </Swap>
     </View>

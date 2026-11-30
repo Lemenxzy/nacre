@@ -22,6 +22,7 @@ export function TouchTabs<T extends string>(props: TabsProps<T>) {
       {/* 放不下时横向滚动，两端按滚动位置渐隐（ScrollArea fade），提示后面还有项；不画滚动条 */}
       <ScrollArea horizontal fade scrollbar={false} class="flex-1 min-w-0">
         <TabList orientation="horizontal" testID={props.testID} accessibilityLabel={props.accessibilityLabel}
+          // scale-allow: 3pt 页签指示线
           class="h-11 min-w-full flex-row items-stretch" indicatorClass="bottom-0 h-[3px] mx-3 rounded-full bg-brand-strong">
           <Each of={props.items} key={(item) => item.value}>
             {(item) => {

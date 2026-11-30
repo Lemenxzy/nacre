@@ -26,7 +26,7 @@ export function TouchSearchField(props: TouchSearchFieldProps) {
   let input: InputRef | undefined
   return (
     <View hitSlop={{ top: 4, bottom: 4 }} onPress={() => input?.focus()} focusable={false}
-      class="h-9 pl-2.5 pr-0.5 rounded-[10px] flex-row items-center gap-1.5 border border-transparent focus-within:border-ring"
+      class="h-9 pl-2.5 pr-0.5 rounded-lg flex-row items-center gap-1.5 border border-transparent focus-within:border-ring"
       classList={{ 'bg-card': props.surface === 'card', 'bg-muted': props.surface !== 'card' }}>
       <Icon name="search" size={16} color="muted-foreground" />
       <Input

@@ -305,6 +305,7 @@ function inlineBar(props: FilterBarProps) {
       </View>
       <View class="flex-row items-start gap-1">
         <View testID="filter-chips" onLayout={(e) => flowWidth.set(e.bounds.size.width - 6)}
+          // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
           class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]">
           <Each of={shown()} key={(field) => field.key}>
             {(field) => chip(field())}
@@ -321,11 +322,12 @@ function inlineBar(props: FilterBarProps) {
     </View>
   )
   return (
-    <View testID="record-filter-bar" class="flex-row items-start gap-2 px-[13px] py-2.5">
+    <View testID="record-filter-bar" class="flex-row items-start gap-2 px-(--space-panel) py-2.5">
       {/* 搜索、芯片、更多在同一个流里从左往右排，折行都回到左缘；内边距只为不裁掉焦点环 */}
       <View
         testID="filter-chips"
         onLayout={(e) => flowWidth.set(e.bounds.size.width - 6)}
+        // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
         class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]"
       >
         <View class="max-w-full min-w-0 flex-row flex-wrap items-center gap-2" onLayout={(e) => headWidth.set(e.bounds.size.width)}>

@@ -1,4 +1,5 @@
-import { Text, View } from 'nsh'
+import { Text } from 'nsh'
+import { Checkbox } from 'nsh/base'
 import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
@@ -28,18 +29,18 @@ const TOUCH_SLOP = { xs: { top: 8, bottom: 8 }, sm: { top: 6, bottom: 6 } }
 /**
  * 可勾选的圆角芯片：一组可多选的短选项（反馈原因、兴趣标签），读作 checkbox。
  * 未选用描边与加号，选中用淡底与勾。两种标记等宽，切换时相邻选项保持原位。
- * 按下不缩放（ADR 0020：选择类控件只变底色）。一组单选用 Segmented 或 RadioRow，筛选条件用 FilterChip
+ * 按下不缩放（ADR 0020：选择类控件只变底色）。一组单选用 Segmented 或 RadioRow，筛选条件用 FilterChip。
+ * 套 nsh/base `Checkbox`（ADR 0026）：角色、勾选读屏、空格与回车切换由原语负责，标记放 `indicator`，文字放 children
  */
 export function ChoiceChip(props: ChoiceChipProps) {
   const size = () => props.size ?? 'sm'
   return (
-    <View
-      role="checkbox"
+    <Checkbox
       testID={props.testID}
       accessibilityLabel={props.label}
-      accessibilityState={{ checked: props.checked, disabled: props.disabled === true }}
+      checked={props.checked}
       disabled={props.disabled}
-      onPress={() => props.onChange(!props.checked)}
+      onChange={(e) => props.onChange(e.checked)}
       hitSlop={TOUCH ? TOUCH_SLOP[size()] : undefined}
       class={`${BOX[size()]} ${TOUCH ? 'min-w-11' : ''} rounded-full border flex-row items-center justify-center gap-1 ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
       classList={{
@@ -49,14 +50,14 @@ export function ChoiceChip(props: ChoiceChipProps) {
         'border-border hover:border-selection-indicator': props.checked && !TOUCH,
         'border-border hover:bg-hover-tint active:bg-selected-tint': !props.checked,
       }}
+      indicator={<Icon name={props.checked ? 'check' : 'plus'} size={12} color={props.checked ? 'selection-indicator' : 'muted-foreground'} />}
     >
-      <Icon name={props.checked ? 'check' : 'plus'} size={12} color={props.checked ? 'selection-indicator' : 'muted-foreground'} />
       <Text
         class={`${size() === 'xs' || TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} truncate`}
         classList={{ 'text-foreground': props.checked, 'text-text-secondary': !props.checked }}
       >
         {props.label}
       </Text>
-    </View>
+    </Checkbox>
   )
 }

@@ -15,7 +15,7 @@ export function RadioUsage() {
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border p-1'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border p-1'}`}>
       <RadioGroup accessibilityLabel={tx('分配方式', 'Assignment method', '割り当て方法', '分配方式')}>
         <RadioRow label={tx('自动分配', 'Auto-assign', '自動割り当て', '自動分配')} checked={mode() === 'auto'} onSelect={() => mode.set('auto')} />
         <RadioRow label={tx('指定坐席', 'Specific agent', 'エージェントを指定', '指定坐席')} checked={mode() === 'agent'} onSelect={() => mode.set('agent')} />
@@ -28,7 +28,7 @@ export function RadioRows() {
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full'}`}>
       <RadioGroup accessibilityLabel={tx('新会话接入', 'New chat intake', '新規会話の受付', '新會話接入')}>
         <RadioRow label={tx('立即接入', 'Accept now', 'すぐに受付', '立即接入')} checked={reply() === 'now'} onSelect={() => reply.set('now')}>
           <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>{tx('立即接入', 'Accept now', 'すぐに受付', '立即接入')}</Text>

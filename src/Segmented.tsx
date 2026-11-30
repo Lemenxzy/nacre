@@ -51,12 +51,15 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   // 手机档照 iOS UISegmentedControl（Ionic iOS、HIG 同值）：默认 sm 高 32、外圆角 9、内缩 2、选中块圆角 7；
   // xs 28、md 40 三档分得开。原来 sm / xs 都撑到 44，像一排按钮，也和尺寸示例对不上（2026-11-27 手机组件评审）
   const track = () => ({
+    // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
     'h-(--control-h-md) p-[3px] gap-[3px] rounded-(--r-control-md)': !TOUCH && size() === 'md',
+    // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
     'h-(--control-h-sm) p-[3px] gap-[3px] rounded-(--r-control-sm)': !TOUCH && size() === 'sm',
     'h-(--control-h-xs) p-0.5 gap-0.5 rounded-(--r-control-xs)': !TOUCH && size() === 'xs',
-    'h-10 p-0.5 gap-0.5 rounded-[10px]': TOUCH && size() === 'md',
+    'h-10 p-0.5 gap-0.5 rounded-lg': TOUCH && size() === 'md',
+    // scale-allow: 手机分段照搬 iOS UISegmentedControl 外圆角 9
     'h-8 p-0.5 gap-0.5 rounded-[9px]': TOUCH && size() === 'sm',
-    'h-7 p-0.5 gap-0.5 rounded-[8px]': TOUCH && size() === 'xs',
+    'h-7 p-0.5 gap-0.5 rounded-md': TOUCH && size() === 'xs',
   })
   const tabs = untracked(() => props.tabs === true)
   /** 指针悬停的项：它两侧的短竖线都藏掉（悬停底不被线夹住） */
@@ -98,7 +101,9 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
         // 选中块靠与轨道的明度差区分，焦点内环由当前项负责。
         class="absolute left-0 bg-selection-raised origin-left"
         classList={TOUCH
-          ? { 'top-0.5 bottom-0.5': true, 'rounded-[8px]': size() === 'md', 'rounded-[7px]': size() === 'sm', 'rounded-[6px]': size() === 'xs' }
+          // scale-allow: iOS 分段选中块圆角 7（9 − 内缩 2）
+          ? { 'top-0.5 bottom-0.5': true, 'rounded-md': size() === 'md', 'rounded-[7px]': size() === 'sm', 'rounded-sm': size() === 'xs' }
+          // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
           : { 'top-[3px] bottom-[3px] rounded-(--r-control-inner-md)': size() === 'md', 'top-[3px] bottom-[3px] rounded-(--r-control-inner-sm)': size() === 'sm', 'top-0.5 bottom-0.5 rounded-(--r-control-inner-xs)': size() === 'xs' }}
         style={{ width: baseWidth(), pointerEvents: 'none', boxShadow: segmentedShadow(), ...motion.style }}
       />
@@ -115,7 +120,7 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
               <>
                 <If when={separated()}>
                   <View class="absolute top-0 bottom-0 w-px justify-center" style={{ left: size() === 'xs' ? -1.5 : -2, pointerEvents: 'none' }}>
-                    <View class="w-px bg-segmented-separator" classList={{ 'h-[14px]': size() === 'md', 'h-3': size() === 'sm', 'h-2.5': size() === 'xs' }} />
+                    <View class="w-px bg-segmented-separator" classList={{ 'h-3.5': size() === 'md', 'h-3': size() === 'sm', 'h-2.5': size() === 'xs' }} />
                   </View>
                 </If>
                 <Text

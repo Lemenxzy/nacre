@@ -20,7 +20,7 @@ import { Timeline } from 'nacre'
 
 export function TimelineUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-usage"
         items={[
@@ -52,7 +52,7 @@ import { Timeline, TEXT_SIZE } from 'nacre'
 
 export function TimelineCurrent() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Timeline
         testID="timeline-current"
         size="md"
@@ -88,7 +88,7 @@ import { Tag, Timeline, TEXT_SIZE } from 'nacre'
 
 export function TimelineRich() {
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Timeline
         testID="timeline-rich"
         items={[

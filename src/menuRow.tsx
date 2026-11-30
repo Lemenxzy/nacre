@@ -41,7 +41,8 @@ export function MenuMark(props: { item: MarkedItem }) {
       <If when={props.item.mark}>
         {(mark) => (
           // 字块 18×16 里放一两个字（「中」「EN」），11pt 放不下：10pt 是同 Badge 叠角的指示类例外（component-standard.md §2）
-          <View class="w-[18px] h-4 rounded-[4px] items-center justify-center" classList={{ 'bg-selection': props.item.checked === true, 'bg-secondary': props.item.checked !== true }}>
+          <View class="w-4.5 h-4 rounded-xs items-center justify-center" classList={{ 'bg-selection': props.item.checked === true, 'bg-secondary': props.item.checked !== true }}>
+            {/* scale-allow: 指示类字号例外：18×16 方块里的两字标记 */}
             <Text class="text-[10px] leading-4 font-medium" classList={{ 'text-selection-indicator': props.item.checked === true, 'text-muted-foreground': props.item.checked !== true }}>{mark()}</Text>
           </View>
         )}

@@ -82,13 +82,13 @@ export function DescriptionItem(props: DescriptionItemProps) {
   // 能不能点交给 CopyText 的值：空、脱敏时传空串，它就不可点、不出图标——字段后来有值或变成脱敏都跟着变（2026-11-26 codex 评审）
   const wrapCopy = 'copyValue' in props
   const copyText = () => (copyable() ? props.copyValue ?? '' : '')
-  const rowHeight = () => TOUCH ? (roomy() ? 'min-h-6' : 'min-h-5') : (roomy() ? 'min-h-5' : 'min-h-[18px]')
+  const rowHeight = () => TOUCH ? (roomy() ? 'min-h-6' : 'min-h-5') : (roomy() ? 'min-h-5' : 'min-h-4.5')
   const valueText = () => (
     <Text
       testID={props.testID}
       accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
       tooltip={props.truncate === true && text() ? textTooltip(text()) : undefined}
-      class={`shrink min-w-0 ${TOUCH && roomy() ? TEXT_SIZE.body : TEXT_SIZE.small} ${TOUCH ? '' : 'leading-[18px]'} tabular-nums`}
+      class={`shrink min-w-0 ${TOUCH && roomy() ? TEXT_SIZE.body : TEXT_SIZE.small} ${TOUCH ? '' : 'leading-4.5'} tabular-nums`}
       classList={{ truncate: props.truncate === true, 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'text-foreground': !!text(), 'text-muted-foreground': !text() }}
     >
       {text() || (props.emptyText ?? '--')}
@@ -97,7 +97,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
   return (
     <View class={`flex-row items-start gap-2.5 ${rowHeight()}`}>
       <Text
-        class={`shrink-0 ${TEXT_SIZE.small} ${TOUCH ? '' : 'leading-[18px]'} text-muted-foreground`}
+        class={`shrink-0 ${TEXT_SIZE.small} ${TOUCH ? '' : 'leading-4.5'} text-muted-foreground`}
         classList={{ truncate: truncateLabel(), 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'pt-0.5': TOUCH && !copyable() && roomy() }}
         style={{ width: width() }}
         tooltip={truncateLabel() ? textTooltip(props.label) : undefined}

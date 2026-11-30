@@ -39,7 +39,7 @@ const topics = () => [
 
 export function ScrollAreaUsage() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'} h-[180px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
       <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel="咨询主题" class="flex-1">
         <View class="p-3 gap-2">
           {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
@@ -70,7 +70,7 @@ const transcript = () => [
 
 export function ScrollAreaPlain() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} h-[160px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
       <ScrollArea class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
@@ -100,7 +100,7 @@ const replies = () => [
 
 export function ScrollAreaHorizontal() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
       <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
@@ -122,8 +122,8 @@ export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined
   const offset = signal(0)
   return (
-    <View class="w-[260px] max-w-full gap-2">
-      <View class="h-[160px] rounded-lg border border-border">
+    <View class="w-65 max-w-full gap-2">
+      <View class="h-40 rounded-lg border border-border">
         <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">

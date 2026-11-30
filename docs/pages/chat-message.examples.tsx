@@ -9,7 +9,7 @@ const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.cap
 export function ChatMessageUsage() {
   const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
   return (
-    <View testID="demo-chat" class="w-full max-w-[480px] pb-3 rounded-lg border border-border bg-background">
+    <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
       <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('那中签率大概多少？', 'What’s the allotment rate, roughly?', '当選率はどのくらいですか？', '那中籤率大概多少？')}</Text>
@@ -80,7 +80,7 @@ export function ChatMessageDelivery() {
 export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
-    <View class="w-full max-w-[420px]">
+    <View class="w-full max-w-105">
       <ChatBubble side="incoming" first>
         <ChatCollapsibleMessage
           testID="demo-collapsible"

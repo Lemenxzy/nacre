@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function DividerUsage() {
   return (
-    <View class="w-[320px] max-w-full gap-3">
+    <View class="w-80 max-w-full gap-3">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('进行中的会话', 'Ongoing chats', '対応中のチャット', '進行中的會話')}</Text>
       <Divider testID="demo-divider-h" />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('已结束的会话', 'Ended chats', '終了したチャット', '已結束的會話')}</Text>

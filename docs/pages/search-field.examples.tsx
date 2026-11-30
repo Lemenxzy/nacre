@@ -15,7 +15,7 @@ export function SearchFieldUsage() {
   const keyword = signal('')
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[240px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
       <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder={tx('搜索会话', 'Search chats', '会話を検索', '搜尋會話')} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join(tx('、', ', ', '、', '、')) || tx('没有匹配的会话', 'No matching chats', '一致する会話はありません', '沒有符合的會話')}</Text>
     </View>
@@ -28,7 +28,7 @@ export function SearchFieldCommit() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <SearchField
-        class={TOUCH ? 'w-full' : 'w-[220px] max-w-full'}
+        class={TOUCH ? 'w-full' : 'w-55 max-w-full'}
         value={keyword()}
         onChange={(value) => keyword.set(value)}
         onCommit={(value) => committed.set(value)}
@@ -43,7 +43,7 @@ export function SearchFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SearchField class={TOUCH ? 'w-full' : 'w-[220px] max-w-full'} size={size} value="" onChange={() => {}} placeholder={tx('搜索', 'Search', '検索', '搜尋')} accessibilityLabel={`${tx('搜索', 'Search', '検索', '搜尋')} ${size}`} />
+        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder={tx('搜索', 'Search', '検索', '搜尋')} accessibilityLabel={`${tx('搜索', 'Search', '検索', '搜尋')} ${size}`} />
       ))}
     </View>
   )

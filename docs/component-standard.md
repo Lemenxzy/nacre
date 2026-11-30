@@ -46,7 +46,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 
 - 全库默认 `sm`；对话框表单显式写 `md`。**同一行的按钮、输入、下拉、搜索框同一档。**
 - 每档都实现的：Button、IconButton、TextField、SelectTrigger、SearchField（xs–lg）；Segmented 只有 xs / sm / md（36 高的分段没有用处）；IconButton 另有 2xs。
-- 圆角只看高：≤ 28 → 8，≥ 32 → 10。同心：内圆角 = 外圆角 − 内缩（浮层 14 − 6 = 8，分段 10 − 3 = 7、8 − 2 = 6）。
+- 圆角档在 `tailwind.json`：`rounded-xs` 4 / `sm` 6 / `md` 8 / `lg` 10 / `xl` 14，控件按尺寸档读 `--r-control-*`。圆角只看高：≤ 28 → 8，≥ 32 → 10。同心：内圆角 = 外圆角 − 内缩（浮层 14 − 6 = 8，分段 10 − 3 = 7、8 − 2 = 6）。
 - 指示类另一套：Tag `sm` 18 / `md` 20（字 11 / 12，medium，圆角 4）；Badge 18（字 11），叠角 14（字 10）；账号菜单行首的两字标记（18×16 方块里放「简」「繁」）字 10。只有这两处低于 11。
 - 图标只用 10（芯片箭头）、12、14、16、18、20（空态）。下拉箭头全库 12（筛选芯片里 10）；菜单、列表、下拉行首的勾 14，勾选框 16 方框里的勾 12（14 会顶到框线）。
 - Button 另有 `inline`：嵌在一行小字里，不占高（11pt）。
@@ -91,14 +91,15 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 
 ## 6. 排版
 
-- 字号只用 token：caption 11 / small 12 / body 13 / title 16 / heading 21 / metric 34。库里不写 `text-[Npx]`。
+- 字号只用 token：caption 11 / small 12 / body 13 / title 16 / heading 21 / metric 34（手机 m-* 一套，经 `TEXT_SIZE` 按端取）。库里不写 `text-[Npx]`。
+- 间距、尺寸、圆角也不写任意像素值：走 4pt 一步的刻度（可到 0.5 步，`h-4.5` 即 18）、`--space-panel` 13 / `--space-section` 21 与控件结构 token、圆角档。照搬平台控件的几何（iOS 开关、分段）、1.5pt 描边、光学居中这类物理或外部尺寸是例外，同一行或上一行写 `scale-allow: <原因>`；原始颜色只在 `surface.ts` 的投影档与 `style.ts` 的覆盖色里。`scripts/ui-scale.ts` 在 CI 拦截。
 - 字重 400 / 500 / 600；按钮、分段、表头、Tag 用 500，标题 600；**悬停与选中不改字重**（选中的非颜色指示用勾、描边、实底或图标换强调色，§3；2026-11-20 评分系列 B 发现两处说法矛盾后定）。
 - `tabular-nums`：计数、时间、页码、表格数字列、下拉值。
 - 截断的是用户数据时必须能悬停看全文。
 
 ## 7. 动效
 
-先从画廊的[动效指南](md/motion.md)选择语法（出现 / 消失、变形、换内容、移动、反馈），再从 `motion.tsx` 取配方；组件不写时长、曲线、弹簧、模糊（`scripts/ui-motion.ts`，ADR 0019）。
+每种状态变化用什么动记在[动效清单](motion-inventory.md)，新组件、改组件先补清单再写代码。先从画廊的[动效指南](md/motion.md)选择语法（出现 / 消失、变形、换内容、移动、反馈），再从 `motion.tsx` 取配方；组件不写时长、曲线、弹簧、模糊（`scripts/ui-motion.ts`，ADR 0019）。
 
 | 场景 | 值 |
 |---|---|
@@ -107,6 +108,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 | 按下 | 命令按钮 `PRESS` 0.98 + `TRANSITION.press`（100 `ease-press`，无过冲）；触发器、行、卡片、标签只变底色（ADR 0020） |
 | 换内容 | `ContentSwap`：旧 80 淡出 → 新 150 淡入，不位移；连续切换只演到最新。切 tab 后的内容 `Swap`（默认 `up`，下 6 淡入） |
 | 层级导航 | 同一面板里前进 / 返回（列表 → 详情、详情 → 二级页、PaneHeader 的 `back`）：`Swap motion="forward" / "back"`，从右 / 左 16 滑入 + 淡入，`glide` 弹簧不过冲；抽屉栈的层用 `drawerSlide`。不瞬切（§15 D8） |
+| 当前项移动 | 分段（Segmented）与侧栏（SidebarItem）的当前项：一个选中底用 `crisp` 弹簧滑到新项，不是各项各自淡入淡出；侧栏的选中底画在每一行里、跟着行滚，新项从上一项当前所在处滑过来（含打断时的位置）；首次进入与减少动态效果时直接落位 |
 | 面板开合 | 栏宽会变的开合（侧栏、右栏、RailTabs 收起 / 打开）：改状态前 `animateLayout('spatial')`，`glide` 弹簧；改宽度的组件自己配（RailTabs 已内置），不指望调用方记得 |
 | 开关图标 | 收藏、置顶、静音这类开关：开态换实心图标（IconButton `pressedIcon`），换态 0.8 → 1 弹一下（`MOTION.toggle`，IconButton `pressed` 自带；自绘的用 `Swap motion="toggle"`） |
 | 浮层 | `popupMotion`：菜单立即出现、110 `ease-exit` 淡出（同 macOS 原生菜单，ADR 0020）；内容卡 200 `ease-out` 进，从 0.97 + 2pt、原点朝触发器，150 `ease-exit` 退（高频交互不用弹簧，2026-11-20 用户反馈下拉发卡） |
@@ -181,3 +183,13 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 | D10 | **可操作即手形，其余按语义分工。** 手形：按钮、图标钮、菜单与下拉的行及触发器、页签、分段、勾选 / 单选 / 开关 / 滑条、可点的卡片与标签、可点开的行、分页、日历格子、链接，统一经 `POINTER`（`cursor-pointer disabled:cursor-not-allowed`），只在可点时才给的写成条件；箭头：遮罩、只读内容；I 形：输入与可选文字（自带）；禁止符号：禁用的控件与输入框（同 Ant Design，悬停就知道点不了）；`col-resize` / `row-resize`：改尺寸的拖动条；`grab` / `grabbing`：挪位置的浮动面板；不用 `wait` / `progress` | 坐席同时用网页版（Ant Design），可操作的东西两边都是手形才一致；手形只经一个常量给，禁用自动换禁止符号、不可点的不会误给（ADR 0023，取代 11-24 的「控件一律箭头」）。能拖却没给光标，用户发现不了（抽屉宽度拖动条曾漏） | `ui-detail` 的 `pressable-pointer`（带 onPress 的元素没 POINTER）、`raw-pointer`、`busy-cursor`、`drag-cursor`；真窗口 `cliclick` 移鼠标 + `screencapture -C` 截光标 |
 
 新增审查发现时：能归到上面某条就补「为什么」里的例子；归不进去的新开一条（D10…），同时判断能不能进 `ui-detail.ts`。
+
+## 16. 与 NSH Design Guides 的差异
+
+[NSH Design Guides](https://nsh.dev/docs/design-guides.md)（`nsh-design-guides` skill）是 NSH 应用的通用要求；本组件库按它建设，下列几处是有意偏离，写明理由，评审时不当作缺陷：
+
+| 规范条目 | NSH Design Guides | 本库 | 理由 |
+|---|---|---|---|
+| 光标（Pointer conventions） | 按钮、菜单项、页签用默认箭头，手形只给链接 | 可操作即手形（§15 D10，ADR 0023） | 坐席同时用网页版（Ant Design），可点的东西两边都是手形才一致；禁用换禁止符号由同一个常量给。组件库若给其他 NSH 应用用，可再做成主题项 |
+| 焦点环（Component standards：Focus ring outside the border） | 焦点环画在控件边框外 | 单独可 Tab 的控件照此（`FOCUS_RING` 外描）；复合控件的当前项只用底色（§15 D1），整块阅读区、侧栏行这类贴着滚动边或裁切边的用内描并减重（§15 D2） | 当前项本身就是焦点指示，再加描边读成「被框住」；外描会被滚动区裁掉一半，内描留出边距让内容在环里滚 |
+

@@ -49,7 +49,7 @@ import { proseClasses } from 'nacre'
   classes={{
     content: 'px-2 py-1.5',
     placeholder: 'text-muted-foreground',
-    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-[96px] rounded-md' },
+    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}
 />
@@ -102,7 +102,7 @@ Use \`PROSE_EDITOR.paragraph\` / \`PROSE_EDITOR.marks\` for a \`RichEditor\`’s
   classes={{
     content: 'px-2 py-1.5',
     placeholder: 'text-muted-foreground',
-    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-[96px] rounded-md' },
+    nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}
 />

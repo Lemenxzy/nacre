@@ -34,22 +34,27 @@ const TYPEAHEAD_RESET = 500
  * 还没有行拿到焦点时 ↓ 落第一行、↑ 落最后一行。字母与数字按标签前缀跳行（typeahead）：连打拼前缀，重复同一个字母在同首字母的行间轮转。
  * Tab / Shift+Tab 收起菜单（WAI-ARIA 菜单：Tab 不在行间走，离开菜单；有收起行时先停在收起行），焦点由调用方交还触发器；
  * 不给 `onDismiss` 时 Tab 照常走（菜单嵌在别的面板里、由外层管关闭）。
+ * `source` 可以是取值函数：同一套绑定随时改走另一组行（不另绑一套，免得两套同键的绑定比先后）。
  * 在组件渲染时调用：绑定随组件卸载移除。这里的绑定比页面上表格的 ↑↓ 新，菜单开着时这些键归菜单
  */
-export function bindMenuKeys(stops: MenuStops, onDismiss?: () => void): void {
+export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: () => void): void {
+  // 传取值函数时，同一套按键随时改走另一组行（GrowMenu 侧边子菜单开着时，↑↓ 走子菜单的行）
+  const current = () => (typeof source === 'function' ? source() : source)
   const reachable = () => {
-    const rows = stops.list.filter((stop) => untracked(stop.reachable))
-    if (stops.footer && untracked(stops.footer.reachable)) rows.push(stops.footer)
+    const rows = current().list.filter((stop) => untracked(stop.reachable))
+    const footer = current().footer
+    if (footer && untracked(footer.reachable)) rows.push(footer)
     return rows
   }
   const focusAt = (stop: MenuStop) => {
-    stops.current = stop
+    current().current = stop
     stop.ref()?.focus()
   }
   const step = (pick: (count: number, at: number) => number) => {
     const list = reachable()
     if (list.length === 0) return
-    focusAt(list[pick(list.length, stops.current ? list.indexOf(stops.current) : -1)])
+    const at = current().current
+    focusAt(list[pick(list.length, at ? list.indexOf(at) : -1)])
   }
   let typed = ''
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -61,7 +66,8 @@ export function bindMenuKeys(stops: MenuStops, onDismiss?: () => void): void {
     typed = typed === key ? key : typed + key
     const list = reachable()
     if (list.length === 0) return
-    const at = stops.current ? list.indexOf(stops.current) : -1
+    const now = current().current
+    const at = now ? list.indexOf(now) : -1
     // 一个字符从下一行找起（再按一次就到下一个）；拼长了的前缀从当前行找起（当前行仍匹配就留在原地）
     const start = typed.length === 1 ? at + 1 : Math.max(at, 0)
     for (let k = 0; k < list.length; k++) {
@@ -79,12 +85,12 @@ export function bindMenuKeys(stops: MenuStops, onDismiss?: () => void): void {
       ? {
           // 有收起行（GrowMenu 底行，规范里是 Tab 停靠点）时：行上按 Tab 先到收起行，收起行上再按才收起；Shift+Tab 从收起行回到最后一行
           tab: () => {
-            const footer = stops.footer
-            if (footer && untracked(footer.reachable) && stops.current !== footer) focusAt(footer)
+            const footer = current().footer
+            if (footer && untracked(footer.reachable) && current().current !== footer) focusAt(footer)
             else onDismiss()
           },
           'shift+tab': () => {
-            if (stops.footer && stops.current === stops.footer) step((count) => Math.max(0, count - 2))
+            if (current().footer && current().current === current().footer) step((count) => Math.max(0, count - 2))
             else onDismiss()
           },
         }

@@ -53,16 +53,17 @@ export function TouchSheet(props: TouchSheetProps) {
       closeOnSwipe
       accessibilityLabel={props.title}
       // 面板与列表同底（card），列表平铺不套圆角卡片，文字与分隔线和标题栏、搜索框对齐
+      // scale-allow: iOS 表单弹层的上圆角
       popupClass="rounded-t-[24px] bg-card"
       // 遮罩用 scrim（浅 40% / 深 50%，Ionic、Vaul、HIG）：桌面 overlay 的 10% 在手机上压不住底下的内容
       backdropClass="bg-scrim"
     >
       <View testID={props.testID}>
         {/* 标题居中（iOS 表单弹层惯例）：标题铺满整行、两侧让出操作区，按钮叠在它上面，左右按钮多少都不挪标题 */}
-        <View class="relative h-[52px] px-4 flex-row items-center gap-2">
+        <View class="relative h-13 px-4 flex-row items-center gap-2">
           <View class="absolute inset-y-0 items-center justify-center" style={{ pointerEvents: 'none' }}
             classList={{ 'inset-x-14': !secondary(), 'inset-x-28': secondary() }}>
-            <Text role="header" class="max-w-full truncate text-[17px] leading-6 font-semibold text-foreground">{props.title}</Text>
+            <Text role="header" class="max-w-full truncate text-m-title font-semibold text-foreground">{props.title}</Text>
           </View>
           <If when={props.left?.back}>
             <IconButton testID={props.left?.testID} icon="chevron-left" size="md" label={props.left?.label ?? ''}

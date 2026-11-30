@@ -1,4 +1,11 @@
 import { TOUCH } from './textSize'
+import { touchHitSlop } from './style'
+
+/** 方形图标钮四周都补：可见 28 / 36 的钮点击区到 44 见方 */
+function squareSlop(size: 'xs' | 'sm' | 'md' | 'lg') {
+  const slop = touchHitSlop(size)
+  return slop ? { ...slop, left: slop.top, right: slop.top } : undefined
+}
 import { View, createMotion, effect, untracked } from 'nsh'
 import type { PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
@@ -121,7 +128,7 @@ export function IconButton(props: IconButtonProps) {
       ref={(node) => props.viewRef?.(node)}
       onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
-      hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : size() === 'xs' && TOUCH ? 6 : undefined}
+      hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : TOUCH ? squareSlop(size() as 'xs' | 'sm' | 'md' | 'lg') : undefined}
       onPress={(e) => props.onPress?.(e)}
       style={{ ...PRESS_TRANSITION_STYLE, ...(variant() === 'primary' ? { boxShadow: primaryShadow() } : variant() === 'float' ? { boxShadow: floatShadow() } : {}) }}
       focusVisibleStyle={variant() === 'primary' ? { boxShadow: focusShadow(primaryShadow()) } : variant() === 'float' ? { boxShadow: focusShadow(floatShadow()) } : undefined}

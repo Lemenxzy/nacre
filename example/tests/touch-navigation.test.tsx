@@ -103,7 +103,7 @@ for (const platform of ['ios', 'android', 'macos'] as const) {
     await app.waitFor('id:touch-catalog-search')
     await app.press('id:catalog-demo-button')
     expect(app.shows('id:catalog-demo-button >> text:已收藏')).toBe(true)
-    expect(app.layout('id:catalog-demo-button')!.height).toBe(48)
+    expect(app.layout('id:catalog-demo-button')!.height).toBe(44)
     expect(app.layout('id:catalog-demo-switch')!.height).toBeGreaterThanOrEqual(44)
     // 框可见 36，含 1pt 聚焦描边位，输入区 34
     expect(app.layout('id:touch-catalog-search')!.height).toBeGreaterThanOrEqual(34)
@@ -118,7 +118,7 @@ for (const platform of ['ios', 'android', 'macos'] as const) {
     expect(app.shows('id:catalog-selected-tags >> text:待回访')).toBe(true)
     await app.type('id:touch-catalog-search', 'Button')
     await app.press('id:touch-go-button')
-    expect(app.shows('id:example-ButtonSizes >> text:md 48')).toBe(true)
+    expect(app.shows('id:example-ButtonSizes >> text:md 44')).toBe(true)
     await app.press('id:example-ButtonUsage >> text:保存')
     expect(app.shows('id:example-ButtonUsage >> text:1')).toBe(true)
     if (platform === 'macos') await shotOf(app, '.nsh/shots/touch-catalog-button.png')

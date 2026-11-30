@@ -55,7 +55,7 @@ export function StatCard(props: StatCardProps) {
       accessibilityState={{ selected: props.selected === true }}
       onPress={props.onPress ? () => props.onPress?.() : undefined}
       // 手机上指标卡多半竖排：flex-1 在竖排里把高度基准压到 0，副指标被截（2026-11-27 手机组件评审）；改成按内容撑高、横排时仍平分多出的宽
-      class={`${TOUCH ? 'grow shrink-0 basis-auto p-4' : 'flex-1 p-[21px]'} min-w-0 ${TILE_CLASS} ${TRANSITION.color} ${props.onPress ? POINTER : ''}`}
+      class={`${TOUCH ? 'grow shrink-0 basis-auto p-4' : 'flex-1 p-(--space-section)'} min-w-0 ${TILE_CLASS} ${TRANSITION.color} ${props.onPress ? POINTER : ''}`}
       classList={{
         'border-foreground': props.selected === true,
         // 可点的卡：悬停只加淡描边、按下再深一档（不抬升、不换阴影、不缩放，motion.tsx PRESS），键盘焦点环

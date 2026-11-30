@@ -57,7 +57,7 @@ export function KeywordSearch(props: KeywordSearchProps) {
     <SearchField
       testID="filter-search"
       // 手机上撑满所在行（筛选栏第一行），桌面按字段数给固定宽
-      class={TOUCH ? 'flex-1 min-w-0' : `shrink max-w-full min-w-[160px] ${props.fields.length > 1 ? 'w-[340px]' : 'w-[220px]'}`}
+      class={TOUCH ? 'flex-1 min-w-0' : `shrink max-w-full min-w-40 ${props.fields.length > 1 ? 'w-85' : 'w-55'}`}
       inputRef={(node) => {
         input = node
         props.inputRef?.(node)
@@ -87,9 +87,9 @@ export function KeywordSearch(props: KeywordSearchProps) {
                 accessibilityLabel={field()?.label}
                 // 铺满搜索框边框以内的左段（抵消 8pt 内边距、高随内框）：分隔线和按下底色不压到边框；弹层仍对齐搜索框左缘
                 hitSlop={TOUCH ? { top: 5, bottom: 5 } : undefined}
-                class={`${TOUCH ? 'h-[34px]' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch -ml-2 pl-2.5 pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                class={`${TOUCH ? 'h-8.5' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch -ml-2 pl-2.5 pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
               >
-                <Text class={`${TOUCH ? 'max-w-[80px]' : 'max-w-[96px]'} truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                <Text class={`${TOUCH ? 'max-w-20' : 'max-w-24'} truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
                 <Icon name="chevron-down" size={12} color="muted-foreground" />
               </View>
             }

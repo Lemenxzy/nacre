@@ -18,7 +18,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="接待量" value="1,284" delta={{ label: '较昨日 +5.0%', trend: 'up', tone: 'good' }} />
       <StatCard title="平均响应时长" value="38s" delta={{ label: '较昨日 +12.0%', trend: 'up', tone: 'bad' }} />
     </View>
@@ -38,7 +38,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardDetail() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard
         title="接待量"
         help="今日已接入的会话数"
@@ -76,7 +76,7 @@ import { StatCard, TOUCH } from 'nacre'
 export function StatCardSelectable() {
   const metric = signal('sessions')
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="接待量" value="1,284" selected={metric() === 'sessions'} onPress={() => metric.set('sessions')} />
       <StatCard title="平均响应时长" value="38s" selected={metric() === 'response'} onPress={() => metric.set('response')} />
       <StatCard title="满意度" value="96.2%" selected={metric() === 'csat'} onPress={() => metric.set('csat')} />
@@ -95,7 +95,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardStates() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="一次解决率" value="– –" muted note="当前条件下不可用" />
       <StatCard title="满意度" />
       <StatCard icon="headset" title="在线坐席" value="42" delta={{ label: '较昨日 +3', trend: 'up' }} />

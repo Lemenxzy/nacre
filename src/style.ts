@@ -92,15 +92,22 @@ export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, 
 }
 
 /**
- * 触控档（手机端）：按 iOS HIG 的 44pt 触控目标排，不是桌面密度的平移——高、内边距、图标、圆角一起放大。
- * sm 是表单与搜索的默认档（44），md 是主要按钮（48），xs 给行内小钮（32，配 hitSlop 补足触控区）。
+ * 触控档（手机端）：视觉高度照 iOS 原生按钮与输入框（小 28、常规 36、主要 44、大 50），点击区另用 `touchHitSlop`
+ * 上下补到 44（HIG 的最小触控目标），不把可见高度撑到 44——那样手机上的按钮、输入框比桌面还笨重（2026-11-30 用户反馈）。
+ * sm 是表单与常规按钮的默认档，md 是面板里的主要操作，xs 给行内小钮。
  * 手机端启动时由 app 的 applySkin 合进主题；桌面不用它。
  */
 const TOUCH: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
-  xs: { h: 32, px: 12, field: 10, r: 10, gap: 6, icon: 16, inset: 2 },
-  sm: { h: 44, px: 14, field: 12, r: 10, gap: 6, icon: 18, inset: 3 },
-  md: { h: 48, px: 16, field: 14, r: 12, gap: 8, icon: 20, inset: 3 },
-  lg: { h: 52, px: 20, field: 16, r: 14, gap: 8, icon: 20, inset: 3 },
+  xs: { h: 28, px: 10, field: 8, r: 8, gap: 4, icon: 14, inset: 2 },
+  sm: { h: 36, px: 14, field: 10, r: 10, gap: 6, icon: 16, inset: 3 },
+  md: { h: 44, px: 16, field: 12, r: 12, gap: 6, icon: 18, inset: 3 },
+  lg: { h: 50, px: 20, field: 14, r: 14, gap: 8, icon: 20, inset: 3 },
+}
+
+/** 触控档某个尺寸的点击区补足：可见高度不到 44 时上下各补一半（Button、IconButton、TextField、SelectTrigger 共用） */
+export function touchHitSlop(size: ControlSize): { top: number; bottom: number } | undefined {
+  const gap = Math.ceil((44 - TOUCH[size].h) / 2)
+  return gap > 0 ? { top: gap, bottom: gap } : undefined
 }
 
 /** 触控档的整套结构 token；菜单项 44 高 */

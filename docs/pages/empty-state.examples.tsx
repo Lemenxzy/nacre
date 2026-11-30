@@ -5,7 +5,7 @@ import { tx } from '../i18n'
 export function EmptyStateUsage() {
   const refreshed = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="chat"
         title={tx('暂无会话', 'No chats', 'チャットはありません', '暫無會話')}
@@ -18,7 +18,7 @@ export function EmptyStateUsage() {
 
 export function EmptyStateSmall() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'}`}>
       <EmptyState
         size="sm"
         icon="clipboard-list"
@@ -32,7 +32,7 @@ export function EmptyStateSmall() {
 export function EmptyStateFiltered() {
   const filters = signal([tx('渠道：网页', 'Channel: Web', 'チャネル：Web', '渠道：網頁'), tx('状态：未解决', 'Status: Unresolved', 'ステータス：未解決', '狀態：未解決')])
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
         title={
@@ -60,7 +60,7 @@ export function EmptyStateFiltered() {
 export function EmptyStateError() {
   const loaded = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('客户资料已载入', 'Customer profile loaded', '顧客情報を読み込みました', '客戶資料已載入')}</Text>}>
         <EmptyState
           icon="warning"
@@ -81,8 +81,8 @@ function Sketch() {
   return (
     <View class="flex-row items-end gap-2">
       <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
-        <View class="h-1.5 w-[46px] rounded-full bg-border" />
-        <View class="h-1.5 w-[30px] rounded-full bg-border" />
+        <View class="h-1.5 w-11.5 rounded-full bg-border" />
+        <View class="h-1.5 w-7.5 rounded-full bg-border" />
       </View>
       <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
         <View class="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -95,7 +95,7 @@ function Sketch() {
 
 export function EmptyStateIllustration() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[220px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-55`}>
       <EmptyState
         testID="empty-illustration"
         illustration={<Sketch />}

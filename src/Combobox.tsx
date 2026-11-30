@@ -168,7 +168,7 @@ export function Combobox(props: ComboboxProps) {
         }
         searchBarClass="flex-row items-center gap-2 h-9 px-3 mb-1.5 border-b border-border"
         searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
-        listClass="max-h-[264px]"
+        listClass="max-h-66"
         itemClass={`${ITEM_CLASS} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
         groupClass="h-7 mx-1.5 px-2 justify-center"
         renderGroup={(group) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{group.heading}</Text>}

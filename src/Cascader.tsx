@@ -311,7 +311,7 @@ export function Cascader(props: CascaderProps) {
                   onSelect={(e) => select(e.id, at)}
                   onHighlightChange={(e) => onHighlight(e.highlighted, at)}
                   onCancel={() => open.set(false)}
-                  listClass="max-h-[264px]"
+                  listClass="max-h-66"
                   itemClass={ITEM_CLASS}
                   empty={
                     <Text class={`h-8 px-3 leading-8 ${TEXT_SIZE.small} text-muted-foreground`}>

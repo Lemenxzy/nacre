@@ -24,7 +24,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">面板内容</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
   )
 }
@@ -44,7 +44,7 @@ export function PaneHeaderUsage() {
         }
       />
       <If when={n() > 0}>
-        <Text testID="demo-pane-count" class="px-[13px] pt-2 text-small text-muted-foreground">已新建 {n()}</Text>
+        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground">已新建 {n()}</Text>
       </If>
     </Frame>
   )
@@ -67,7 +67,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">面板内容</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
   )
 }
@@ -138,7 +138,7 @@ export function PaneHeaderBack() {
             </If>
           }
         />
-        <Text class="p-[13px] text-body text-muted-foreground">
+        <Text class="p-(--space-panel) text-body text-muted-foreground">
           {level() === 2 ? '工单内容' : '通话内容'}
         </Text>
       </Swap>
@@ -161,7 +161,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">面板内容</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
   )
 }
@@ -200,7 +200,7 @@ export function PaneHeaderCustom() {
 
 **不该用**
 
-- 自己写 h-12 px-[13px] border-b 的标题行
+- 自己写 h-12 px-(--space-panel) border-b 的标题行
 - 同一层级的栏一处 13 号、一处 16 号
 - 在 actions 里放两个以上的主要按钮（收进更多菜单）
 - 用它做卡片里的小节标题（用 SectionHeader）

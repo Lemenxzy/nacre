@@ -26,7 +26,7 @@ export function ListUsage() {
     { id: 'vip', name: '高净值专线' },
   ]
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[240px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-60 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {teams.map((team) => (
           <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
@@ -95,7 +95,7 @@ export function ListTouchContent() {
       testID="demo-touch-field"
       content={
         <View class="flex-row items-start gap-3">
-          <Text class={`w-[88px] shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>联系电话</Text>
+          <Text class={`w-22 shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>联系电话</Text>
           <Text class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground tabular-nums`}>+852 9123 4567</Text>
         </View>
       }
@@ -154,7 +154,7 @@ export function ListSelectable() {
   const names = () => AGENTS.filter((agent) => picked().includes(agent.id)).map((agent) => agent.name)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[280px] max-w-full rounded-xl border border-border">
+      <View class="w-70 max-w-full rounded-xl border border-border">
         <ListBox>
           {AGENTS.map((agent) => (
             <ListRow
@@ -198,7 +198,7 @@ export function ListActionRows() {
   }
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[260px] max-w-full rounded-xl border border-border">
+      <View class="w-65 max-w-full rounded-xl border border-border">
         <ListBox>
           <Each of={views()} key={(name) => name}>
             {(name) => (
@@ -232,7 +232,7 @@ import { Avatar, ListBox, ListRow, TOUCH } from 'nacre'
 
 export function ListTwoLine() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow title="林嘉怡" subtitle="港股开户 · 一线" leading={<Avatar name="林嘉怡" size={22} />} onPress={() => {}} />
         <ListRow
@@ -280,7 +280,7 @@ export function ListCompound() {
   const last = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[340px] max-w-full rounded-xl border border-border">
+      <View class="w-85 max-w-full rounded-xl border border-border">
         <ListBox>
           {NOTICES.map((notice) => (
             <ListRow
@@ -334,12 +334,12 @@ export function ListSelectedCurrent() {
   const current = signal(1)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           <ListRow testID="sc-selected" title="香港团队（已选中）" selected onPress={() => {}} trailing={<Icon name="check" size={14} color="selection-indicator" />} />
         </ListBox>
       </View>
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           {items.map((text, index) => (
             <ListRow testID={`sc-current-${index}`} size="sm" title={text} current={current() === index} currentTone="strong" onPress={() => current.set(index)} />
@@ -369,7 +369,7 @@ export function ListManage() {
       return next
     })
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <Each of={names()} key={(name) => name}>
           {(name, index) => (
@@ -406,7 +406,7 @@ import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ListDisabledCompound() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow
           testID="compound-disabled"
@@ -439,7 +439,7 @@ export function ListFixedHeight() {
   const opened = signal('f1')
   const hovered = signal('')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {rows.map((row) => (
           <ListRow

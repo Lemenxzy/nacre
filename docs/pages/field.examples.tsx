@@ -5,7 +5,7 @@ import { tx } from '../i18n'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-[260px] max-w-full" label={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} required>
+    <Field class="w-65 max-w-full" label={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} required>
       <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} />
     </Field>
   )
@@ -14,7 +14,7 @@ export function FieldUsage() {
 export function FieldVertical() {
   const reason = signal('')
   return (
-    <View class="w-[260px] max-w-full gap-4">
+    <View class="w-65 max-w-full gap-4">
       <Field label={tx('分类', 'Category', 'カテゴリ', '分類')} required description={tx('选到最细一级', 'Choose the most specific level', '最も細かい階層まで選択', '選到最細一級')}>
         <SelectTrigger block placeholder={tx('请选择', 'Choose…', '選択してください', '請選擇')} accessibilityLabel={tx('分类', 'Category', 'カテゴリ', '分類')} />
       </Field>
@@ -37,7 +37,7 @@ export function FieldVertical() {
 export function FieldAction() {
   return (
     <Field
-      class="w-[260px] max-w-full"
+      class="w-65 max-w-full"
       label={tx('状态', 'Status', 'ステータス', '狀態')}
       size="sm"
       action={
@@ -55,7 +55,7 @@ export function FieldHorizontal() {
   const nickname = signal('Jiayi')
   const quiet = signal(true)
   return (
-    <View testID="example-horizontal-fields" class="w-[420px] max-w-full gap-3">
+    <View testID="example-horizontal-fields" class="w-105 max-w-full gap-3">
       <Field orientation="horizontal" label={tx('昵称', 'Nickname', 'ニックネーム', '暱稱')}>
         <TextField size="md" value={nickname()} onChange={(value) => nickname.set(value)} accessibilityLabel={tx('昵称', 'Nickname', 'ニックネーム', '暱稱')} />
       </Field>

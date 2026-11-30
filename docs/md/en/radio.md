@@ -42,7 +42,7 @@ import { RadioGroup, RadioRow, TOUCH } from 'nacre'
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border p-1'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border p-1'}`}>
       <RadioGroup accessibilityLabel="Assignment method">
         <RadioRow label="Auto-assign" checked={mode() === 'auto'} onSelect={() => mode.set('auto')} />
         <RadioRow label="Specific agent" checked={mode() === 'agent'} onSelect={() => mode.set('agent')} />
@@ -64,7 +64,7 @@ import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full'}`}>
       <RadioGroup accessibilityLabel="New chat intake">
         <RadioRow label="Accept now" checked={reply() === 'now'} onSelect={() => reply.set('now')}>
           <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>Accept now</Text>

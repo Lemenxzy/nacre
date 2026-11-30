@@ -1,9 +1,9 @@
-import { Text, View, cleanup, context, effect, keymap, signal, untracked, windowSize } from 'nsh'
+import { Text, View, cleanup, context, createMotion, effect, keymap, reduceMotion, signal, untracked, windowSize } from 'nsh'
 import { Collapsible } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import { BadgeOverlay } from './Badge'
-import { FOCUS_RING, SPRING, underlayFade, POINTER } from './motion'
+import { FOCUS_RING, SPRING, springTo, underlayFade, POINTER } from './motion'
 import { GrowMenu, GrowMenuFooter, GrowMenuTrigger } from './GrowMenu'
 import type { GrowMenuEntry } from './GrowMenu'
 import type { ColorToken, IconName } from './Icon'
@@ -132,6 +132,7 @@ export function Sidebar(props: SidebarProps) {
           {/* 悬停或拖动时出现 3×52（侧栏行高 32 × φ）的圆头抓手，点缀色，贴着内容卡左缘、固定在卡高的垂直正中；拖动中加深 */}
           <View
             // 非文本指示用 brand-strong（≥ 3:1，component-standard.md §4）；拖动中不再换色，靠指针跟手表达
+            // scale-allow: 3pt 抓手线宽
             class={`w-[3px] rounded-full bg-brand-strong ${TRANSITION.fade}`}
             classList={{ 'opacity-100': hovered() || dragging(), 'opacity-0': !hovered() && !dragging() }}
             style={{ height: GRIP_HEIGHT, pointerEvents: 'none' }}
@@ -206,7 +207,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
             >
               <Text class={`flex-1 truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.title}</Text>
               {/* 18 宽的槽 = 一位数角标的宽：chevron 与上下各行的计数角标落在同一条竖直中线上 */}
-              <View class="w-[18px] items-center">
+              <View class="w-4.5 items-center">
                 <Icon name={isOpen() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
               </View>
             </View>
@@ -251,6 +252,13 @@ export type SidebarItemProps = {
 type NavEntry = { ref: () => ViewRef | null; open?: () => void; activates: () => boolean }
 /** 各组挂着的侧栏项：焦点落在某一项时 ↑↓ / Home / End 在同组之间走 */
 const NAV = new Map<string, Set<NavEntry>>()
+
+/**
+ * 每组侧栏当前项的选中底：换当前项时，新的一项把选中底从上一项的位置滑过来（一个选中底在动，NSH Design Guides「One selection, sliding」）。
+ * 选中底画在各项自己里面、跟着行一起滚；位置差用 measure() 的页面坐标量，已含滚动偏移。
+ */
+type SelectionLayer = { node: () => ViewRef | null; offset: () => Promise<number> }
+const SELECTED = new Map<string, SelectionLayer>()
 
 /**
  * 同组的项按屏幕上的竖直位置排序（折叠分组里、被搜索过滤掉的项已卸载，不在表里）。
@@ -332,6 +340,39 @@ export function SidebarItem(props: SidebarItemProps) {
     NAV.get(registered)?.delete(entry)
     ORDER.delete(registered)
   })
+  // 选中底：位移与显隐都走 motion。首次进入、减少动态效果时直接落位
+  let layer: ViewRef | null = null
+  const selection = createMotion({ initial: { translateY: 0, opacity: untracked(() => props.active === true) ? 1 : 0 } })
+  const mine: SelectionLayer = { node: () => layer, offset: async () => (await selection.translateY.stop()).value }
+  effect(() => {
+    const active = props.active === true
+    untracked(() => {
+      const name = group()
+      if (!active) {
+        // 不删 SELECTED 里的自己：下一项变成当前时要从这里量起点（同一轮里本项往往先收到 active=false）
+        selection.opacity.set(0)
+        return
+      }
+      const previous = SELECTED.get(name)
+      SELECTED.set(name, mine)
+      if (!previous || previous === mine || reduceMotion()) {
+        selection.translateY.set(0)
+        selection.opacity.set(1)
+        return
+      }
+      // 先藏着量位置（量完才显示，避免先在终点闪一帧），再从上一项当前所在处滑过来
+      selection.opacity.set(0)
+      void (async () => {
+        const [from, to, carried] = await Promise.all([previous.node()?.measure(), layer?.measure(), previous.offset()])
+        if (SELECTED.get(name) !== mine) return
+        const start = from && to ? from.pagePosition.y + carried - to.pagePosition.y : 0
+        selection.translateY.set(Math.abs(start) < 2000 ? start : 0)
+        selection.opacity.set(1)
+        springTo(selection.translateY, 0, 'crisp')
+      })()
+    })
+  })
+  cleanup(() => { if (SELECTED.get(untracked(group)) === mine) SELECTED.delete(untracked(group)) })
   const bindArrows = () => {
     release()
     const go = (pick: (index: number, count: number) => number) => () => void navStep(group(), entry, pick)
@@ -356,6 +397,13 @@ export function SidebarItem(props: SidebarItemProps) {
         if (!props.collapsed) fullWidth.set(e.bounds.size.width)
       }}
     >
+      {/* 选中底（滑动的那一层）在按钮下面，宽高跟按钮一致 */}
+      <View
+        ref={(node) => (layer = node)}
+        class="absolute left-0 top-0 bottom-0 rounded-md bg-chrome-press"
+        classList={{ [TOUCH ? 'w-11' : 'w-9']: props.collapsed === true, 'right-0': props.collapsed !== true }}
+        style={{ pointerEvents: 'none', ...selection.style }}
+      />
       <View
         role="button"
         testID={props.testID}
@@ -379,11 +427,11 @@ export function SidebarItem(props: SidebarItemProps) {
               }
             : undefined
         }
-        // 选中底色不过渡：键盘连按时旧行淡出、新行淡入会拖出残影（同 macOS 源列表，选中即时）
+        // 选中底在下面那层滑动（见 SELECTED），按钮自身只给悬停与按下
+        // scale-allow: 18 图标在 36 见方行里居中的左内缩 (36 − 18) / 2
         class={`h-full ${TOUCH ? 'pl-3' : 'pl-[9px]'} pr-2 rounded-md flex-row items-center focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
         // 按下只换底色 chrome-press，收起、展开都不缩放（导航行，motion.tsx PRESS）
         classList={{
-          'bg-chrome-press': props.active === true,
           'hover:bg-chrome-hover active:bg-chrome-press': props.active !== true,
           [TOUCH ? 'w-11' : 'w-9']: props.collapsed === true,
           'w-full': props.collapsed !== true,
@@ -394,7 +442,7 @@ export function SidebarItem(props: SidebarItemProps) {
           <If when={props.collapsed && props.trailing}>
             {/* 角标压在图标右上角：右缘与 36 见方的行右缘对齐（图标外 9，离内容卡 8），上缘与行顶对齐，整个落在选中底色之内；
                 计数经 BadgeOverlay 缩成 14 高的叠角档，只压住图标右上角约 5pt（18 高时盖住大半个图标、顶出选中底色，2026-11-27 用户审查）。
-                位数多了向左长，不会被滑过来的内容卡盖住。给够宽度，否则「99+」被挤成竖排 */}
+                位数多了向左长，不会被滑过来的内容卡盖住。给够宽度，否则「99+」被挤成竖排。scale-allow: 角标偏移与图标外 9 的内缩相等 */}
             <View class="absolute -top-[9px] -right-[9px] w-10 flex-row justify-end" style={{ pointerEvents: 'none' }}>
               <BadgeOverlay.Provider value={true}>{props.trailing}</BadgeOverlay.Provider>
             </View>
@@ -534,6 +582,7 @@ function CompactStatusEntry(props: CompactStatusProps) {
   const neutralSurface = () => props.tone !== 'inverse' && props.tone !== 'ringing'
   return <View role="button" testID={props.testID} ref={(node) => props.viewRef?.(node)} accessibilityLabel={props.label}
     accessibilityState={{ expanded: props.expanded }} tooltip={textTooltip(props.expanded ? undefined : props.label)}
+    // scale-allow: 18 图标在 36 见方行里居中的左内缩
     class={`${TOUCH ? 'w-11 h-11 justify-center' : 'w-9 h-9 pl-[9px] pr-2'} rounded-md flex-row items-center ${TRANSITION.color} focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
     classList={{ 'bg-primary': props.tone === 'inverse', 'bg-success/15': props.tone === 'ringing', 'hover:bg-chrome-hover active:bg-chrome-press': neutralSurface() && !props.expanded, 'bg-chrome-press': neutralSurface() && props.expanded }}>
     <Icon name={props.icon} size={18} color={props.tone === 'inverse' ? 'primary-foreground' : props.tone === 'connected' || props.tone === 'ringing' ? 'success-text' : props.expanded ? 'brand-text-chrome' : 'muted-foreground'} />
@@ -578,7 +627,7 @@ type PhoneRowProps = {
 /** 状态行的图标位：18 图标，状态点压在右下角（同头像状态点） */
 function StatusGlyph(props: { icon: IconName; color: ColorToken; overlay?: JSX.Element }) {
   return (
-    <View class="w-[18px] h-[18px]">
+    <View class="w-4.5 h-4.5">
       <Icon name={props.icon} size={18} color={props.color} />
       <View class="absolute -right-1 -bottom-1" style={{ pointerEvents: 'none' }}>{props.overlay}</View>
     </View>
@@ -647,6 +696,7 @@ function PhoneRow(props: PhoneRowProps) {
           invisible: menuVisible(),
           [TOUCH ? 'w-11' : 'w-9']: props.collapsed,
           'w-full': !props.collapsed,
+          // scale-allow: 18 图标在行里居中的左内缩：桌面 (36 − 18) / 2，手机 (44 − 18) / 2
           [TOUCH ? 'pl-[13px] pr-2' : 'pl-[9px] pr-2']: !(props.collapsed && props.leading),
           'justify-center': props.collapsed && props.leading !== undefined,
           'bg-chrome-press': open(),
@@ -696,6 +746,7 @@ function PhoneRow(props: PhoneRowProps) {
               onPress={() => props.menu?.onClose()}
             >
               <StatusGlyph icon={props.icon} color="brand-text-chrome" overlay={props.overlay?.(true)} />
+              {/* scale-allow: 状态图标与文字的 1pt 光学校正 */}
               <View class="flex-1 min-w-0 pl-[1px] flex-row items-center gap-2" style={{ pointerEvents: 'none' }}>
                 <Text class={`shrink-0 ${TEXT_SIZE.body} text-sidebar-foreground`}>{props.title}</Text>
                 <View class="flex-1 min-w-0 flex-row items-center justify-end">{props.trailing?.(true)}</View>

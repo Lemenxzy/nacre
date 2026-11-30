@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function SkeletonUsage() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Skeleton testID="demo-skeleton-line" class="h-2.5 w-full" />
       <Skeleton class="h-2.5 w-5/6" />
       <Skeleton class="h-2.5 w-2/3" />
@@ -14,10 +14,10 @@ export function SkeletonUsage() {
 
 export function SkeletonListRow() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'} p-1.5 gap-0.5`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'} p-1.5 gap-0.5`}>
       {[0, 1, 2].map(() => (
-        <View class="h-[52px] px-2.5 flex-row items-center gap-2.5">
-          <Skeleton class="w-[22px] h-[22px] rounded-full" />
+        <View class="h-13 px-2.5 flex-row items-center gap-2.5">
+          <Skeleton class="w-5.5 h-5.5 rounded-full" />
           <View class="flex-1 gap-2">
             <Skeleton class="h-3 w-1/2" />
             <Skeleton class="h-2.5 w-3/4" />
@@ -30,7 +30,7 @@ export function SkeletonListRow() {
 
 export function SkeletonCard() {
   return (
-    <View classList={{ 'flex-row gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH, 'gap-3': TOUCH }}>
+    <View classList={{ 'flex-row gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH, 'gap-3': TOUCH }}>
       {[0, 1, 2].map(() => (
         <View class="flex-1">
           <Card variant="tile" size="sm">
@@ -48,12 +48,12 @@ export function SkeletonLoading() {
   const loading = signal(true)
   return (
     <View class="gap-3">
-      <View class="w-[280px] max-w-full h-[52px] px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border">
+      <View class="w-70 max-w-full h-13 px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border">
         <If
           when={!loading()}
           else={
             <>
-              <Skeleton class="w-[22px] h-[22px] rounded-full" />
+              <Skeleton class="w-5.5 h-5.5 rounded-full" />
               <View class="flex-1 gap-2">
                 <Skeleton class="h-3 w-1/2" />
                 <Skeleton class="h-2.5 w-3/4" />

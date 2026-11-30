@@ -39,7 +39,7 @@ export function SwitchSettings() {
     <TouchRow label={badgeLabel()} trailing={badgeSwitch} />
   </View>
   return (
-    <View class="w-[360px] max-w-full gap-3">
+    <View class="w-90 max-w-full gap-3">
       <Field orientation="horizontal" label={quietLabel()} description={hint()}>{quietSwitch}</Field>
       <Field orientation="horizontal" label={badgeLabel()}>{badgeSwitch}</Field>
     </View>

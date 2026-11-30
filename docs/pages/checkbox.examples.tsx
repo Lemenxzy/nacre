@@ -29,7 +29,7 @@ export function CheckboxIndeterminate() {
   const some = () => picked().length > 0 && !all()
   const toggle = (team: string, on: boolean) => picked.update((list) => (on ? [...list, team] : list.filter((t) => t !== team)))
   return (
-    <View class="w-[240px] max-w-full gap-1">
+    <View class="w-60 max-w-full gap-1">
       <CheckRow label={tx('全部团队', 'All teams', 'すべてのチーム', '全部團隊')} checked={all()} mixed={some()} onChange={(on) => picked.set(on ? [...TEAMS] : [])} />
       <View class="pl-6 gap-1">
         {TEAMS.map((team) => (
@@ -44,7 +44,7 @@ export function CheckboxRows() {
   const sound = signal(true)
   const badge = signal(false)
   return (
-    <View class="w-[260px] max-w-full gap-1">
+    <View class="w-65 max-w-full gap-1">
       <CheckRow label={tx('新消息播放提示音', 'Play a sound for new messages', '新着メッセージで通知音を鳴らす', '新訊息播放提示音')} checked={sound()} onChange={(v) => sound.set(v)} />
       <CheckRow label={tx('Dock 显示未读数', 'Show unread count in the Dock', 'Dock に未読数を表示', 'Dock 顯示未讀數')} checked={badge()} onChange={(v) => badge.set(v)} />
       <CheckRow label={tx('由管理员统一设置', 'Set by your administrator', '管理者が一括設定', '由管理員統一設定')} checked={false} disabled onChange={() => {}} />

@@ -15,6 +15,8 @@ export type ComboboxPopoverProps = Omit<ComboboxProps, 'onDone'> & {
   /** 触控端面板标题：字段名 */
   title: string
   disabled?: boolean
+  /** 触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开 */
+  block?: boolean
 }
 
 /**
@@ -34,7 +36,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   if (TOUCH) {
     return (
       <>
-        <TouchTrigger disabled={props.disabled} expanded={open()} label={touchName()} onPress={() => open.set(true)}>
+        <TouchTrigger block={props.block} disabled={props.disabled} expanded={open()} label={touchName()} onPress={() => open.set(true)}>
           {props.trigger}
         </TouchTrigger>
         <TouchComboboxSheet

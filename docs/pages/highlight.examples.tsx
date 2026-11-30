@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function HighlightUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text={tx('港股开户需要准备身份证与地址证明', 'Opening an HK stock account requires an ID card and proof of address', '香港株の口座開設には身分証明書と住所証明が必要です', '港股開戶需要準備身份證與地址證明')}
@@ -24,7 +24,7 @@ const faq = () => [
 export function HighlightSearch() {
   const keyword = signal(tx('资金', 'funds', '資金', '資金'))
   return (
-    <View class="w-[360px] max-w-full gap-2">
+    <View class="w-90 max-w-full gap-2">
       <SearchField value={keyword()} onChange={(v) => keyword.set(v)} placeholder={tx('搜索常见问题', 'Search FAQs', 'よくある質問を検索', '搜尋常見問題')} />
       <View class="gap-1.5">
         {faq().map((text) => (
@@ -37,7 +37,7 @@ export function HighlightSearch() {
 
 export function HighlightMatches() {
   return (
-    <View class="w-[320px] max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2">
       <Highlight
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text={tx('VIP 客户升级为 vip 专线后由专人跟进', 'VIP customers moved to the vip line get a dedicated agent', 'VIP 顧客は vip 専用回線に切り替えた後、担当者がフォローします', 'VIP 客戶升級為 vip 專線後由專人跟進')}

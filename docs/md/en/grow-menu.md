@@ -140,15 +140,16 @@ export function GrowMenuCollapsed() {
 
 | Key | Action |
 |---|---|
-| ↑ ↓ | Move through available menu items and the footer, wrapping at the ends. Skip disabled items and collapsed children. |
+| ↑ ↓ | Move through available menu items and the footer, wrapping at the ends and skipping disabled items; while a submenu is open, move through the submenu |
 | Home / End | Go to the first available item or the footer |
-| Space / Return | Choose the current row; a row with a submenu expands or collapses in place |
-| Esc | Close and return focus to the entry point (returnFocus) |
+| Space / Return | Choose the current row; on the desktops a row with a submenu opens it at its right and moves into its first item, on phones it expands in place |
+| → / ← | Right opens the submenu at the row and moves into its first item; Left closes it and returns focus to its row (desktops) |
+| Esc | With a submenu open, close only the submenu and return focus to its row; otherwise close the menu and return focus to the entry point (returnFocus) |
 
 ## Accessibility
 
 - MenuMark draws the leading presence dot, icon, color swatch or language mark. The menu item supplies its accessible name.
-- The panel’s role is menu; checked items read as checked, and rows with a submenu read as expanded / collapsed.
+- The panel’s role is menu; checked items read as checked, rows with a submenu read as expanded / collapsed, and the submenu beside it is a menu named after its row.
 - GrowMenuFooter is a button whose screen reader name defaults to title; override it with accessibilityLabel.
 - Always pass returnFocus: after closing, keyboard focus returns to the entry point (WCAG 2.4.3).
 

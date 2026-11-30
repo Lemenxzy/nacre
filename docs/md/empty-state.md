@@ -23,7 +23,7 @@ import { Button, EmptyState, TOUCH } from 'nacre'
 export function EmptyStateUsage() {
   const refreshed = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="chat"
         title="暂无会话"
@@ -49,7 +49,7 @@ import { EmptyState, TOUCH } from 'nacre'
 
 export function EmptyStateSmall() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[260px] max-w-full rounded-lg border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'}`}>
       <EmptyState
         size="sm"
         icon="clipboard-list"
@@ -72,7 +72,7 @@ import { Button, EmptyState, TOUCH } from 'nacre'
 export function EmptyStateFiltered() {
   const filters = signal(['渠道：网页', '状态：未解决'])
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
         title={
@@ -109,7 +109,7 @@ import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
 export function EmptyStateError() {
   const loaded = signal(false)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[200px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>客户资料已载入</Text>}>
         <EmptyState
           icon="warning"
@@ -139,8 +139,8 @@ function Sketch() {
   return (
     <View class="flex-row items-end gap-2">
       <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
-        <View class="h-1.5 w-[46px] rounded-full bg-border" />
-        <View class="h-1.5 w-[30px] rounded-full bg-border" />
+        <View class="h-1.5 w-11.5 rounded-full bg-border" />
+        <View class="h-1.5 w-7.5 rounded-full bg-border" />
       </View>
       <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
         <View class="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -153,7 +153,7 @@ function Sketch() {
 
 export function EmptyStateIllustration() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[320px] max-w-full rounded-lg border border-border'} min-h-[220px]`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-55`}>
       <EmptyState
         testID="empty-illustration"
         illustration={<Sketch />}

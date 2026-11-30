@@ -5,6 +5,7 @@ import { FOCUS_RING, POINTER } from './motion'
 import { focusShadow, INVALID_HALO_ALPHA, pressedShadow, RAISED_CLASS, RAISED_HOVER_CLASS, raisedShadow, withAlpha } from './surface'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { touchHitSlop } from './style'
 
 export type SelectTriggerProps = {
   /** 当前值的显示文字；空时显示 placeholder */
@@ -102,8 +103,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
           ? { boxShadow: props.invalid ? `0 0 0 1px ${token('destructive') as string}, 0 0 0 3px ${withAlpha(token('destructive') as string, INVALID_HALO_ALPHA)}` : focusShadow(raisedShadow()) }
           : undefined
       }
-      // 手机各档高度由结构 token 给（xs 32 / sm 44 / md 48 / lg 52），xs 不再撑到 44，点击区用 hitSlop 补
-      hitSlop={TOUCH && size() === 'xs' ? { top: 6, bottom: 6 } : undefined}
+      // 手机各档高度由结构 token 给（xs 28 / sm 36 / md 44 / lg 50），可见高度不撑到 44，点击区用 hitSlop 补
+      hitSlop={TOUCH ? touchHitSlop(size()) : undefined}
       class={`flex-row items-center ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${(TOUCH ? TOUCH_SIZE : SIZE)[size()]} ${props.class ?? ''} ${POINTER}`}
       classList={{
         // 打开时底色常亮（弹层开着期间保持打开外观，component-standard.md §3）

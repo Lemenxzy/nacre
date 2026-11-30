@@ -66,13 +66,13 @@ function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: bo
       <If
         when={props.item.leading}
         else={
-          <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-[18px] h-[18px]" /></If>}>
+          <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-4.5 h-4.5" /></If>}>
             {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : 'foreground'} />}
           </If>
         }
       >
         {/* 行首内容是装饰（读屏读行名就够），对读屏隐藏，免得在线点的名字与行名重复读两遍 */}
-        <View accessibilityElementsHidden class="w-[18px] h-[18px] items-center justify-center">{props.item.leading}</View>
+        <View accessibilityElementsHidden class="w-4.5 h-4.5 items-center justify-center">{props.item.leading}</View>
       </If>
       <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}

@@ -4,7 +4,7 @@ import { tx } from '../i18n'
 
 export function AlertUsage() {
   return (
-    <View class="w-[420px] max-w-full">
+    <View class="w-105 max-w-full">
       <Alert tone="warning" testID="alert-usage">
         {tx('未匹配到客户档案，可手动关联客户', 'No customer profile matched. You can link a customer manually.', '顧客プロフィールが見つかりません。手動で顧客を関連付けられます', '未匹配到客戶檔案，可手動關聯客戶')}
       </Alert>
@@ -14,7 +14,7 @@ export function AlertUsage() {
 
 export function AlertTones() {
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Alert testID="alert-neutral">{tx('结束会话后客户会收到满意度邀请', 'The customer gets a satisfaction survey when the chat ends', 'チャット終了後、顧客に満足度調査が届きます', '結束會話後客戶會收到滿意度邀請')}</Alert>
       <Alert tone="info" testID="alert-info">{tx('未识别客户，小记不会进入客户服务记录', 'Customer not identified; notes won’t be added to their service history', '顧客が特定できないため、メモはサービス履歴に残りません', '未識別客戶，小記不會進入客戶服務記錄')}</Alert>
       <Alert tone="success" testID="alert-success">{tx('已邀请客户评价', 'Rating invitation sent', '評価の依頼を送信しました', '已邀請客戶評價')}</Alert>
@@ -28,7 +28,7 @@ export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
   return (
-    <View class="w-[420px] max-w-full gap-2">
+    <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
         else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('已重新加载', 'Reloaded', '再読み込みしました', '已重新載入')}</Text>}
@@ -60,7 +60,7 @@ export function AlertRetry() {
 
 export function AlertTitled() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[300px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
       <Alert
         tone="destructive"
         testID="alert-titled"
@@ -80,7 +80,7 @@ export function AlertTitled() {
 export function AlertCompact() {
   const open = signal(true)
   return (
-    <View class={TOUCH ? 'w-full gap-2' : 'w-[300px] max-w-full gap-2'}>
+    <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={

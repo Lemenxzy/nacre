@@ -11,7 +11,7 @@ const categories = (): CascaderNode[] => [
 export function CascaderUsage() {
   const path = signal<string[]>([])
   return (
-    <View class="w-[240px] max-w-full">
+    <View class="w-60 max-w-full">
       <Cascader testID="demo-cascader" label={tx('分类', 'Category', 'カテゴリ', '分類')} tree={categories()} value={path()} onChange={(next) => path.set(next)} placeholder={tx('请选择分类', 'Choose a category', 'カテゴリを選択', '請選擇分類')} clearable />
     </View>
   )
@@ -19,7 +19,7 @@ export function CascaderUsage() {
 
 export function CascaderStates() {
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <Cascader testID="demo-cascader-invalid" label={tx('分类', 'Category', 'カテゴリ', '分類')} tree={categories()} value={[]} onChange={() => {}} placeholder={tx('必填未选', 'Required', '必須・未選択', '必填未選')} invalid />
       <Cascader testID="demo-cascader-disabled" label={tx('分类', 'Category', 'カテゴリ', '分類')} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
     </View>
@@ -41,7 +41,7 @@ const trade = (): CascaderNode[] => [
 export function CascaderDeep() {
   const path = signal<string[]>(['trade', 'hk', 'order-failed'])
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Cascader testID="example-cascader-trade" label={tx('问题类型', 'Issue type', '問題の種類', '問題類型')} tree={trade()} value={path()} onChange={(next) => path.set(next)} clearable />
     </View>
   )
@@ -62,7 +62,7 @@ const trilingual = (): CascaderNode[] => [
 export function CascaderSearchText() {
   const path = signal<string[]>([])
   return (
-    <View class="w-[280px] max-w-full">
+    <View class="w-70 max-w-full">
       <Cascader
         testID="example-cascader-trilingual"
         label={tx('咨询分类', 'Inquiry category', '問い合わせカテゴリ', '諮詢分類')}

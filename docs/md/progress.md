@@ -22,7 +22,7 @@ export function ProgressUsage() {
   const done = signal(3)
   const total = 8
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text testID="progress-usage-text" class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>
         {'正在检测第 {n} / {total} 项'
           .replace('{n}', String(Math.min(done() + 1, total)))
@@ -55,7 +55,7 @@ import { RatioBar, TEXT_SIZE } from 'nacre'
 export function RatioReading() {
   const label = '剩余额度'
   return (
-    <View class="w-[200px] gap-2">
+    <View class="w-50 gap-2">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
       <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
     </View>
@@ -75,7 +75,7 @@ import { Progress } from 'nacre'
 
 export function ProgressSizes() {
   return (
-    <View class="w-[280px] max-w-full gap-4">
+    <View class="w-70 max-w-full gap-4">
       <Progress value={40} label="导入" />
       <Progress testID="progress-md" size="md" value={72} label="上传附件" />
     </View>
@@ -93,7 +93,7 @@ import { Progress, TEXT_SIZE } from 'nacre'
 
 export function ProgressIndeterminate() {
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>正在排队，等待服务端处理…</Text>
       <Progress testID="progress-indeterminate" indeterminate value={0} label="导出会话记录" />
     </View>

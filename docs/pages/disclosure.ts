@@ -7,7 +7,7 @@ export const doc: ComponentDoc = {
   summary: '可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。',
   status: 'stable',
   components: ['Disclosure', 'DisclosureRow'],
-  usage: { fn: 'DisclosureUsage', title: '用法', description: '受控 expanded + onPress；展开的内容写 pl-[18px]，与标题文字对齐。' },
+  usage: { fn: 'DisclosureUsage', title: '用法', description: '受控 expanded + onPress；展开的内容写 pl-4.5，与标题文字对齐。' },
   examples: [
     { fn: 'DisclosureGroups', title: '多个分组', description: '每组各自开合；默认展开最常用的一组，标题里带条数；禁用组不可点。' },
     { fn: 'DisclosureSubtle', title: '次要说明行', description: 'variant="subtle" + chevron="end"：前置图标、常规字重的次要色标题、行尾箭头，放在正文旁边（推理、工具、引用）。工具的状态图标放 trailing，在箭头左边。同一处的几块用同一种外观。' },
@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
     title: 'Disclosure',
     summary: 'Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.',
     examples: {
-      DisclosureUsage: { title: 'Usage', description: 'Controlled expanded + onPress; write the expanded content with pl-[18px] so it aligns with the heading text.' },
+      DisclosureUsage: { title: 'Usage', description: 'Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.' },
       DisclosureGroups: { title: 'Multiple groups', description: 'Each group opens and closes on its own; expand the most-used group by default, and put the count in the heading; a disabled group can’t be clicked.' },
       DisclosureSubtle: { title: 'Secondary lines', description: 'variant="subtle" + chevron="end": a leading icon, a regular-weight muted heading and a chevron at the row end, placed beside body text (reasoning, tools, references). Put a tool’s status icon in trailing, left of the chevron. Give the blocks in one place the same look.' },
       DisclosureSection: { title: 'Panel section heading', description: 'variant="section" + chevron="end": an icon, the heading, a count right after it (suffix) and meta at the row end (trailing, truncated first when narrow), with a hover background behind the chevron.', touch: 'variant="section" + chevron="end": icon, title, count (suffix) and trailing meta (truncated first when narrow); tap the row to expand.' },

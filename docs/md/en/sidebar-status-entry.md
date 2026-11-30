@@ -24,7 +24,7 @@ export function SidebarStatusEntryUsage() {
   const title = () => 'Phone'
   const status = () => (online() ? 'HK line · Online' : 'Offline')
   return (
-    <View class="w-[240px] p-2 rounded-xl border border-border">
+    <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}

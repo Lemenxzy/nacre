@@ -18,7 +18,7 @@ import { TextField, TOUCH } from 'nacre'
 
 export function TextFieldUsage() {
   const name = signal('')
-  return <TextField class={TOUCH ? 'w-full' : 'w-[240px] max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="客户姓名" accessibilityLabel="客户姓名" />
+  return <TextField class={TOUCH ? 'w-full' : 'w-60 max-w-full'} value={name()} onChange={(value) => name.set(value)} placeholder="客户姓名" accessibilityLabel="客户姓名" />
 }
 ```
 
@@ -44,7 +44,7 @@ export function TextFieldTouchNote() {
 
 使用 NSH 的 phone-pad 键盘提示；dial 外观为 40pt 单行框和大号等宽数字。号码格式、校验和拨号动作由应用决定。
 
-手机：手机上拨号框和普通输入框同为 44 高，数字用 17 的等宽大字。
+手机：手机上拨号框 44 高，比普通输入框（36）高一档，数字用 17 的等宽大字。
 
 ```tsx
 import { signal } from 'nsh'
@@ -68,9 +68,9 @@ export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField class="w-[200px] max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="点进来看聚焦" accessibilityLabel="示例" />
-      <TextField class="w-[200px] max-w-full" size="md" value="138 0000" invalid accessibilityLabel="出错" />
-      <TextField class="w-[200px] max-w-full" size="md" value="禁用" disabled accessibilityLabel="禁用" />
+      <TextField class="w-50 max-w-full" size="md" value={name()} onChange={(value) => name.set(value)} placeholder="点进来看聚焦" accessibilityLabel="示例" />
+      <TextField class="w-50 max-w-full" size="md" value="138 0000" invalid accessibilityLabel="出错" />
+      <TextField class="w-50 max-w-full" size="md" value="禁用" disabled accessibilityLabel="禁用" />
     </View>
   )
 }
@@ -89,7 +89,7 @@ export function TextFieldMultiline() {
   return (
     <TextField
       testID="example-notes-field"
-      class="w-[320px] max-w-full"
+      class="w-80 max-w-full"
       multiline
       rows={3}
       maxLength={200}
@@ -108,7 +108,7 @@ export function TextFieldMultiline() {
 
 xs 24 / sm 28（默认）/ md 32 / lg 36；对话框表单用 md，同一行的控件用同一档。
 
-手机：手机档 xs 32 / sm 44（默认）/ md 48 / lg 52，字 16，浅灰实底、静止无描边，聚焦换白底与点缀色描边。
+手机：手机档 xs 28 / sm 36（默认）/ md 44 / lg 50，字 16，点击区上下补到 44，浅灰实底、静止无描边，聚焦换白底与点缀色描边。
 
 ```tsx
 import { View } from 'nsh'
@@ -118,7 +118,7 @@ export function TextFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <TextField testID={`demo-textfield-${size}`} class="w-[200px] max-w-full" size={size} placeholder="输入" accessibilityLabel={`$输入 ${size}`} />
+        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder="输入" accessibilityLabel={`$输入 ${size}`} />
       ))}
     </View>
   )
@@ -138,17 +138,17 @@ export function TextFieldAffixes() {
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <TextField testID="example-counted-name" class="w-[200px]" defaultValue="Sam" maxLength={12} counter
+      <TextField testID="example-counted-name" class="w-50" defaultValue="Sam" maxLength={12} counter
         accessibilityLabel="显示名" />
       <TextField
-        class="w-[200px] max-w-full"
+        class="w-50 max-w-full"
         value={amount()}
         onChange={(value) => amount.set(value)}
         accessibilityLabel="入金金额"
         trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>}
       />
       <TextField
-        class="w-[220px] max-w-full"
+        class="w-55 max-w-full"
         value={email()}
         onChange={(value) => email.set(value)}
         placeholder="客户邮箱"

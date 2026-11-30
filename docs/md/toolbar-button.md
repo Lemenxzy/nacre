@@ -146,7 +146,7 @@ export function ToolbarButtonInverse() {
   const muted = signal(false)
   const held = signal(true)
   return (
-    <View class="w-[280px] max-w-full p-2 rounded-lg bg-primary flex-row gap-1">
+    <View class="w-70 max-w-full p-2 rounded-lg bg-primary flex-row gap-1">
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="volume" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="pause" label="保持" pressed={held()} onPress={() => held.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="phone" label="转接" />
@@ -167,7 +167,7 @@ export function ToolbarButtonControl() {
   const muted = signal(true)
   const held = signal(false)
   return (
-    <View class="w-[280px] max-w-full p-2 rounded-lg border border-border bg-secondary flex-row gap-1">
+    <View class="w-70 max-w-full p-2 rounded-lg border border-border bg-secondary flex-row gap-1">
       <ToolbarButton variant="control" class="flex-1 min-w-0" icon="volume" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton variant="control" class="flex-1 min-w-0" icon="pause" label="保持" pressed={held()} onPress={() => held.update((v) => !v)} />
     </View>
@@ -188,7 +188,7 @@ import { ToolbarButton, TEXT_SIZE } from 'nacre'
 export function ToolbarButtonKeypad() {
   const typed = signal('')
   return (
-    <View class="w-[240px] max-w-full gap-2">
+    <View class="w-60 max-w-full gap-2">
       <Text class={`h-6 ${TEXT_SIZE.title} tabular-nums text-foreground`}>{typed()}</Text>
       <Each of={[['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['*', '0', '#']]}>
         {(row) => (

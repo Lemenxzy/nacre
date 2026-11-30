@@ -72,7 +72,7 @@ export function TouchNavigationBar(props: { title: string; left?: TouchNavigatio
     <View testID={props.testID} class="relative h-11 px-1 flex-row items-center justify-between">
       <NavigationAction action={props.left} onWidth={(width) => left.set(width)} />
       <View class="absolute top-0 bottom-0 justify-center" style={{ left: inset(), right: inset(), pointerEvents: 'none' }}>
-        <Text role="header" accessibilityLabel={props.title} class="truncate text-center text-[17px] leading-6 font-semibold text-foreground">{props.title}</Text>
+        <Text role="header" accessibilityLabel={props.title} class="truncate text-center text-m-title font-semibold text-foreground">{props.title}</Text>
       </View>
       <NavigationAction action={props.right} onWidth={(width) => right.set(width)} />
     </View>
@@ -118,7 +118,7 @@ export function TouchTabBar<V extends string>(props: {
             return (
               <View role="tab" testID={item().testID} accessibilityLabel={item().label}
                 accessibilityState={{ selected: selected() }} onPress={() => props.onChange(item().value)}
-                class={`w-[88px] h-[54px] rounded-full items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+                class={`w-22 h-13.5 rounded-full items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
                 classList={{ 'bg-foreground/[0.07]': selected(), 'active:bg-foreground/[0.05]': !selected() }}>
                 <View class="relative">
                   <Icon name={item().icon} size={24} color={selected() ? 'brand-text' : 'foreground'} />

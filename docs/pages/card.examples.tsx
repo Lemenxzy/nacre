@@ -13,7 +13,7 @@ export function CardUsage() {
 
 export function CardTile() {
   return (
-    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title={tx('通知方式', 'Notifications', '通知方法', '通知方式')} hint={tx('新消息到达时如何提醒', 'How you’re alerted to new messages', '新着メッセージの通知方法', '新訊息到達時如何提醒')} action={<Button size="sm" variant="ghost">{tx('编辑', 'Edit', '編集', '編輯')}</Button>} />

@@ -47,7 +47,7 @@ export function CheckRow(props: {
 export function RadioMark(props: { checked: boolean }) {
   return (
     <View
-      class={`${TOUCH ? 'w-[22px] h-[22px] border-[1.5px]' : 'w-4 h-4 border'} shrink-0 rounded-full items-center justify-center bg-background ${TRANSITION.color}`}
+      class={`${TOUCH ? 'w-5.5 h-5.5 border-[1.5px]' : 'w-4 h-4 border'} shrink-0 rounded-full items-center justify-center bg-background ${TRANSITION.color}`}
       classList={{ 'border-primary': props.checked, 'border-control-border': !props.checked }}
     >
       <If when={props.checked}>
@@ -131,8 +131,10 @@ export function Switch(props: {
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.checked)}
       // 关态轨道用 control-border：input 对白底只有 1.26:1，看不出控件轮廓（WCAG 1.4.11）
-      trackClass={`${TOUCH ? 'w-[51px] h-[31px] p-0.5' : 'w-8 h-[18px] p-px'} rounded-full justify-center ${TRANSITION.color} disabled:opacity-40 ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : 'bg-control-border checked:bg-primary'}`}
-      thumbClass={`${TOUCH ? 'w-[27px] h-[27px] checked:translate-x-[20px] shadow-md' : 'w-4 h-4 checked:translate-x-[14px] shadow-sm'} rounded-full motion-safe:transition-transform ease-spring-[620,36] ${inverse() ? 'bg-primary' : 'bg-background'}`}
+      // scale-allow: 手机开关照搬 iOS UISwitch 51×31
+      trackClass={`${TOUCH ? 'w-[51px] h-[31px] p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} disabled:opacity-40 ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : 'bg-control-border checked:bg-primary'}`}
+      // scale-allow: 手机开关滑块照搬 iOS UISwitch 27
+      thumbClass={`${TOUCH ? 'w-[27px] h-[27px] checked:translate-x-5 shadow-md' : 'w-4 h-4 checked:translate-x-3.5 shadow-sm'} rounded-full motion-safe:transition-transform ease-spring-[620,36] ${inverse() ? 'bg-primary' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
     />
   )
 }

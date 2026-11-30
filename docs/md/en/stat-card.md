@@ -18,7 +18,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'good' }} />
       <StatCard title="Avg. response time" value="38s" delta={{ label: '+12.0% vs. yesterday', trend: 'up', tone: 'bad' }} />
     </View>
@@ -38,7 +38,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardDetail() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard
         title="Chats handled"
         help="Chats accepted today"
@@ -76,7 +76,7 @@ import { StatCard, TOUCH } from 'nacre'
 export function StatCardSelectable() {
   const metric = signal('sessions')
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" selected={metric() === 'sessions'} onPress={() => metric.set('sessions')} />
       <StatCard title="Avg. response time" value="38s" selected={metric() === 'response'} onPress={() => metric.set('response')} />
       <StatCard title="Satisfaction" value="96.2%" selected={metric() === 'csat'} onPress={() => metric.set('csat')} />
@@ -95,7 +95,7 @@ import { StatCard, TOUCH } from 'nacre'
 
 export function StatCardStates() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <StatCard title="First contact resolution" value="– –" muted note="Unavailable under current filters" />
       <StatCard title="Satisfaction" />
       <StatCard icon="headset" title="Online agents" value="42" delta={{ label: '+3 vs. yesterday', trend: 'up' }} />

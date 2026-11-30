@@ -59,7 +59,7 @@ const BUTTON: Record<DisclosureVariant, string> = {
 /**
  * 展开收起的标题行：箭头 + 可选前置图标 + 标题 + 紧跟标题的小字 + 行尾附加，整段是一个展开按钮；`actions` 在按钮外、同一行。
  * 没有底，按下文字淡到 70%（文字按钮不缩放），焦点环 2pt，禁用 40%；`group` 变体整行悬停 hover-tint，`section` 变体箭头带 20pt 悬停底。
- * 箭头在行首时，箭头后的 18（12 + 间距 6）是正文的缩进：分组下的说明行写 `pl-[18px]` 与标题文字对齐。
+ * 箭头在行首时，箭头后的 18（12 + 间距 6）是正文的缩进：分组下的说明行写 `pl-4.5` 与标题文字对齐。
  * 只管标题这一行，内容的开合由调用方用 `Collapsible` 或 `If` 接 `expanded`。
  */
 export function Disclosure(props: DisclosureProps) {

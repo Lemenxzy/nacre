@@ -156,7 +156,7 @@ export function TreeEditor(props: EditorProps) {
     props.onDone()
   }
   return (
-    <View testID={props.testID ?? `filter-editor-${props.field.key}`} class="w-[280px]">
+    <View testID={props.testID ?? `filter-editor-${props.field.key}`} class="w-70">
       <If when={index().items.length > SEARCH_THRESHOLD}>
         <View class="flex-row items-center gap-2 h-9 px-3 border-b border-border">
           <Icon name="search" size={14} color="muted-foreground" />
@@ -254,7 +254,7 @@ export function RangeEditor(props: EditorProps) {
         placeholder={uiText('ui.number_range.min')}
         onChange={(e) => min.set(digitsOnly(e.value))}
         onSubmit={commit}
-        class={`w-[88px] ${INPUT_CLASS} tabular-nums`}
+        class={`w-22 ${INPUT_CLASS} tabular-nums`}
       />
       <Text class={`${TEXT_SIZE.small} text-text-tertiary`}>–</Text>
       <Input
@@ -263,7 +263,7 @@ export function RangeEditor(props: EditorProps) {
         placeholder={uiText('ui.number_range.max')}
         onChange={(e) => max.set(digitsOnly(e.value))}
         onSubmit={commit}
-        class={`w-[88px] ${INPUT_CLASS} tabular-nums`}
+        class={`w-22 ${INPUT_CLASS} tabular-nums`}
       />
       <Button testID={`filter-apply-${props.field.key}`} size="sm" variant="primary" onPress={commit}>
         {uiText('ui.common.apply')}
@@ -289,7 +289,7 @@ export function TextEditor(props: EditorProps) {
       onChange={(e) => draft.set(numeric ? digitsOnly(e.value) : e.value)}
       onSubmit={commit}
       onBlur={() => props.onChange(draft().trim() || undefined)}
-      class={`w-[220px] ${INPUT_CLASS}`}
+      class={`w-55 ${INPUT_CLASS}`}
     />
   )
 }

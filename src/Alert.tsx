@@ -96,7 +96,7 @@ export function Alert(props: AlertProps) {
       class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? 'gap-2 pl-3.5 pr-2 py-3 rounded-xl' : size().frame} ${fill()} ${props.class ?? ''}`}
     >
       <View class={`flex-1 min-w-0 flex-row items-start ${size().gap}`} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
-        <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-[18px]'}`}>
+        <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
           <Icon name={props.icon ?? icon().name} size={TOUCH ? 18 : size().icon} color={inverse() ? 'primary-foreground' : icon().color} />
         </View>
         <View class="flex-1 min-w-0 gap-0.5">
@@ -108,7 +108,7 @@ export function Alert(props: AlertProps) {
             )}
           </If>
           <If when={props.children}>
-            <Text testID={props.testID ? `${props.testID}-text` : undefined} class={`${!TOUCH && props.size === 'xs' ? 'text-caption leading-[18px]' : TEXT_SIZE.smallLoose} ${titled() && !inverse() ? 'text-text-secondary' : foreground()}`}>
+            <Text testID={props.testID ? `${props.testID}-text` : undefined} class={`${!TOUCH && props.size === 'xs' ? 'text-caption leading-4.5' : TEXT_SIZE.smallLoose} ${titled() && !inverse() ? 'text-text-secondary' : foreground()}`}>
               {props.children}
             </Text>
           </If>

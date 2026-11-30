@@ -19,7 +19,7 @@ import { Field, TextField } from 'nacre'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-[260px] max-w-full" label="Customer name" required>
+    <Field class="w-65 max-w-full" label="Customer name" required>
       <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel="Customer name" />
     </Field>
   )
@@ -39,7 +39,7 @@ import { Field, SelectTrigger, TextField } from 'nacre'
 export function FieldVertical() {
   const reason = signal('')
   return (
-    <View class="w-[260px] max-w-full gap-4">
+    <View class="w-65 max-w-full gap-4">
       <Field label="Category" required description="Choose the most specific level">
         <SelectTrigger block placeholder="Choose…" accessibilityLabel="Category" />
       </Field>
@@ -70,7 +70,7 @@ import { Button, Field, SelectTrigger } from 'nacre'
 export function FieldAction() {
   return (
     <Field
-      class="w-[260px] max-w-full"
+      class="w-65 max-w-full"
       label="Status"
       size="sm"
       action={
@@ -97,7 +97,7 @@ export function FieldHorizontal() {
   const nickname = signal('Jiayi')
   const quiet = signal(true)
   return (
-    <View testID="example-horizontal-fields" class="w-[420px] max-w-full gap-3">
+    <View testID="example-horizontal-fields" class="w-105 max-w-full gap-3">
       <Field orientation="horizontal" label="Nickname">
         <TextField size="md" value={nickname()} onChange={(value) => nickname.set(value)} accessibilityLabel="Nickname" />
       </Field>

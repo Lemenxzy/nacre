@@ -304,3 +304,9 @@ header.header { backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filt
   .playground .full-gallery[data-failed=true] .preview-stage { height: calc(100dvh - var(--sl-nav-height) - 2.6rem); }
 }
 [data-scroll-focus]:focus-visible { outline: 2px solid var(--n-ring); outline-offset: 2px; }
+
+/* 交互画廊整页铺开：顶栏不留首页那段大边，与画廊本身同一条左右边线（同组件文档页） */
+@media (min-width: 50rem) {
+  html:not([data-has-sidebar]):has(.playground) header.header { padding-inline: 1.25rem .75rem; }
+  html:has(.playground) .nacre-nav { max-width: none; }
+}

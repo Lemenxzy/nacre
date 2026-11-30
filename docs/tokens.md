@@ -1,6 +1,6 @@
 # 设计 token
 
-共享主题在 `theme.json` 的 `cssVars` 中声明 32 个结构值和 92 个浅深成对的颜色值。品牌皮肤位于 `theme/amber.json`、`theme/neutral.json`、`theme/whale.json`。圆角、字号与缓动预设在 `tailwind.json`。
+共享主题在 `theme.json` 的 `cssVars` 中声明 32 个结构值和 93 个浅深成对的颜色值。品牌皮肤位于 `theme/amber.json`、`theme/neutral.json`、`theme/whale.json`。圆角、字号与缓动预设在 `tailwind.json`。
 
 | 角色 | 组件如何使用 |
 | --- | --- |

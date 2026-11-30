@@ -10,7 +10,7 @@ export function ListUsage() {
     { id: 'vip', name: tx('高净值专线', 'High-net-worth desk', '富裕層専用窓口', '高淨值專線') },
   ]
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[240px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-60 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {teams.map((team) => (
           <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
@@ -34,7 +34,7 @@ export function ListSelectable() {
   const names = () => AGENTS.filter((agent) => picked().includes(agent.id)).map((agent) => agent.name)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[280px] max-w-full rounded-xl border border-border">
+      <View class="w-70 max-w-full rounded-xl border border-border">
         <ListBox>
           {AGENTS.map((agent) => (
             <ListRow
@@ -57,7 +57,7 @@ export function ListSelectable() {
 
 export function ListTwoLine() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[280px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow title={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} subtitle={tx('港股开户 · 一线', 'HK account opening · Tier 1', '香港株口座開設 · 一次対応', '港股開戶 · 一線')} leading={<Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={22} />} onPress={() => {}} />
         <ListRow
@@ -86,7 +86,7 @@ export function ListActionRows() {
   }
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[260px] max-w-full rounded-xl border border-border">
+      <View class="w-65 max-w-full rounded-xl border border-border">
         <ListBox>
           <Each of={views()} key={(name) => name}>
             {(name) => (
@@ -129,7 +129,7 @@ export function ListCompound() {
   const last = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[340px] max-w-full rounded-xl border border-border">
+      <View class="w-85 max-w-full rounded-xl border border-border">
         <ListBox>
           {NOTICES.map((notice) => (
             <ListRow
@@ -172,12 +172,12 @@ export function ListSelectedCurrent() {
   const current = signal(1)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           <ListRow testID="sc-selected" title={tx('香港团队（已选中）', 'Hong Kong team (selected)', '香港チーム（選択済み）', '香港團隊（已選中）')} selected onPress={() => {}} trailing={<Icon name="check" size={14} color="selection-indicator" />} />
         </ListBox>
       </View>
-      <View class="w-[300px] max-w-full rounded-xl border border-border">
+      <View class="w-75 max-w-full rounded-xl border border-border">
         <ListBox>
           {items.map((text, index) => (
             <ListRow testID={`sc-current-${index}`} size="sm" title={text} current={current() === index} currentTone="strong" onPress={() => current.set(index)} />
@@ -198,7 +198,7 @@ export function ListManage() {
       return next
     })
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <Each of={names()} key={(name) => name}>
           {(name, index) => (
@@ -224,7 +224,7 @@ export function ListManage() {
 
 export function ListDisabledCompound() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         <ListRow
           testID="compound-disabled"
@@ -246,7 +246,7 @@ export function ListFixedHeight() {
   const opened = signal('f1')
   const hovered = signal('')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-[300px] max-w-full rounded-xl border border-border'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
         {rows.map((row) => (
           <ListRow
@@ -314,7 +314,7 @@ export function ListTouchContent() {
       testID="demo-touch-field"
       content={
         <View class="flex-row items-start gap-3">
-          <Text class={`w-[88px] shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>{tx('联系电话', 'Phone', '電話番号', '聯絡電話')}</Text>
+          <Text class={`w-22 shrink-0 ${TEXT_SIZE.body} text-muted-foreground`}>{tx('联系电话', 'Phone', '電話番号', '聯絡電話')}</Text>
           <Text class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground tabular-nums`}>+852 9123 4567</Text>
         </View>
       }

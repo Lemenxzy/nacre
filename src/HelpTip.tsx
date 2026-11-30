@@ -17,7 +17,7 @@ export type TooltipContent = string | readonly { label: string; shortcut: string
  * 面和投影在 `tipStyle()` 里，`TOOLTIP_CLASS` 一定配它用（`<Tooltip class={TOOLTIP_CLASS} style={tipStyle()}>`）。
  * 进场淡入并从触发器一侧挪近 2pt，退场只淡出，都是 100（components.md Tooltip）。
  */
-export const TOOLTIP_CLASS = `max-w-[280px] px-2 py-1 ${FLOAT_TIP_CLASS} motion-safe:transition duration-100 ease-ui`
+export const TOOLTIP_CLASS = `max-w-70 px-2 py-1 ${FLOAT_TIP_CLASS} motion-safe:transition duration-100 ease-ui`
 export const TOOLTIP_TEXT_CLASS = `${TEXT_SIZE.smallLoose} text-popover-foreground`
 
 /** 文字一行能放的宽（气泡最宽 280 − 左右内边距 16） */

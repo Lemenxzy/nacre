@@ -33,6 +33,7 @@ jobs:
           node --no-warnings scripts/ui-docs.ts --check
           node --no-warnings scripts/ui-mcp.selftest.ts
           node --no-warnings scripts/ui-motion.ts --check
+          node --no-warnings scripts/ui-scale.ts
       - name: Component tests
         working-directory: example
         run: nsh test

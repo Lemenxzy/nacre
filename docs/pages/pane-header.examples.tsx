@@ -8,7 +8,7 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
     <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
-      <Text class="p-[13px] text-body text-muted-foreground">{tx('面板内容', 'Panel content', 'パネルの内容', '面板內容')}</Text>
+      <Text class="p-(--space-panel) text-body text-muted-foreground">{tx('面板内容', 'Panel content', 'パネルの内容', '面板內容')}</Text>
     </View>
   )
 }
@@ -28,7 +28,7 @@ export function PaneHeaderUsage() {
         }
       />
       <If when={n() > 0}>
-        <Text testID="demo-pane-count" class="px-[13px] pt-2 text-small text-muted-foreground">{tx('已新建', 'Created', '作成済み', '已新建')} {n()}</Text>
+        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground">{tx('已新建', 'Created', '作成済み', '已新建')} {n()}</Text>
       </If>
     </Frame>
   )
@@ -91,7 +91,7 @@ export function PaneHeaderBack() {
             </If>
           }
         />
-        <Text class="p-[13px] text-body text-muted-foreground">
+        <Text class="p-(--space-panel) text-body text-muted-foreground">
           {level() === 2 ? tx('工单内容', 'Ticket content', 'チケットの内容', '工單內容') : tx('通话内容', 'Call content', '通話の内容', '通話內容')}
         </Text>
       </Swap>

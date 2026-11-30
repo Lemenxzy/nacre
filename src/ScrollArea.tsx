@@ -31,8 +31,9 @@ export type ScrollAreaProps = {
 }
 
 const FADE = 24
+// scale-allow: 渐隐遮罩的透明度，不是主题颜色
 const CLEAR = 'rgba(0,0,0,0)'
-const SOLID = '#000000'
+const SOLID = '#000000' // scale-allow: 遮罩不透明端
 
 /**
  * 滚动区：库的覆盖式滚动条 + 可选的边缘渐隐。NSH 的 Scroll 不报内容尺寸变化，视口与内容各自量（onLayout），

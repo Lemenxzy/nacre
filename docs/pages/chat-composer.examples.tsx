@@ -9,7 +9,7 @@ export function ChatComposerUsage() {
   const text = signal('')
   const quoting = signal(true)
   return (
-    <View class="w-[520px] max-w-full h-[160px]">
+    <View class="w-130 max-w-full h-40">
       <ChatComposerFrame
         testID="demo-composer"
         class="flex-1"
@@ -54,7 +54,7 @@ export function ChatComposerUsage() {
 
 export function ChatComposerCollapsed() {
   return (
-    <View class="w-[520px] max-w-full h-12">
+    <View class="w-130 max-w-full h-12">
       <ChatComposerFrame
         testID="demo-composer-collapsed"
         class="flex-1"

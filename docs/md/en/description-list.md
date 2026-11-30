@@ -20,7 +20,7 @@ import { DescriptionItem, DescriptionList } from 'nacre'
 
 export function DescriptionListUsage() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-usage">
         <DescriptionItem label="Chat ID" value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label="Channel" value="Longbridge app" />
@@ -66,7 +66,7 @@ import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
 
 export function DescriptionListRich() {
   return (
-    <View class="w-[320px] max-w-full">
+    <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label="Status" testID="desc-rich-status">
           <Tag variant="dot" size="md" label="In progress" tone="info" />
@@ -103,14 +103,14 @@ import { DescriptionItem, DescriptionList } from 'nacre'
 export function DescriptionListDensity() {
   return (
     <View class="flex-row flex-wrap gap-8">
-      <View class="w-[300px] max-w-full rounded-lg bg-secondary px-3 py-2.5">
+      <View class="w-75 max-w-full rounded-lg bg-secondary px-3 py-2.5">
         <DescriptionList testID="desc-compact" density="compact" labelWidth={92}>
           <DescriptionItem label="Main ticket" value="T20261101002" />
           <DescriptionItem label="Handler" value="Jiayi Lin" />
           <DescriptionItem label="Related records" value="12" />
         </DescriptionList>
       </View>
-      <View class="w-[260px] max-w-full">
+      <View class="w-65 max-w-full">
         <DescriptionList testID="desc-truncate" labelWidth={96} truncateLabel>
           <DescriptionItem label="Contact center call ID" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890" copyValue="a1b2c3d4-e5f6-7890-abcd-ef1234567890" truncate testID="desc-truncate-value" />
           <DescriptionItem label="Customer number" value="+852 9123 4567" copyValue="+852 9123 4567" truncate />

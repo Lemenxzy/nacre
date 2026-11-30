@@ -122,9 +122,9 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-[104px] h-16 items-center justify-center gap-1.5 rounded-lg bg-plane" tooltip={textTooltip(name())}>
+            <View class="w-26 h-16 items-center justify-center gap-1.5 rounded-lg bg-plane" tooltip={textTooltip(name())}>
               <Icon name={name()} size={18} color="foreground" />
-              <Text class={`max-w-[96px] truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
+              <Text class={`max-w-24 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>
           )}
         </Each>

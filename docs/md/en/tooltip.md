@@ -61,7 +61,7 @@ import { textTooltip, TEXT_SIZE } from 'nacre'
 export function TooltipTruncated() {
   const company = 'Longbridge Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
   return (
-    <View class="w-[240px] max-w-full flex-row items-center gap-2">
+    <View class="w-60 max-w-full flex-row items-center gap-2">
       <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>Customer</Text>
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
         {company}

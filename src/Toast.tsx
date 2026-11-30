@@ -66,7 +66,7 @@ function ToastCard(props: { item: Accessor<ToastItem> }) {
       // 键盘 Tab 到「重试」/ 关闭钮时同样暂停，不在用户正要按的时候收走（WCAG 2.2.1）
       onFocusIn={() => pauseToast(item().id, 'focus')}
       onFocusOut={() => resumeToast(item().id, 'focus')}
-      class={`${TOUCH ? 'w-full max-w-[400px] gap-2.5 px-3.5 py-3' : 'w-[356px] gap-2 px-3 py-2.5'} flex-row ${FLOAT_CLASS}`}
+      class={`${TOUCH ? 'w-full max-w-100 gap-2.5 px-3.5 py-3' : 'w-89 gap-2 px-3 py-2.5'} flex-row ${FLOAT_CLASS}`}
       classList={{ 'items-center': !multiline(), 'items-start': multiline() }}
       style={{ ...floatStyle(), ...motion.style, pointerEvents: item().leaving ? 'none' : 'auto' }}
     >

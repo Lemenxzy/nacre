@@ -157,7 +157,7 @@ export function ListRow(props: ListRowProps) {
           when={compound()}
           else={
             <View class="flex-1 min-w-0 gap-0.5" onLayout={(e) => titleWidth.set(e.bounds.size.width)}>
-              <Text class={`truncate ${TEXT_SIZE.body}`} tooltip={titleTip()} classList={{ 'leading-5': !TOUCH && !twoLine(), 'leading-[18px]': !TOUCH && twoLine(), 'text-popover-foreground': !strong(), 'text-menu-current-foreground': strong() }}>
+              <Text class={`truncate ${TEXT_SIZE.body}`} tooltip={titleTip()} classList={{ 'leading-5': !TOUCH && !twoLine(), 'leading-4.5': !TOUCH && twoLine(), 'text-popover-foreground': !strong(), 'text-menu-current-foreground': strong() }}>
                 {props.title ?? ''}
               </Text>
               <If when={props.subtitle}>

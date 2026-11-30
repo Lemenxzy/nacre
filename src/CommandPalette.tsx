@@ -63,7 +63,7 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   testID?: string
 }
 
-/** 列表限高（与 listClass 的 max-h-[360px] 同步）与估高用的尺寸：行 32（--menu-item-h）、组标题 26（pt-2 + 11pt 字 + pb-1）、列表顶留白 4 */
+/** 列表限高（与 listClass 的 max-h-90 同步）与估高用的尺寸：行 32（--menu-item-h）、组标题 26（pt-2 + 11pt 字 + pb-1）、列表顶留白 4 */
 const LIST_MAX_H = 360
 const ROW_H = 32
 const GROUP_H = 26
@@ -173,7 +173,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             searchSuffix={<If when={props.loading}><Icon name="loader" size={14} color="text-tertiary" /></If>}
             searchBarClass="flex-row items-center gap-2 px-3 h-11 mb-1.5 border-b border-border"
             searchClass={`flex-1 ${TEXT_SIZE.body} text-popover-foreground placeholder:text-muted-foreground`}
-            listClass="max-h-[360px] pt-1"
+            listClass="max-h-90 pt-1"
             itemClass={`flex-row items-center min-h-(--menu-item-h) px-2 mx-1.5 rounded-(--r-menu-item) ${MENU_CURRENT_ROW}`}
             groupClass="mx-1.5 px-2 pt-2 pb-1"
             separator={false}

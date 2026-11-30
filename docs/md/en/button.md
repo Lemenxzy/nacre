@@ -127,7 +127,7 @@ import { Button, Icon, TEXT_SIZE } from 'nacre'
 
 export function ButtonCustomIcon() {
   return (
-    <View class="w-[280px] max-w-full gap-2">
+    <View class="w-70 max-w-full gap-2">
       <Button
         variant="primary"
         size="md"

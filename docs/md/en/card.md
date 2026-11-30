@@ -64,7 +64,7 @@ import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function CardTile() {
   return (
-    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-[21px] rounded-xl bg-plane': !TOUCH }}>
+    <View class="flex-row flex-wrap" classList={{ 'gap-3 px-4': TOUCH, 'gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title="Notifications" hint="How you’re alerted to new messages" action={<Button size="sm" variant="ghost">Edit</Button>} />

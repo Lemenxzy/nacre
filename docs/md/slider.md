@@ -20,7 +20,7 @@ export function SliderUsage() {
   const progress = signal(40)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <View class="w-[260px] max-w-full">
+      <View class="w-65 max-w-full">
         <Slider label="进度" value={progress()} max={100} onChange={(value) => progress.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(progress())}</Text>
@@ -47,7 +47,7 @@ export function SliderSeek() {
   const dragging = signal(12)
   const playing = signal(12)
   return (
-    <View class="w-[300px] max-w-full gap-1">
+    <View class="w-75 max-w-full gap-1">
       <Slider
         label="通话录音"
         value={dragging()}
@@ -78,7 +78,7 @@ export function SliderStep() {
   const volume = signal(60)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <View class="w-[200px] max-w-full">
+      <View class="w-50 max-w-full">
         <Slider label="提示音音量" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${volume()}%`}</Text>
@@ -99,7 +99,7 @@ import { Slider } from 'nacre'
 
 export function SliderDisabled() {
   return (
-    <View class="w-[260px] max-w-full">
+    <View class="w-65 max-w-full">
       <Slider label="禁用" value={30} max={100} disabled />
     </View>
   )

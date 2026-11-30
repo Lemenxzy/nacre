@@ -39,7 +39,7 @@ export type CardProps = {
   children?: JSX.Element
 }
 
-const PADDING: Record<CardSize, string> = { md: TOUCH ? 'p-4' : 'p-[21px]', sm: TOUCH ? 'p-3' : 'p-[13px]', xs: 'px-2 py-1' }
+const PADDING: Record<CardSize, string> = { md: TOUCH ? 'p-4' : 'p-(--space-section)', sm: TOUCH ? 'p-3' : 'p-(--space-panel)', xs: 'px-2 py-1' }
 const GAP: Record<CardSize, number> = { md: TOUCH ? 12 : 13, sm: 8, xs: 2 }
 
 /**

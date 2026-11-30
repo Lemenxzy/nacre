@@ -140,15 +140,16 @@ export function GrowMenuCollapsed() {
 
 | 键 | 行为 |
 |---|---|
-| ↑ ↓ | 依次经过可操作项和底部收起行，到头回绕。跳过禁用项和折叠的子项 |
+| ↑ ↓ | 依次经过可操作项和底部收起行，到头回绕，跳过禁用项；子菜单开着时在子菜单里走 |
 | Home / End | 到首个可操作项 / 底部收起行 |
-| Space / Return | 选中当前行；带子菜单的行原地展开或收起 |
-| Esc | 收起，焦点回到入口（returnFocus） |
+| Space / Return | 选中当前行；带子菜单的行在桌面上打开右侧子菜单并进第一项，手机上原地展开 |
+| → / ← | → 打开右侧子菜单并进第一项；← 收起子菜单、焦点回父行（桌面） |
+| Esc | 子菜单开着时只收子菜单、焦点回父行；否则收起整个菜单，焦点回到入口（returnFocus） |
 
 ## 无障碍
 
 - MenuMark 绘制行首标记，菜单项提供读屏名称。
-- 面板的 role 是 menu；勾选项读作 checked，带子菜单的行读作 expanded / collapsed。
+- 面板的 role 是 menu；勾选项读作 checked，带子菜单的行读作 expanded / collapsed；右侧子菜单也是 menu，读屏名是父行文字。
 - GrowMenuFooter 是按钮，读屏名默认是 title，可用 accessibilityLabel 换掉。
 - 一定要给 returnFocus：收起后键盘焦点回到入口（WCAG 2.4.3）。
 
