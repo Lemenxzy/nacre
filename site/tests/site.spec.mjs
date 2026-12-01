@@ -101,9 +101,24 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
   expect(text).toContain('export function SelectUsage()')
   mkdirSync('test-results', { recursive: true })
   writeFileSync('test-results/select-consumer.tsx', text)
-  expect(runtime).toEqual([])
+  // 组件页滚到预览就自动运行，但只跑这个组件的用法示例（scene=doc），不加载整个画廊
+  await expect(page.frameLocator('nacre-preview iframe').getByTestId('site-select-doc-sample')).toBeVisible()
+  expect(await page.locator('nacre-preview iframe').getAttribute('src')).toContain('scene=doc')
+  expect(runtime.length).toBeGreaterThan(0)
   await page.locator('a.try-component').click()
   await expect(page.frameLocator('iframe').getByTestId('example-SelectUsage')).toBeVisible()
+})
+
+test('a component page runs only its usage example, wide components stretch, and the gallery is not loaded', async ({ page }) => {
+  await page.goto('/components/table/')
+  const frame = page.frameLocator('nacre-preview iframe')
+  await expect(frame.getByTestId('site-table-doc-sample')).toBeVisible()
+  await expect(frame.getByTestId('ui-gallery')).toHaveCount(0)
+  await expect(page.locator('nacre-preview .preview-status')).toHaveText('QueryTable · 桌面')
+  // 表格撑满预览区宽度，不被居中压窄
+  const stage = await page.locator('nacre-preview .preview-stage').boundingBox()
+  const table = await frame.getByText('工单号', { exact: true }).boundingBox()
+  expect(table.x - stage.x).toBeLessThan(80)
 })
 
 test('one real SelectUsage opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
@@ -119,9 +134,10 @@ test('one real SelectUsage opens a desktop listbox and a touch sheet on demand',
   expect(requests).toEqual([])
   await page.getByRole('button', { name: '运行示例' }).click()
   const preview = page.frameLocator('iframe')
-  await preview.getByRole('button', { name: /简体中文/ }).first().click()
+  // 桌面是 nsh/base 的 Select：触发器读作组合框，名称是字段名（ADR 0026）
+  await preview.getByRole('combobox', { name: '语言' }).first().click()
   await preview.getByRole('option', { name: 'English', exact: true }).click()
-  await expect(preview.getByRole('button', { name: /English/ }).first()).toHaveAttribute('aria-expanded','false')
+  await expect(preview.getByRole('combobox', { name: '语言' }).first()).toHaveAttribute('aria-expanded','false')
   await page.getByRole('button', { name: '触控', exact: true }).click()
   await preview.getByRole('button', { name: /简体中文/ }).first().click()
   await expect(preview.getByRole('dialog', { name: '语言' })).toBeVisible()
@@ -182,7 +198,7 @@ test('the lab switches between the real samples and keeps each API link with its
   const run = lab.getByRole('button', { name: 'Run example' })
   await run.focus()
   await page.keyboard.press('Enter')
-  await expect(frame.getByRole('button', { name: /Language/ }).first()).toBeFocused()
+  await expect(frame.getByRole('combobox', { name: 'Language' }).first()).toBeFocused()
   const segmented = lab.getByRole('radio', { name: /Segmented/ })
   await segmented.check()
   await expect(lab.getByRole('link', { name: /Read API/ })).toHaveAttribute('href', /components\/segmented\/$/)
@@ -344,14 +360,19 @@ test('the catalog filters by component name and says when nothing matches', asyn
   await expect(page.locator('.catalog-layout li:visible')).toHaveCount(pages.filter((item) => item.kind === 'component').length)
 })
 
-test('a component page runs its live example only on request', async ({ page }) => {
+test('a component page runs its usage example when the preview scrolls into view; with Save-Data only on request', async ({ page }) => {
   await page.goto('/components/button/')
-  const preview = page.locator('.doc-preview')
-  await expect(preview.locator('iframe')).toHaveCount(0)
   await expect(page.locator('.doc-status')).toHaveText('stable')
-  await preview.getByRole('button', { name: '运行示例' }).click()
-  await expect(page.frameLocator('.doc-preview iframe').getByTestId('example-ButtonUsage')).toBeVisible()
+  await expect(page.frameLocator('.doc-preview iframe').getByTestId('site-button-doc-sample').getByText('保存', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/components\/button\/$/)
+
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
+  await page.reload()
+  const preview = page.locator('.doc-preview')
+  await expect(page.locator('.doc-status')).toHaveText('stable')
+  await expect(preview.locator('iframe')).toHaveCount(0)
+  await preview.getByRole('button', { name: '运行示例' }).click()
+  await expect(page.frameLocator('.doc-preview iframe').getByTestId('site-button-doc-sample')).toBeVisible()
 })
 
 test('after a fresh load the full gallery takes keyboard input without a click', async ({ page }) => {

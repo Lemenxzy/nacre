@@ -29,8 +29,8 @@ test('DrawerHeader：第 2 层显示「返回 上一层标题」，按下回到�
 test('Drawer：窄容器里压到 480；比 480 还窄时铺满容器，不越过左缘', async () => {
   const app = await openPage('overview', { width: 700, height: 600 })
   await app.press('id:gallery-compact-nav')
-  await app.type('id:gallery-compact-nav-list', 'Drawer')
-  await app.press('id:gallery-compact-nav-list >> text:抽屉 Drawer')
+  await app.type('id:gallery-compact-nav-list-search', 'Drawer')
+  await app.press('id:gallery-compact-nav-list-option-drawer')
   await app.waitFor('id:example-DrawerNarrow')
   const box = app.layout('id:demo-narrow-surface')!
   const frame = app.layout('id:demo-narrow-frame')!

@@ -1,6 +1,6 @@
 # 组合框 Combobox
 
-> 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（浮层里就是 Combobox）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
+> 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 
 状态：experimental · 组件：Combobox、SelectMenu、ComboboxPopover、TouchComboboxSheet、TouchValueRow
 
@@ -161,7 +161,7 @@ keywords 给选项补可搜的文本（英文名、拼音、旧称），搜索�
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
 
 const channels = () => [
   { value: 'app', label: '长桥 App', keywords: ['longbridge', 'app'] },
@@ -180,14 +180,19 @@ const channels = () => [
 export function ComboboxKeywords() {
   const CHANNELS = channels()
   const channel = signal('app')
+  const title = () => '渠道'
+  // 按别名搜（输入 weixin 找到微信公众号）是 Combobox 的能力；SelectMenu 用 base Select，只按标题过滤
   return (
-    <SelectMenu
+    <ComboboxPopover
       testID="example-combobox-channel"
-      accessibilityLabel="渠道"
+      title={title()}
+      accessibilityLabel={title()}
       options={CHANNELS}
-      value={channel()}
-      onChange={(value) => channel.set(value)}
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel="渠道" />}
+      value={[channel()]}
+      onChange={(values) => {
+        if (values[0]) channel.set(values[0])
+      }}
+      trigger={<SelectTrigger class="w-48" value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel={title()} />}
     />
   )
 }
@@ -378,7 +383,7 @@ export function ComboboxAsync() {
 
 ## 无障碍
 
-- 列表的读屏名是 accessibilityLabel（字段名），触发器的读屏名是「字段名：当前值」。
+- 列表的读屏名是 accessibilityLabel（字段名）；ComboboxPopover 的触发器读屏名是「字段名：当前值」。
 - 选中项在行尾打勾，不只靠底色；长选项截断时悬停看全文。
 - 异步模式搜索中读屏报忙；提示行是列表里的一项，读屏念出「正在搜索」「没有找到」。
 
@@ -431,7 +436,7 @@ export function ComboboxAsync() {
 |---|---|---|---|
 | `testID` * | `string` | — | 菜单和选项测试标识的前缀。 |
 | `accessibilityLabel` * | `string` | — | 字段的读屏名称，也是触控选择面板的标题。 |
-| `options` * | `readonly ComboboxOption[]` | — | 按显示顺序排列的备选项。 |
+| `options` * | `readonly SelectOption[]` | — | 按显示顺序排列的备选项。 |
 | `value` * | `string` | — | 当前选中项的值。 |
 | `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |

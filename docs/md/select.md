@@ -1,6 +1,6 @@
 # 选择 Select
 
-> 从一组选项里选一个。SelectMenu 管弹层与选项，SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行（见组合框）。
+> 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
 
 状态：stable · 组件：SelectTrigger、SelectMenu
 
@@ -88,11 +88,13 @@ export function SelectSizes() {
 | ↑ ↓ | 在选项间移动 |
 | Return | 选中并收起 |
 | Esc | 收起，焦点回到触发器 |
+| Tab / ⇧Tab | 收起并移走焦点 |
 
 ## 无障碍
 
-- 触发器的读屏名是「字段名：当前值」（「语言：简体中文」），展开态读作 expanded。
+- 触发器读作组合框：名称是字段名（「语言」），值是当前项（「简体中文」），展开态读作 expanded。
 - accessibilityLabel 必填，写字段名。
+- 选项要按别名搜（英文名、拼音）时用组合框页的 ComboboxPopover。
 
 ## 该用 / 不该用
 
@@ -126,7 +128,7 @@ export function SelectSizes() {
 | `expanded` | `boolean` | — | 反映菜单的开合状态，同时更新外观与读屏状态。 |
 | `testID` | `string` | — | 触发器的测试标识。 |
 | `valueTestID` | `string` | — | 值文字自己的 testID（测试读当前值） |
-| `accessibilityLabel` | `string` | — | 字段名，读屏念「字段名：当前值」；没有可见标签时必须给 |
+| `accessibilityLabel` | `string` | — | 字段名；没有可见标签时必须给。单独配 Popover 时读屏念「字段名：当前值」；放进 SelectMenu 时由 Select 接管：读作组合框，名称是字段名、值是当前项 |
 | `onLayout` | `(event: { bounds: { size: { width: number } } }) => void` | — | 触发器完成测量后返回布局结果。 |
 | `viewRef` | `(node: ViewRef) => void` | — | 根节点（浮层关闭后交还焦点用） |
 
@@ -138,7 +140,7 @@ export function SelectSizes() {
 |---|---|---|---|
 | `testID` * | `string` | — | 菜单和选项测试标识的前缀。 |
 | `accessibilityLabel` * | `string` | — | 字段的读屏名称，也是触控选择面板的标题。 |
-| `options` * | `readonly ComboboxOption[]` | — | 按显示顺序排列的备选项。 |
+| `options` * | `readonly SelectOption[]` | — | 按显示顺序排列的备选项。 |
 | `value` * | `string` | — | 当前选中项的值。 |
 | `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |

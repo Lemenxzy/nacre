@@ -1,6 +1,6 @@
 # Combobox
 
-> Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (whose popover is a Combobox); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.
+> Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (nsh/base Select, which searches titles only; use ComboboxPopover to search by alias); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.
 
 Status: experimental · Components: Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow
 
@@ -161,7 +161,7 @@ keywords adds searchable text to an option (English name, pinyin, former name), 
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
 
 const channels = () => [
   { value: 'app', label: 'Longbridge App', keywords: ['longbridge', 'app'] },
@@ -180,14 +180,19 @@ const channels = () => [
 export function ComboboxKeywords() {
   const CHANNELS = channels()
   const channel = signal('app')
+  const title = () => 'Channel'
+  // 按别名搜（输入 weixin 找到微信公众号）是 Combobox 的能力；SelectMenu 用 base Select，只按标题过滤
   return (
-    <SelectMenu
+    <ComboboxPopover
       testID="example-combobox-channel"
-      accessibilityLabel="Channel"
+      title={title()}
+      accessibilityLabel={title()}
       options={CHANNELS}
-      value={channel()}
-      onChange={(value) => channel.set(value)}
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel="Channel" />}
+      value={[channel()]}
+      onChange={(values) => {
+        if (values[0]) channel.set(values[0])
+      }}
+      trigger={<SelectTrigger class="w-48" value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel={title()} />}
     />
   )
 }
@@ -378,7 +383,7 @@ export function ComboboxAsync() {
 
 ## Accessibility
 
-- The list’s screen reader name is accessibilityLabel (the field name); the trigger’s is “field name: current value”.
+- The list’s screen reader name is accessibilityLabel (the field name); a ComboboxPopover trigger’s is “field name: current value”.
 - The selected option gets a checkmark at the end of the row, not just a fill; truncated long options show the full text on hover.
 - In async mode the list is announced busy while searching; the hint row is an item in the list, so “Searching” and “Nothing found” are read out.
 
@@ -431,7 +436,7 @@ export function ComboboxAsync() {
 |---|---|---|---|
 | `testID` * | `string` | — | Base test identifier for the menu and its options. |
 | `accessibilityLabel` * | `string` | — | Spoken field name and title of the touch sheet. |
-| `options` * | `readonly ComboboxOption[]` | — | Choices in display order. |
+| `options` * | `readonly SelectOption[]` | — | Choices in display order. |
 | `value` * | `string` | — | The currently selected option value. |
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |

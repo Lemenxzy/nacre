@@ -48,7 +48,7 @@ test('b10 import code blocks', async () => {
 
 test('b10 keyword search en', async () => {
   const app = await openPage('filter', { width: 1100 })
-  await app.press('id:gallery-topbar >> label:语言：简体中文')
+  await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await scrollTo(app, 'id:example-KeywordSearchUsage', 200)
   await both(app, '03-keyword-en')

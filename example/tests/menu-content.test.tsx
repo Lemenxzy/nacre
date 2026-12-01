@@ -55,7 +55,7 @@ test('MenuContent：打开时当前行落在第一行，↓ 跳过禁用行并�
 
 test('MenuContent：字母按标签前缀跳行，跳过禁用行（英文界面）', async () => {
   const app = await openPage('menu-content')
-  await app.press('id:gallery-topbar >> label:语言：简体中文')
+  await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('id:example-MenuContentUsage')
   await app.waitFor('text:Last chosen: —')

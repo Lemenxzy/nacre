@@ -2,17 +2,21 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 
-test('SelectMenu + SelectTrigger：读屏名是「标签：当前值」；点开选一项写回值并收起，expanded 跟着变', async () => {
+test('SelectMenu + SelectTrigger：触发器是 combobox，名称是字段名、值是当前项；点开选一项写回值并收起，expanded 跟着变', async () => {
   const app = await openPage('select')
   await app.waitFor('id:example-SelectUsage')
-  // 顶栏也有一个「语言」选择（画廊切语言），限定在示例里
-  const trigger = (value: string) => `id:example-SelectUsage >> label:语言：${value}`
-  expect(app.accessibility(trigger('简体中文'))?.expanded).toBe(false)
-  await app.press(trigger('简体中文'))
-  expect(app.accessibility(trigger('简体中文'))?.expanded).toBe(true)
-  await app.press('text:English')
-  await app.waitFor(trigger('English'))
-  expect(app.accessibility(trigger('English'))?.expanded).toBe(false)
+  const trigger = 'id:demo-select-lang-list'
+  // testID 落在 Select 的宿主上，combobox 是它里面的触发器
+  const node = () => app.accessibility(trigger)?.children.find((c) => c.role === 'combobox')
+  expect(node()?.role).toBe('combobox')
+  expect(node()?.name).toBe('语言')
+  expect(node()?.value).toBe('简体中文')
+  expect(node()?.expanded).toBe(false)
+  await app.press(trigger)
+  await app.waitUntil(() => node()?.expanded === true)
+  await app.press('id:demo-select-lang-list-option-en')
+  await app.waitUntil(() => node()?.value === 'English')
+  expect(node()?.expanded).toBe(false)
 })
 
 test('SelectTrigger：占位、出错、禁用；尺寸档高度跟 control-h-*', async () => {
@@ -25,47 +29,51 @@ test('SelectTrigger：占位、出错、禁用；尺寸档高度跟 control-h-*'
   expect(heights).toEqual([24, 28, 32, 36])
 })
 
-test('Combobox（组合框页）：选项多时出搜索行，输入过滤，回车选第一项', async () => {
+test('SelectMenu 带搜索（组合框页）：选项多时出搜索行，输入过滤，回车选第一项', async () => {
   const app = await openPage('combobox')
   await app.waitFor('id:example-ComboboxUsage')
-  const trigger = () => app.accessibility('id:example-ComboboxUsage')?.children.find((c) => c.role === 'button' && (c.label ?? '').startsWith('坐席：'))
-  const before = trigger()?.label
-  await app.press(`label:${before}`)
-  await app.waitFor('id:demo-combo-list')
-  expect(app.shows('text:输入关键字搜索')).toBe(true)
-  await app.type('id:demo-combo-list', '陈')
-  await app.submit('id:demo-combo-list')
-  await app.waitUntil(() => trigger()?.expanded === false)
-  expect(trigger()?.label).toMatch(/^坐席：.*陈/)
+  const trigger = 'id:demo-combo-list'
+  await app.press(trigger)
+  await app.waitFor('id:demo-combo-list-search')
+  await app.type('id:demo-combo-list-search', '陈')
+  await app.keyboard.press('enter')
+  const node = () => app.accessibility(trigger)?.children.find((c) => c.role === 'combobox')
+  await app.waitUntil(() => node()?.expanded === false)
+  expect(node()?.value).toMatch(/陈/)
 })
 
-test('SelectMenu 宽度：内容放得下时与触发器同宽（不再固定最小 220）；勾在行尾', async () => {
+test('SelectMenu 宽度：内容放得下时与触发器同宽；弹在触发器下方 4pt，不盖住触发器；勾在行尾', async () => {
   const app = await openPage('select')
   await app.waitFor('id:example-SelectUsage')
-  const trigger = 'id:example-SelectUsage >> label:语言：简体中文'
+  const trigger = 'id:demo-select-lang-list'
   await app.press(trigger)
-  await app.waitFor('id:demo-select-lang-list')
-  expect(app.layout('id:demo-select-lang-list')?.width).toBe(app.layout(trigger)?.width)
-  // 勾在文字右边
-  const label = app.layout('id:demo-select-lang-list >> text:简体中文')
-  const check = app.layout('id:demo-select-lang-list >> id:menu-check')
-  expect(check && label && check.x > label.x + label.width).toBe(true)
+  await app.waitFor('id:demo-select-lang-list-option-zh')
+  const box = app.layout(trigger)!
+  const row = app.layout('id:demo-select-lang-list-option-zh')!
+  // 行宽 = 浮层宽 − 行左右 mx-1.5 + px-2（28）
+  expect(row.width).toBe(box.width - 28)
+  // cover={false}：第一行在触发器下沿之下（ADR 0026、FINDINGS 35）
+  expect(row.y).toBeGreaterThanOrEqual(box.y + box.height + 4)
+  const label = app.layout('id:demo-select-lang-list-option-zh >> text:简体中文')!
+  const check = app.layout('id:demo-select-lang-list-check-zh')!
+  expect(check.x).toBeGreaterThan(label.x + label.width)
 })
 
-test('Combobox 宽度：有放不下的长选项时按内容加宽，320 封顶，长项截断', async () => {
+test('SelectMenu 宽度：有放不下的长选项时按内容加宽，320 封顶', async () => {
   const app = await openPage('combobox')
   await app.waitFor('id:example-ComboboxUsage')
-  const trigger = 'id:example-ComboboxUsage >> label:坐席：林嘉怡'
+  const trigger = 'id:demo-combo-list'
   await app.press(trigger)
-  await app.waitFor('id:demo-combo-list')
+  await app.waitFor('id:demo-combo-list-option-a')
   expect(app.layout(trigger)!.width).toBeLessThan(320)
-  expect(app.layout('id:demo-combo-list')?.width).toBe(320)
+  // 浮层 320：行宽 320 − 28，列表会滚时再让出滚动条 10
+  expect(app.layout('id:demo-combo-list-option-a')!.width).toBeGreaterThanOrEqual(320 - 28 - 10)
 })
 
-test('Combobox：方向键移动到第二项，Esc 取消后能用回车从原入口重开', async () => {
+test('SelectMenu：方向键移动到第二项，Esc 取消后能用回车从原入口重开', async () => {
   const app = await openPage('combobox')
-  const trigger = 'label:坐席：林嘉怡'
-  const list = 'id:demo-combo-list'
+  const trigger = 'id:demo-combo-list'
+  const list = 'id:demo-combo-list-search'
   await app.press(trigger)
   await app.waitFor(list)
   await app.keyboard.press('down')
@@ -76,7 +84,7 @@ test('Combobox：方向键移动到第二项，Esc 取消后能用回车从原�
   await app.keyboard.press('down')
   await app.keyboard.press('enter')
   await app.waitFor(list, { state: 'gone' })
-  await app.waitFor('id:example-ComboboxUsage >> label:坐席：陈智源')
+  await app.waitUntil(() => app.accessibility(trigger)?.children.find((c) => c.role === 'combobox')?.value === '陈智源')
   await app.keyboard.press('enter')
   await app.waitFor(list)
 })

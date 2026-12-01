@@ -52,7 +52,7 @@ test('生成的示例代码自给自足：带 import，使用 nacre 公开入口
 test('多语言：顶栏切到 English，文档正文、示例数据、展示代码、库内文案一起换；表格页也有英文；切回简中复原', async () => {
   const app = await openPage('button')
   await app.waitFor('id:gallery-page-button')
-  await app.press('id:gallery-topbar >> label:语言：简体中文')
+  await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('text:Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.')
   expect(app.texts()).toContain('Save')
@@ -66,8 +66,8 @@ test('多语言：顶栏切到 English，文档正文、示例数据、展示代
   await app.waitUntil(() => app.texts().some((t) => t.endsWith('/ page')))
   expect(app.shows('id:doc-untranslated')).toBe(false)
   // 切回简中
-  await app.press('id:gallery-topbar >> label:Language：English')
-  await app.press('text:简体中文')
+  await app.press('id:gallery-locale-list')
+  await app.press('id:gallery-locale-list-option-zh-CN')
   await app.waitUntil(() => app.texts().some((t) => t.endsWith('条/页')))
   expect(app.shows('id:doc-untranslated')).toBe(false)
 })

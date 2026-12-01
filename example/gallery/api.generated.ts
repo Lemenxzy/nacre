@@ -5040,7 +5040,7 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "options",
-      "type": "readonly ComboboxOption[]",
+      "type": "readonly SelectOption[]",
       "required": true,
       "doc": "按显示顺序排列的备选项。"
     },
@@ -5185,7 +5185,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "字段名，读屏念「字段名：当前值」；没有可见标签时必须给"
+      "doc": "字段名；没有可见标签时必须给。单独配 Popover 时读屏念「字段名：当前值」；放进 SelectMenu 时由 Select 接管：读作组合框，名称是字段名、值是当前项"
     },
     {
       "name": "onLayout",

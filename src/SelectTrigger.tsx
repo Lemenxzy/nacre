@@ -43,7 +43,7 @@ export type SelectTriggerProps = {
   testID?: string
   /** 值文字自己的 testID（测试读当前值） */
   valueTestID?: string
-  /** 字段名，读屏念「字段名：当前值」；没有可见标签时必须给 */
+  /** 字段名；没有可见标签时必须给。单独配 Popover 时读屏念「字段名：当前值」；放进 SelectMenu 时由 Select 接管：读作组合框，名称是字段名、值是当前项 */
   accessibilityLabel?: string
   /** 触发器完成测量后返回布局结果。 */
   onLayout?: (event: { bounds: { size: { width: number } } }) => void

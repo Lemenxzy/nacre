@@ -7,7 +7,7 @@ const KEYS = Object.values(DOCS).filter((d) => d?.kind === 'component').map((d) 
 
 test('总览切换语言后，基础按钮与刷新结果使用当前语言', async () => {
   const app = await openPage('overview')
-  await app.press('id:gallery-topbar >> label:语言：简体中文')
+  await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('text:Appearance')
   expect(app.shows('id:btn-primary >> text:Primary')).toBe(true)
@@ -18,7 +18,7 @@ test('总览切换语言后，基础按钮与刷新结果使用当前语言', as
 for (const [lang, label] of [['en', 'English'], ['ja-JP', '日本語']] as const) {
   test(`多语言长文案（${lang}）：每页有译文，示例不横向溢出`, async () => {
     const app = await openPage('button', { width: 1100 })
-    await app.press('id:gallery-topbar >> label:语言：简体中文')
+    await app.press('id:gallery-locale-list')
     await app.press(`text:${label}`)
     await app.waitFor('text:Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.')
     const wide: string[] = []

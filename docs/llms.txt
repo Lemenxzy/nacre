@@ -18,7 +18,7 @@
 - [按钮 Button](md/button.md): 触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。
 - [勾选 Checkbox (CheckBox, CheckRow, CheckMark)](md/checkbox.md): 多选与开关式确认，支持半选。框用 CheckBox，带说明文字、整行可点的用 CheckRow；回调统一 onChange(checked)。
 - [选择芯片 ChoiceChip](md/choice-chip.md): 一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。
-- [选择 Select (SelectTrigger, SelectMenu)](md/select.md): 从一组选项里选一个。SelectMenu 管弹层与选项，SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行（见组合框）。
+- [选择 Select (SelectTrigger, SelectMenu)](md/select.md): 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
 - [对话框 Dialog (DialogPanel, TouchSheet, TouchSearchField, TouchTrigger)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 - [表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar)](md/table.md): 记录页底座：查询结果表格，带翻页、列设置、行操作、批量条；加载与空结果时表头不跳。
 - [图标 Icon (IconBadge)](md/icon.md): 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
@@ -32,7 +32,7 @@
 - [图标页签 RailTabs (TouchNavigationBar, TouchTabBar)](md/rail-tabs.md): 右栏最外侧切面板的竖向图标页签（Xcode 检查器、Zendesk 上下文栏）：每格图标 + 两三个字的短名，悬停提示是全称；受控 value + onChange，value 为 null 表示面板收起，collapsible 时再点当前项收起。
 - [下划线页签 Tabs](md/tabs.md): 切一块区域里几个大分区的一级导航（GitHub Primer UnderlineNav）：当前项前景色 + 底部 2pt 指示条，其余次要色；放不下的项收进末尾「更多 ⌄」菜单，当前项在溢出里时换到可见的最后一位，不横向滚动。受控 value + onChange。
 - [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
-- [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（浮层里就是 Combobox）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
+- [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 - [级联 Cascader (TouchCascader, TouchCascaderSheet)](md/cascader.md): 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
 - [单选 Radio (RadioGroup, RadioRow, RadioMark)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 inline 横排，项需要说明时用整行。
 - [开关 Switch](md/switch.md): 立即生效的二选一设置；要点保存才生效的用勾选。桌面轨道 32 × 18，手机 51 × 31（iOS 原生尺寸）。开态使用品牌色，滑块用弹簧连续平移。

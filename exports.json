@@ -2095,6 +2095,12 @@
       "from": "src/SelectMenu.tsx",
       "entry": "nacre"
     },
+    "SelectOption": {
+      "status": "stable",
+      "kind": "type",
+      "from": "src/SelectMenu.tsx",
+      "entry": "nacre"
+    },
     "SelectTrigger": {
       "status": "stable",
       "kind": "value",

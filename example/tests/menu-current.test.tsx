@@ -5,7 +5,7 @@ import { shotOf } from './shotOf'
 
 for (const [page, trigger, popup] of [
   ['cascader', 'id:demo-cascader', 'id:demo-cascader-popup'],
-  ['combobox', 'label:坐席：林嘉怡', 'id:demo-combo-list'],
+  ['combobox', 'id:demo-combo-list', 'id:demo-combo-list-search'],
   ['dropdown-menu', 'id:example-DropdownMenuEntries >> text:操作', 'text:复制链接'],
   ['command-palette', 'id:demo-cmdp-trigger', 'id:demo-cmdp'],
 ] as const) {

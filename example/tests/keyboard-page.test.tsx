@@ -51,7 +51,7 @@ test('画廊冷启动：方向键选页，→ 进正文，← 归还侧栏；示
 test('550pt：组件导航与本页目录可展开，姓名输入框完整可见并能编辑', async () => {
   const app = await openPage('overview', { width: 550, height: 900 })
   await app.press('id:gallery-compact-nav')
-  await app.press('id:gallery-compact-nav-list >> text:表单字段 Field')
+  await app.press('id:gallery-compact-nav-list-option-field')
   await app.waitFor('id:example-FieldUsage')
   const name = 'id:example-FieldUsage >> label:客户姓名'
   await app.type(name, '林嘉怡')
@@ -59,8 +59,8 @@ test('550pt：组件导航与本页目录可展开，姓名输入框完整可见
   expect(app.accessibility(name)?.name).toBe('客户姓名')
   await shotOf(app, '.nsh/shots/gallery-field-550.png')
   await app.press('id:doc-compact-toc')
-  await app.press('id:doc-compact-toc-list >> text:API')
-  expect(app.accessibility('id:doc-compact-toc')?.name.includes('API')).toBe(true)
+  await app.press('id:doc-compact-toc-list-option-api')
+  expect(app.accessibility('id:doc-compact-toc')?.value).toBe('API')
 })
 
 test('整页键盘：侧栏 → 顶栏 → 种子栏 → 正文 → 目录，F6 一路走通，Shift+F6 回退，到头回绕', async () => {

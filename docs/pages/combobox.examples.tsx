@@ -54,14 +54,19 @@ const channels = () => [
 export function ComboboxKeywords() {
   const CHANNELS = channels()
   const channel = signal('app')
+  const title = () => tx('渠道', 'Channel', 'チャネル', '渠道')
+  // 按别名搜（输入 weixin 找到微信公众号）是 Combobox 的能力；SelectMenu 用 base Select，只按标题过滤
   return (
-    <SelectMenu
+    <ComboboxPopover
       testID="example-combobox-channel"
-      accessibilityLabel={tx('渠道', 'Channel', 'チャネル', '渠道')}
+      title={title()}
+      accessibilityLabel={title()}
       options={CHANNELS}
-      value={channel()}
-      onChange={(value) => channel.set(value)}
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel={tx('渠道', 'Channel', 'チャネル', '渠道')} />}
+      value={[channel()]}
+      onChange={(values) => {
+        if (values[0]) channel.set(values[0])
+      }}
+      trigger={<SelectTrigger class="w-48" value={CHANNELS.find((c) => c.value === channel())?.label} accessibilityLabel={title()} />}
     />
   )
 }

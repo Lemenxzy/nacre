@@ -1,6 +1,6 @@
 # Select
 
-> Picks one option from a set. SelectMenu owns the popup and the options, SelectTrigger is the trigger in a form; more than 10 options get a search row (see Combobox).
+> Picks one option from a set. SelectMenu owns the popup and the options (nsh/base Select; the list opens below the trigger, not over it), SelectTrigger is the trigger in a form; more than 10 options get a search row that filters by title.
 
 Status: stable · Components: SelectTrigger, SelectMenu
 
@@ -88,11 +88,13 @@ export function SelectSizes() {
 | ↑ ↓ | Move between options |
 | Return | Choose and close |
 | Esc | Close; the focus goes back to the trigger |
+| Tab / ⇧Tab | Close and move the focus on |
 
 ## Accessibility
 
-- The trigger reads as “field: value” (“Language: English”), and as expanded while open.
+- The trigger reads as a combo box: its name is the field (“Language”), its value the chosen option (“English”), and it reads as expanded while open.
 - accessibilityLabel is required: the field’s name.
+- To search options by alias (an English name, pinyin), use ComboboxPopover from the Combobox page.
 
 ## Do / Don’t
 
@@ -138,7 +140,7 @@ export function SelectSizes() {
 |---|---|---|---|
 | `testID` * | `string` | — | Base test identifier for the menu and its options. |
 | `accessibilityLabel` * | `string` | — | Spoken field name and title of the touch sheet. |
-| `options` * | `readonly ComboboxOption[]` | — | Choices in display order. |
+| `options` * | `readonly SelectOption[]` | — | Choices in display order. |
 | `value` * | `string` | — | The currently selected option value. |
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |

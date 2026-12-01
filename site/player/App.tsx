@@ -1,4 +1,4 @@
-import { View, effect, host, mount } from 'nsh'
+import { Scroll, View, effect, host, mount } from 'nsh'
 import { TOUCH } from 'nacre'
 import { SelectUsage } from '../../docs/pages/select.examples'
 import { ButtonUsage } from '../../docs/pages/button.examples'
@@ -34,6 +34,17 @@ host.on('nacre.scheme', (value) => {
 })
 
 mount(() => {
+  if (params.doc) {
+    // 组件文档页：只跑这个组件的「用法」示例，不加载整个画廊（标题、简介、API 文档页上已经有）
+    const page = PAGES.find((p) => p.key === key)
+    const Usage = page?.doc?.kind === 'component' ? page.examples?.[page.doc.usage.fn] : undefined
+    return (
+      // 与画廊的示例块一样撑满整行（表格、筛选栏要宽度）；内容比预览区高时在里面滚动
+      <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background">
+        <View class="min-h-full justify-center p-6">{Usage ? <Usage /> : null}</View>
+      </Scroll>
+    )
+  }
   if (params.sample) {
     const Sample = key === 'button' ? ButtonUsage : key === 'segmented' ? SegmentedUsage : SelectUsage
     return <View testID={`site-${key}-sample`} class="flex-1 items-center pt-12 bg-background"><Sample /></View>
@@ -51,4 +62,4 @@ setTimeout(() => {
     host.post('nacre.palette', key)
   })
 }, 0)
-host.post('nacre.ready', start)
+host.post('nacre.ready', params.doc ? key : start)

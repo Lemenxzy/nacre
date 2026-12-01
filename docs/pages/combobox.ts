@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'combobox',
   title: '组合框 Combobox',
-  summary: '可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（浮层里就是 Combobox）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。',
+  summary: '可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。',
   status: 'experimental',
   components: ['Combobox', 'SelectMenu', 'ComboboxPopover', 'TouchComboboxSheet', 'TouchValueRow'],
   usage: { fn: 'ComboboxUsage', title: '用法' },
@@ -31,7 +31,7 @@ export const doc: ComponentDoc = {
     { keys: 'Tab / ⇧Tab', action: '单选时收起并移走焦点' },
   ],
   a11y: [
-    '列表的读屏名是 accessibilityLabel（字段名），触发器的读屏名是「字段名：当前值」。',
+    '列表的读屏名是 accessibilityLabel（字段名）；ComboboxPopover 的触发器读屏名是「字段名：当前值」。',
     '选中项在行尾打勾，不只靠底色；长选项截断时悬停看全文。',
     '异步模式搜索中读屏报忙；提示行是列表里的一项，读屏念出「正在搜索」「没有找到」。',
   ],
@@ -40,7 +40,7 @@ export const doc: ComponentDoc = {
   related: ['select', 'cascader', 'filter'],
   en: {
     title: 'Combobox',
-    summary: 'Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (whose popover is a Combobox); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.',
+    summary: 'Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (nsh/base Select, which searches titles only; use ComboboxPopover to search by alias); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.',
     examples: {
       ComboboxTouchLabels: { title: 'Grouped multiple selection on a phone', description: 'The value row sits in a group; the sheet has search and a leading dot for each label’s tone, and a read-only row is dimmed and not tappable. Tap “Apply” to commit; dismissing the sheet discards unconfirmed changes.' },
       ComboboxTouchForm: { title: 'Multiple selection on a phone', description: 'Tap the value row to open the sheet. Apply commits the selection. Dismissing preserves the previous value.' },
@@ -64,7 +64,7 @@ export const doc: ComponentDoc = {
       'In single selection, close and move focus away',
     ],
     a11y: [
-      'The list’s screen reader name is accessibilityLabel (the field name); the trigger’s is “field name: current value”.',
+      'The list’s screen reader name is accessibilityLabel (the field name); a ComboboxPopover trigger’s is “field name: current value”.',
       'The selected option gets a checkmark at the end of the row, not just a fill; truncated long options show the full text on hover.',
       'In async mode the list is announced busy while searching; the hint row is an item in the list, so “Searching” and “Nothing found” are read out.',
     ],

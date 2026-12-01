@@ -16,7 +16,7 @@ export function createHost(player) {
     params.id = 'nsh-params'
     params.type = 'application/json'
     params.textContent = JSON.stringify({
-      component: query.get('component'), sample: query.get('scene') === 'sample',
+      component: query.get('component'), sample: query.get('scene') === 'sample' || query.get('scene') === 'doc', doc: query.get('scene') === 'doc',
       lang: query.get('lang'), scheme: query.get('scheme'), palette: query.get('palette'),
       autofocus: query.get('autofocus') === '1',
     })

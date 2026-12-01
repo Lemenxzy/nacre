@@ -40,7 +40,7 @@ class NacrePreview extends HTMLElement {
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
       if (poster && key === 'select') poster.src = '/specimens/' + (en ? 'en' : 'zh') + '-' + mode + '-' + scheme() + '.webp'
       slot.setAttribute('aria-busy', String(!!frame && !ready))
-      status.textContent = frame && !ready ? (en ? 'Loading…' : '正在加载…') : sample ? caption() : doc && !frame ? (en ? 'Runs the real component in your browser.' : '在浏览器里运行真实组件。') : (en ? 'Gallery ready' : '画廊已就绪')
+      status.textContent = frame && !ready ? (en ? 'Loading…' : '正在加载…') : sample || (doc && frame) ? caption() : doc ? (en ? 'Runs the real component in your browser.' : '在浏览器里运行真实组件。') : (en ? 'Gallery ready' : '画廊已就绪')
     }
     const address = () => {
       if (doc) return
@@ -71,9 +71,9 @@ class NacrePreview extends HTMLElement {
     const open = (transferFocus = false) => {
       clearTimeout(timer)
       const url = new URL('/runtime/', location.origin)
-      url.search = new URLSearchParams({ nacre: '1', scene: doc ? 'gallery' : this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}) }).toString()
+      url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}) }).toString()
       frame = document.createElement('iframe')
-      frame.title = sample ? (en ? 'Interactive ' + name.textContent : name.textContent + ' 交互示例') : (en ? 'Nacre gallery' : 'Nacre 组件画廊')
+      frame.title = sample || doc ? (en ? 'Interactive ' + name.textContent : name.textContent + ' 交互示例') : (en ? 'Nacre gallery' : 'Nacre 组件画廊')
       frame.allow = 'clipboard-write'
       frame.src = url.href
       const pending = frame
@@ -167,8 +167,20 @@ class NacrePreview extends HTMLElement {
     if (picker) picker.disabled = false
     const initialChoice = choices.find((choice) => choice.value === key)
     if (initialChoice) showChoice(initialChoice)
-    if ((sample && key === 'select') || doc) update()
-    else open()
+    if (sample && key === 'select') update()
+    else if (doc) {
+      update()
+      // 组件页滚到预览时自动跑这个组件的用法示例（运行时首次下载后有缓存）；省流量模式下仍点「运行示例」
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+      if (!saveData && key) {
+        const seen = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          seen.disconnect()
+          if (!frame && this.dataset.failed !== 'true') open()
+        }, { rootMargin: '200px' })
+        seen.observe(this)
+      }
+    } else open()
   }
 }
 customElements.define('nacre-preview', NacrePreview)
