@@ -362,6 +362,16 @@
       "light": "#e9e9eb",
       "dark": "#39393d"
     },
+    "primary-solid": {
+      "note": "手机上承载白字的实心主色（主按钮、我方气泡、开关开态、勾选）：浅色同 primary；深色不用调浅的 primary（浅底深字），保持饱和色配白字，同 iOS 深色的 tint（白字 ≥ 4.5:1）。只在触控端用，桌面仍用 primary",
+      "light": "#007a7a",
+      "dark": "#007a7a"
+    },
+    "primary-solid-foreground": {
+      "note": "primary-solid 上的文字与图标",
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
     "selection-foreground": {
       "note": "选中项文字：保持中性",
       "light": "#0a0a0a",

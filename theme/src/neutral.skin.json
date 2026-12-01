@@ -29,7 +29,9 @@
       "selection-raised": "#ffffff",
       "selection-foreground": "#0a0a0a",
       "selection-indicator": "#262626",
-      "menu-indicator": "#525252"
+      "menu-indicator": "#525252",
+      "primary-solid": "#171717",
+      "primary-solid-foreground": "#fafafa"
     },
     "dark": {
       "brand": "#d4d4d4",
@@ -49,7 +51,9 @@
       "selection-raised": "#48484c",
       "selection-foreground": "#fafafa",
       "selection-indicator": "#e5e5e5",
-      "menu-indicator": "#c4c4c4"
+      "menu-indicator": "#c4c4c4",
+      "primary-solid": "#e5e5e5",
+      "primary-solid-foreground": "#171717"
     }
   },
   "derived": {

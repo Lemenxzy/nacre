@@ -30,7 +30,9 @@
       "selection-raised": "#f6f6fd",
       "selection-foreground": "#0a0a0a",
       "selection-indicator": "#6d5ad4",
-      "menu-indicator": "#4d4a75"
+      "menu-indicator": "#4d4a75",
+      "primary-solid": "#4136c8",
+      "primary-solid-foreground": "#ffffff"
     },
     "dark": {
       "brand": "#7e6cfa",
@@ -50,7 +52,9 @@
       "selection-raised": "#4e4c58",
       "selection-foreground": "#fafafa",
       "selection-indicator": "#adadff",
-      "menu-indicator": "#c4c0d5"
+      "menu-indicator": "#c4c0d5",
+      "primary-solid": "#7245f2",
+      "primary-solid-foreground": "#ffffff"
     }
   },
   "derived": {

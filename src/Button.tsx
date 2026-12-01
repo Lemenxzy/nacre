@@ -65,7 +65,8 @@ export type ButtonProps = {
 /** components.md §1：主按钮跟品牌主色（ADR 0016）；危险是浅红底红字；link 只给外部链接 */
 const VARIANTS: Record<ButtonVariant, string> = {
   // 悬停照 reui cn-button-variant-*（components.md Button）
-  primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+  // 手机用实心主色：深色下保持饱和色配白字（primary-solid，iOS 深色 tint），桌面仍是 primary
+  primary: TOUCH ? 'bg-primary-solid text-primary-solid-foreground' : 'bg-primary text-primary-foreground hover:bg-primary-hover',
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
   // outline 是 macOS 的凸起按钮：不画 1pt 硬线，0.5pt 环 + 接触影（surface.ts raised）
   outline: `${RAISED_CLASS} ${RAISED_HOVER_CLASS} text-foreground`,
@@ -125,7 +126,7 @@ const toneFg = (props: ButtonProps): ColorToken | undefined => (props.tone ? TON
 
 /** loader 图标是图片，跟不了文字色，按变体取对应的前景 token */
 const SPINNER: Record<ButtonVariant, ColorToken> = {
-  primary: 'primary-foreground',
+  primary: TOUCH ? 'primary-solid-foreground' : 'primary-foreground',
   secondary: 'secondary-foreground',
   outline: 'foreground',
   ghost: 'foreground',

@@ -29,7 +29,7 @@ export type ChatBubbleProps = {
 /** 我方气泡文字跟随桌面的气泡底或手机的品牌实底；当前句使用普通前景。 */
 export function chatTextClass(side: ChatSide, current = false): string {
   if (side !== 'outgoing' || current) return 'text-foreground'
-  return TOUCH ? 'text-primary-foreground' : 'text-bubble-self-foreground'
+  return TOUCH ? 'text-primary-solid-foreground' : 'text-bubble-self-foreground'
 }
 
 /** 消息气泡的表面：底色、圆角、尖角、描边；里面放什么由应用决定 */
@@ -47,7 +47,7 @@ export function ChatBubble(props: ChatBubbleProps) {
   }
   const surface = () => {
     if (props.variant === 'media') return props.current ? 'overflow-hidden bg-secondary-pressed' : 'overflow-hidden'
-    const fill = props.current ? 'bg-secondary-pressed' : outgoing() ? (TOUCH ? 'bg-primary' : 'bg-bubble-self') : 'bg-bubble-other'
+    const fill = props.current ? 'bg-secondary-pressed' : outgoing() ? (TOUCH ? 'bg-primary-solid' : 'bg-bubble-self') : 'bg-bubble-other'
     return `${TOUCH ? 'px-3.5' : 'px-3'} ${props.variant === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill}`
   }
   return (

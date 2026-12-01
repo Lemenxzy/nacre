@@ -104,7 +104,7 @@ export function IconButton(props: IconButtonProps) {
   }
   const color = (): ColorToken => {
     if (props.iconColor) return props.iconColor
-    if (variant() === 'primary') return 'primary-foreground'
+    if (variant() === 'primary') return TOUCH ? 'primary-solid-foreground' : 'primary-foreground'
     if (variant() === 'secondary') return 'secondary-foreground'
     if (variant() === 'float') return 'foreground'
     if (inverse()) return 'primary-foreground'
@@ -137,7 +137,8 @@ export function IconButton(props: IconButtonProps) {
       classList={{
         'disabled:opacity-40': props.loading !== true,
         'disabled:opacity-70': props.loading === true,
-        'bg-primary hover:bg-primary-hover': variant() === 'primary',
+        'bg-primary hover:bg-primary-hover': variant() === 'primary' && !TOUCH,
+        'bg-primary-solid': variant() === 'primary' && TOUCH,
         'bg-secondary hover:bg-secondary-hover': variant() === 'secondary',
         [FLOAT_CONTROL_CLASS]: variant() === 'float',
         'bg-selected-tint': ghost() && pressed() && card(),

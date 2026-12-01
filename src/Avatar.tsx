@@ -44,7 +44,7 @@ export function Avatar(props: AvatarProps) {
   const failedSrc = signal<string | undefined>(undefined)
   const src = () => (props.src && props.src !== failedSrc() ? props.src : undefined)
   // 自己的头像是「我的」（ADR 0016）：主色底，和其他坐席的中性灰区分开
-  const fg = (): ColorToken => props.tone?.[1] ?? (props.self === true ? 'primary-foreground' : 'avatar-foreground')
+  const fg = (): ColorToken => props.tone?.[1] ?? (props.self === true ? (TOUCH ? 'primary-solid-foreground' : 'primary-foreground') : 'avatar-foreground')
   const pressable = () => props.onPress !== undefined
   return (
     <View
@@ -59,7 +59,7 @@ export function Avatar(props: AvatarProps) {
     >
       <View
         class="w-full h-full rounded-full items-center justify-center overflow-hidden"
-        classList={{ 'bg-avatar': props.self !== true && !props.tone, 'bg-primary': props.self === true && !props.tone }}
+        classList={{ 'bg-avatar': props.self !== true && !props.tone, [TOUCH ? 'bg-primary-solid' : 'bg-primary']: props.self === true && !props.tone }}
         style={props.tone ? { backgroundColor: token(props.tone[0]) as string } : undefined}
       >
         {/* 兜底常驻在底层、图片叠在上面：没有头像、加载中、超时或失败时都露出兜底 */}
