@@ -6,7 +6,7 @@ import type { MenuEntry } from '../menu'
 import { Popover } from '../Popover'
 import { MOTION, Presence } from '../motion'
 import type { Leave } from '../motion'
-import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from '../surface'
+import { FLOAT_CLASS, FLOAT_INSET, glassControlStyle } from '../surface'
 import { TEXT_SIZE } from '../textSize'
 
 /** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
@@ -210,10 +210,10 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
         <View class="absolute" onPress={close} style={{ left: left(), top: top(), width: right() - left(), height: bottom() - top() }} />
       </View>
       <View
-        class={`absolute ${FLOAT_CLASS} ${FLOAT_INSET}`}
+        class={`absolute ${FLOAT_CLASS.replace('rounded-xl', 'rounded-3xl')} ${FLOAT_INSET}`}
         onLayout={(e) => panelSize.set({ width: e.bounds.size.width, height: e.bounds.size.height })}
         style={{
-          ...floatStyle(),
+          ...glassControlStyle(),
           ...panel.style,
           left: panelLeft(),
           top: panelTop(),

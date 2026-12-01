@@ -1,6 +1,6 @@
 import { Overlay, Text, View, cleanup, createMotion, effect, safeArea, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
-import { FLOAT_CLASS, floatStyle } from '../surface'
+import { FLOAT_CLASS, glassControlStyle } from '../surface'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
 import type { ColorToken, IconName } from '../Icon'
@@ -46,9 +46,9 @@ function StickyBanner(props: { item: Accessor<ToastItem> }) {
     <View
       testID="toast"
       role="alert"
-      class={`self-stretch flex-row gap-2.5 pl-3.5 pr-1 py-1 ${FLOAT_CLASS}`}
+      class={`self-stretch flex-row gap-2.5 pl-3.5 pr-1 py-1 ${FLOAT_CLASS.replace('rounded-xl', 'rounded-3xl')}`}
       classList={{ 'items-center': !item().description && !item().action, 'items-start': !!item().description || !!item().action }}
-      style={{ ...floatStyle(), ...motion.style, pointerEvents: item().leaving ? 'none' : 'auto' }}
+      style={{ ...glassControlStyle(), ...motion.style, pointerEvents: item().leaving ? 'none' : 'auto' }}
     >
       <View class="h-10 justify-center">
         <Icon name={KIND_ICON[item().kind].icon} size={20} color={KIND_ICON[item().kind].color} />
@@ -98,7 +98,7 @@ function NoticePill(props: { item: Accessor<ToastItem> }) {
       role="alert"
       onPress={() => dismiss(item().id)}
       class={`max-w-full flex-row items-center gap-2 h-10 px-4 ${FLOAT_CLASS}`}
-      style={{ ...floatStyle(), ...motion.style, borderRadius: 20, pointerEvents: item().leaving ? 'none' : 'auto' }}
+      style={{ ...glassControlStyle(), ...motion.style, borderRadius: 20, pointerEvents: item().leaving ? 'none' : 'auto' }}
     >
       <Icon name={KIND_ICON[item().kind].icon} size={16} color={KIND_ICON[item().kind].color} />
       <Text class={`shrink truncate ${TEXT_SIZE.body} text-popover-foreground`}>{item().message}</Text>

@@ -8,7 +8,7 @@ import { FOCUS_RING_INSET, MOTION, Presence } from './motion'
 import type { Leave } from './motion'
 import { ScrollArea } from './ScrollArea'
 import { holdPopup } from './menu'
-import { OVERLAY_CLASS, overlayStyle } from './surface'
+import { OVERLAY_CLASS, glassControlStyle, overlayStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
 /** 关闭的来由：Esc、点遮罩；按钮关闭由调用方自己处理，不走这里 */
@@ -124,7 +124,8 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         accessibilityLabel={p.title}
         accessibilityHint={p.description}
         class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-4 pb-4 gap-3'} ${TOUCH ? OVERLAY_CLASS.replace('rounded-2xl', 'rounded-4xl') : OVERLAY_CLASS} ${FOCUS_RING_INSET}`}
-        style={{ ...overlayStyle(), width: width(), ...card.style }}
+        // 手机上的简短确认（alert）照 iOS 26 是玻璃；表单类对话框要长时间读写，仍是不透明面
+        style={{ ...(alert() ? glassControlStyle() : overlayStyle()), width: width(), ...card.style }}
       >
         <If
           when={p.header}

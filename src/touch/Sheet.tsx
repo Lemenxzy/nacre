@@ -1,3 +1,4 @@
+import { FLOAT_RING_CLASS, glassControlStyle } from '../surface'
 import { Scroll, Text, View, effect, safeArea, signal, token, windowSize } from 'nsh'
 import { Sheet } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
@@ -38,7 +39,9 @@ export function TouchSheet(props: TouchSheetProps) {
   const measured = signal(0)
   const secondary = () => !!props.right && !props.right.primary
   effect(() => { if (!props.open) measured.set(0) })
-  const maxBody = () => windowSize().height * 0.85 - HEADER_H - GRABBER_H
+  // iOS 26：有关闭钮时不画拖拽条（下滑照样能关），顶部只留一个关闭入口；左上是返回（级联）时保留拖拽条提示可下滑
+  const grabber = () => !props.left || !!props.left.back
+  const maxBody = () => windowSize().height * 0.85 - HEADER_H - (grabber() ? GRABBER_H : 0)
     - (props.top ? 56 : 0) - (props.right?.primary ? Number(token('control-h-md')) + 25 : 0) - safeArea().bottom
   const bodyHeight = () => Math.min(measured() || props.contentHeight, Math.max(48, maxBody()))
   return (
@@ -47,7 +50,7 @@ export function TouchSheet(props: TouchSheetProps) {
       onOpenChange={(e) => {
         if (!e.open) props.onClose()
       }}
-      grabber
+      grabber={grabber()}
       grabberClass={`self-center w-9 h-1 mt-2 mb-1 rounded-full bg-control-border/60 ${FOCUS_RING}`}
       grabberAccessibilityLabel={props.title}
       closeOnSwipe
@@ -55,8 +58,9 @@ export function TouchSheet(props: TouchSheetProps) {
       // 面板与列表同底（card），列表平铺不套圆角卡片，文字与分隔线和标题栏、搜索框对齐
       // scale-allow: iOS 表单弹层的上圆角
       // iOS 26 的底部面板顶角约 32（Konsta UI v5 同值），连续曲率
-      popupClass="rounded-t-4xl bg-card"
-      popupStyle={{ borderCurve: 'continuous' }}
+      // 面是玻璃（iOS 26 系统 Liquid Glass，更早的系统退回半透明底 + 背景模糊），背后有 scrim 压着，列表仍好读
+      popupClass={`rounded-t-4xl ${FLOAT_RING_CLASS}`}
+      popupStyle={{ borderCurve: 'continuous', ...glassControlStyle() }}
       // 遮罩用 scrim（浅 40% / 深 50%，Ionic、Vaul、HIG）：桌面 overlay 的 10% 在手机上压不住底下的内容
       backdropClass="bg-scrim"
     >
