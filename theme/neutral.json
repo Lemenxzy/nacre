@@ -142,6 +142,8 @@
       "segmented-separator": "rgba(0,0,0,0.14)",
       "switch-thumb": "#ffffff",
       "switch-track-off": "#e9e9eb",
+      "destructive-solid": "#e7000b",
+      "destructive-solid-foreground": "#ffffff",
       "field": "#ffffff",
       "separator": "rgba(60,60,67,0.29)"
     },
@@ -240,6 +242,8 @@
       "segmented-separator": "rgba(255,255,255,0.16)",
       "switch-thumb": "#ffffff",
       "switch-track-off": "#39393d",
+      "destructive-solid": "#e7000b",
+      "destructive-solid-foreground": "#ffffff",
       "field": "#1c1c1e",
       "separator": "rgba(84,84,88,0.65)"
     }

@@ -372,6 +372,16 @@
       "light": "#ffffff",
       "dark": "#ffffff"
     },
+    "destructive-solid": {
+      "note": "手机上承载白字的危险实底（结束会话、挂断这类确认）：深色不用调浅的 destructive（浅红底深字），保持饱和红配白字（白字 4.77:1）。只在触控端用",
+      "light": "#e7000b",
+      "dark": "#e7000b"
+    },
+    "destructive-solid-foreground": {
+      "note": "destructive-solid 上的文字与图标",
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
     "selection-foreground": {
       "note": "选中项文字：保持中性",
       "light": "#0a0a0a",

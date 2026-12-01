@@ -33,7 +33,7 @@ export function ChatComposerUsage() {
             <IconButton icon="sparkles" label={tx('写作助手', 'Writing assistant', 'ライティング支援', '寫作助手')} />
             <View class="flex-1" />
             <If when={!TOUCH}><Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground mr-2`}>{tx('⏎ 发送', '⏎ to send', '⏎ で送信', '⏎ 發送')}</Text></If>
-            <IconButton testID="demo-composer-send" icon="send" variant="primary" size="md" label={tx('发送', 'Send', '送信', '發送')} disabled={!text().trim()} onPress={() => text.set('')} />
+            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label={tx('发送', 'Send', '送信', '發送')} disabled={!text().trim()} onPress={() => text.set('')} />
           </>
         }
       >
@@ -64,7 +64,7 @@ export function ChatComposerCollapsed() {
         trailing={
           <View class="flex-row items-center gap-2">
             <If when={!TOUCH}><Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('⌘/ 快捷语', '⌘/ Quick replies', '⌘/ 定型文', '⌘/ 快捷語')}</Text></If>
-            <IconButton icon="send" variant="primary" size="md" disabled label={tx('发送', 'Send', '送信', '發送')} />
+            <IconButton icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} disabled label={tx('发送', 'Send', '送信', '發送')} />
           </View>
         }
       >

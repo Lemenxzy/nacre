@@ -105,8 +105,11 @@ export function IconButton(props: IconButtonProps) {
       return color()
     },
   }
+  const touchPrimary = () => TOUCH && variant() === 'primary'
   const color = (): ColorToken => {
     if (props.iconColor) return props.iconColor
+    // 手机主色钮禁用（发送钮没内容时）：iOS 是浅灰圆底 + 灰箭头，不是整块变淡
+    if (variant() === 'primary' && TOUCH && props.disabled && props.loading !== true) return 'text-tertiary'
     if (variant() === 'primary') return TOUCH ? 'primary-solid-foreground' : 'primary-foreground'
     if (variant() === 'secondary') return 'secondary-foreground'
     if (variant() === 'float') return 'foreground'
@@ -138,10 +141,11 @@ export function IconButton(props: IconButtonProps) {
       activeStyle={props.disabled || props.loading ? undefined : variant() === 'primary' ? { boxShadow: pressedShadow('primary') } : variant() === 'float' ? { boxShadow: pressedShadow('raised') } : undefined}
       class={`group relative items-center justify-center ${TRANSITION.press} ${inline() ? 'active:opacity-70' : props.expanded === undefined ? PRESS : ''} ${ghost() && inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${BOX[size()]} ${props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
       classList={{
-        'disabled:opacity-40': props.loading !== true,
+        'disabled:opacity-40': props.loading !== true && !(touchPrimary() && props.disabled),
         'disabled:opacity-70': props.loading === true,
         'bg-primary hover:bg-primary-hover': variant() === 'primary' && !TOUCH,
-        'bg-primary-solid': variant() === 'primary' && TOUCH,
+        'bg-primary-solid active:opacity-80': touchPrimary() && !(props.disabled && props.loading !== true),
+        'bg-foreground/[0.06]': touchPrimary() && props.disabled === true && props.loading !== true,
         'bg-secondary hover:bg-secondary-hover': variant() === 'secondary',
         [FLOAT_CONTROL_CLASS]: variant() === 'float',
         'bg-selected-tint': ghost() && pressed() && card(),

@@ -46,14 +46,17 @@ test('Drawer：拖左缘改宽，交给 onWidthChange', async () => {
   expect(app.texts()).toContain('宽 540')
 })
 
-test('Drawer onDismiss：Esc 报 cancel；headless 的按下没有落点，不当点外面', async () => {
+test('Drawer onDismiss：在抽屉外按下报 pressOutside，Esc 报 cancel，收起后都能再打开', async () => {
   const app = await openPage('drawer')
   await app.waitFor('id:example-DrawerDismiss')
   expect(app.shows('id:demo-dismiss-title')).toBe(true)
-  // headless 的 press 落点恒为 (0, 0)（FINDINGS 83）：库里不报 pressOutside，抽屉还在
+  // headless 的按下有真实落点（FINDINGS 83 已修）。点外面要点一个与抽屉无关、点了不改状态的地方（顶栏已选中的「浅色」）：
+  // 点「打开详情」会先报 pressOutside 收起、按钮的点击又把它打开，两者先后不定（外面按下是异步判断落点）
+  await app.press('id:gallery-scheme-light')
+  await app.waitFor('id:demo-dismiss-title', { state: 'gone' })
+  expect(app.texts()).toContain('上次收起：pressOutside')
   await app.press('id:demo-dismiss-open')
-  await app.wait(200)
-  expect(app.shows('id:demo-dismiss-title')).toBe(true)
+  await app.waitFor('id:demo-dismiss-title')
   await app.keyboard.press('escape')
   await app.waitFor('id:demo-dismiss-title', { state: 'gone' })
   expect(app.texts()).toContain('上次收起：cancel')

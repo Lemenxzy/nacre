@@ -12376,7 +12376,7 @@ export function ChatComposerUsage() {
             <IconButton icon="sparkles" label="写作助手" />
             <View class="flex-1" />
             <If when={!TOUCH}><Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground mr-2`}>⏎ 发送</Text></If>
-            <IconButton testID="demo-composer-send" icon="send" variant="primary" size="md" label="发送" disabled={!text().trim()} onPress={() => text.set('')} />
+            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label="发送" disabled={!text().trim()} onPress={() => text.set('')} />
           </>
         }
       >
@@ -12421,7 +12421,7 @@ export function ChatComposerCollapsed() {
         trailing={
           <View class="flex-row items-center gap-2">
             <If when={!TOUCH}><Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>⌘/ 快捷语</Text></If>
-            <IconButton icon="send" variant="primary" size="md" disabled label="发送" />
+            <IconButton icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} disabled label="发送" />
           </View>
         }
       >

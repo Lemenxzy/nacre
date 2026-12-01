@@ -84,7 +84,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
  * 触控端给有底的变体补按下态底色，取各自悬停那一档；文字变体照旧 70% 透明度
  */
 const TOUCH_ACTIVE: Partial<Record<ButtonVariant, string>> = {
-  primary: 'active:bg-primary-hover',
+  // 手机主按钮按下变暗（iOS）：不用 primary-hover，深色下那是更浅的紫，按到实心主色上会闪一下
+  primary: 'active:opacity-80',
   secondary: 'active:bg-secondary-hover',
   outline: 'active:bg-raised-hover',
   destructive: 'active:bg-destructive/20',
@@ -117,7 +118,10 @@ const PRESSED: Partial<Record<ButtonVariant, string>> = {
 /** 色调：solid 给 primary（实底），soft 给其余有底的变体；fg 是 loader / 图标色 */
 const TONES: Record<ButtonTone, { solid: string; soft: string; solidFg: ColorToken; softFg: ColorToken }> = {
   warning: { solid: 'bg-warning/15 text-warning-text hover:bg-warning/25', soft: 'bg-warning/15 text-warning-text hover:bg-warning/25', solidFg: 'warning-text', softFg: 'warning-text' },
-  danger: { solid: 'bg-destructive text-destructive-foreground hover:bg-destructive/90', soft: VARIANTS.destructive, solidFg: 'destructive-foreground', softFg: 'destructive-text' },
+  // 手机危险实底用 destructive-solid：深色保持饱和红配白字，按下变暗
+  danger: TOUCH
+    ? { solid: 'bg-destructive-solid text-destructive-solid-foreground active:opacity-80', soft: VARIANTS.destructive, solidFg: 'destructive-solid-foreground', softFg: 'destructive-text' }
+    : { solid: 'bg-destructive text-destructive-foreground hover:bg-destructive/90', soft: VARIANTS.destructive, solidFg: 'destructive-foreground', softFg: 'destructive-text' },
 }
 /** 色调实底只有 danger 有（warning 没有实底前景 token，退回浅底） */
 const solidTone = (props: ButtonProps) => props.tone === 'danger' && (props.variant ?? 'secondary') === 'primary'
