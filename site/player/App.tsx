@@ -1,4 +1,4 @@
-import { Scroll, View, effect, host, mount } from 'nsh'
+import { Scroll, View, effect, host, mount, safeArea } from 'nsh'
 import { TOUCH } from 'nacre'
 import { SelectUsage } from '../../docs/pages/select.examples'
 import { ButtonUsage } from '../../docs/pages/button.examples'
@@ -40,16 +40,22 @@ mount(() => {
     const Usage = page?.doc?.kind === 'component' ? page.examples?.[page.doc.usage.fn] : undefined
     return (
       // 与画廊的示例块一样撑满整行（表格、筛选栏要宽度）；内容比预览区高时在里面滚动
-      <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background">
+      // 手机上让开状态栏与 Home 指示条（站点的 iPhone 外框给了真机安全区）
+      <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
         <View class="min-h-full justify-center p-6">{Usage ? <Usage /> : null}</View>
       </Scroll>
     )
   }
   if (params.sample) {
     const Sample = key === 'button' ? ButtonUsage : key === 'segmented' ? SegmentedUsage : SelectUsage
-    return <View testID={`site-${key}-sample`} class="flex-1 items-center pt-12 bg-background"><Sample /></View>
+    // 桌面：贴上方留 48；手机：让开状态栏与 Home 指示条后垂直居中（底部面板从下方弹出，触发器在屏幕中部）
+    return (
+      <View testID={`site-${key}-sample`} class={`flex-1 items-center bg-background ${TOUCH ? 'justify-center px-6' : 'pt-12'}`} style={TOUCH ? { paddingTop: safeArea().top, paddingBottom: safeArea().bottom } : undefined}>
+        <Sample />
+      </View>
+    )
   }
-  return TOUCH ? <TouchGallery initialPage={start} onNavigate={navigate} /> : <Gallery initialPage={start} onNavigate={navigate} scheme={scheme} embedded autoFocus={params.autofocus === true} />
+  return TOUCH ? <TouchGallery initialPage={start} onNavigate={navigate} /> : <Gallery initialPage={start} onNavigate={navigate} scheme={scheme} embedded autoFocus={params.autofocus === true} onOpenDoc={(page) => host.post('nacre.doc', page)} />
 })
 // 入口第一轮里的 setTheme 会被随后到达的打包主题盖掉（FINDINGS 115）：下一轮再套品牌
 // 套上之后才开始回传画廊里的品牌切换，免得把初始的「中性」发给站点

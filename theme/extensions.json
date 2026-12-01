@@ -353,9 +353,14 @@
       "dark": "rgba(255,255,255,0.16)"
     },
     "switch-thumb": {
-      "note": "开关关态的滑块：深浅色都是白（同 iOS UISwitch、macOS 开关）；开态滑块用 primary-foreground，随皮肤与主色轨道成对",
+      "note": "开关的滑块：深浅色都是白（同 iOS UISwitch、macOS 开关）。手机端开态也是白；桌面开态滑块用 primary-foreground，随皮肤与主色轨道成对",
       "light": "#ffffff",
       "dark": "#ffffff"
+    },
+    "switch-track-off": {
+      "note": "手机开关关态的轨道：iOS UISwitch 的浅灰（systemFill），不用桌面的描边色（深灰一块、像带描边）",
+      "light": "#e9e9eb",
+      "dark": "#39393d"
     },
     "selection-foreground": {
       "note": "选中项文字：保持中性",

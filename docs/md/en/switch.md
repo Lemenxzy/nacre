@@ -1,6 +1,6 @@
 # Switch
 
-> A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track measures 32 × 18 on desktop and 51 × 31 on phones (the native iOS size). The on state uses the brand color and the thumb slides on a spring in one continuous move.
+> A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track measures 32 × 18 on desktop; on phones it follows iOS 26: a 64 × 28 track with a capsule thumb that grows while held. The on state uses the brand color and the thumb slides on a spring in one continuous move.
 
 Status: stable · Components: Switch
 

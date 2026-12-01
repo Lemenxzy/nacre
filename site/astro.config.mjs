@@ -25,6 +25,6 @@ export default defineConfig({
     expressiveCode: {
       getBlockLocale: ({ file }) => [file.url?.pathname, file.path].some((path) => path?.split('/').includes('en')) ? 'en' : 'zh-CN',
     },
-    customCss: ['./src/styles/site.css'],
+    customCss: ['./src/styles/site.css', './src/styles/iphone.css'],
   })],
 })

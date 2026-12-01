@@ -12,6 +12,13 @@ export function createHost(player) {
   if (embedded) {
     const touch = query.get('mode') === 'touch'
     player.options.idiom = touch ? 'phone' : 'desktop'
+    // 站点把触控预览放进 iPhone 外框（402×874）时，给运行时 iPhone 17 Pro 的安全区：
+    // 运行时从 .nsh-probe 的 env(safe-area-inset-*) 读安全区，iframe 里恒为 0，这里直接盖上状态栏 62、Home 指示条 34
+    if (touch && query.get('device') === 'iphone') {
+      const inset = document.createElement('style')
+      inset.textContent = '.nsh-probe { padding: 62px 0 34px 0 !important; }'
+      document.head.append(inset)
+    }
     const params = document.createElement('script')
     params.id = 'nsh-params'
     params.type = 'application/json'
@@ -33,7 +40,7 @@ export function createHost(player) {
   return {
     call: unsupported,
     post(name, key) {
-      if (embedded && (name === 'nacre.page' || name === 'nacre.ready' || name === 'nacre.palette')) parent.postMessage({ type: name, key }, location.origin)
+      if (embedded && (name === 'nacre.page' || name === 'nacre.ready' || name === 'nacre.palette' || name === 'nacre.doc')) parent.postMessage({ type: name, key }, location.origin)
     },
   }
 }

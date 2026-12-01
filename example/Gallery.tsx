@@ -142,8 +142,8 @@ function pageNav(key: string): { prev: DocNav; next: DocNav } {
   return { prev: at(i - 1), next: at(i + 1) }
 }
 
-/** embedded：嵌在文档站里，站点顶栏已有品牌，侧栏不再重复。autoFocus：首帧把焦点放到侧栏当前项（原生画廊总是这样；嵌入时只有整页画廊要，刷新后直接按键就能用） */
-export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNavigate?: (key: string) => void; embedded?: boolean; autoFocus?: boolean } = {}) {
+/** embedded：嵌在文档站里，站点顶栏已有品牌，侧栏不再重复。onOpenDoc：给了就是站点里的精简组件页（只留示例，文字在站点组件文档页，见 ComponentDocPage）。autoFocus：首帧把焦点放到侧栏当前项（原生画廊总是这样；嵌入时只有整页画廊要，刷新后直接按键就能用） */
+export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNavigate?: (key: string) => void; embedded?: boolean; autoFocus?: boolean; onOpenDoc?: (key: string) => void } = {}) {
   const initialPage = props.initialPage
   const current = signal(PAGES.some((p) => p.key === initialPage) ? initialPage! : 'overview')
   // 侧栏高亮与正文分开：高亮跟键盘立即走，正文在连按时等停下再换（换页要重建整页，
@@ -294,7 +294,7 @@ export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNaviga
                     <GuideDocPage doc={p.doc} prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation} />
                   ) : (
                     <ComponentDocPage doc={p.doc} group={p.group} examples={p.examples ?? {}} extras={p.sections}
-                      prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation}
+                      prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation} onOpenDoc={props.onOpenDoc}
                       labelOf={(key) => { const match = PAGES.find((item) => item.key === key); return match ? pageLabel(key, match.label) : key }} />
                   )
                 }

@@ -130,6 +130,10 @@ test('one real SelectUsage opens a desktop listbox and a touch sheet on demand',
   await expect.poll(() => poster.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await page.getByRole('button', { name: '触控', exact: true }).click()
   await expect(poster).toHaveAttribute('src', /touch-light/)
+  // 桌面浏览器的触控海报是 iPhone 外框里的整屏截图，与运行后同一台手机
+  await expect(page.locator('.poster .poster-iphone')).toBeVisible()
+  await expect(page.locator('.poster-phone-img')).toHaveAttribute('src', /zh-iphone-light/)
+  await expect.poll(() => page.locator('.poster-phone-img').evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await page.getByRole('button', { name: '桌面', exact: true }).click()
   expect(requests).toEqual([])
   await page.getByRole('button', { name: '运行示例' }).click()
@@ -139,10 +143,50 @@ test('one real SelectUsage opens a desktop listbox and a touch sheet on demand',
   await preview.getByRole('option', { name: 'English', exact: true }).click()
   await expect(preview.getByRole('combobox', { name: '语言' }).first()).toHaveAttribute('aria-expanded','false')
   await page.getByRole('button', { name: '触控', exact: true }).click()
+  // 桌面浏览器里触控预览在 iPhone 外框里：先把整台手机滚进视口
+  await page.locator('nacre-preview').scrollIntoViewIfNeeded()
+  await expect(page.locator('nacre-preview .frame-slot .iphone')).toBeVisible()
   await preview.getByRole('button', { name: /简体中文/ }).first().click()
   await expect(preview.getByRole('dialog', { name: '语言' })).toBeVisible()
   await preview.getByRole('radio', { name: 'English', exact: true }).click()
   await expect(preview.getByRole('button', { name: /English/ }).first()).toBeVisible()
+})
+
+test('on a desktop browser the touch preview is an iPhone 17 Pro: 402×874 screen and its safe area; a real phone gets no frame', async ({ page, browser, baseURL }) => {
+  await page.goto('/playground/?component=catalog&mode=touch')
+  const iframe = page.locator('.frame-slot .iphone iframe')
+  await expect(iframe).toHaveAttribute('width', '402')
+  await expect(iframe).toHaveAttribute('height', '874')
+  expect(await iframe.getAttribute('src')).toContain('device=iphone')
+  const frame = page.frameLocator('.frame-slot .iphone iframe')
+  // 运行时拿到状态栏 62 的安全区：目录的大标题排在状态栏下面，不顶到屏幕最上缘
+  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  const top = await frame.locator('body').evaluate(() => {
+    const probe = document.querySelector('.nsh-probe')
+    return probe ? parseFloat(getComputedStyle(probe).paddingTop) : -1
+  })
+  expect(top).toBe(62)
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const phone = await ctx.newPage()
+  await phone.goto('/playground/?component=catalog&mode=touch')
+  await expect(phone.frameLocator('iframe').getByTestId('touch-gallery')).toBeVisible()
+  await expect(phone.locator('.iphone')).toHaveCount(0)
+  await ctx.close()
+})
+
+test('the embedded gallery keeps only examples on a component page and links to the component docs for the rest', async ({ page }) => {
+  await page.goto('/playground/?component=icon-button&mode=desktop')
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByTestId('example-IconButtonUsage')).toBeVisible()
+  // 引入、键盘与无障碍、该用 / 不该用、API 只在组件文档页
+  await expect(frame.getByTestId('doc-import')).toHaveCount(0)
+  await expect(frame.getByTestId('doc-keyboard')).toHaveCount(0)
+  await expect(frame.getByTestId('doc-copy-ai')).toHaveCount(0)
+  await frame.getByTestId('doc-open-docs').click()
+  await expect(page).toHaveURL(/\/components\/icon-button\/$/)
+  await page.goto('/en/playground/?component=icon-button&mode=desktop')
+  await page.frameLocator('iframe').getByTestId('doc-open-docs').click()
+  await expect(page).toHaveURL(/\/en\/components\/icon-button\/$/)
 })
 
 test('the full gallery restores component, device and language through history and refresh', async ({ page }) => {
@@ -318,6 +362,9 @@ test('site colors come only from the component library tokens', () => {
   expect(readFileSync('src/styles/tokens.generated.css', 'utf8')).toBe(renderTokens())
   const hex = /#[0-9a-f]{3,8}\b/gi
   expect(readFileSync('src/styles/site.css', 'utf8').match(hex)).toBeNull()
+  // 例外只有 iPhone 外框（iphone.css）：机身、灵动岛、屏幕底是硬件颜色，不随主题变；只许中性灰与黑白
+  const device = readFileSync('src/styles/iphone.css', 'utf8').match(hex) ?? []
+  expect(device.filter((c) => !/^#(?:000|fff|1c1c1e|48484a|0b0b0c)$/i.test(c))).toEqual([])
   // 首页只允许两个中性基准（--shade / --hi）与遮罩里的纯黑
   const home = readFileSync('src/styles/home.css', 'utf8').replace(/--shade: #000; --hi: #fff;/, '').replace(/#000(?= |\)|,)/g, '')
   expect(home.match(hex)).toBeNull()

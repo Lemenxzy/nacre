@@ -336,7 +336,10 @@ export function ComponentDocPage(props: {
   navigation: ReadingNav
   /** 页 key → 页名（「相关」显示页名，不显示 key） */
   labelOf?: (key: string) => string
+  /** 嵌在文档站里：只留示例与画廊专有的节，引入、键盘与无障碍、该用 / 不该用、API 在站点的组件文档页，这里给「查看文档」 */
+  onOpenDoc?: (key: string) => void
 }) {
+  const slim = () => !!props.onOpenDoc
   let scroll: ScrollRef | undefined
   const reading = readingScroll()
   /** 区域④的入口：「用法」示例的预览 / 代码页签 */
@@ -349,12 +352,11 @@ export function ComponentDocPage(props: {
   const { doc, translated } = localizeDoc(props.doc, galleryLocale())
   const anchors: Anchor[] = [
     { id: 'usage', title: doc.usage.title },
-    { id: 'import', title: c().import },
+    ...(slim() ? [] : [{ id: 'import', title: c().import }]),
     ...(doc.examples.length ? [{ id: 'examples', title: c().examples }] : []),
     ...(props.extras?.length ? [{ id: 'extras', title: c().extras }] : []),
-    ...(doc.keyboard?.length || doc.a11y?.length ? [{ id: 'a11y', title: c().a11y }] : []),
-    { id: 'guidelines', title: c().guidelines },
-    { id: 'api', title: 'API' },
+    ...(!slim() && (doc.keyboard?.length || doc.a11y?.length) ? [{ id: 'a11y', title: c().a11y }] : []),
+    ...(slim() ? [] : [{ id: 'guidelines', title: c().guidelines }, { id: 'api', title: 'API' }]),
   ]
   const mark = (id: string, y: number) => offsets.set(id, y)
   const jump = (id: string) => {
@@ -391,11 +393,23 @@ export function ComponentDocPage(props: {
         onScroll={(e) => { reading.onScroll(e); follow(e.offset.y, e.offset.y + e.size.height >= e.contentSize.height - 4) }}
       >
         <View testID={`gallery-page-${doc.key}`} class="px-8 pt-6 pb-10 gap-4 max-w-[880px]">
-          <Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} untranslated={!translated} />
+          <If
+            when={slim()}
+            else={<Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} untranslated={!translated} />}
+          >
+            <View class="flex-row items-center gap-3">
+              <Text class="flex-1 min-w-0 text-heading font-semibold text-foreground">{doc.title}</Text>
+              <Button testID="doc-open-docs" variant="outline" size="sm" icon="external-link" tooltip={c().readDocsTip} onPress={() => props.onOpenDoc?.(doc.key)}>
+                {c().readDocs}
+              </Button>
+            </View>
+          </If>
           <SectionTitle id="usage" title={doc.usage.title} onLayout={mark} />
           <ExampleBlock pageKey={doc.key} example={doc.usage} render={props.examples[doc.usage.fn]} showTitle={false} focusRef={(focus) => (bodyFocus = focus)} />
-          <SectionTitle id="import" title={c().import} onLayout={mark} />
-          <CodeBlock testID="doc-import" code={PAGE_IMPORTS[doc.key]!} />
+          <If when={!slim()}>
+            <SectionTitle id="import" title={c().import} onLayout={mark} />
+            <CodeBlock testID="doc-import" code={PAGE_IMPORTS[doc.key]!} />
+          </If>
           <If when={doc.examples.length > 0}>
             <SectionTitle id="examples" title={c().examples} onLayout={mark} />
             <Each of={doc.examples} key={(ex) => ex.fn}>
@@ -411,7 +425,7 @@ export function ComponentDocPage(props: {
               }}
             </Each>
           </If>
-          <If when={doc.keyboard?.length || doc.a11y?.length}>
+          <If when={!slim() && (doc.keyboard?.length || doc.a11y?.length)}>
             <SectionTitle id="a11y" title={c().a11y} onLayout={mark} />
             <If when={doc.keyboard?.length}>
               <Card variant="outline" size="sm" testID="doc-keyboard">
@@ -433,6 +447,7 @@ export function ComponentDocPage(props: {
               {(line) => <Text class="text-small text-foreground">{`· ${line()}`}</Text>}
             </Each>
           </If>
+          <If when={!slim()}>
           <SectionTitle id="guidelines" title={c().guidelines} onLayout={mark} />
           <View class="flex-row gap-4">
             <Card variant="muted" size="sm" class="flex-1">
@@ -450,7 +465,8 @@ export function ComponentDocPage(props: {
           </View>
           <SectionTitle id="api" title="API" onLayout={mark} />
           <ApiSection components={doc.components} bare />
-          <If when={doc.related?.length}>
+          </If>
+          <If when={!slim() && doc.related?.length}>
             <View class="flex-row flex-wrap items-center gap-2 pt-2">
               <Text class="text-small text-muted-foreground">{c().related}</Text>
               <Each of={doc.related ?? []} key={(k) => k}>

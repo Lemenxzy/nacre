@@ -1,4 +1,34 @@
 type Mode = 'desktop' | 'touch'
+
+/** iPhone 17 Pro：屏幕 402×874pt，外框 12，屏幕圆角 55 */
+const IPHONE = { width: 402, height: 874, bezel: 12, outerWidth: 426, outerHeight: 898 }
+
+/** 外框放不下时等比缩小（最小 0.3），屏幕里仍按 402×874 排版 */
+function fitDevice(device: HTMLElement, box: HTMLElement): ResizeObserver {
+  const fit = new ResizeObserver(() => {
+    const scale = Math.min(1, (box.clientHeight - 24) / IPHONE.outerHeight, (box.clientWidth - 24) / IPHONE.outerWidth)
+    device.style.setProperty('--iphone-scale', String(Math.max(0.3, scale)))
+  })
+  fit.observe(box)
+  return fit
+}
+
+/** 9:41 的状态栏、灵动岛与 Home 指示条叠在屏幕上（装饰，读屏跳过）；颜色跟站点浅深色 */
+function iphone(frame: HTMLIFrameElement | HTMLImageElement): HTMLElement {
+  const device = document.createElement('div')
+  device.className = 'iphone'
+  const screen = document.createElement('div')
+  screen.className = 'iphone-screen'
+  frame.width = String(IPHONE.width)
+  frame.height = String(IPHONE.height)
+  const chrome = document.createElement('div')
+  chrome.className = 'iphone-chrome'
+  chrome.setAttribute('aria-hidden', 'true')
+  chrome.innerHTML = `<div class="iphone-status"><span class="iphone-time">9:41</span><span class="iphone-icons"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8 .4 10.5 10.5 0 0 0 .8 3.3L2 4.6c1.6-1.5 3.7-2.4 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.8 6.8 0 0 0 8 4a6.8 6.8 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c.4 0 .8.2 1.1.4L8 11.2 6.9 9.8c.3-.2.7-.4 1.1-.4Z"/></svg><svg viewBox="0 0 27 13" width="27" height="13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" opacity=".4"/></svg></span></div><div class="iphone-island"></div><div class="iphone-home"></div>`
+  screen.append(frame, chrome)
+  device.append(screen)
+  return device
+}
 const validPage = (value: unknown): value is string => typeof value === 'string' && /^(?:category\/)?[a-z][a-z0-9-]*$/.test(value)
 
 class NacrePreview extends HTMLElement {
@@ -12,6 +42,18 @@ class NacrePreview extends HTMLElement {
     const name = this.querySelector<HTMLElement>('[data-preview-name]')!
     const documentation = this.querySelector<HTMLAnchorElement>('.specimen-doc')
     const poster = this.querySelector<HTMLImageElement>('.poster-img')
+    // 首页示例运行前的海报：桌面浏览器的触控模式换成 iPhone 外框里的整屏截图（scripts/touch-specimens.mjs 生成），与运行后同一台手机
+    const posterBox = this.querySelector<HTMLElement>('.poster')
+    let posterPhone: HTMLImageElement | undefined
+    if (poster && posterBox && !matchMedia('(pointer: coarse)').matches) {
+      posterPhone = document.createElement('img')
+      posterPhone.className = 'poster-phone-img'
+      posterPhone.alt = ''
+      const device = iphone(posterPhone)
+      device.classList.add('poster-iphone')
+      posterBox.append(device)
+      fitDevice(device, posterBox)
+    }
     const choices = Array.from(this.closest('.home-lab')?.querySelectorAll<HTMLInputElement>('input[name=sample]') ?? [])
     const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'))
     const phone = matchMedia('(pointer: coarse)').matches
@@ -28,6 +70,9 @@ class NacrePreview extends HTMLElement {
     if (doc) key = validPage(this.dataset.component) ? this.dataset.component! : ''
     if (sample) key = choices.find((choice) => choice.value === new URLSearchParams(location.search).get('sample'))?.value ?? 'select'
     let frame: HTMLIFrameElement | undefined
+    // 桌面浏览器里的触控预览放进 iPhone 17 Pro 外框（屏幕 402×874pt，与模拟器同尺寸）；真手机上直接铺满，不套外框
+    const framed = () => mode === 'touch' && !phone
+    let fit: ResizeObserver | undefined
     let ready = false
     let focusOnReady = false
     let timer = 0
@@ -39,6 +84,8 @@ class NacrePreview extends HTMLElement {
       this.dataset.device = mode
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
       if (poster && key === 'select') poster.src = '/specimens/' + (en ? 'en' : 'zh') + '-' + mode + '-' + scheme() + '.webp'
+      if (posterPhone && key === 'select' && framed()) posterPhone.src = '/specimens/' + (en ? 'en' : 'zh') + '-iphone-' + scheme() + '.webp'
+      posterBox?.classList.toggle('has-iphone', !!posterPhone && framed())
       slot.setAttribute('aria-busy', String(!!frame && !ready))
       status.textContent = frame && !ready ? (en ? 'Loading…' : '正在加载…') : sample || (doc && frame) ? caption() : doc ? (en ? 'Runs the real component in your browser.' : '在浏览器里运行真实组件。') : (en ? 'Gallery ready' : '画廊已就绪')
     }
@@ -71,7 +118,7 @@ class NacrePreview extends HTMLElement {
     const open = (transferFocus = false) => {
       clearTimeout(timer)
       const url = new URL('/runtime/', location.origin)
-      url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}) }).toString()
+      url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}), ...(framed() ? { device: 'iphone' } : {}) }).toString()
       frame = document.createElement('iframe')
       frame.title = sample || doc ? (en ? 'Interactive ' + name.textContent : name.textContent + ' 交互示例') : (en ? 'Nacre gallery' : 'Nacre 组件画廊')
       frame.allow = 'clipboard-write'
@@ -87,7 +134,13 @@ class NacrePreview extends HTMLElement {
       focusOnReady = transferFocus
       this.dataset.failed = 'false'
       this.dataset.running = 'true'
-      slot.replaceChildren(frame)
+      fit?.disconnect()
+      if (framed()) {
+        const device = iphone(frame)
+        slot.replaceChildren(device)
+        fit = fitDevice(device, slot)
+      } else slot.replaceChildren(frame)
+      slot.classList.toggle('has-iphone', framed())
       run.hidden = !transferFocus
       // Keep keyboard focus on the initiating button until the player can receive it.
       run.setAttribute('aria-disabled', 'true')
@@ -142,6 +195,11 @@ class NacrePreview extends HTMLElement {
           else document.documentElement.dataset.palette = event.data.key
           try { localStorage.setItem('nacre-palette', event.data.key) } catch {}
         }
+      }
+      // 画廊精简组件页的「查看文档」：整页跳到站点的组件文档页（引入、API、键盘与无障碍在那里）
+      if (event.data?.type === 'nacre.doc' && validPage(event.data.key) && !event.data.key.startsWith('category/')) {
+        location.assign((en ? '/en' : '') + '/components/' + event.data.key + '/')
+        return
       }
       if (!sample && event.data?.type === 'nacre.page' && validPage(event.data.key) && key !== event.data.key) {
         key = event.data.key

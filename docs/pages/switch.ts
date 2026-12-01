@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'switch',
   title: '开关 Switch',
-  summary: '立即生效的二选一设置；要点保存才生效的用勾选。桌面轨道 32 × 18，手机 51 × 31（iOS 原生尺寸）。开态使用品牌色，滑块用弹簧连续平移。',
+  summary: '立即生效的二选一设置；要点保存才生效的用勾选。桌面轨道 32 × 18；手机照 iOS 26：轨道 64 × 28、胶囊滑块，按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。',
   status: 'stable',
   components: ['Switch'],
   usage: { fn: 'SwitchUsage', title: '用法' },
@@ -23,7 +23,7 @@ export const doc: ComponentDoc = {
   related: ['checkbox', 'field', 'slider'],
   en: {
     title: 'Switch',
-    summary: 'A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track measures 32 × 18 on desktop and 51 × 31 on phones (the native iOS size). The on state uses the brand color and the thumb slides on a spring in one continuous move.',
+    summary: 'A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track measures 32 × 18 on desktop; on phones it follows iOS 26: a 64 × 28 track with a capsule thumb that grows while held. The on state uses the brand color and the thumb slides on a spring in one continuous move.',
     examples: {
       SwitchUsage: { title: 'Usage' },
       SwitchStates: { title: 'States', description: 'On, off, disabled on, disabled off. A disabled switch can’t be pressed and is not in the Tab order.' },

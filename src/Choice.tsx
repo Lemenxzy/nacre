@@ -104,7 +104,7 @@ export function RadioRow(props: {
 }
 
 /**
- * 开关：桌面轨道 32 × 18、滑块 16，手机轨道 51 × 31、滑块 27（iOS 原生、antd-mobile、Ionic 同值），开态 primary；滑块走 crisp 弹簧，一段连续位移（tokens.md §6 §7）。
+ * 开关：桌面轨道 32 × 18、滑块 16，手机轨道 64 × 28、胶囊滑块 38 × 24（iOS 26，Konsta UI v5 同值），关态 iOS 浅灰、滑块恒白、按住放大；开态 primary；滑块走 crisp 弹簧，一段连续位移（tokens.md §6 §7）。
  * 不做按住拉长：拉长要按开关态把变换原点在左右间翻转，松手那一刻开关态先变、原点翻到另一侧而滑块还是 1.25 倍，滑块先回跳约 4pt
  * 再弹过去，读成卡一下（2026-11-27 用户审查「切换动画些许卡顿」）；NSH 的状态类不能叠写（checked:active:），没法用位移抵消
  */
@@ -131,10 +131,10 @@ export function Switch(props: {
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.checked)}
       // 关态轨道用 control-border：input 对白底只有 1.26:1，看不出控件轮廓（WCAG 1.4.11）
-      // scale-allow: 手机开关照搬 iOS UISwitch 51×31
-      trackClass={`${TOUCH ? 'w-[51px] h-[31px] p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} disabled:opacity-40 ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : 'bg-control-border checked:bg-primary'}`}
-      // scale-allow: 手机开关滑块照搬 iOS UISwitch 27
-      thumbClass={`${TOUCH ? 'w-[27px] h-[27px] checked:translate-x-5 shadow-md' : 'w-4 h-4 checked:translate-x-3.5 shadow-sm'} rounded-full motion-safe:transition-transform ease-spring-[620,36] ${inverse() ? 'bg-primary' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
+      // 手机开关照 iOS 26：轨道 64×28（Konsta UI v5 同值），关态 iOS systemFill 浅灰
+      trackClass={`${TOUCH ? 'w-16 h-7 p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} disabled:opacity-40 ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary' : 'bg-control-border checked:bg-primary'}`}
+      // 手机滑块是 38×24 的胶囊（iOS 26），恒白；按住时放大、阴影加深（iOS 26 的「透镜」），松开弹回
+      thumbClass={`${TOUCH ? 'w-9.5 h-6 checked:translate-x-5.5 shadow-md motion-safe:active:scale-[1.25] active:shadow-lg' : 'w-4 h-4 checked:translate-x-3.5 shadow-sm'} rounded-full motion-safe:transition-transform ease-spring-[620,36] ${inverse() ? 'bg-primary' : TOUCH ? 'bg-switch-thumb' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
     />
   )
 }
