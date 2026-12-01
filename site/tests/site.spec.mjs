@@ -121,6 +121,24 @@ test('a component page runs only its usage example, wide components stretch, and
   expect(table.x - stage.x).toBeLessThan(80)
 })
 
+test('a component page preview switches between all its examples in place, and keeps the choice across devices', async ({ page }) => {
+  await page.goto('/components/icon-button/')
+  const pick = page.locator('nacre-preview [data-example]')
+  expect(await pick.locator('option').allTextContents()).toEqual(['用法', '外观', '状态', '尺寸', '表面', '自带图标', '带快捷键的提示'])
+  const frame = page.frameLocator('nacre-preview iframe')
+  await expect(frame.getByText('点图标复制消息')).toBeVisible()
+  const src = await page.locator('nacre-preview iframe').getAttribute('src')
+  await pick.selectOption({ label: '状态' })
+  await expect(frame.getByText('点图标复制消息')).toHaveCount(0)
+  // 就地换示例，不重新加载运行时
+  expect(await page.locator('nacre-preview iframe').getAttribute('src')).toBe(src)
+  await pick.selectOption({ label: '用法' })
+  await expect(frame.getByText('点图标复制消息')).toBeVisible()
+  await pick.selectOption({ label: '外观' })
+  await page.getByRole('button', { name: '触控', exact: true }).click()
+  expect(await page.locator('nacre-preview iframe').getAttribute('src')).toContain('example=IconButtonVariants')
+})
+
 test('one real SelectUsage opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
   const requests = []
   page.on('request', r => { if (r.url().includes('/runtime/')) requests.push(r.url()) })

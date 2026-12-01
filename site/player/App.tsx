@@ -1,4 +1,4 @@
-import { Scroll, View, effect, host, mount, safeArea } from 'nsh'
+import { Scroll, View, effect, host, mount, safeArea, signal } from 'nsh'
 import { TOUCH } from 'nacre'
 import { SelectUsage } from '../../docs/pages/select.examples'
 import { ButtonUsage } from '../../docs/pages/button.examples'
@@ -37,12 +37,23 @@ mount(() => {
   if (params.doc) {
     // 组件文档页：只跑这个组件的「用法」示例，不加载整个画廊（标题、简介、API 文档页上已经有）
     const page = PAGES.find((p) => p.key === key)
-    const Usage = page?.doc?.kind === 'component' ? page.examples?.[page.doc.usage.fn] : undefined
+    const usage = page?.doc?.kind === 'component' ? page.doc.usage.fn : ''
+    // 文档页预览上方的「示例」下拉选哪个就跑哪个：首次从参数取，之后站点发 nacre.example 就地切换，不重新加载
+    const pick = (value: unknown) => (typeof value === 'string' && page?.examples?.[value] ? value : usage)
+    const current = signal(pick(params.example))
+    host.on('nacre.example', (value) => current.set(pick(value)))
     return (
       // 与画廊的示例块一样撑满整行（表格、筛选栏要宽度）；内容比预览区高时在里面滚动
       // 手机上让开状态栏与 Home 指示条（站点的 iPhone 外框给了真机安全区）
       <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
-        <View class="min-h-full justify-center p-6">{Usage ? <Usage /> : null}</View>
+        <View class="min-h-full justify-center p-6">
+          <Each of={[current()]} key={(fn) => fn}>
+            {(fn) => {
+              const Example = page?.examples?.[fn()]
+              return Example ? <Example /> : null
+            }}
+          </Each>
+        </View>
       </Scroll>
     )
   }

@@ -9,8 +9,14 @@ const page = pages.find((item) => pagePath(item) === path)
 const markdown = import.meta.glob<string>('../../../docs/md/**/*.md', { query: '?raw', import: 'default', eager: true })
 const source = page ? markdown['../../../docs/md/' + (en ? 'en/' : '') + page.key + '.md'] ?? '' : ''
 const status = /^(?:状态|Status)[：:]\s*([a-z-]+)/m.exec(source)?.[1] ?? ''
+// 预览可切换的示例：「用法」加「示例」下每个三级标题，函数名取各自代码块里的 export function
+const examples: { fn: string; title: string }[] = []
+const usage = /^## (用法|Usage)\n[\s\S]*?export function (\w+)/m.exec(source)
+if (usage) examples.push({ fn: usage[2], title: usage[1] })
+const section = /^## (?:示例|Examples)\n([\s\S]*?)(?=^## )/m.exec(source)?.[1] ?? ''
+for (const m of section.matchAll(/^### (.+)\n[\s\S]*?export function (\w+)/gm)) examples.push({ fn: m[2], title: m[1].trim() })
 ---
 {entry.data.template !== 'splash' && <><DefaultTitle />{page?.kind === 'component' &&
   <div class="doc-entry">{status && <span class:list={['doc-status', status]} lang="en">{status}</span>}<span data-pagefind-weight="10">{page.components.join(' · ')}</span>
   <a class="try-component" href={localized(en, 'playground') + '?component=' + page.key}>{en ? 'Open in playground' : '在画廊运行'} <span aria-hidden="true">↗</span></a></div>
-  <Preview en={en} scene="doc" component={page.key} title={page.components[0]} />}</>}
+  <Preview en={en} scene="doc" component={page.key} title={page.components[0]} examples={examples} />}</>}

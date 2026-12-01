@@ -23,7 +23,7 @@ export function createHost(player) {
     params.id = 'nsh-params'
     params.type = 'application/json'
     params.textContent = JSON.stringify({
-      component: query.get('component'), sample: query.get('scene') === 'sample' || query.get('scene') === 'doc', doc: query.get('scene') === 'doc',
+      component: query.get('component'), example: query.get('example'), sample: query.get('scene') === 'sample' || query.get('scene') === 'doc', doc: query.get('scene') === 'doc',
       lang: query.get('lang'), scheme: query.get('scheme'), palette: query.get('palette'),
       autofocus: query.get('autofocus') === '1',
     })
@@ -31,6 +31,9 @@ export function createHost(player) {
     window.addEventListener('message', (event) => {
       if (event.origin === location.origin && event.source === parent && event.data?.type === 'nacre.scheme') {
         player.hostEvent('nacre.scheme', event.data.scheme)
+      }
+      if (event.origin === location.origin && event.source === parent && event.data?.type === 'nacre.example') {
+        player.hostEvent('nacre.example', event.data.example)
       }
       if (event.origin === location.origin && event.source === parent && event.data?.type === 'nacre.palette') {
         player.hostEvent('nacre.palette', event.data.palette)

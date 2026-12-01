@@ -56,6 +56,8 @@ class NacrePreview extends HTMLElement {
     }
     const choices = Array.from(this.closest('.home-lab')?.querySelectorAll<HTMLInputElement>('input[name=sample]') ?? [])
     const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'))
+    // 组件页预览的「示例」下拉：已运行就让运行时就地换示例，没运行就带着 example 参数打开
+    const examplePick = this.querySelector<HTMLSelectElement>('[data-example]')
     const phone = matchMedia('(pointer: coarse)').matches
     const scheme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
     const palette = () => document.documentElement.dataset.palette ?? 'whale'
@@ -118,7 +120,7 @@ class NacrePreview extends HTMLElement {
     const open = (transferFocus = false) => {
       clearTimeout(timer)
       const url = new URL('/runtime/', location.origin)
-      url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}), ...(framed() ? { device: 'iphone' } : {}) }).toString()
+      url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}), ...(framed() ? { device: 'iphone' } : {}), ...(examplePick ? { example: examplePick.value } : {}) }).toString()
       frame = document.createElement('iframe')
       frame.title = sample || doc ? (en ? 'Interactive ' + name.textContent : name.textContent + ' 交互示例') : (en ? 'Nacre gallery' : 'Nacre 组件画廊')
       frame.allow = 'clipboard-write'
@@ -170,6 +172,10 @@ class NacrePreview extends HTMLElement {
       })
     }
     run.addEventListener('click', () => { if (!frame || ready) open(true) })
+    examplePick?.addEventListener('change', () => {
+      if (frame && ready) frame.contentWindow?.postMessage({ type: 'nacre.example', example: examplePick.value }, location.origin)
+      else open()
+    })
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return
       if (event.data?.type === 'nacre.ready') {

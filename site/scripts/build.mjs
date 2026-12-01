@@ -21,7 +21,7 @@ if (mode !== '--docs-only') {
     const manifest = JSON.parse(readFileSync(join(example, 'nsh.json'), 'utf8'))
     manifest.id = 'dev.nacre.playground'
     manifest.web = { host: 'host.js', history: false }
-    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc'] }
+    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc', 'nacre.example'] }
     manifest.theme = relative(app, join(ui, 'theme.json'))
     manifest.dependencies.nacre.path = relative(app, ui)
     const lock = JSON.parse(readFileSync(join(example, 'nsh.lock'), 'utf8'))
