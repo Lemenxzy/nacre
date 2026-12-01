@@ -123,7 +123,7 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         role={p.role ?? 'dialog'}
         accessibilityLabel={p.title}
         accessibilityHint={p.description}
-        class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-4 pb-4 gap-3'} ${OVERLAY_CLASS} ${FOCUS_RING_INSET}`}
+        class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-4 pb-4 gap-3'} ${TOUCH ? OVERLAY_CLASS.replace('rounded-2xl', 'rounded-4xl') : OVERLAY_CLASS} ${FOCUS_RING_INSET}`}
         style={{ ...overlayStyle(), width: width(), ...card.style }}
       >
         <If

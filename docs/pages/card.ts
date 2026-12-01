@@ -9,7 +9,7 @@ export const doc: ComponentDoc = {
   components: ['Card', 'SectionHeader'],
   usage: { fn: 'CardUsage', title: '用法', description: '默认 outline、md：白底上的一块分组，SectionHeader 给标题与右侧操作。', wide: true },
   examples: [
-    { fn: 'CardSurfaces', title: '紧凑状态卡', description: 'xs 默认用 8 × 4 内边距和小圆角。outline 可按语气染底、在 secondary 上突出描边，或用 inverse 配主色前景。', touch: '手机上 xs 留 8 × 4 内边距，outline 卡的圆角 12 与分组卡一致。' },
+    { fn: 'CardSurfaces', title: '紧凑状态卡', description: 'xs 默认用 8 × 4 内边距和小圆角。outline 可按语气染底、在 secondary 上突出描边，或用 inverse 配主色前景。', touch: '手机上 xs 留 8 × 4 内边距，outline 卡的圆角 24 与分组卡一致（iOS 26）。' },
     { fn: 'CardTile', title: 'tile 卡', description: '看板、设置页的小卡：放在 bg-plane 上，无描边、带投影；它只在灰底上成立。', wide: true, touch: '手机页面本身就是 plane 灰底，tile 直接放在页面上，左右与其他内容同样留 16。' },
     { fn: 'CardSizes', title: '尺寸与 muted', description: 'md 内边 21，sm 内边 13（右栏、窄栏）；muted 是浅灰底的说明块，无描边无投影。', wide: true, touch: '手机上 md 内边 16、sm 内边 12；muted 是浅灰底的说明块，无描边无投影。' },
     { fn: 'CardFlush', title: '无内边距 flush', description: '内容自带行内边距（折叠行、列表行）时用 flush，只留外框；classList 挂业务高亮，viewRef 拿节点做滚动到可见，onLayout 按卡宽排内容。', wide: true },
@@ -23,7 +23,7 @@ export const doc: ComponentDoc = {
     title: 'Card',
     summary: 'The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.',
     examples: {
-      CardSurfaces: { title: 'Compact status cards', description: 'The xs outline has smaller corners and 8 × 4 padding. Use a tinted fill, a secondary surface with a status border, or inverse with primary foreground content.', touch: 'On phones xs keeps 8 × 4 padding, and outline cards use the same 12 radius as grouped cards.' },
+      CardSurfaces: { title: 'Compact status cards', description: 'The xs outline has smaller corners and 8 × 4 padding. Use a tinted fill, a secondary surface with a status border, or inverse with primary foreground content.', touch: 'On phones xs keeps 8 × 4 padding, and outline cards use the same 24 radius as grouped cards (iOS 26).' },
       CardUsage: { title: 'Usage', description: 'Defaults to outline, md: a group on a white background, with SectionHeader for the title and trailing action.' },
       CardTile: { title: 'Tile card', description: 'Small cards on dashboards and settings pages: placed on bg-plane, with no border and a shadow; it only works on the gray background.', touch: 'On phones the page itself is the plane, so tiles sit directly on it with the same 16 side margin as other content.' },
       CardSizes: { title: 'Sizes and muted', description: 'md has 21 padding, sm has 13 (right panel, narrow columns); muted is an explanatory block on a light gray fill, with no border or shadow.', touch: 'On phones md has 16 padding and sm 12; muted is a light gray note block with no border or shadow.' },

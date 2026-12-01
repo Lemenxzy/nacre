@@ -57,8 +57,9 @@ export function Card(props: CardProps) {
   }
   const frame = () => {
     if (variant() === 'tile') return TILE_CLASS
-    if (variant() === 'muted') return 'rounded-lg bg-muted'
-    return `border ${size() === 'xs' ? 'rounded-lg' : 'rounded-xl'} ${outline()}`
+    // 手机卡片与分组列表同一圆角 24（iOS 26），xs 状态卡仍是小圆角
+    if (variant() === 'muted') return `${TOUCH ? 'rounded-2xl' : 'rounded-lg'} bg-muted`
+    return `border ${size() === 'xs' ? 'rounded-lg' : TOUCH ? 'rounded-3xl' : 'rounded-xl'} ${outline()}`
   }
   const standardOutline = () => variant() === 'outline' && size() !== 'xs' && (props.tone ?? 'neutral') === 'neutral' && (props.surface ?? 'default') === 'default'
   return (
@@ -69,7 +70,7 @@ export function Card(props: CardProps) {
       onLayout={props.onLayout ? (e) => props.onLayout?.(e) : undefined}
       class={`${frame()} ${props.flush ? '' : PADDING[size()]} ${props.class ?? ''}`}
       classList={props.classList}
-      style={{ gap: props.gap ?? (props.flush ? 0 : GAP[size()]), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
+      style={{ gap: props.gap ?? (props.flush ? 0 : GAP[size()]), ...(TOUCH && size() !== 'xs' ? { borderCurve: 'continuous' } : {}), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
     >
       {props.children}
     </View>

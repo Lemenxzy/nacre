@@ -43,13 +43,12 @@ const SIZE = {
   lg: 'h-(--control-h-lg) px-(--field-px-lg) rounded-(--r-control-lg)',
 }
 
-/** 手机档：xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，圆角统一 10；四档有区别，尺寸示例不再并成一档 */
+/** 手机档：xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，照 iOS 26 是胶囊；四档有区别，尺寸示例不再并成一档 */
 const TOUCH_SIZE = {
-  xs: 'h-8 px-2.5 rounded-lg',
-  sm: 'h-9 px-2.5 rounded-lg',
-  md: 'h-10 px-3 rounded-lg',
-  // scale-allow: 44 高搜索框的外圆角，比 lg 档多 2
-  lg: 'h-11 px-3 rounded-[12px]',
+  xs: 'h-8 px-3 rounded-full',
+  sm: 'h-9 px-3 rounded-full',
+  md: 'h-10 px-3.5 rounded-full',
+  lg: 'h-11 px-4 rounded-full',
 }
 
 /**

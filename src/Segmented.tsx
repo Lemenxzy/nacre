@@ -56,10 +56,10 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
     // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
     'h-(--control-h-sm) p-[3px] gap-[3px] rounded-(--r-control-sm)': !TOUCH && size() === 'sm',
     'h-(--control-h-xs) p-0.5 gap-0.5 rounded-(--r-control-xs)': !TOUCH && size() === 'xs',
-    'h-10 p-0.5 gap-0.5 rounded-lg': TOUCH && size() === 'md',
-    // scale-allow: 手机分段照搬 iOS UISegmentedControl 外圆角 9
-    'h-8 p-0.5 gap-0.5 rounded-[9px]': TOUCH && size() === 'sm',
-    'h-7 p-0.5 gap-0.5 rounded-md': TOUCH && size() === 'xs',
+    // 手机分段照 iOS 26 是胶囊：轨道与选中块都全圆角
+    'h-10 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'md',
+    'h-8 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'sm',
+    'h-7 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'xs',
   })
   const tabs = untracked(() => props.tabs === true)
   /** 指针悬停的项：它两侧的短竖线都藏掉（悬停底不被线夹住） */
@@ -101,8 +101,7 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
         // 选中块靠与轨道的明度差区分，焦点内环由当前项负责。
         class="absolute left-0 bg-selection-raised origin-left"
         classList={TOUCH
-          // scale-allow: iOS 分段选中块圆角 7（9 − 内缩 2）
-          ? { 'top-0.5 bottom-0.5': true, 'rounded-md': size() === 'md', 'rounded-[7px]': size() === 'sm', 'rounded-sm': size() === 'xs' }
+          ? { 'top-0.5 bottom-0.5 rounded-full': true }
           // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
           : { 'top-[3px] bottom-[3px] rounded-(--r-control-inner-md)': size() === 'md', 'top-[3px] bottom-[3px] rounded-(--r-control-inner-sm)': size() === 'sm', 'top-0.5 bottom-0.5 rounded-(--r-control-inner-xs)': size() === 'xs' }}
         style={{ width: baseWidth(), pointerEvents: 'none', boxShadow: segmentedShadow(), ...motion.style }}

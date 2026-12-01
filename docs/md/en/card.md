@@ -34,7 +34,7 @@ export function CardUsage() {
 
 The xs outline has smaller corners and 8 × 4 padding. Use a tinted fill, a secondary surface with a status border, or inverse with primary foreground content.
 
-Phone: On phones xs keeps 8 × 4 padding, and outline cards use the same 12 radius as grouped cards.
+Phone: On phones xs keeps 8 × 4 padding, and outline cards use the same 24 radius as grouped cards (iOS 26).
 
 ```tsx
 import { Text, View } from 'nsh'

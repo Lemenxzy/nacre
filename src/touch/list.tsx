@@ -34,7 +34,8 @@ export function TouchGroup(props: { testID?: string; title?: string; hint?: stri
       </If>
       {/* plain：弹层里与面板同底，不再套圆角卡片，行文字和分隔线与标题、搜索框同一条 16 的左边线，分隔线通到右边缘 */}
       {/* scale-allow: iOS 分组列表卡片圆角 12 */}
-      <View class="bg-card overflow-hidden" classList={{ 'mx-4 rounded-[12px]': !props.plain }}>{props.children}</View>
+      {/* iOS 26 的分组列表圆角约 24（Konsta UI v5 同值），连续曲率 */}
+      <View class="bg-card overflow-hidden" classList={{ 'mx-4 rounded-3xl': !props.plain }} style={props.plain ? undefined : { borderCurve: 'continuous' }}>{props.children}</View>
       <If when={props.hint}>
         <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.hint}</Text>
       </If>

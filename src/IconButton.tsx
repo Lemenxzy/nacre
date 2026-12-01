@@ -71,7 +71,10 @@ const GLYPH: Record<NonNullable<IconButtonProps['size']>, number> = TOUCH ? { '2
 /** 圆角只看高：≤ 28 → 8，≥ 32 → 10（component-standard.md §2） */
 /** media 的小叉：16 的圆里图标 10，不顶满 */
 const MEDIA_GLYPH: Partial<Record<NonNullable<IconButtonProps['size']>, number>> = { '2xs': 10, xs: 12 }
-const RADIUS: Record<NonNullable<IconButtonProps['size']>, string> = { '2xs': 'rounded-full', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
+// 手机图标钮是圆形（iOS 26 的工具钮），桌面按尺寸档圆角
+const RADIUS: Record<NonNullable<IconButtonProps['size']>, string> = TOUCH
+  ? { '2xs': 'rounded-full', xs: 'rounded-full', sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' }
+  : { '2xs': 'rounded-full', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
 
 export function IconButton(props: IconButtonProps) {
   const chrome = () => props.surface === 'chrome'

@@ -54,7 +54,9 @@ export function TouchSheet(props: TouchSheetProps) {
       accessibilityLabel={props.title}
       // 面板与列表同底（card），列表平铺不套圆角卡片，文字与分隔线和标题栏、搜索框对齐
       // scale-allow: iOS 表单弹层的上圆角
-      popupClass="rounded-t-[24px] bg-card"
+      // iOS 26 的底部面板顶角约 32（Konsta UI v5 同值），连续曲率
+      popupClass="rounded-t-4xl bg-card"
+      popupStyle={{ borderCurve: 'continuous' }}
       // 遮罩用 scrim（浅 40% / 深 50%，Ionic、Vaul、HIG）：桌面 overlay 的 10% 在手机上压不住底下的内容
       backdropClass="bg-scrim"
     >

@@ -138,7 +138,10 @@ const SPINNER: Record<ButtonVariant, ColorToken> = {
 }
 
 /** 圆角按档取 token（默认种子：≤ 28 → 8，≥ 32 → 10，component-standard.md §2；胶囊种子取高的一半） */
-const RADII: Record<ButtonSize, string> = { inline: 'rounded-sm', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
+// 手机按钮是胶囊（iOS 26、Konsta UI v5、HeroUI Native），桌面按尺寸档圆角
+const RADII: Record<ButtonSize, string> = TOUCH
+  ? { inline: 'rounded-sm', xs: 'rounded-full', sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' }
+  : { inline: 'rounded-sm', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
 
 /** 有立体的变体：主按钮上沿高光 + 短投影，outline 凸起；其余是填充 / 无底，不加 */
 const SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>> = {

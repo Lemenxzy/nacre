@@ -34,7 +34,7 @@ export function CardUsage() {
 
 xs 默认用 8 × 4 内边距和小圆角。outline 可按语气染底、在 secondary 上突出描边，或用 inverse 配主色前景。
 
-手机：手机上 xs 留 8 × 4 内边距，outline 卡的圆角 12 与分组卡一致。
+手机：手机上 xs 留 8 × 4 内边距，outline 卡的圆角 24 与分组卡一致（iOS 26）。
 
 ```tsx
 import { Text, View } from 'nsh'

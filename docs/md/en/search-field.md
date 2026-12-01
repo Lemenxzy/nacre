@@ -70,7 +70,7 @@ export function SearchFieldCommit() {
 
 xs 24 / sm 28 (default) / md 32 / lg 36, the same scale as TextField; use md when it stands alone as a bar (a find bar).
 
-Phone: On phones: xs 32 / sm 36 (default, the iOS search bar) / md 40 / lg 44, all with radius 10; a tap within 4 pt of the field still focuses it.
+Phone: On phones: xs 32 / sm 36 (default, the iOS search bar) / md 40 / lg 44, capsule-shaped as in iOS 26; a tap within 4 pt of the field still focuses it.
 
 ```tsx
 import { View } from 'nsh'
