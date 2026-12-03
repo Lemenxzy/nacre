@@ -121,6 +121,48 @@ export function DescriptionListDensity() {
 }
 ```
 
+### 关键事实小块 layout="tiles"
+
+右栏头部这类「几个要扫一眼的事实」：两列浅灰小块，标签在上（11 淡灰）、值在下（13 中等字重），同一行的块等高；长值用 span={2} 占满一行。值单行截断、悬停看全文，复制与 children 同普通行。项多于六个、或要逐行对照时仍用默认的行。
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListTiles() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="tiles" testID="desc-tiles">
+        <DescriptionItem label="证券账号" value="12008846" copyValue="12008846" testID="desc-tile-account" />
+        <DescriptionItem label="真实姓名" value="陈＊远" testID="desc-tile-name" />
+        <DescriptionItem label="邮箱" value="c*****@gmail.com" masked span={2} testID="desc-tile-email" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
+### 属性行 layout="spread"
+
+分区里的元信息（会话来源、时间、终端）：图标 + 淡灰标签靠左，值（12 中等字重）靠右端，值长时在右侧折行；标签不用定宽。icon 只在这个布局里画，每行一个，帮着扫读。
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListSpread() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="spread" testID="desc-spread">
+        <DescriptionItem icon="chat" label="咨询入口" value="资产 › 现金 › 帮助" testID="desc-spread-entry" />
+        <DescriptionItem icon="globe" label="客户端 IP" value="203.0.113.24" copyValue="203.0.113.24" testID="desc-spread-ip" />
+        <DescriptionItem icon="stop" label="结束时间" value={undefined} testID="desc-spread-end" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
 ### 点文字复制 CopyText
 
 编号、ID、单元格里的值：整段是按钮，点文字或复制图标都能复制。悬停淡底、按下深一档，复制后图标换成对勾 1.5 秒。内容里还有别的按钮（显示明文的眼睛）时放在 CopyText 外面。
@@ -204,6 +246,7 @@ export function CopyButtonUsage() {
 | `labelWidth` | `number` | — | 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel |
 | `density` | `'compact' \| 'comfortable'` | `'comfortable'` | comfortable（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认） |
 | `truncateLabel` | `boolean` | — | 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） |
+| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -223,6 +266,8 @@ export function CopyButtonUsage() {
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
+| `icon` | `IconName` | — | 标签前的图标（13，muted）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
+| `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |
 
@@ -270,6 +315,7 @@ export function CopyButtonUsage() {
 | `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名与提示，默认「已复制」 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局逃生口（flex、宽、外边距），不改颜色 |
+| `iconSide` | `'start' \| 'end'` | — | 复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开 |
 
 \* 必填
 

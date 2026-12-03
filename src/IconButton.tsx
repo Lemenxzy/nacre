@@ -6,11 +6,11 @@ function squareSlop(size: 'xs' | 'sm' | 'md' | 'lg') {
   const slop = touchHitSlop(size)
   return slop ? { ...slop, left: slop.top, right: slop.top } : undefined
 }
-import { View, createMotion, effect, untracked } from 'nsh'
+import { View, createMotion, effect, signal, untracked } from 'nsh'
 import type { PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_RING, FOCUS_RING_INVERSE, MOTION, PRESS, POINTER } from './motion'
+import { FOCUS_RING, FOCUS_RING_INVERSE, MOTION, PRESS_ICON, POINTER } from './motion'
 import { textTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { FLOAT_CONTROL_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow } from './surface'
@@ -19,9 +19,9 @@ import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 export type IconButtonProps = {
   /** 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） */
   icon: IconName | IconRender
-  /** 无障碍名，同时作为悬停提示 */
+  /** 无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0027） */
   label: string
-  /** 悬停提示，默认同 label（需要带快捷键时单独给）；null 不显示（它打开的菜单开着时，FINDINGS 49） */
+  /** 悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49） */
   tooltip?: TooltipContent | null
   /** 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip */
   shortcut?: string | null
@@ -62,7 +62,7 @@ export type IconButtonProps = {
 }
 
 /**
- * 命令按钮按下变底色并缩到 0.98；弹层触发器只变底色，行内小钮只降透明度。
+ * 命令按钮按下变底色并缩到 0.95（PRESS_ICON）；弹层触发器只变底色，行内小钮只降透明度。
  * 打开态不再挂 hover：NSH 的 hover 是替换底色，挂着会让打开态悬停时反而变浅。
  */
 const BOX: Record<NonNullable<IconButtonProps['size']>, string> = { '2xs': TOUCH ? 'w-5 h-5' : 'w-4 h-4', xs: 'w-(--control-h-xs) h-(--control-h-xs)', sm: 'w-(--control-h-sm) h-(--control-h-sm)', md: 'w-(--control-h-md) h-(--control-h-md)', lg: 'w-(--control-h-lg) h-(--control-h-lg)' }
@@ -88,14 +88,19 @@ export function IconButton(props: IconButtonProps) {
   const inline = () => ghost() && size() === '2xs' && !media() && props.expanded === undefined
   const glyph = () => (ghost() && media() && MEDIA_GLYPH[size()]) || GLYPH[size()]
   const icon = () => (pressed() && props.pressedIcon ? props.pressedIcon : props.icon)
-  // 开关换态的弹一下：只在 pressed 真的变了时播，首次挂载不播；减少动态效果时 createMotion 不播
+  // 无底图标钮悬停时图标从 muted-foreground 提到 foreground（Panelo：hover:text-foreground）；图标是着色的图片，跟不了 hover: 类，用信号
+  const hovered = signal(false)
+  // 开关换态的弹一下：只在 pressed 真的变了时播，首次挂载不播；减少动态效果时 createMotion 不播。
+  // 弹层触发器（给了 expanded）不播：打开弹层不是开关换态，和图标栏的通知、设置同一种反馈（2026-12-02 用户：工具箱与通知的点击不一样）
   const toggleMotion = createMotion()
   let lastPressed: boolean | undefined
   effect(() => {
     const now = props.pressed
-    if (lastPressed !== undefined && now !== undefined && now !== lastPressed) untracked(() => toggleMotion.play(MOTION.toggle).catch(() => {}))
+    if (lastPressed !== undefined && now !== undefined && now !== lastPressed && untracked(() => props.expanded === undefined)) untracked(() => toggleMotion.play(MOTION.toggle).catch(() => {}))
     lastPressed = now
   })
+  /** 窗口材质上的无底图标钮（顶栏）：按下只缩图标到 0.9、不缩整颗钮——与图标栏的项同一种按下反馈 */
+  const chromeGlyphPress = () => ghost() && chrome() && !props.loading
   // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着按下态变
   const iconState = {
     get size() {
@@ -115,8 +120,9 @@ export function IconButton(props: IconButtonProps) {
     if (variant() === 'float') return 'foreground'
     if (inverse()) return 'primary-foreground'
     if (media()) return 'background'
-    // 开态（pressed）图标换选中标记色：除了 selected-tint 底再给一路底色以外的指示（同 RailTabs 当前项，component-standard §3）
-    return pressed() ? (card() ? 'selection-indicator' : 'foreground') : 'muted-foreground'
+    // 开关开着（pressed 且不是浮层触发器）：图标换选中标记色，除了 selected-tint 底再给一路指示（component-standard §3）；浮层触发器开着、悬停：foreground
+    if (pressed()) return card() && props.expanded === undefined ? 'selection-indicator' : 'foreground'
+    return hovered() && !props.disabled ? 'foreground' : 'muted-foreground'
   }
   return (
     <View
@@ -128,7 +134,7 @@ export function IconButton(props: IconButtonProps) {
         ...(props.expanded === undefined ? {} : { expanded: props.expanded }),
         busy: props.loading === true,
       }}
-      tooltip={props.tooltip === null ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
+      tooltip={props.tooltip === null || (props.tooltip === undefined && !props.shortcut) ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
       disabled={props.disabled === true || props.loading === true}
       focusable={props.focusable}
       ref={(node) => props.viewRef?.(node)}
@@ -136,10 +142,12 @@ export function IconButton(props: IconButtonProps) {
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : TOUCH ? squareSlop(size() as 'xs' | 'sm' | 'md' | 'lg') : undefined}
       onPress={(e) => props.onPress?.(e)}
+      onMouseEnter={() => hovered.set(true)}
+      onMouseLeave={() => hovered.set(false)}
       style={{ ...PRESS_TRANSITION_STYLE, ...(variant() === 'primary' ? { boxShadow: primaryShadow() } : variant() === 'float' ? { boxShadow: floatShadow() } : {}) }}
       focusVisibleStyle={variant() === 'primary' ? { boxShadow: focusShadow(primaryShadow()) } : variant() === 'float' ? { boxShadow: focusShadow(floatShadow()) } : undefined}
       activeStyle={props.disabled || props.loading ? undefined : variant() === 'primary' ? { boxShadow: pressedShadow('primary') } : variant() === 'float' ? { boxShadow: pressedShadow('raised') } : undefined}
-      class={`group relative items-center justify-center ${TRANSITION.press} ${inline() ? 'active:opacity-70' : props.expanded === undefined ? PRESS : ''} ${ghost() && inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${BOX[size()]} ${props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
+      class={`group relative items-center justify-center ${TRANSITION.press} ${inline() ? 'active:opacity-70' : props.expanded === undefined && !chromeGlyphPress() ? PRESS_ICON : ''} ${ghost() && inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${BOX[size()]} ${props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
       classList={{
         'disabled:opacity-40': props.loading !== true && !(touchPrimary() && props.disabled),
         'disabled:opacity-70': props.loading === true,
@@ -161,8 +169,10 @@ export function IconButton(props: IconButtonProps) {
       }}
     >
       <View style={toggleMotion.style}>
-        <If when={props.loading ? 'loader' : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
-        <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
+        <View class={chromeGlyphPress() ? `${TRANSITION.state} group-active:scale-90` : ''} style={chromeGlyphPress() ? { transitionProperty: 'transform' } : undefined}>
+          <If when={props.loading ? 'loader' : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
+          <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
+        </View>
       </View>
       <If when={props.dot}>
         <View class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-brand-strong" />

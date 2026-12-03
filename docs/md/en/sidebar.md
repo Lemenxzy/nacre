@@ -1,6 +1,6 @@
 # Sidebar
 
-> The app’s main navigation: Sidebar is the full-height column (256 expanded / a 52 icon rail collapsed, resizable from the right edge), SidebarGroup groups items and can collapse, SidebarItem is a navigation item, and SidebarAccount is the account entry at the bottom whose account menu grows out of it in place when pressed.
+> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
 
 Status: stable · Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
@@ -12,7 +12,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ## Usage
 
-Mark the current page with active; counts go in trailing (on the icon’s top right when collapsed). The sidebar draws no fill, letting the window material show through.
+Mark the current page with active (a neutral fill and weight 500; the icon stays muted); counts go in trailing (on the icon’s top right when collapsed). The sidebar card is the sidebar color with an inset hairline ring and no shadow.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -28,7 +28,7 @@ export function SidebarUsage() {
   const current = signal('chat')
   return (
     <View class="h-60 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="Workbench">
           {pages().map((page) => (
             <SidebarItem
@@ -48,13 +48,13 @@ export function SidebarUsage() {
 
 ## Examples
 
-### Collapse and resize
+### Icon rail
 
-Call animateLayout("spatial") before changing collapsed; give onResize to drag the right edge to resize (200–320, double-click returns to 256), and onCollapsedChange to collapse by dragging it narrow. Collapsed, each item shows a tooltip on hover.
+rail: a 64-wide column of icons with no expanded state; names are in tooltips (on the right). Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Button, SIDEBAR_WIDTH, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -62,41 +62,24 @@ const pages = () => [
   { key: 'history', icon: 'history', label: 'Chat history' },
 ] as const
 
-export function SidebarCollapse() {
+export function SidebarRail() {
   const current = signal('chat')
-  const collapsed = signal(false)
-  const width = signal(SIDEBAR_WIDTH)
-  const toggle = () => {
-    animateLayout('spatial')
-    collapsed.update((v) => !v)
-  }
   return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-60 rounded-xl border border-border overflow-hidden">
-        <Sidebar
-          collapsed={collapsed()}
-          width={width()}
-          onResize={(next) => width.set(next)}
-          onCollapsedChange={(next) => collapsed.set(next)}
-          resizeLabel="Resize sidebar"
-        >
-          <SidebarGroup title="Workbench" collapsed={collapsed()}>
-            {pages().map((page) => (
-              <SidebarItem
-                icon={page.icon}
-                label={page.label}
-                collapsed={collapsed()}
-                active={current() === page.key}
-                trailing={page.key === 'chat' ? <Badge testID="demo-collapse-badge" count={3} /> : undefined}
-                onPress={() => current.set(page.key)}
-              />
-            ))}
-          </SidebarGroup>
-        </Sidebar>
-      </View>
-      <Button testID="demo-collapse-toggle" size="md" variant="outline" icon="sidebar-left" onPress={toggle}>
-        {collapsed() ? 'Expand sidebar' : 'Collapse sidebar'}
-      </Button>
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar rail>
+        <SidebarGroup collapsed>
+          {pages().map((page) => (
+            <SidebarItem
+              icon={page.icon}
+              label={page.label}
+              collapsed
+              active={current() === page.key}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label="3 unread" /> : undefined}
+              onPress={() => current.set(page.key)}
+            />
+          ))}
+        </SidebarGroup>
+      </Sidebar>
     </View>
   )
 }
@@ -115,7 +98,7 @@ export function SidebarGroups() {
   const settingsOpen = signal(true)
   return (
     <View class="h-70 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="Workbench">
           <SidebarItem icon="chat" label="Chat" active={current() === 'chat'} onPress={() => current.set('chat')} />
         </SidebarGroup>
@@ -136,9 +119,9 @@ export function SidebarGroups() {
 }
 ```
 
-### Account entry
+### Account entry at the bottom of the sidebar
 
-SidebarAccount goes at the very bottom of the sidebar: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu, for switching status and signing out.
+SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -149,7 +132,7 @@ export function SidebarAccountMenu() {
   const away = signal(false)
   return (
     <View class="h-40 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
@@ -158,7 +141,7 @@ export function SidebarAccountMenu() {
           closeTestID="demo-account-close"
           accessibilityLabel="Account actions"
           tooltip="Lin Jiayi"
-          avatar={() => <Avatar name="Lin Jiayi" self size={28} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
+          avatar={() => <Avatar name="Lin Jiayi" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
           name="Lin Jiayi"
           status={away() ? 'Suspended · Not taking new chats' : 'Online · 01:24:08'}
           collapsed={false}
@@ -202,10 +185,9 @@ export function SidebarAccountMenu() {
 
 **Do**
 
-- Mark the current item with active (solid fill + brand text color)
+- Mark the current item with active (a neutral fill and weight 500)
 - Give each item a tooltip when collapsed (label becomes the tooltip automatically)
-- Call animateLayout("spatial") before toggling
-- Put the account entry at the very bottom of the sidebar
+- With a large table on the page, toggle in one step (120fps, FINDINGS 125)
 
 **Don’t**
 
@@ -219,12 +201,9 @@ export function SidebarAccountMenu() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `collapsed` * | `boolean` | — |  |
-| `width` | `number` | — | 展开宽度，默认 256（reui SIDEBAR_WIDTH） |
-| `onResize` | `(width: number) => void` | — | 给了就能拖右缘调宽（200–320），双击右缘回到 256；拖动中每步回调 |
-| `onCollapsedChange` | `(collapsed: boolean) => void` | — | 拖到 140 以下收起、收起后往外拖过 140 展开；不给就只能调宽、不能拖收 |
-| `resizeLabel` | `string` | — | 拖动条的无障碍名（库不碰 i18n） |
-| `header` | `JSX.Element` | — | 顶部一段（标题栏高）：访达式整列通顶，红绿灯与开合钮放这里；由调用方给，含窗口拖动 |
+| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
+| `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
+| `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -235,7 +214,10 @@ export function SidebarAccountMenu() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | — |  |
+| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
+| `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -257,12 +239,13 @@ export function SidebarAccountMenu() {
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态 |
 | `collapsed` | `boolean` | — |  |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 36 / 48，手机 44 / 48 / 56 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
 | `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
 | `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
 | `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
+| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12） |
 | `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
 | `testID` | `string` | — |  |
 
@@ -272,12 +255,13 @@ export function SidebarAccountMenu() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 28 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
 | `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |
 | `collapsed` * | `boolean` | — |  |
 | `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
+| `rail` | `boolean` | — | 放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12） |
 | `open` * | `boolean` | — | 账号菜单开着 |
 | `onPress` * | `() => void` | — |  |
 | `onClose` * | `() => void` | — |  |

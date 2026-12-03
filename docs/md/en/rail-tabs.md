@@ -166,6 +166,7 @@ export function RailTabsFixed() {
 | `onChange` * | `(value: T \| null) => void` | — | 选中另一项时给它的值；`collapsible` 时再点当前项给 null |
 | `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走 |
+| `compact` | `boolean` | — | 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用） |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「面板」） |
 | `testID` | `string` | — | 整组的 testID；每项默认 `${testID}-${value}` |
 | `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |

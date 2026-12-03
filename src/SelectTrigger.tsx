@@ -1,3 +1,4 @@
+import { takeTriggerAnchor } from './selectAnchor'
 import { Text, View, token } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { Icon } from './Icon'
@@ -60,22 +61,32 @@ const TOUCH_SIZE = {
   lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-3 gap-2 rounded-(--r-control-lg)',
 }
 
+// 右内边距 15：12 的箭头中线离右沿 21，正对展开后选项行尾勾的中线（浮层边 1 + 行区内缩 4 + 行内边距 8 + 半个勾位 8）；xs 是紧凑档，不参与这条对齐
 const SIZE = {
-  xs: 'h-(--control-h-xs) pl-(--field-px-xs) pr-1 gap-1 rounded-(--r-control-xs)',
-  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-1.5 gap-1.5 rounded-(--r-control-sm)',
-  md: 'h-(--control-h-md) pl-(--field-px-md) pr-2 gap-2 rounded-(--r-control-md)',
-  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-2.5 gap-2 rounded-(--r-control-lg)',
+  // xs 也守下拉对齐铁规：值离左缘 13、箭头中线离右缘 21，与展开后的选项文字和行尾勾对齐（只是高度小一档）
+  // scale-allow: 箭头与行尾勾对齐的右内边距
+  xs: 'h-(--control-h-xs) pl-(--field-px-sm) pr-[15px] gap-1 rounded-(--r-control-xs)',
+  // scale-allow: 箭头与行尾勾对齐的右内边距
+  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-[15px] gap-1.5 rounded-(--r-control-sm)',
+  // scale-allow: 箭头与行尾勾对齐的右内边距
+  md: 'h-(--control-h-md) pl-(--field-px-md) pr-[15px] gap-2 rounded-(--r-control-md)',
+  // scale-allow: 箭头与行尾勾对齐的右内边距
+  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-[15px] gap-2 rounded-(--r-control-lg)',
 }
 
 /** 下拉选择的触发器：放进 `SelectMenu` / `Popover` 的 `trigger`，全应用的选择框只有这三种长相 */
 export function SelectTrigger(props: SelectTriggerProps) {
   const look = () => props.variant ?? 'field'
+  // 在 SelectMenu 里：至少容得下最长的选项，浮层才能与触发器同宽对齐（selectAnchor.ts）；撑满整行的不需要
+  const anchor = takeTriggerAnchor()
+  const minWidth = anchor?.minWidth
+  const floor = () => (minWidth && !TOUCH && props.block !== true ? { minWidth: minWidth() } : {})
   // 手机上的表单选择框不做 macOS 凸起：浅灰实底、无描边无投影（iOS / antd-mobile / Vant 的表单项），
   // 和手机输入框同一种「井」，同一张表单里不再出现两种字段长相；箭头换成单向 ⌄（打开的是底部面板，不是弹出按钮）
   const raised = () => look() === 'field' && !TOUCH
   const touchField = () => look() === 'field' && TOUCH
   const size = () => props.size ?? 'sm'
-  const text = () => (TOUCH || size() === 'md' || size() === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small)
+  const text = () => (TOUCH ? TEXT_SIZE.body : size() === 'md' || size() === 'lg' ? TEXT_SIZE.bodyLg : size() === 'xs' ? TEXT_SIZE.small : TEXT_SIZE.body)
   const open = () => props.expanded === true
   const shown = () => props.value || props.placeholder || ''
   const name = () => (props.accessibilityLabel ? `${props.accessibilityLabel}：${shown()}` : shown())
@@ -88,11 +99,14 @@ export function SelectTrigger(props: SelectTriggerProps) {
       // 出错同时报给读屏（红边之外），与 TextField 一致（component-standard §1 invalid）
       accessibilityState={{ ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.invalid ? { invalid: true } : {}) }}
       disabled={props.disabled}
-      onLayout={props.onLayout}
+      onLayout={(e) => {
+        anchor?.onWidth(e.bounds.size.width)
+        props.onLayout?.(e)
+      }}
       style={
         raised()
-          ? { boxShadow: props.invalid ? `0 0 0 1px ${token('destructive') as string}` : raisedShadow() }
-          : undefined
+          ? { ...floor(), boxShadow: props.invalid ? `0 0 0 1px ${token('destructive') as string}` : raisedShadow() }
+          : floor()
       }
       // 出错时键盘焦点：1pt 红边外加 2pt 65% 红环（同 TextField，对底 ≥ 3:1），不让青环盖掉出错指示。
       // 透明度用 withAlpha 换成 rgba：给 token 拼后缀成 10 位 hex，NSH 会整条拒收 boxShadow（评分系列 B 第六轮）
@@ -129,8 +143,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
         testID={props.valueTestID}
         class={`truncate ${text()}`}
         classList={{
-          'flex-1 min-w-0': look() === 'field' || props.block === true,
-          'shrink min-w-0': look() !== 'field' && props.block !== true,
+          'flex-1 min-w-0': look() === 'field' || props.block === true || minWidth !== undefined,
+          'shrink min-w-0': look() !== 'field' && props.block !== true && minWidth === undefined,
           'text-foreground': !!props.value,
           'text-muted-foreground': !props.value,
           'font-medium tabular-nums': look() !== 'field',

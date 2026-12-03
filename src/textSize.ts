@@ -1,7 +1,7 @@
 import { touchTarget } from './touchTarget'
 
 /**
- * 字阶按端取值：桌面是 theme 的 caption 11 / small 12 / body 13 / title 16 / heading 21；
+ * 字阶按端取值：桌面是 theme 的 caption 11 / small 12 / body 13 / bodyLg 14 / title 16 / heading 20（ADR 0027）；
  * 手机按 App 规范放大到 12 / 14 / 16 / 17 / 20（docs/design/2026-11-workbench/tokens.md 的 m-* 字阶），
  * 桌面面板在手机弹层里复用时不再是 12、13 号的桌面小字。
  * 字号不是主题 token，setTheme 换不了，只能在类名层按端选；平台在运行期不变，取一次即可。
@@ -17,6 +17,7 @@ export const TEXT_SIZE = TOUCH
       small: 'text-m-small',
       smallLoose: 'text-m-small-loose',
       body: 'text-m-body',
+      bodyLg: 'text-m-body',
       title: 'text-m-title',
       heading: 'text-m-heading',
     }
@@ -25,6 +26,7 @@ export const TEXT_SIZE = TOUCH
       small: 'text-small',
       smallLoose: 'text-small-loose',
       body: 'text-body',
+      bodyLg: 'text-body-lg',
       title: 'text-title',
       heading: 'text-heading',
     }

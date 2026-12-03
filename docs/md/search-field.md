@@ -87,6 +87,24 @@ export function SearchFieldSizes() {
 }
 ```
 
+### 无边（栏顶）
+
+variant="filled" 是无描边的淡灰井，放在会话列表这类侧栏式列表栏的顶部（macOS 信息、邮件的侧栏搜索框）；工具条、表单里仍用默认的 outline。聚焦时两者一样出焦点环。
+
+```tsx
+import { View, signal } from 'nsh'
+import { SearchField, TOUCH } from 'nacre'
+
+export function SearchFieldFilled() {
+  const keyword = signal('')
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
+      <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}
+```
+
 ### 按字段搜索
 
 KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段；回车、清空时交出整份筛选值。
@@ -160,6 +178,7 @@ export function SearchFieldKeyword() {
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
+| `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 
 \* 必填
 

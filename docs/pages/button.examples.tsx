@@ -24,6 +24,7 @@ export function ButtonVariants() {
       <Button variant="subtle">{tx('次要', 'Subtle', '控えめ', '次要')}</Button>
       <Button variant="destructive">{tx('删除', 'Delete', '削除', '刪除')}</Button>
       <Button variant="link">{tx('链接', 'Link', 'リンク', '連結')}</Button>
+      <Button variant="accent" trailingIcon="chevron-right">{tx('全部', 'All', 'すべて', '全部')}</Button>
     </View>
   )
 }

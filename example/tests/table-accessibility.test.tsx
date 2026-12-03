@@ -47,14 +47,16 @@ test('排序后保留键盘焦点，分页可连续翻至末页并返回', async
     await app.keyboard.press(key)
     expect(app.accessibility(sort)?.name).toBe('客户排序，' + name)
   }
-  const current = () => app.accessibility('id:sample-pagination')?.children.find((node) => node.selected)?.name
+  // 页脚是「上一页 · N / M · 下一页」（Panelo tables-1），当前页读作「第 N 页」
+  const current = () => app.accessibility('id:sample-page')?.name
   await app.press('id:after-table')
   await app.keyboard.press('shift+tab')
   await app.keyboard.press('enter')
   expect(current()).toBe('第 2 页')
   await app.keyboard.press('space')
   expect(current()).toBe('第 3 页')
-  await app.keyboard.press('shift+tab')
+  // 到末页后「下一页」禁用，焦点自动交给「上一页」（只有这两颗钮）：直接回车就往回翻
+  await app.wait(100)
   await app.keyboard.press('enter')
   expect(current()).toBe('第 2 页')
 })
@@ -65,7 +67,7 @@ test('表格分页、列排序和刷新状态均有可访问语义', async () =>
   const y = app.layout(pager)!.y
   await app.scroll('id:gallery-scroll', y - 500)
   const buttons = app.accessibility(pager)!.children.filter((node) => node.role === 'button')
-  expect(buttons.length).toBe(7)
+  expect(buttons.length).toBe(2)
   expect(buttons.every((node) => node.name.length > 0)).toBe(true)
   expect(app.accessibility(pager + ' >> label:上一页')?.disabled).toBe(true)
   await app.press(pager + ' >> label:下一页')

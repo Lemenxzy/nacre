@@ -122,10 +122,14 @@ const SKIN_FIELDS = new Set(['format', 'name', 'base', 'source', 'cssVars', 'der
 type Value = string | { from: string }
 type Extension = { note: string; light: Value; dark: Value }
 type Waiver = { fg: string; bg: string; mode: Mode; min: number; reason: string }
+/** 纸面规则：mix 往 toward 混这么多（oklab）；fade 把线按这个比例淡下去（不透明的线合成在 over 上，半透明的乘透明度） */
+type PaperRule = { mix: number } | { fade: number; over: string }
+type Paper = { note: string; toward: string; light: Record<string, PaperRule>; dark: Record<string, PaperRule> }
 type Extensions = {
   format: 1
   theme: Record<string, string>
   tokens: Record<string, Extension>
+  paper?: Paper
   contrastWaivers: Waiver[]
 }
 type Theme = { cssVars: { theme: Record<string, string>; light: Record<string, string>; dark: Record<string, string> } }
@@ -244,6 +248,57 @@ function parseColor(value: string): RGBA {
   return [r, g, bl, parseAlpha(args[3])]
 }
 
+function srgbToLinear(c: number): number {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+/** sRGB（0–1）→ oklab（Björn Ottosson） */
+function toOklab([r, g, b]: RGBA): [number, number, number] {
+  const [lr, lg, lb] = [r, g, b].map(srgbToLinear)
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]
+}
+
+function fromOklab([L, a, b]: [number, number, number]): [number, number, number] {
+  const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const lin = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ]
+  return lin.map((x) => Math.min(1, Math.max(0, linearToSrgb(x)))) as [number, number, number]
+}
+
+const hex = (channels: number[]) => `#${channels.map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`
+
+/** 同 CSS color-mix(in oklab, base, toward amount)：base 必须不透明 */
+function mixOklab(base: string, toward: string, amount: number): string | undefined {
+  const from = parseColor(base)
+  const to = parseColor(toward)
+  if (from[3] < 1) return undefined
+  const a = toOklab(from)
+  const b = toOklab(to)
+  return hex(fromOklab([0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * amount) as [number, number, number]))
+}
+
+/** 线淡下去：半透明的线乘透明度；不透明的线按这个比例合成在 ground 上（同 Tailwind 的 border-border/70 画在卡片上） */
+function fadeLine(line: string, ground: string, amount: number): string {
+  const top = parseColor(line)
+  if (top[3] < 1) {
+    const channel = (c: number) => Math.round(c * 255)
+    return `rgba(${channel(top[0])},${channel(top[1])},${channel(top[2])},${Number((top[3] * amount).toFixed(3))})`
+  }
+  return hex(over([top[0], top[1], top[2], amount], parseColor(ground)).slice(0, 3))
+}
+
 function over(top: RGBA, bottom: RGBA): RGBA {
   const a = top[3]
   return [top[0] * a + bottom[0] * (1 - a), top[1] * a + bottom[1] * (1 - a), top[2] * a + bottom[2] * (1 - a), 1]
@@ -354,6 +409,32 @@ function applyExtensions(base: Theme['cssVars'], ext: Extensions, overrides?: Ov
       resolving.delete(name)
       if (result !== undefined) resolved[name] = result
       return result
+    }
+
+    // 纸面（Panelo dashboard-pages-16 的 --card / --background 往点缀色混、面板环用 border/70）：页面与卡片底往品牌色偏一点，
+    // 容器的线淡一档，卡和线的反差变小、整页成一个色调。皮肤换了品牌色，纸面跟着换；扩展 token 里 from 它们的也跟着变
+    const paper = ext.paper
+    if (paper) {
+      if (!paper.note?.trim()) fail(`${EXTENSIONS} paper: 缺少 note（用途说明）`)
+      const toward = resolveToken(paper.toward, `${EXTENSIONS} paper.toward`)
+      for (const [key, rule] of Object.entries(paper[mode] ?? {})) {
+        const where = `${EXTENSIONS} paper.${mode}.${key}`
+        const value = resolved[key]
+        if (value === undefined) fail(`${where}: 主题里没有 ${key}`)
+        else if ('mix' in rule) {
+          if (!(rule.mix > 0 && rule.mix < 0.2)) fail(`${where}: mix 应在 0–0.2 之间（纸面只偏一点）`)
+          else if (toward !== undefined) {
+            const mixed = mixOklab(value, toward, rule.mix)
+            if (mixed === undefined) fail(`${where}: ${key} 是半透明色，不能混`)
+            else resolved[key] = mixed
+          }
+        } else {
+          const ground = resolved[rule.over]
+          if (!(rule.fade > 0 && rule.fade <= 1)) fail(`${where}: fade 应在 0–1 之间`)
+          else if (ground === undefined) fail(`${where}: 主题里没有 ${rule.over}`)
+          else resolved[key] = fadeLine(value, ground, rule.fade)
+        }
+      }
     }
 
     for (const [name, token] of Object.entries(ext.tokens ?? {})) {
@@ -533,7 +614,7 @@ function checkTokensDoc(vars: Theme['cssVars'], file: string): void {
 
 // 应用扩展给每个颜色一对浅深值。先叠皮肤，再叠应用默认与该皮肤的覆写，
 // 最后解析共用色源里的 from，让派生色跟随应用覆写后的品牌色。
-type Palette = Record<string, Record<Mode, string>>
+type Palette = Record<string, Record<Mode, string | { from: string }>>
 type AppTheme = { tokens?: Palette; skins?: Record<string, Palette>; tailwind?: Record<string, unknown> }
 
 function appColors(palette: Palette | undefined, label: string): Overrides {
@@ -545,10 +626,41 @@ function appColors(palette: Palette | undefined, label: string): Overrides {
   for (const [key, color] of Object.entries(palette)) {
     for (const mode of MODES) {
       const value = color?.[mode]
-      if (checkColor(`${label} ${key}.${mode}`, value)) values[mode][key] = value
+      // { from: token }：取同一主题（含皮肤）里另一个 token 的值，皮肤改了它就跟着变（cutout 跟 ground-tint）
+      if (value && typeof value === 'object' && typeof value.from === 'string') values[mode][key] = `${FROM}${value.from}`
+      else if (checkColor(`${label} ${key}.${mode}`, value)) values[mode][key] = value as string
     }
   }
   return values
+}
+
+const FROM = 'from:'
+
+/** 把应用覆写里的 { from } 换成同一份覆写（皮肤已叠好）或共享主题里那个 token 的值 */
+function resolveAppRefs(overrides: Overrides, base: Theme['cssVars'], label: string): Overrides {
+  const out: Overrides = { light: { ...overrides.light }, dark: { ...overrides.dark } }
+  for (const mode of MODES) {
+    const lookup = (key: string, seen: string[]): string | undefined => {
+      const value = out[mode][key] ?? base[mode][key]
+      if (value === undefined) {
+        fail(`${label} ${seen[0]}.${mode}: 引用的 token ${key} 不存在`)
+        return undefined
+      }
+      if (!value.startsWith(FROM)) return value
+      const next = value.slice(FROM.length)
+      if (seen.includes(next)) {
+        fail(`${label} ${seen[0]}.${mode}: 循环引用 ${[...seen, next].join(' → ')}`)
+        return undefined
+      }
+      return lookup(next, [...seen, next])
+    }
+    for (const [key, value] of Object.entries(out[mode])) {
+      if (!value.startsWith(FROM)) continue
+      const resolved = lookup(value.slice(FROM.length), [key, value.slice(FROM.length)])
+      if (resolved !== undefined) out[mode][key] = resolved
+    }
+  }
+  return out
 }
 
 const appArg = option('--app')
@@ -604,17 +716,17 @@ function addThemeFile(file: string, data: Theme & Record<string, unknown>): void
 }
 
 function addThemes(dir: string, skinDir: string, defaults?: Overrides): void {
-  const base = defaults ? applyExtensions(source, extensions, defaults) : vars
+  const base = defaults ? applyExtensions(source, extensions, resolveAppRefs(defaults, vars, 'themes/app.json tokens')) : vars
   if (defaults) checkContrast('app/olo', base, baseWaivers)
   if (doc && dir === (appDir ?? root)) checkTokensDoc(base, resolve(doc))
   let selected = base
   for (const skin of skins) {
     const name = skin.data.name
     const appSkin = defaults && appSkins.get(name)
-    const merged = applyExtensions(source, extensions, {
+    const merged = applyExtensions(source, extensions, resolveAppRefs({
       light: { ...skin.overrides.light, ...defaults?.light, ...appSkin?.light },
       dark: { ...skin.overrides.dark, ...defaults?.dark, ...appSkin?.dark },
-    })
+    }, vars, `themes/app.json skins.${name}`))
     checkContrast(defaults ? `app/${name}` : name, merged, skin.data.contrastWaivers ?? [], baseWaivers)
     if (name === preview) selected = merged
     addThemeFile(join(dir, skinDir, `${name}.json`), {

@@ -54,3 +54,25 @@ export function SegmentedDisabled() {
     />
   )
 }
+
+/** 铺满所在宽：列表栏顶的筛选，和上面的搜索框同宽；230 宽的栏里四段也不截断 */
+export function SegmentedFill() {
+  const filter = signal('all')
+  return (
+    <View class="w-57.5 max-w-full">
+      <Segmented
+        fill
+        testID="seg-fill"
+        accessibilityLabel={tx('会话筛选', 'Filter chats', '会話の絞り込み', '會話篩選')}
+        value={filter()}
+        onChange={(v) => filter.set(v)}
+        options={[
+          { value: 'all', label: tx('全部', 'All', 'すべて', '全部') },
+          { value: 'on', label: tx('在线', 'Active', '対応中', '在線') },
+          { value: 'todo', label: tx('待办', 'To-do', 'やること', '待辦') },
+          { value: 'closed', label: tx('已关闭', 'Closed', '終了', '已關閉') },
+        ]}
+      />
+    </View>
+  )
+}

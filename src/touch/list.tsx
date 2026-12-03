@@ -1,9 +1,10 @@
-import { Text, View, computed, pixelRatio, signal } from 'nsh'
+import { Text, View, pixelRatio, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from '../Icon'
 import { CheckMark } from '../Checkbox'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
+import { present, slot } from '../slot'
 
 /** 发丝线粗细：一个物理像素（3x 屏 0.33pt），随屏幕密度变 */
 export const hairline = (): number => 1 / pixelRatio()
@@ -51,7 +52,7 @@ export type TouchRowProps = {
   description?: string
   /** 行首（色点、图标），宽度由调用方给 */
   leading?: JSX.Element
-  /** 行尾的说明文字（当前值、接待量），灰字 */
+  /** 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） */
   detail?: string
   detailClass?: string
   /** 行尾自定义内容（开关） */
@@ -82,19 +83,14 @@ export type TouchRowProps = {
 }
 
 /** 分组行最少 48pt，长标题和说明换行；分隔线只出现在相邻两行之间。 */
-/** 插槽里的取值函数（条件渲染）取到底；数组逐项取 */
-function resolveSlot(v: unknown): unknown {
-  let x = v
-  for (let k = 0; typeof x === 'function' && k < 4; k++) x = (x as () => unknown)()
-  return Array.isArray(x) ? x.map(resolveSlot) : x
-}
-/** 取到底之后还有可渲染的内容：false、空串、没渲染的分支、全空的数组都算没有 */
-const present = (v: unknown): boolean => v !== undefined && v !== null && v !== false && v !== '' && !(Array.isArray(v) && !v.some(present))
-
 export function TouchRow(props: TouchRowProps) {
   // content 是 getter，条件渲染给的又是取值函数：缓存取到底的值，判断、渲染、读屏名用同一份，子树只建一次
-  const content = computed(() => resolveSlot(props.content))
+  const content = slot(() => props.content)
   const hasContent = () => present(content())
+  const leading = slot(() => props.leading)
+  const trailing = slot(() => props.trailing)
+  // 有说明时行首对齐标题那一行
+  const leadingTop = () => !!props.description && !hasContent()
   const pressable = () => !!props.onPress
   const hasRole = () => pressable() || props.checked !== undefined
   // 分隔线从文字起点画起（iOS 设置页：有行首图标时线让过图标）。量文字列在行里的 x，外层左缩这么多、里层伸回来；
@@ -127,13 +123,14 @@ export function TouchRow(props: TouchRowProps) {
         {/* 置灰只淡内容：卡片底半透明会透出外层铺的分隔线色，整组成了灰块（接待状态切换中三行一起灰，像全选了） */}
         <View class="flex-1 min-w-0 flex-row items-center gap-3" classList={{ 'opacity-40': !!props.disabled }}>
           {/* 有说明时行首对齐标题那一行（iOS 惯例）：同字号的不可见占位字撑出标题行高，色点在这一行里居中 */}
-          <If when={props.leading}>
-            <If when={props.description && !hasContent()} else={<View class="shrink-0 items-center justify-center">{props.leading}</View>}>
-              <View class="shrink-0 self-start py-2.5 flex-row items-center">
+          <If when={present(leading())}>
+            {/* 行首只建一份：对齐方式换成类名切换，不分两个分支各读一次插槽 */}
+            <View class="shrink-0 flex-row items-center" classList={{ 'self-start py-2.5': leadingTop(), 'justify-center': !leadingTop() }}>
+              <If when={leadingTop()}>
                 <Text class="w-0 text-m-body opacity-0" accessible={false}>{'\u200b'}</Text>
-                {props.leading}
-              </View>
-            </If>
+              </If>
+              {leading() as JSX.Element}
+            </View>
           </If>
           <If
             when={!hasContent()}
@@ -147,9 +144,9 @@ export function TouchRow(props: TouchRowProps) {
             </View>
           </If>
           <If when={props.detail}>
-            <Text class={`max-w-[42%] text-right text-m-small tabular-nums ${props.detailClass ?? 'text-muted-foreground'}`}>{props.detail}</Text>
+            <Text class={`max-w-[42%] text-right text-m-body tabular-nums ${props.detailClass ?? 'text-muted-foreground'}`}>{props.detail}</Text>
           </If>
-          <If when={props.trailing}><View class="shrink-0 items-end justify-center">{props.trailing}</View></If>
+          <If when={present(trailing())}><View class="shrink-0 items-end justify-center">{trailing() as JSX.Element}</View></If>
           <If when={props.checked !== undefined}>
             <View class="shrink-0 w-5.5 h-5.5 items-center justify-center">
               <If when={props.checkRole === 'checkbox'} else={

@@ -48,7 +48,7 @@ export function RadioMark(props: { checked: boolean }) {
   return (
     <View
       class={`${TOUCH ? 'w-5.5 h-5.5 border-[1.5px]' : 'w-4 h-4 border'} shrink-0 rounded-full items-center justify-center bg-background ${TRANSITION.color}`}
-      classList={{ 'border-primary': props.checked, 'border-control-border': !props.checked }}
+      classList={{ 'border-primary': props.checked, 'border-input': !props.checked }}
     >
       <If when={props.checked}>
         <View class={`${TOUCH ? 'w-2.5 h-2.5 bg-primary-solid' : 'w-2 h-2 bg-primary'} rounded-full`} />
@@ -130,9 +130,9 @@ export function Switch(props: {
       checked={props.checked}
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.checked)}
-      // 关态轨道用 control-border：input 对白底只有 1.26:1，看不出控件轮廓（WCAG 1.4.11）
+      // 关态轨道用前景 15% 的浅灰（Panelo 设置页开关）：轮廓由带投影的白滑块交代，不再是一条深灰
       // 手机开关照 iOS 26：轨道 64×28（Konsta UI v5 同值），关态 iOS systemFill 浅灰
-      trackClass={`${TOUCH ? 'w-16 h-7 p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} disabled:opacity-40 ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary-solid' : 'bg-control-border checked:bg-primary'}`}
+      trackClass={`${TOUCH ? 'w-16 h-7 p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary-solid' : 'bg-foreground/15 checked:bg-primary'}`}
       // 手机滑块是 38×24 的胶囊（iOS 26），恒白；按住时放大、阴影加深（iOS 26 的「透镜」），松开弹回
       thumbClass={`${TOUCH ? 'w-9.5 h-6 checked:translate-x-5.5 shadow-md motion-safe:active:scale-[1.25] active:shadow-lg' : 'w-4 h-4 checked:translate-x-3.5 shadow-sm'} rounded-full motion-safe:transition-transform ease-spring-[620,36] ${inverse() ? 'bg-primary' : TOUCH ? 'bg-switch-thumb' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
     />

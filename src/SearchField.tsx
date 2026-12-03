@@ -2,6 +2,7 @@ import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
 import { uiText } from '../text'
+import { noteFieldBlur, noteFieldFocus } from './focusMemory'
 import { estimateTextWidth, textTooltip } from './HelpTip'
 import { Icon } from './Icon'
 import { useActive } from './Activity'
@@ -32,6 +33,11 @@ export type SearchFieldProps = {
   size?: 'xs' | 'sm' | 'md' | 'lg'
   /** 读屏名；不给时是「搜索」（placeholder 不算名字） */
   accessibilityLabel?: string
+  /**
+   * outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏：
+   * macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环
+   */
+  variant?: 'outline' | 'filled'
 }
 
 /** 内边距按档，与 TextField 一致（component-standard.md §2：xs 6 / sm 8 / md 10 / lg 12） */
@@ -108,9 +114,9 @@ export function SearchField(props: SearchFieldProps) {
       hitSlop={TOUCH ? { top: 4, bottom: 4 } : undefined}
       onPress={TOUCH ? () => input?.focus() : undefined}
       focusable={TOUCH ? false : undefined}
-      class={`gap-1.5 border flex-row items-center bg-fill-subtle ${TRANSITION.color} ${TOUCH ? TOUCH_SIZE[props.size ?? 'sm'] : SIZE[props.size ?? 'sm']} ${props.class ?? ''}`}
-      // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；静止时边透明，填充底与浮层里的 secondary 分得开
-      classList={{ 'border-transparent': !focused(), 'border-ring ring-2 ring-ring/20': focused() }}
+      class={`gap-1.5 border flex-row items-center ${TOUCH || props.variant === 'filled' ? 'bg-fill-subtle' : 'bg-field'} ${TRANSITION.field} ${TOUCH ? TOUCH_SIZE[props.size ?? 'sm'] : SIZE[props.size ?? 'sm']} ${props.class ?? ''}`}
+      // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；桌面静止是发丝边 + 很淡的底（ADR 0027，Panelo 工具条搜索框），手机是无边的井
+      classList={{ [TOUCH || props.variant === 'filled' ? 'border-transparent' : 'border-input']: !focused(), 'border-ring ring-2 ring-ring/20': focused() }}
     >
       {props.leading}
       <Icon name="search" size={TOUCH ? 15 : 14} color="muted-foreground" />
@@ -137,16 +143,18 @@ export function SearchField(props: SearchFieldProps) {
           }}
           onSubmit={(e) => (props.onSubmit ? props.onSubmit(e.text) : commit(e.text))}
           onFocus={() => {
+            noteFieldFocus(input)
             focused.set(true)
             unbindEscape()
             if (untracked(active)) offEscape = keymap.bind('escape', escape, { when: 'always' })
           }}
           onBlur={() => {
+            noteFieldBlur(input)
             focused.set(false)
             unbindEscape()
             props.onBlur?.()
           }}
-          class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH || props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.body : TEXT_SIZE.small}`}
+          class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH ? TEXT_SIZE.body : props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.bodyLg : TEXT_SIZE.body}`}
         />
         <If when={!TOUCH}>
           {/* 量整句占位的真实宽：外层给足宽，文字才不被搜索框的宽度压住 */}

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Progress, RatioBar, TEXT_SIZE } from 'nacre'
+import { Button, Progress, RatioBar, SegmentBar, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function RatioReading() {
@@ -49,6 +49,22 @@ export function ProgressIndeterminate() {
     <View class="w-70 max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('正在排队，等待服务端处理…', 'Queued, waiting for the server…', 'キューで待機中、サーバーの処理を待っています…', '正在排隊，等待服務端處理…')}</Text>
       <Progress testID="progress-indeterminate" indeterminate value={0} label={tx('导出会话记录', 'Exporting chat records', 'チャット記録をエクスポート中', '匯出會話記錄')} />
+    </View>
+  )
+}
+
+/** 分段条：一个总量由哪几块组成（今日时长 = 在线 + 小休，挂起另计） */
+export function SegmentComposition() {
+  return (
+    <View class="w-72">
+      <SegmentBar
+        label={tx('今日时长', 'Time today', '本日の時間', '今日時長')}
+        segments={[
+          { label: tx('在线', 'Online', 'オンライン', '在線'), tone: 'brand', value: 290, text: '4h 50m' },
+          { label: tx('小休', 'Break', '休憩', '小休'), tone: 'brand-soft', value: 22, text: '22m' },
+          { label: tx('挂起', 'Away', '保留', '掛起'), tone: 'muted', value: 15, text: '15m' },
+        ]}
+      />
     </View>
   )
 }

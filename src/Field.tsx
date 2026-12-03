@@ -56,11 +56,11 @@ export function Field(props: FieldProps) {
               </Text>
             </If>
             <Text
-              class={TOUCH ? 'shrink min-w-0 font-medium' : 'shrink min-w-0'}
+              class="shrink min-w-0 font-medium"
               classList={{
                 truncate: !TOUCH && !flexible(),
                 [`${TEXT_SIZE.caption} text-muted-foreground`]: sm(),
-                [`${TEXT_SIZE.small} text-text-secondary`]: !sm() && !horizontal(),
+                [`${TEXT_SIZE.body} text-foreground`]: !sm() && !horizontal(),
                 [`${TEXT_SIZE.body} text-muted-foreground`]: !sm() && horizontal() && !flexible(),
                 [`${TEXT_SIZE.body} text-foreground`]: !sm() && flexible(),
               }}
@@ -79,7 +79,7 @@ export function Field(props: FieldProps) {
       when={props.error}
       else={
         <If when={props.description}>
-          {(text) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{text()}</Text>}
+          {(text) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}
         </If>
       }
     >
@@ -88,7 +88,7 @@ export function Field(props: FieldProps) {
           <View class="h-4 justify-center">
             <Icon name="warning" size={12} color="destructive-text" />
           </View>
-          <Text accessibilityLiveRegion="polite" testID={props.errorTestID} class={`flex-1 min-w-0 ${TEXT_SIZE.caption} leading-4 text-destructive-text`}>
+          <Text accessibilityLiveRegion="polite" testID={props.errorTestID} class={`flex-1 min-w-0 ${TEXT_SIZE.small} text-destructive-text`}>
             {error()}
           </Text>
         </View>

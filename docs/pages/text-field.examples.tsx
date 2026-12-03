@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TouchGroup, TouchTextArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { Icon, TextField, TouchComposer, TouchGroup, TouchTextArea, TEXT_SIZE, TOUCH } from 'nacre'
 import { tx } from '../i18n'
 
 export function TextFieldDial() {
@@ -82,5 +82,28 @@ export function TextFieldTouchNote() {
   const note = signal('')
   return <TouchGroup>
     <TouchTextArea testID="demo-touch-note" label={tx('备注', 'Note', 'メモ', '備註')} maxLength={120} value={note()} onChange={(v) => note.set(v)} />
+  </TouchGroup>
+}
+
+export function TextFieldTouchComposer() {
+  const note = signal('')
+  const open = signal(false)
+  return <TouchGroup>
+    <TouchComposer
+      testID="demo-touch-composer"
+      label={tx('添加备注', 'Add a note', 'メモを追加', '新增備註')}
+      value={note()}
+      onChange={(v) => note.set(v)}
+      maxLength={500}
+      expanded={open()}
+      onExpand={() => open.set(true)}
+      submitLabel={tx('保存', 'Save', '保存', '儲存')}
+      canSubmit={note().trim().length > 0}
+      onSubmit={() => {
+        note.set('')
+        open.set(false)
+      }}
+      onCancel={() => open.set(false)}
+    />
   </TouchGroup>
 }

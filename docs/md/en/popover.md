@@ -4,12 +4,12 @@
 
 > Phone: Use Popover for a form or calendar opened by a trigger; on phones the hover preview opens on tap.
 
-Status: experimental · Components: Popover, HoverPreview, FloatingLayer
+Status: experimental · Components: Popover, ConfirmPopover, HoverPreview, FloatingLayer
 
 ## Import
 
 ```tsx
-import { Popover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 ```
 
 ## Usage
@@ -114,6 +114,33 @@ export function HoverPreviewUsage() {
     >
       <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>Attachment preview</Text>
     </HoverPreview>
+  )
+}
+```
+
+### Inline confirmation
+
+To confirm deleting a row, pass an icon and localized label to trigger. The popover focuses Cancel when opened. Escape closes it and returns focus to the icon button. Pass a function to render a custom trigger. When onConfirm returns a Promise the delete button spins and the popover closes when it settles. When the trigger sits in hover-revealed row actions, use onOpenChange to keep the row revealed while it is open (ListRow revealActions).
+
+Phone: ConfirmPopover: one question plus Cancel / Delete attached to the delete button; deletes from a long-press menu on phones still use the system confirmation.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+
+export function ConfirmPopoverDelete() {
+  const deleted = signal(0)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>Account review usually takes one business day.</Text>
+      <ConfirmPopover
+        testID="demo-confirm-delete"
+        title="Delete this quick reply?"
+        onConfirm={() => deleted.set(deleted() + 1)}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-delete-trigger', label: 'Delete' }}
+      />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{String(deleted())}</Text>
+    </View>
   )
 }
 ```
@@ -367,6 +394,7 @@ export function PopoverFocusInside() {
 - Styling nsh/base’s Popover with FLOAT_CLASS and popupMotion by hand
 - A popover inside a popover
 - A confirmation that interrupts the task (use Dialog)
+- A system dialog for a row’s delete button (use ConfirmPopover)
 
 ## API
 
@@ -391,6 +419,25 @@ export function PopoverFocusInside() {
 | `testID` | `string` | — | 面的 testID |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」） |
 | `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+
+\* required
+
+### ConfirmPopover
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `trigger` * | `Pick<IconButtonProps, 'icon' \| 'label' \| 'size' \| 'disabled' \| 'testID'> \| ((state: PopoverTriggerState) => JSX.Element)` | — | Pass an icon and a localized accessible label for the built-in button. A custom trigger function receives open and ref for its expanded state and focus restoration. |
+| `title` * | `string` | — | 一句问话（「确定要删除这条快捷语吗？」） |
+| `description` | `string` | — | 补一句后果（「删除后不可恢复」），可省 |
+| `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
+| `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
+| `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
+| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
+| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 
 \* required
 

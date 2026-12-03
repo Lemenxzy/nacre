@@ -97,6 +97,42 @@
       "from": "src/Badge.tsx",
       "entry": "nacre"
     },
+    "BadgeTone": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/Badge.tsx",
+      "entry": "nacre"
+    },
+    "BadgeVariant": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/Badge.tsx",
+      "entry": "nacre"
+    },
+    "BarList": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/BarList.tsx",
+      "entry": "nacre"
+    },
+    "BarListItem": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/BarList.tsx",
+      "entry": "nacre"
+    },
+    "BarListProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/BarList.tsx",
+      "entry": "nacre"
+    },
+    "BarTone": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/BarList.tsx",
+      "entry": "nacre"
+    },
     "BLUR": {
       "status": "experimental",
       "kind": "value",
@@ -325,6 +361,18 @@
       "from": "src/chat/ChatBubble.tsx",
       "entry": "nacre/chat"
     },
+    "ChatTimelineSkeleton": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/chat/ChatTimeline.tsx",
+      "entry": "nacre/chat"
+    },
+    "ChatTimelineSkeletonProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/chat/ChatTimeline.tsx",
+      "entry": "nacre/chat"
+    },
     "ChatUnreadDivider": {
       "status": "experimental",
       "kind": "value",
@@ -403,16 +451,58 @@
       "from": "src/ChoiceList.tsx",
       "entry": "nacre"
     },
+    "chooseContextMenuItem": {
+      "status": "internal",
+      "kind": "value",
+      "from": "testing.ts",
+      "entry": "nacre/testing"
+    },
+    "closeContextMenu": {
+      "status": "internal",
+      "kind": "value",
+      "from": "testing.ts",
+      "entry": "nacre/testing"
+    },
+    "colonOf": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/filters/FilterChip.tsx",
+      "entry": "nacre"
+    },
     "ColorToken": {
       "status": "stable",
       "kind": "type",
       "from": "src/Icon.tsx",
       "entry": "nacre"
     },
+    "ColumnChart": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ColumnChart.tsx",
+      "entry": "nacre"
+    },
+    "ColumnChartProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ColumnChart.tsx",
+      "entry": "nacre"
+    },
+    "ColumnDatum": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ColumnChart.tsx",
+      "entry": "nacre"
+    },
     "ColumnInfo": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/columnOrder.ts",
+      "entry": "nacre"
+    },
+    "columnLabelStep": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/ColumnChart.tsx",
       "entry": "nacre"
     },
     "ColumnSetting": {
@@ -541,6 +631,30 @@
       "from": "src/ComposerFrame.tsx",
       "entry": "nacre/chat"
     },
+    "confirmAt": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre"
+    },
+    "ConfirmAtOptions": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre"
+    },
+    "ConfirmPopover": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre"
+    },
+    "ConfirmPopoverProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre"
+    },
     "CONTENT_BLUR": {
       "status": "experimental",
       "kind": "value",
@@ -551,6 +665,24 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
+      "entry": "nacre"
+    },
+    "contextMenuEntries": {
+      "status": "internal",
+      "kind": "value",
+      "from": "testing.ts",
+      "entry": "nacre/testing"
+    },
+    "ContextMenuEntry": {
+      "status": "internal",
+      "kind": "type",
+      "from": "testing.ts",
+      "entry": "nacre/testing"
+    },
+    "ContextMenuHost": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ContextMenu.tsx",
       "entry": "nacre"
     },
     "CONTROL_SIZES": {
@@ -931,6 +1063,24 @@
       "from": "src/FieldBox.tsx",
       "entry": "nacre"
     },
+    "FieldEditor": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/filters/FilterChip.tsx",
+      "entry": "nacre"
+    },
+    "FieldEditorProps": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/filters/FilterChip.tsx",
+      "entry": "nacre"
+    },
+    "fieldEditorSurface": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/filters/FilterChip.tsx",
+      "entry": "nacre"
+    },
     "FieldProps": {
       "status": "stable",
       "kind": "type",
@@ -1160,6 +1310,12 @@
       "entry": "nacre"
     },
     "glassControlStyle": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "glassLensStyle": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
@@ -1417,6 +1573,12 @@
       "from": "src/motion.tsx",
       "entry": "nacre"
     },
+    "LINK_POINTER": {
+      "status": "stable",
+      "kind": "value",
+      "from": "src/motion.tsx",
+      "entry": "nacre"
+    },
     "ListActionRow": {
       "status": "experimental",
       "kind": "value",
@@ -1489,6 +1651,30 @@
       "from": "src/MediaButton.tsx",
       "entry": "nacre"
     },
+    "MediaViewer": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/MediaViewer.tsx",
+      "entry": "nacre"
+    },
+    "MediaViewerAction": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/MediaViewer.tsx",
+      "entry": "nacre"
+    },
+    "MediaViewerItem": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/MediaViewer.tsx",
+      "entry": "nacre"
+    },
+    "MediaViewerProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/MediaViewer.tsx",
+      "entry": "nacre"
+    },
     "MENU_CURRENT_ROW": {
       "status": "experimental",
       "kind": "value",
@@ -1529,6 +1715,12 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/MenuContent.tsx",
+      "entry": "nacre"
+    },
+    "MenuEntries": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/DropdownMenu.tsx",
       "entry": "nacre"
     },
     "MenuEntry": {
@@ -1615,6 +1807,12 @@
       "from": "testing.ts",
       "entry": "nacre/testing"
     },
+    "openContextMenu": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ContextMenu.tsx",
+      "entry": "nacre"
+    },
     "orderColumns": {
       "status": "internal",
       "kind": "value",
@@ -1637,6 +1835,18 @@
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "PageIntro": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/PageIntro.tsx",
+      "entry": "nacre"
+    },
+    "PageIntroProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/PageIntro.tsx",
       "entry": "nacre"
     },
     "Pager": {
@@ -1784,6 +1994,12 @@
       "entry": "nacre"
     },
     "PRESS": {
+      "status": "stable",
+      "kind": "value",
+      "from": "src/motion.tsx",
+      "entry": "nacre"
+    },
+    "PRESS_ICON": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
@@ -1981,6 +2197,18 @@
       "from": "src/motionTokens.ts",
       "entry": "nacre"
     },
+    "RetryRow": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RetryRow.tsx",
+      "entry": "nacre"
+    },
+    "RetryRowProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RetryRow.tsx",
+      "entry": "nacre"
+    },
     "RevealableValue": {
       "status": "experimental",
       "kind": "value",
@@ -1992,6 +2220,12 @@
       "kind": "type",
       "from": "src/RevealableValue.tsx",
       "entry": "nacre"
+    },
+    "rightClickMenu": {
+      "status": "internal",
+      "kind": "value",
+      "from": "testing.ts",
+      "entry": "nacre/testing"
     },
     "RowAction": {
       "status": "stable",
@@ -2051,6 +2285,24 @@
       "status": "stable",
       "kind": "type",
       "from": "src/Card.tsx",
+      "entry": "nacre"
+    },
+    "SegmentBar": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Progress.tsx",
+      "entry": "nacre"
+    },
+    "SegmentBarItem": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Progress.tsx",
+      "entry": "nacre"
+    },
+    "SegmentBarProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Progress.tsx",
       "entry": "nacre"
     },
     "Segmented": {
@@ -2179,20 +2431,8 @@
       "from": "src/Sidebar.tsx",
       "entry": "nacre"
     },
-    "SIDEBAR_COLLAPSED_WIDTH": {
-      "status": "stable",
-      "kind": "value",
-      "from": "src/Sidebar.tsx",
-      "entry": "nacre"
-    },
-    "SIDEBAR_MAX_WIDTH": {
-      "status": "stable",
-      "kind": "value",
-      "from": "src/Sidebar.tsx",
-      "entry": "nacre"
-    },
-    "SIDEBAR_MIN_WIDTH": {
-      "status": "stable",
+    "SIDEBAR_RAIL_WIDTH": {
+      "status": "internal",
       "kind": "value",
       "from": "src/Sidebar.tsx",
       "entry": "nacre"
@@ -2241,6 +2481,18 @@
     },
     "SidebarProps": {
       "status": "stable",
+      "kind": "type",
+      "from": "src/Sidebar.tsx",
+      "entry": "nacre"
+    },
+    "SidebarSeparator": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Sidebar.tsx",
+      "entry": "nacre"
+    },
+    "SidebarSeparatorProps": {
+      "status": "internal",
       "kind": "type",
       "from": "src/Sidebar.tsx",
       "entry": "nacre"
@@ -2365,6 +2617,18 @@
       "from": "src/StatCard.tsx",
       "entry": "nacre"
     },
+    "StatCardGroup": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/StatCard.tsx",
+      "entry": "nacre"
+    },
+    "StatCardGroupProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/StatCard.tsx",
+      "entry": "nacre"
+    },
     "StatCardProps": {
       "status": "stable",
       "kind": "type",
@@ -2381,6 +2645,24 @@
       "status": "stable",
       "kind": "type",
       "from": "src/StatCard.tsx",
+      "entry": "nacre"
+    },
+    "StatFigure": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/StatStrip.tsx",
+      "entry": "nacre"
+    },
+    "StatStrip": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/StatStrip.tsx",
+      "entry": "nacre"
+    },
+    "StatStripProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/StatStrip.tsx",
       "entry": "nacre"
     },
     "structureTokens": {
@@ -2447,6 +2729,18 @@
       "status": "stable",
       "kind": "type",
       "from": "src/table/ColumnSettings.tsx",
+      "entry": "nacre"
+    },
+    "TabPanel": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Tabs.tsx",
+      "entry": "nacre"
+    },
+    "TabPanelProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Tabs.tsx",
       "entry": "nacre"
     },
     "Tabs": {
@@ -2689,6 +2983,12 @@
       "from": "src/TooltipLabel.tsx",
       "entry": "nacre"
     },
+    "TooltipPlacement": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/HelpTip.tsx",
+      "entry": "nacre"
+    },
     "tooltipStarting": {
       "status": "internal",
       "kind": "value",
@@ -2753,6 +3053,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Combobox.tsx",
+      "entry": "nacre"
+    },
+    "TouchComposer": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/Form.tsx",
+      "entry": "nacre"
+    },
+    "TouchComposerProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/Form.tsx",
       "entry": "nacre"
     },
     "TouchGroup": {
@@ -2969,6 +3281,18 @@
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
+      "entry": "nacre"
+    },
+    "useClock": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Activity.tsx",
+      "entry": "nacre"
+    },
+    "videoSrc": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/MediaViewer.tsx",
       "entry": "nacre"
     },
     "weightsFromOrder": {

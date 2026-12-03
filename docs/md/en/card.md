@@ -169,7 +169,7 @@ export function CardSectionHeader() {
 ## Accessibility
 
 - Card is a static container. Give it an accessibilityLabel when the group needs a name. Buttons and rows inside it own their interactions.
-- SectionHeader’s title is plain text, not a screen reader heading level.
+- SectionHeader’s title is a screen reader heading, level 3 by default; pass level for a pane (2) or page (1) title.
 
 ## Do / Don’t
 
@@ -218,6 +218,7 @@ export function CardSectionHeader() {
 | `icon` | `JSX.Element` | — | 标题前的图标 |
 | `extra` | `JSX.Element` | — | 标题后面紧跟的小字或徽标（条数） |
 | `action` | `JSX.Element` | — | 右侧操作（按钮、开关、状态），与标题行底对齐 |
+| `level` | `number` | `3` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `testID` | `string` | — |  |
 
 \* required

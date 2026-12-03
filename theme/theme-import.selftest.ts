@@ -75,6 +75,12 @@ const cases: Case[] = [
   { name: 'light / dark 的 radius 不同', source: source({ ...pair({ ...baseColors, radius: '0.5rem' }, { ...darkColors, radius: '1rem' }) }), extensions: extensions(), ok: false, output: 'radius 不同' },
   { name: '扩展覆盖标准 token', source: source(), extensions: extensions({ tokens: { primary: { note: 'x', light: '#000000', dark: '#000000' } } }), ok: false, output: '与 shadcn 标准 token 重名' },
   { name: '扩展缺 note', source: source(), extensions: extensions({ tokens: { panel: { note: '', light: '#000000', dark: '#000000' } } }), ok: false, output: '缺少 note' },
+  // 纸面：页面与卡片底往品牌色混一点、容器线淡一档（Panelo dashboard-pages-16）
+  { name: '纸面：底往品牌混、线淡一档', source: source({ light: { ...baseColors, border: '#e5e5e5' }, dark: { ...darkColors, border: 'rgba(255,255,255,0.10)' } }), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.015 }, border: { fade: 0.7, over: 'background' } } as never) } }), ok: true, output: '已生成 theme.json' },
+  { name: '纸面：混太多被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.5 } } as never) } }), ok: false, output: 'mix 应在 0–0.2 之间' },
+  { name: '纸面：不存在的 token 被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ card: { mix: 0.015 } } as never) } }), ok: false, output: '主题里没有 card' },
+  { name: '纸面：半透明底不能混', source: source({ light: { ...baseColors, background: 'rgba(255,255,255,0.5)' } }), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.015 } } as never) } }), ok: false, output: '是半透明色，不能混' },
+  { name: '纸面：缺 note', source: source(), extensions: extensions({ paper: { note: '', toward: 'brand', ...pair({ background: { mix: 0.015 } } as never) } }), ok: false, output: 'paper: 缺少 note' },
   {
     name: '扩展循环引用',
     source: source(),
@@ -253,6 +259,22 @@ function testAppTheme(): void {
     run(1)
     write(join(app, 'themes/app.json'), { ...palette, skins: { typo: {} } })
     run(1)
+    // { from }：应用 token 取同一主题里另一个 token 的值，皮肤改了被引用的 token 就跟着变（cutout 跟 ground-tint）
+    const ground = { light: '#f0f0f0', dark: '#101010' }
+    write(join(app, 'themes/app.json'), {
+      tokens: { ...palette.tokens, ground, rim: { light: { from: 'ground' }, dark: { from: 'ground' } } },
+      skins: { violet: { ...palette.skins.violet, ground: { light: '#f5f0ff', dark: '#140f1f' } } },
+    })
+    run(0)
+    assert.equal(read(join(app, 'theme.json')).cssVars.light.rim, '#f0f0f0')
+    assert.equal(read(join(app, 'themes/violet.json')).cssVars.light.rim, '#f5f0ff')
+    assert.equal(read(join(app, 'themes/violet.json')).cssVars.dark.rim, '#140f1f')
+    write(join(app, 'themes/app.json'), { tokens: { ...palette.tokens, rim: { light: { from: 'nope' }, dark: { from: 'nope' } } } })
+    assert.ok(run(1).includes('引用的 token nope 不存在'))
+    write(join(app, 'themes/app.json'), { tokens: { ...palette.tokens, a: { light: { from: 'b' }, dark: '#000000' }, b: { light: { from: 'a' }, dark: '#000000' } } })
+    assert.ok(run(1).includes('循环引用'))
+    write(join(app, 'themes/app.json'), palette)
+    run(0)
     console.log('✓ 应用扩展、派生色、皮肤优先级、预览隔离与 Tailwind 同步')
   } finally {
     rmSync(dir, { recursive: true, force: true })

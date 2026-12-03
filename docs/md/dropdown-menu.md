@@ -2,12 +2,12 @@
 
 > 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
 
-状态：stable · 组件：DropdownMenu、LongPressMenu
+状态：stable · 组件：DropdownMenu、LongPressMenu、ContextMenuHost
 
 ## 引入
 
 ```tsx
-import { DropdownMenu, LongPressMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## 用法
@@ -139,6 +139,51 @@ export function DropdownMenuLongPress() {
 }
 ```
 
+### 右键菜单
+
+openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）。
+
+手机：手机没有右键：长按用 LongPressMenu。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+
+export function ContextMenuUsage() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <View
+        testID="demo-context-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) => {
+          const at = e.pagePosition
+          void openContextMenu(
+            [
+              { label: '复制会话编号', icon: 'copy', shortcut: '⌘C', onSelect: () => last.set('copy') },
+              { label: '标记为待办', icon: 'clipboard-list', onSelect: () => last.set('todo') },
+              { type: 'separator' },
+              {
+                label: '删除',
+                icon: 'trash',
+                destructive: true,
+                onSelect: () => {
+                  void confirmAt(at, { title: '确认删除此会话吗？' }).then((ok) => last.set(ok ? 'deleted' : 'kept'))
+                },
+              },
+            ],
+            at,
+          )
+        }}
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>在这张卡片上右键</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### 悬停展开
 
 openOnHover：指针停在触发器上 150ms 也展开，用在表格行尾这类密集的「更多」。
@@ -190,7 +235,7 @@ export function DropdownMenuHover() {
 **不该用**
 
 - 用来选值（用 Select）
-- 右键菜单用自绘（用系统菜单）
+- 右键菜单用系统 Menu.popup（用 openContextMenu，同一套面与行）
 - 只有一两项时还收进菜单（直接放按钮）
 
 ## API
@@ -219,6 +264,10 @@ export function DropdownMenuHover() {
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* 必填
+
+### ContextMenuHost
+
+没有属性。
 
 ## 相关
 

@@ -8,6 +8,7 @@ import type { TouchNavigationAction } from './Navigation'
 import { scrollbarTheme } from '../scrollbar'
 import { FOCUS_RING } from '../motion'
 import { ToastLayer } from './Toast'
+import { present, slot } from '../slot'
 
 export type TouchSheetAction = TouchNavigationAction
 
@@ -36,13 +37,14 @@ const GRABBER_H = 20
  * 不用多档 detents：多档时面板按最大档排版、小档下沉，滚动视口够不到底（FINDINGS 98）。
  */
 export function TouchSheet(props: TouchSheetProps) {
+  const top = slot(() => props.top)
   const measured = signal(0)
   const secondary = () => !!props.right && !props.right.primary
   effect(() => { if (!props.open) measured.set(0) })
   // iOS 26：有关闭钮时不画拖拽条（下滑照样能关），顶部只留一个关闭入口；左上是返回（级联）时保留拖拽条提示可下滑
   const grabber = () => !props.left || !!props.left.back
   const maxBody = () => windowSize().height * 0.85 - HEADER_H - (grabber() ? GRABBER_H : 0)
-    - (props.top ? 56 : 0) - (props.right?.primary ? Number(token('control-h-md')) + 25 : 0) - safeArea().bottom
+    - (present(top()) ? 56 : 0) - (props.right?.primary ? Number(token('control-h-md')) + 25 : 0) - safeArea().bottom
   const bodyHeight = () => Math.min(measured() || props.contentHeight, Math.max(48, maxBody()))
   return (
     <Sheet
@@ -86,8 +88,8 @@ export function TouchSheet(props: TouchSheetProps) {
               label={props.left?.label ?? ''} disabled={props.left?.disabled} onPress={() => props.left?.onPress()} />
           </If>
         </View>
-        <If when={props.top}>
-          <View class="h-14 px-4 justify-center">{props.top}</View>
+        <If when={present(top())}>
+          <View class="h-14 px-4 justify-center">{top() as JSX.Element}</View>
         </If>
         <Scroll testID={props.testID ? `${props.testID}-body` : undefined} keyboardShouldPersistTaps="handled"
           scrollbar={scrollbarTheme()} style={{ height: bodyHeight() }}>

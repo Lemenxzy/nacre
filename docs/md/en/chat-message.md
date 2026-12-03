@@ -210,12 +210,18 @@ export function ChatMessageDelivery() {
 | `afterSeparator` | `boolean` | — | 紧跟在日期胶囊、未读线这类分隔之后：不再叠组间距 |
 | `avatar` | `JSX.Element` | — | 对方的头像（只在 first 时给）；对方消息总留一列头像宽，组内消息左缘对齐 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32 |
-| `author` | `string` | — | 气泡上方的作者名（只在 first 时给） |
+| `author` | `string` | — | 气泡上方的作者名（只在 first 时给）；手机只显示我方的 |
 | `authorTestID` | `string` | — |  |
+| `meta` | `string` | — | 发送时间（应用格式化，桌面给「18:06」）。一组的第一条写在头部「名字 · 时间」；组内其余消息不重复， 悬停（或键盘聚焦）时写在工具条开头。手机不显示：时间由消息流的时间分隔承担 |
+| `metaTooltip` | `string` | — | 时间的悬停提示（完整时间，含秒） |
+| `metaTestID` | `string` | — |  |
+| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton）：浮在气泡外侧（对方在右、我方在左），对着气泡第一行，不压住任何消息； 气泡的最大宽度让出工具条的位置，工具条出现时不挪动任何东西 |
+| `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
+| `actionsTestID` | `string` | — |  |
 | `leading` | `JSX.Element` | — | 气泡旁的小件（送达状态 ChatDeliveryIndicator）：我方在气泡左侧 |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
-| `footer` | `JSX.Element` | — | 最下一行（时间、操作） |
+| `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由 leading 呈现 |
 | `highlighted` | `'flash' \| 'hit' \| null` | — | 定位闪烁（flash）或搜索命中（hit）的整行底色 |
 | `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |

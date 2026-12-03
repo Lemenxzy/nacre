@@ -2,12 +2,12 @@
 
 > Separators and navigation in a conversation: the date pill, a wrapping system notice, the unread divider (the unread boundary when the chat was opened) and the jump-to-latest pill (when away from the bottom or newer messages exist). How days split, where unread starts and whether pressing loads the latest page first are the app’s call (after coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton).
 
-Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
+Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## Usage
@@ -44,6 +44,29 @@ export function ChatTimelineUsage() {
 ```
 
 ## Examples
+
+### Loading placeholders
+
+On first load, three alternating bubbles sit at the bottom. When fetching earlier messages, use earlier to reserve one row at the top while the conversation stays visible.
+
+```tsx
+import { Text, View } from 'nsh'
+import { TEXT_SIZE } from 'nacre'
+import { ChatTimelineSkeleton } from 'nacre/chat'
+
+export function ChatTimelineLoading() {
+  return (
+    <View class="w-full max-w-120 gap-3">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Initial load</Text>
+      <View class="h-64 rounded-lg border border-border">
+        <ChatTimelineSkeleton testID="demo-timeline-loading" />
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Loading earlier messages</Text>
+      <ChatTimelineSkeleton testID="demo-timeline-earlier" variant="earlier" />
+    </View>
+  )
+}
+```
 
 ### System notices
 
@@ -134,6 +157,7 @@ export function ChatTimelineJump() {
 |---|---|---|---|
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
+| `inset` | `number` | `16` |  |
 
 \* required
 
@@ -168,6 +192,16 @@ export function ChatTimelineJump() {
 | `testID` | `string` | — |  |
 | `labelTestID` | `string` | — | 胶囊文字的 testID |
 | `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
+
+\* required
+
+### ChatTimelineSkeleton
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `'initial' \| 'earlier'` | — | Use initial (the default) for three alternating messages, or earlier for a single incoming message at the top of the timeline. |
+| `style` | `StyleProp<ViewStyle>` | — | Layout styles such as margins for floating headers and composers. |
+| `testID` | `string` | — | Test identifier for the placeholder. |
 
 \* required
 

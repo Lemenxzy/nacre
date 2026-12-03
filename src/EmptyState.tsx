@@ -3,6 +3,7 @@ import type { JSX } from 'nsh'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 export type EmptyStateProps = {
   icon?: IconName
@@ -26,52 +27,50 @@ export type EmptyStateProps = {
  * component-standard §15 D5；原先「淡底套白卡」的双层在 2026-11-27 用户审查里读成多出来的描边）
  */
 export function EmptyState(props: EmptyStateProps) {
-  const compact = () => props.size === 'sm'
+  // 整块只在非 inline 时建：插画、动作插槽在里面缓存，inline 时一份都不建
   return (
-    <If when={props.size === 'inline'} else={
-      <View
-        testID={props.testID}
-        class={`items-center justify-center ${props.class ?? ''}`}
-        classList={{ 'flex-1 px-6 py-10': !compact(), 'px-4 py-6': compact() }}
-      >
-        <If when={props.illustration}>
-          <View testID={props.testID ? `${props.testID}-illustration` : undefined} classList={{ 'mb-6': !compact(), 'mb-4': compact() }}>
-            {props.illustration}
-          </View>
-        </If>
-        {/* 手机：只画一个次要色图标（iOS ContentUnavailableView、antd-mobile Empty 的克制做法），不套两层徽记块（2026-11-27 去 AI 味） */}
-        <If when={TOUCH && !props.illustration ? props.icon : undefined}>
-          {(name) => (
-            <View testID={props.testID ? `${props.testID}-icon` : undefined} classList={{ 'mb-3': !compact(), 'mb-2': compact() }}>
-              <Icon name={name()} size={compact() ? 28 : 40} color="text-tertiary" />
-            </View>
-          )}
-        </If>
-        <If when={!TOUCH && !props.illustration ? props.icon : undefined}>
-          {(name) => (
-            <View
-              testID={props.testID ? `${props.testID}-icon` : undefined}
-              class="bg-brand-subtle items-center justify-center"
-              classList={{ 'w-12 h-12 mb-4 rounded-xl': !compact(), 'w-9 h-9 mb-3 rounded-lg': compact() }}
-            >
-              <Icon name={name()} size={compact() ? 16 : 22} color="selection-indicator" />
-            </View>
-          )}
-        </If>
-        <Text class="font-medium text-foreground text-center" classList={{ [TEXT_SIZE.body]: !compact(), [TEXT_SIZE.small]: compact() }}>
-          {props.title}
-        </Text>
-        <If when={props.description}>
-          <Text class="mt-1 max-w-70 text-muted-foreground text-center" classList={{ [TEXT_SIZE.small]: !compact() || TOUCH, [TEXT_SIZE.caption]: compact() && !TOUCH }}>
-            {props.description}
-          </Text>
-        </If>
-        <If when={props.action}>
-          <View classList={{ 'mt-4': !compact(), 'mt-3': compact() }}>{props.action}</View>
-        </If>
-      </View>
-    }>
+    <If when={props.size === 'inline'} else={<EmptyBlock state={props} />}>
       <Text testID={props.testID} class={`${TEXT_SIZE.small} text-muted-foreground ${props.class ?? ''}`}>{props.title}</Text>
     </If>
+  )
+}
+
+/** 原 props 对象整个交进来（不展开），读到的仍是调用方的 getter */
+function EmptyBlock(outer: { state: EmptyStateProps }) {
+  const props = outer.state
+  const compact = () => props.size === 'sm'
+  const illustration = slot(() => props.illustration)
+  const action = slot(() => props.action)
+  return (
+    <View
+      testID={props.testID}
+      class={`items-center justify-center ${props.class ?? ''}`}
+      classList={{ 'flex-1 px-6 py-10': !compact(), 'px-4 py-6': compact() }}
+    >
+      <If when={present(illustration())}>
+        <View testID={props.testID ? `${props.testID}-illustration` : undefined} classList={{ 'mb-6': !compact(), 'mb-4': compact() }}>
+          {illustration() as JSX.Element}
+        </View>
+      </If>
+      {/* 只画一个次要色图标，不套品牌色徽记块（手机：iOS ContentUnavailableView；桌面：ADR 0027 / 0028，Panelo 的空态没有彩色块） */}
+      <If when={!present(illustration()) ? props.icon : undefined}>
+        {(name) => (
+          <View testID={props.testID ? `${props.testID}-icon` : undefined} classList={{ 'mb-3': !compact(), 'mb-2': compact() }}>
+            <Icon name={name()} size={TOUCH ? (compact() ? 28 : 40) : compact() ? 20 : 28} color="text-tertiary" />
+          </View>
+        )}
+      </If>
+      <Text class="font-medium text-foreground text-center" classList={{ [TEXT_SIZE.bodyLg]: !compact() && !TOUCH, [TEXT_SIZE.body]: compact() || TOUCH }}>
+        {props.title}
+      </Text>
+      <If when={props.description}>
+        <Text class="mt-1 max-w-70 text-muted-foreground text-center" classList={{ [TEXT_SIZE.body]: !compact() && !TOUCH, [TEXT_SIZE.small]: compact() || TOUCH }}>
+          {props.description}
+        </Text>
+      </If>
+      <If when={present(action())}>
+        <View class="mt-3">{action() as JSX.Element}</View>
+      </If>
+    </View>
   )
 }

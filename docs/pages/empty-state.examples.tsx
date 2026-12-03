@@ -1,5 +1,5 @@
-import { Text, View, signal } from 'nsh'
-import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, EmptyState, RetryRow, TEXT_SIZE, TOUCH } from 'nacre'
 import { tx } from '../i18n'
 
 export function EmptyStateUsage() {
@@ -72,6 +72,23 @@ export function EmptyStateError() {
             </Button>
           }
         />
+      </If>
+    </View>
+  )
+}
+
+export function RetryRowExample() {
+  const status = signal<'failed' | 'loading' | 'ready'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('loading')
+    timer = setTimeout(() => status.set('ready'), 1000)
+  }
+  return (
+    <View class="w-65 max-w-full">
+      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>{tx('列表已更新', 'List updated', '一覧を更新しました', '清單已更新')}</Text>}>
+        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
       </If>
     </View>
   )

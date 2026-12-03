@@ -19,6 +19,8 @@ export type CopyTextProps = {
   testID?: string
   /** 根节点的布局逃生口（flex、宽、外边距），不改颜色 */
   class?: string
+  /** 复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开 */
+  iconSide?: 'start' | 'end'
 }
 
 /**
@@ -45,6 +47,19 @@ export function CopyText(props: CopyTextProps) {
   }
   // 内容只渲染一份：没有值时不可点、不出图标，不要用 If 把 children 放进两个分支（组件只跑一次，两个分支各建一份）
   const active = () => !!props.value
+  // 复制 → 对勾两个图标叠放交叉淡入：悬停卡里用 ContentSwap 会让卡内其他按钮点不到（原因未明，2026-11-26）
+  const copyIcon = () => (
+    <If when={active()}>
+      <View class={`relative shrink-0 w-3 h-3 ${TRANSITION.fade}`} classList={{ 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100': !copied() }}>
+        <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': copied() }}>
+          <Icon name="copy" size={12} color="muted-foreground" />
+        </View>
+        <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': !copied() }}>
+          <Icon name="check" size={12} color="success" />
+        </View>
+      </View>
+    </If>
+  )
   return (
     <View
       role={active() ? 'button' : undefined}
@@ -54,18 +69,9 @@ export function CopyText(props: CopyTextProps) {
       class={`group min-w-0 flex-row items-center gap-1 -mx-1 px-1 rounded-sm ${TRANSITION.color} ${props.class ?? ''} ${POINTER}`}
       classList={{ [`hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING}`]: active() }}
     >
+      {props.iconSide === 'start' ? copyIcon() : null}
       {props.children}
-      <If when={active()}>
-        {/* 复制 → 对勾两个图标叠放交叉淡入：悬停卡里用 ContentSwap 会让卡内其他按钮点不到（原因未明，2026-11-26） */}
-        <View class={`relative shrink-0 w-3 h-3 ${TRANSITION.fade}`} classList={{ 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100': !copied() }}>
-          <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': copied() }}>
-            <Icon name="copy" size={12} color="muted-foreground" />
-          </View>
-          <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': !copied() }}>
-            <Icon name="check" size={12} color="success" />
-          </View>
-        </View>
-      </If>
+      {props.iconSide === 'start' ? null : copyIcon()}
     </View>
   )
 }

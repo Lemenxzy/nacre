@@ -251,7 +251,7 @@ export function KeywordSearchUsage() {
 
 ### 收起档
 
-mode="collapsed" 给卡片、抽屉这类窄区域：工具行只有一个「筛选」按钮（带生效条件数），点开挑字段，挑中的字段以芯片接在按钮后面并打开它的编辑器；已生效的条件是可删的芯片，和按钮同一行、放不下再折行。不带外边距，放在哪由调用方定。
+只摆生效的条件（参照 Panelo，ADR 0027）。「筛选」按钮打开两步选择器：先在可搜索的字段列表里挑字段（已生效的打勾），同一个浮层里换成该字段的编辑器，顶部「‹ 字段名」回到上一步。生效的条件是分段胶囊「字段 │ 关系 │ 值 │ ×」，接在按钮后面、放不下再折行，点胶囊就地改值，× 或聚焦时 Backspace 移除。给了 onKeywordField 时文本字段并进按钮前的关键词框。不带外边距，放在哪由调用方定。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -397,6 +397,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
 | `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |

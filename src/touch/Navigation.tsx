@@ -1,11 +1,11 @@
-import { Text, View, safeArea, signal } from 'nsh'
+import { Text, View, createMotion, effect, safeArea, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { Badge } from '../Badge'
 import { Icon } from '../Icon'
 import type { IconName } from '../Icon'
-import { FOCUS_RING_INSET } from '../motion'
+import { FOCUS_RING_INSET, springTo } from '../motion'
 import { TRANSITION } from '../motionTokens'
-import { FLOAT_RING_CLASS, glassControlStyle } from '../surface'
+import { FLOAT_RING_CLASS, glassControlStyle, glassLensStyle } from '../surface'
 
 export type TouchActionProps = {
   label: string
@@ -97,8 +97,14 @@ export function touchTabBarInset(): number {
   return tabBarBottom() + TAB_BAR_HEIGHT + 8
 }
 
+// 每格宽 88、高 54，胶囊内缩 4：选中块的位置 = 4 + 下标 × 88
+const TAB_WIDTH = 88
+/** 滑动途中选中块放大到这一档再落回，像 iOS 26 tab 栏被拎起的那块玻璃 */
+const LENS_LIFT = 1.1
+
 /**
- * 一级目的地：悬浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回 regular 材质的背景模糊），选中格垫一块同心的胶囊底。
+ * 一级目的地：悬浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回 regular 材质的背景模糊）。
+ * 选中格是单独一层玻璃透镜（`glassLensStyle`），切换时弹簧滑到目标格、途中轻微放大再落回；首次直接落位。
  * 自己绝对定位在父容器底部居中，父容器要铺满内容区；内容从胶囊底下滚过去，滚动区用 `touchTabBarInset()` 留底。未读角标归导航条。
  */
 export function TouchTabBar<V extends string>(props: {
@@ -107,11 +113,29 @@ export function TouchTabBar<V extends string>(props: {
   onChange: (value: V) => void
   testID?: string
 }) {
+  const lens = createMotion({})
+  const indexOf = () => Math.max(0, props.tabs.findIndex((tab) => tab.value === props.value))
+  let placed = false
+  effect(() => {
+    const x = indexOf() * TAB_WIDTH
+    untracked(() => {
+      if (!placed) {
+        lens.translateX.set(x)
+        placed = true
+        return
+      }
+      springTo(lens.translateX, x)
+      springTo(lens.scale, LENS_LIFT, 'crispFast')
+      setTimeout(() => springTo(lens.scale, 1), 120)
+    })
+  })
   return (
     <View class="absolute left-0 right-0 items-center" style={{ bottom: tabBarBottom(), pointerEvents: 'box-none' }}>
       <View testID={props.testID} role="tablist" ios={{ backdropMaterial: 'regular' }}
         class={`flex-row p-1 rounded-full ${FLOAT_RING_CLASS}`}
         style={glassControlStyle()}>
+        <View testID={props.testID ? `${props.testID}-lens` : undefined} class="absolute top-1 left-1 h-13.5 rounded-full"
+          style={{ width: TAB_WIDTH, pointerEvents: 'none', ...glassLensStyle(), ...lens.style }} />
         <Each of={props.tabs} key={(item) => item.value}>
           {(item) => {
             const selected = () => item().value === props.value
@@ -119,14 +143,14 @@ export function TouchTabBar<V extends string>(props: {
               <View role="tab" testID={item().testID} accessibilityLabel={item().label}
                 accessibilityState={{ selected: selected() }} onPress={() => props.onChange(item().value)}
                 class={`w-22 h-13.5 rounded-full items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
-                classList={{ 'bg-foreground/[0.07]': selected(), 'active:bg-foreground/[0.05]': !selected() }}>
+                classList={{ 'active:bg-foreground/[0.05]': !selected() }}>
                 <View class="relative">
                   <Icon name={item().icon} size={24} color={selected() ? 'brand-text' : 'foreground'} />
                   <If when={item().count !== undefined}>
                     <View class="absolute -top-1 left-4"><Badge testID={item().badgeTestID} count={item().count ?? 0} /></View>
                   </If>
                 </View>
-                <Text class="text-m-caption truncate" classList={{ 'font-medium text-brand-text': selected(), 'text-foreground': !selected() }}>{item().label}</Text>
+                <Text class={`text-m-caption truncate ${TRANSITION.color}`} classList={{ 'font-medium text-brand-text': selected(), 'text-foreground': !selected() }}>{item().label}</Text>
               </View>
             )
           }}

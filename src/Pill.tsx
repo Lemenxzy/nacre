@@ -51,7 +51,7 @@ export function PresenceDot(props: PresenceDotProps) {
       class={`rounded-full ${DOTS[props.kind]}`}
       classList={{
         'w-2 h-2': props.ring !== true,
-        'w-3 h-3 ring-2 ring-sidebar': props.ring === true,
+        'w-3 h-3 ring-2 ring-cutout': props.ring === true,
         'bg-sidebar': props.ring === true && (props.kind === 'offline' || props.kind === 'break'),
       }}
     >

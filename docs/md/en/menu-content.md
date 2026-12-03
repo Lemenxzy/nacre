@@ -171,7 +171,7 @@ export function MenuContentValue() {
 - Lay it out on a page as a list (use ListRow / lists)
 - A plain column of actions from a button (use DropdownMenu)
 - Picking one form value from fixed options (use SelectMenu / Combobox)
-- Context menus (use the system menu)
+- Context menus (use openContextMenu)
 
 ## API
 

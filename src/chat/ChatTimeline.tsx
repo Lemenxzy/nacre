@@ -1,16 +1,32 @@
 import { Text, View } from 'nsh'
+import type { StyleProp, ViewStyle } from 'nsh'
 import { Button } from '../Button'
+import { Skeleton } from '../Skeleton'
 import { PopLayer, Presence } from '../motion'
-import { TEXT_SIZE } from '../textSize'
+import { TEXT_SIZE, TOUCH } from '../textSize'
 
-/** 消息流里的日期分隔（coss ChatDatePill）：居中小胶囊，文字由应用格式化（「今天」「11-23」） */
-export function ChatDatePill(props: { label: string; testID?: string }) {
+/**
+ * 消息流里的日期分隔（coss ChatDatePill）：文字由应用格式化（「今天」「11-23」）。
+ * 桌面是发丝线中间夹淡字（参照邮件线程的日期分隔，和未读线同一形状、不抢色）；手机保持居中小胶囊（IM 惯例）
+ */
+export function ChatDatePill(props: { label: string; testID?: string; inset?: number }) {
   return (
-    <View testID={props.testID} class="items-center pt-4 pb-1">
-      <View class="h-6 px-2.5 rounded-full bg-fill-subtle justify-center">
-        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{props.label}</Text>
+    <If
+      when={!TOUCH}
+      else={
+        <View testID={props.testID} class="items-center pt-4 pb-1">
+          <View class="h-6 px-2.5 rounded-full bg-fill-subtle justify-center">
+            <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{props.label}</Text>
+          </View>
+        </View>
+      }
+    >
+      <View testID={props.testID} class="flex-row items-center gap-3 pt-5 pb-1" style={{ paddingLeft: props.inset ?? 16, paddingRight: props.inset ?? 16 }}>
+        <View class="flex-1 h-px bg-border" />
+        <Text class={`${TEXT_SIZE.caption} font-medium text-muted-foreground tabular-nums`}>{props.label}</Text>
+        <View class="flex-1 h-px bg-border" />
       </View>
-    </View>
+    </If>
   )
 }
 
@@ -76,5 +92,40 @@ export function ChatJumpToLatestButton(props: ChatJumpToLatestButtonProps) {
         </View>
       )}
     </Presence>
+  )
+}
+
+export type ChatTimelineSkeletonProps = {
+  /** 初次加载显示三条交错消息，加载更早记录时只占一行。 */
+  variant?: 'initial' | 'earlier'
+  /** 给浮动的标题栏或输入框留出间距。 */
+  style?: StyleProp<ViewStyle>
+  /** 占位区的测试标识。 */
+  testID?: string
+}
+
+/** 消息流的加载占位；开始和结束加载的时机由调用方决定。 */
+export function ChatTimelineSkeleton(props: ChatTimelineSkeletonProps) {
+  const incoming = (sizeClass: string, bubbleID?: string) => (
+    <View class="flex-row gap-2">
+      <Skeleton class="w-8 h-8 rounded-full" />
+      <Skeleton testID={bubbleID} class={`rounded-xl ${sizeClass}`} />
+    </View>
+  )
+  const partID = (part: string) => props.testID ? `${props.testID}-${part}` : undefined
+  return (
+    <If when={props.variant === 'earlier'} else={
+      <View testID={props.testID} class="flex-1 px-(--space-section) py-(--space-panel) gap-6 justify-end" style={props.style}>
+        {incoming('w-55 h-10', partID('first'))}
+        <View class="flex-row justify-end">
+          <Skeleton testID={partID('outgoing')} class="w-70 h-14 rounded-xl" />
+        </View>
+        {incoming('w-40 h-10', partID('last'))}
+      </View>
+    }>
+      <View testID={props.testID} class="px-(--space-section) py-2" style={props.style}>
+        {incoming('w-45 h-8', partID('first'))}
+      </View>
+    </If>
   )
 }

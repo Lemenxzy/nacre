@@ -169,7 +169,7 @@ export function CardSectionHeader() {
 ## 无障碍
 
 - Card 默认是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。
-- SectionHeader 的标题是普通文字，不是读屏标题层级。
+- SectionHeader 的标题是读屏标题，层级默认 3；用在栏或页面级的标题时用 level 改成 2 或 1。
 
 ## 该用 / 不该用
 
@@ -218,6 +218,7 @@ export function CardSectionHeader() {
 | `icon` | `JSX.Element` | — | 标题前的图标 |
 | `extra` | `JSX.Element` | — | 标题后面紧跟的小字或徽标（条数） |
 | `action` | `JSX.Element` | — | 右侧操作（按钮、开关、状态），与标题行底对齐 |
+| `level` | `number` | `3` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `testID` | `string` | — |  |
 
 \* 必填

@@ -421,11 +421,56 @@ export function ListDisabledCompound() {
 }
 ```
 
+### Flush rows (main list)
+
+Give flush to a main list that shows which item is open, such as the conversation list column: the row spans the column with no rounding and 16 side padding (the page margin), outside a ListBox; draw separators yourself (h-px bg-border). Selection is the neutral fill plus a 2pt selection-indicator bar on the left edge, and the text keeps its colors. Popover and picker lists keep the default inset rounded rows.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+
+export function ListFlush() {
+  const rows = [
+    { id: 'p1', name: 'Lin Jiayi', preview: 'OK, I will add the documents', at: '14:32' },
+    { id: 'p2', name: 'Michael Wong', preview: 'How long does opening an HK account take?', at: 'Yesterday' },
+    { id: 'p3', name: 'Zhou Kexin', preview: 'Got it, thanks', at: 'Mon' },
+  ]
+  const opened = signal('p1')
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border overflow-hidden'}`}>
+      {rows.map((row, i) => (
+        <View>
+          <ListRow
+            flush
+            testID={`flush-${row.id}`}
+            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            height={64}
+            selected={opened() === row.id}
+            onPress={() => opened.set(row.id)}
+            leading={<Avatar name={row.name} size={40} />}
+            content={
+              <View class="gap-0.5">
+                <View class="h-5 flex-row items-center gap-1.5">
+                  <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-semibold text-foreground`}>{row.name}</Text>
+                  <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{row.at}</Text>
+                </View>
+                <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+              </View>
+            }
+          />
+          {i < rows.length - 1 ? <View class="h-px bg-border" /> : null}
+        </View>
+      ))}
+    </View>
+  )
+}
+```
+
 ### Fixed height
 
-Give height when a virtual list needs rows of equal height (64 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
+Give height when a virtual list needs rows of equal height (80 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
 
-Phone: Give a height for equal-height rows in a virtual list (64 in the chat list): rows no longer grow with content, and avatar and content center vertically.
+Phone: Give a height for equal-height rows in a virtual list (80 in the chat list): rows no longer grow with content, and avatar and content center vertically.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -491,7 +536,7 @@ export function ListFixedHeight() {
 
 **Do**
 
-- Always put ListRow in a ListBox
+- Put ListRow in a ListBox (except flush rows)
 - Truncate long titles and show them in full on hover
 - Use a fixed trailingWidth for trailing status
 - Put edit and delete in actions, not in content
@@ -519,8 +564,9 @@ export function ListFixedHeight() {
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'md' \| 'sm'` | — | md 默认，标题模式桌面单行 36 / 双行 52，手机至少 48 / 64。sm 紧凑行桌面 32、手机 44 |
-| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 64）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 |
-| `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：selection 底，读屏念「已选中」 |
+| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 |
+| `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
+| `flush` | `boolean` | — | 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中仍是中性淡底，左缘多一条 2pt 的选中标记色（selection-indicator，跟主题色）竖条标出「正在看的这一项」（颜色只占一条线，文字不变色） |
 | `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
 | `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
 | `disabled` | `boolean` | — |  |
@@ -618,7 +664,7 @@ export function ListFixedHeight() {
 | `label` | `string` | — | 标题；给了 content 时可省 |
 | `description` | `string` | — | 标题下面的说明或所属路径。长文字换行，整行随内容增高。 |
 | `leading` | `JSX.Element` | — | 行首（色点、图标），宽度由调用方给 |
-| `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字 |
+| `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） |
 | `detailClass` | `string` | `'text-muted-foreground'` |  |
 | `trailing` | `JSX.Element` | — | 行尾自定义内容（开关） |
 | `checked` | `boolean` | — | 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" |

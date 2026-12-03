@@ -25,7 +25,7 @@ type Rule = {
   scope?: 'all'
 }
 
-/** 手形只经 motion.tsx 的 POINTER 常量给（悬停手形 + 禁用禁止符号），别处不手写 cursor-pointer */
+/** 手形只给链接，只经 motion.tsx 的 LINK_POINTER 常量给；控件用默认箭头（ADR 0027 第 4 条，取代 ADR 0023） */
 const POINTER_OWNERS = new Set(['src/motion.tsx'])
 const inUi = (file: string) => file.startsWith('src/')
 
@@ -66,7 +66,7 @@ export const RULES: Rule[] = [
   {
     id: 'raw-pointer',
     ref: 'D10',
-    why: '手形用 POINTER（motion.tsx，禁用时自动换禁止符号），或直接用库组件；不手写 cursor-pointer',
+    why: '控件用默认箭头；手形只给链接（role="link"），经 LINK_POINTER（motion.tsx）或库组件给，不手写 cursor-pointer（ADR 0027）',
     scope: 'all',
     test: (cls, file) => !POINTER_OWNERS.has(file) && /(?:^|[\s:])cursor-pointer\b/.test(cls),
   },
@@ -108,17 +108,18 @@ function tagEnd(src: string, from: number): number {
   return -1
 }
 
-/** 可按的 View / Text / Tab / Radio（带 onPress，或是交给浮层接管点击的触发器：role 是按钮类）开始标签里没有 POINTER（或别的 cursor-）的行号 */
-const PRESS_ROLE = /\brole=(?:"(?:button|tab|checkbox|switch|radio|menuitem|menuitemcheckbox|option|link)"|\{[^}]*'(?:button|tab|checkbox|switch|radio|menuitem|option|link)'[^}]*\})/
-function pressableWithoutPointer(clean: string): number[] {
+/** 链接（role="link"）开始标签里没有 LINK_POINTER 的行号：链接去外部资源，悬停要是手形（ADR 0027；控件不给手形） */
+const LINK_ROLE = /\brole=(?:"link"|\{[^}]*'link'[^}]*\})/
+function linkWithoutPointer(clean: string): number[] {
   const lines: number[] = []
-  for (const m of clean.matchAll(/<(View|Text|Tab|Radio)\b/g)) {
+  for (const m of clean.matchAll(/<(View|Text|ListRow)\b/g)) {
     const start = m.index ?? 0
     const end = tagEnd(clean, start + m[0].length)
     if (end < 0) continue
     const tag = clean.slice(start, end + 1)
-    if (!(/\bonPress=/.test(tag) || PRESS_ROLE.test(tag)) || /focusable=\{false\}/.test(tag)) continue
-    if (/\bPOINTER\b|\bMENU_(?:CURRENT_)?ROW\b|cursor-|cursor:/.test(tag)) continue
+    if (!LINK_ROLE.test(tag)) continue
+    // ListRow 自己按 role 给 LINK_POINTER
+    if (m[1] === 'ListRow' || /\bLINK_POINTER\b/.test(tag)) continue
     lines.push(lineAt(clean, start))
   }
   return lines
@@ -131,13 +132,13 @@ export const SOURCE_RULES: SourceRule[] = [
   },
   {
     rule: {
-      id: 'pressable-pointer',
+      id: 'link-pointer',
       ref: 'D10',
-      why: '可按的元素（onPress，或浮层接管点击的按钮类 role 触发器）悬停要是手形：class 里带 POINTER（只在可点时给的写成条件）；遮罩（focusable={false}）不给',
+      why: '链接（role="link"）悬停是手形：class 里带 LINK_POINTER；按钮、行、页签等控件用默认箭头，不带手形（ADR 0027）',
       test: () => false,
     },
-    // 只查组件库：app 里的可点控件该用库组件（ui-guard 管）。触屏实现没有指针，不查
-    find: (clean, file) => (inUi(file) && !/\/touch\//.test(file) ? pressableWithoutPointer(clean) : []),
+    // 只查组件库：app 里的链接该用库组件（InlineLink、ListRow role="link"）。触屏实现没有指针，不查
+    find: (clean, file) => (inUi(file) && !/\/touch\//.test(file) ? linkWithoutPointer(clean) : []),
   },
   {
     rule: RULES.find((r) => r.id === 'busy-cursor') as Rule,
@@ -212,9 +213,8 @@ function selfTest(): void {
     { rule: 'info-hue', bad: '"flex-1 h-px bg-info/40"', good: '"flex-1 h-px bg-brand-subtle-border"', file: 'src/chat/X.tsx' },
     { rule: 'raw-pointer', bad: '"rounded-md cursor-pointer hover:bg-hover-tint"', good: '"rounded-md hover:bg-hover-tint"', file: 'app/x/X.tsx' },
     { rule: 'raw-pointer', bad: "{ cursor: 'pointer' }", good: "{ cursor: 'col-resize' }", file: 'app/x/X.tsx' },
-    { rule: 'pressable-pointer', bad: '<View role="button" class={`p-1 ${x ? \'a\' : \'b\'}`} onPress={() => go()} />', good: '<View role="button" class={`p-1 ${POINTER}`} onPress={() => go()} />' },
-    { rule: 'pressable-pointer', bad: '<Text onPress={open} class="underline">a</Text>', good: '<View class="absolute inset-0" focusable={false} onPress={close} />' },
-    { rule: 'pressable-pointer', bad: '<View role="button" accessibilityState={{ expanded: open() }} class="h-7 px-2" />', good: '<View role="button" class={`h-7 px-2 ${POINTER}`} />' },
+    { rule: 'link-pointer', bad: '<Text role="link" onPress={open} class="underline">a</Text>', good: '<Text role="link" onPress={open} class={`underline ${LINK_POINTER}`}>a</Text>' },
+    { rule: 'link-pointer', bad: '<View role="link" class="p-1" onPress={go} />', good: '<View role="button" class="p-1" onPress={go} />' },
     { rule: 'busy-cursor', bad: '"cursor-wait opacity-70"', good: '"opacity-70"' },
     { rule: 'drag-cursor', bad: '<View\n  class="w-2"\n  pan={{ x: dx }}\n/>', good: "<View\n  style={{ cursor: 'col-resize' }}\n  pan={{ x: dx }}\n/>" },
   ]

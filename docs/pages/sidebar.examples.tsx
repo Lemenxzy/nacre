@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Avatar, Badge, Button, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Avatar, Badge, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre'
 import { tx } from '../i18n'
 
 const pages = () => [
@@ -12,7 +12,7 @@ export function SidebarUsage() {
   const current = signal('chat')
   return (
     <View class="h-60 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title={tx('工作台', 'Workbench', 'ワークベンチ', '工作台')}>
           {pages().map((page) => (
             <SidebarItem
@@ -29,41 +29,24 @@ export function SidebarUsage() {
   )
 }
 
-export function SidebarCollapse() {
+export function SidebarRail() {
   const current = signal('chat')
-  const collapsed = signal(false)
-  const width = signal(SIDEBAR_WIDTH)
-  const toggle = () => {
-    animateLayout('spatial')
-    collapsed.update((v) => !v)
-  }
   return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-60 rounded-xl border border-border overflow-hidden">
-        <Sidebar
-          collapsed={collapsed()}
-          width={width()}
-          onResize={(next) => width.set(next)}
-          onCollapsedChange={(next) => collapsed.set(next)}
-          resizeLabel={tx('调整侧栏宽度', 'Resize sidebar', 'サイドバーの幅を調整', '調整側欄寬度')}
-        >
-          <SidebarGroup title={tx('工作台', 'Workbench', 'ワークベンチ', '工作台')} collapsed={collapsed()}>
-            {pages().map((page) => (
-              <SidebarItem
-                icon={page.icon}
-                label={page.label}
-                collapsed={collapsed()}
-                active={current() === page.key}
-                trailing={page.key === 'chat' ? <Badge testID="demo-collapse-badge" count={3} /> : undefined}
-                onPress={() => current.set(page.key)}
-              />
-            ))}
-          </SidebarGroup>
-        </Sidebar>
-      </View>
-      <Button testID="demo-collapse-toggle" size="md" variant="outline" icon="sidebar-left" onPress={toggle}>
-        {collapsed() ? tx('展开侧栏', 'Expand sidebar', 'サイドバーを展開', '展開側欄') : tx('收起侧栏', 'Collapse sidebar', 'サイドバーを折りたたむ', '收起側欄')}
-      </Button>
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar rail>
+        <SidebarGroup collapsed>
+          {pages().map((page) => (
+            <SidebarItem
+              icon={page.icon}
+              label={page.label}
+              collapsed
+              active={current() === page.key}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label={tx('3 条未读', '3 unread', '未読 3 件', '3 條未讀')} /> : undefined}
+              onPress={() => current.set(page.key)}
+            />
+          ))}
+        </SidebarGroup>
+      </Sidebar>
     </View>
   )
 }
@@ -73,7 +56,7 @@ export function SidebarGroups() {
   const settingsOpen = signal(true)
   return (
     <View class="h-70 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title={tx('工作台', 'Workbench', 'ワークベンチ', '工作台')}>
           <SidebarItem icon="chat" label={tx('会话', 'Chat', '会話', '會話')} active={current() === 'chat'} onPress={() => current.set('chat')} />
         </SidebarGroup>
@@ -98,7 +81,7 @@ export function SidebarAccountMenu() {
   const away = signal(false)
   return (
     <View class="h-40 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
@@ -107,7 +90,7 @@ export function SidebarAccountMenu() {
           closeTestID="demo-account-close"
           accessibilityLabel={tx('账号操作', 'Account actions', 'アカウント操作', '賬號操作')}
           tooltip={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')}
-          avatar={() => <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} self size={28} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? tx('挂起', 'Suspended', '一時停止', '掛起') : tx('在线', 'Online', 'オンライン', '在線')} />} />}
+          avatar={() => <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? tx('挂起', 'Suspended', '一時停止', '掛起') : tx('在线', 'Online', 'オンライン', '在線')} />} />}
           name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')}
           status={away() ? tx('挂起 · 不接新会话', 'Suspended · Not taking new chats', '一時停止 · 新規会話を受け付けない', '掛起 · 不接新會話') : tx('在线 · 01:24:08', 'Online · 01:24:08', 'オンライン · 01:24:08', '在線 · 01:24:08')}
           collapsed={false}

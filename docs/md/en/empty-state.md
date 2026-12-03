@@ -1,15 +1,15 @@
 # EmptyState
 
-> Explains why something is empty and what to do next: an icon on a light tile, a title, one line of guidance and an optional action. md fills the whole area, sitting slightly above center; sm goes in right-panel sections, popovers and lists.
+> EmptyState gives an empty area a title, a short explanation and an optional action. Use RetryRow when part of a list or detail panel fails to load.
 
 > Phone: Explains why it’s empty and what to do next: one secondary-colored icon, a title, a line of guidance and an optional action, with no icon tile. md fills the area, sitting slightly above center; sm goes in sections, sheets and lists.
 
-Status: stable · Components: EmptyState
+Status: stable · Components: EmptyState, RetryRow
 
 ## Import
 
 ```tsx
-import { EmptyState } from 'nacre'
+import { EmptyState, RetryRow } from 'nacre'
 ```
 
 ## Usage
@@ -127,6 +127,32 @@ export function EmptyStateError() {
 }
 ```
 
+### Retry a section
+
+Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Set busy while the request runs to keep the row in place and prevent repeat presses.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { RetryRow, TEXT_SIZE } from 'nacre'
+
+export function RetryRowExample() {
+  const status = signal<'failed' | 'loading' | 'ready'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('loading')
+    timer = setTimeout(() => status.set('ready'), 1000)
+  }
+  return (
+    <View class="w-65 max-w-full">
+      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>List updated</Text>}>
+        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+      </If>
+    </View>
+  )
+}
+```
+
 ### Illustration
 
 illustration replaces the icon tile above the title (the welcome sketch shown when no chat is selected). The illustration is decorative, drawn in the app with semantic tokens only; the library handles only its position and spacing (24 below at md, 16 at sm). With an illustration, icon is not drawn.
@@ -201,6 +227,17 @@ export function EmptyStateIllustration() {
 | `testID` | `string` | — |  |
 | `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
 | `class` | `string` | — |  |
+
+\* required
+
+### RetryRow
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `message` | `string` | — | What failed to load. Defaults to the localized load failure message. |
+| `busy` | `boolean` | — | Shows progress and disables the retry button while a request is in flight. |
+| `onRetry` * | `() => void` | — | Called when the user activates the retry button. |
+| `testID` | `string` | — | Identifier for the row. The retry button adds the -retry suffix. |
 
 \* required
 

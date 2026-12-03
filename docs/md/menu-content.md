@@ -171,7 +171,7 @@ export function MenuContentValue() {
 - 铺在页面上当列表（用 ListRow / 列表）
 - 按钮弹出的一列动作且没有别的需求（直接用 DropdownMenu）
 - 从固定选项里选一个表单值（用 SelectMenu / Combobox）
-- 右键菜单（用系统菜单）
+- 右键菜单（用 openContextMenu）
 
 ## API
 

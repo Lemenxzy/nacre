@@ -41,7 +41,7 @@ export function ChatCollapsibleMessage(props: ChatCollapsibleMessageProps) {
         </View>
       </View>
       <If when={overflowing()}>
-        <Button testID={props.testID ? `${props.testID}-toggle` : undefined} variant="link" size={TOUCH ? 'md' : 'inline'} class="mt-1 px-0" expanded={props.open} onPress={toggle}>
+        <Button testID={props.testID ? `${props.testID}-toggle` : undefined} variant="ghost" size={TOUCH ? 'md' : 'inline'} class="mt-1 -mx-1 px-1" expanded={props.open} onPress={toggle}>
           {props.open ? props.showLessLabel : props.showMoreLabel}
         </Button>
       </If>

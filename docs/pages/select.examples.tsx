@@ -37,9 +37,34 @@ export function SelectStates() {
 export function SelectSizes() {
   return (
     <View class="gap-2">
-      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SelectTrigger class="w-40" size={size} value="简体中文" accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${size}`} />
-      ))}
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-size-${size}`}
+            accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${size}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger class="w-40" size={size} expanded={open()} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${size}`} />}
+          />
+        )
+      })}
+      {(['filled', 'ghost'] as const).map((variant) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-${variant}`}
+            accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${variant}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger variant={variant} size="sm" expanded={open()} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${variant}`} />}
+          />
+        )
+      })}
     </View>
   )
 }

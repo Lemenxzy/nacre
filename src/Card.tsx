@@ -2,6 +2,7 @@ import { Text, View } from 'nsh'
 import type { Bounds, JSX, ViewRef } from 'nsh'
 import { TILE_CLASS, outlineCardStyle, tileStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 export type CardVariant = 'tile' | 'outline' | 'muted'
 export type CardSize = 'md' | 'sm' | 'xs'
@@ -53,7 +54,7 @@ export function Card(props: CardProps) {
     if (props.surface === 'inverse') return 'bg-primary border-primary'
     if (props.surface === 'secondary') return props.tone === 'success' ? 'bg-secondary border-success/60' : 'bg-secondary border-border'
     if (props.tone === 'success') return 'bg-success/10 border-success/40'
-    return size() === 'xs' ? 'bg-card border-border' : 'bg-card border-foreground/10'
+    return 'bg-card border-border'
   }
   const frame = () => {
     if (variant() === 'tile') return TILE_CLASS
@@ -87,6 +88,8 @@ export type SectionHeaderProps = {
   extra?: JSX.Element
   /** 右侧操作（按钮、开关、状态），与标题行底对齐 */
   action?: JSX.Element
+  /** 读屏标题层级：页面 1、栏 2、区块 3 */
+  level?: number
   testID?: string
 }
 
@@ -95,21 +98,25 @@ export type SectionHeaderProps = {
  * 字号字重不再各写各的（原有 13 medium / 13 semibold / 16 medium 三种）。行高至少 28（与按钮 sm 同高），操作放得下。
  */
 export function SectionHeader(props: SectionHeaderProps) {
+  const icon = slot(() => props.icon)
+  const extra = slot(() => props.extra)
+  const action = slot(() => props.action)
   return (
     // 操作与标题行：桌面底对齐（28 的按钮与标题同高）；手机按钮 44 高，底对齐时标题沉到按钮下沿，改成居中（有说明时仍底对齐说明行）
     <View testID={props.testID} class={`min-h-7 flex-row gap-3 ${TOUCH && !props.hint ? 'items-center' : 'items-end'}`}>
       <View class="flex-1 min-w-0 gap-0.5">
         <View class="min-h-7 flex-row items-center gap-1.5">
-          <If when={props.icon}>{props.icon}</If>
-          <Text class={`shrink truncate ${TEXT_SIZE.body} font-semibold text-foreground`}>{props.title}</Text>
-          <If when={props.extra}>
-            <View class="shrink-0">{props.extra}</View>
+          <If when={present(icon())}>{icon() as JSX.Element}</If>
+          {/* 窄了先让 extra（计数、说明）让位，标题最后才截：原先反过来，标题被挤成「Satis…」而「Evaluations 0」完整（2026-12-03 用户截图） */}
+          <Text role="header" accessibilityLevel={props.level ?? 3} class={`truncate ${TEXT_SIZE.body} font-semibold text-foreground`} classList={{ 'shrink-0': present(extra()), shrink: !present(extra()) }}>{props.title}</Text>
+          <If when={present(extra())}>
+            <View class="shrink min-w-0 flex-row overflow-hidden">{extra() as JSX.Element}</View>
           </If>
         </View>
         <If when={props.hint}>{(hint) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{hint()}</Text>}</If>
       </View>
-      <If when={props.action}>
-        <View class="shrink-0 min-h-7 flex-row items-center gap-2">{props.action}</View>
+      <If when={present(action())}>
+        <View class="shrink-0 min-h-7 flex-row items-center gap-2">{action() as JSX.Element}</View>
       </If>
     </View>
   )

@@ -1,4 +1,5 @@
 import { List, Text, View, computed, signal, untracked } from 'nsh'
+import { MenuEmpty } from '../MenuEmpty'
 import type { JSX } from 'nsh'
 import { FIELD_INPUT } from '../surface'
 import { Input } from 'nsh/base'
@@ -65,7 +66,7 @@ type TreeRowProps = { testID: string; label: string; checked: boolean; mixed: bo
 
 function TreeRow(props: TreeRowProps) {
   return (
-    <View class="h-(--menu-item-h) mx-1.5 pr-2 rounded-(--r-menu-item) flex-row items-center gap-2 hover:bg-highlight" style={{ paddingLeft: 8 + props.depth * 16 }}>
+    <View class="h-(--menu-item-h) mx-1 pr-2 rounded-(--r-menu-item) flex-row items-center gap-2 hover:bg-highlight" style={{ paddingLeft: 8 + props.depth * 16 }}>
       <View
         role="checkbox"
         testID={props.testID}
@@ -172,14 +173,14 @@ export function TreeEditor(props: EditorProps) {
       </If>
       <If
         when={visible().length > 0}
-        else={<Text class={`h-8 px-3 leading-8 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.select.no_options')}</Text>}
+        else={<MenuEmpty text={uiText('ui.select.no_options')} />}
       >
         <List
           scrollbar={scrollbarTheme()}
           each={visible()}
           keyExtractor={(o) => o.value}
           estimatedItemSize={TREE_ROW}
-          contentClass="py-1.5"
+          contentClass="py-1"
           style={{ height: Math.min(TREE_MAX_HEIGHT, (visible().length + 1) * TREE_ROW + 12) }}
           header={
             <TreeRow

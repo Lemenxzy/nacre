@@ -9,7 +9,7 @@ export const doc: ComponentDoc = {
   components: ['Button'],
   usage: { fn: 'ButtonUsage', title: '用法' },
   examples: [
-    { fn: 'ButtonVariants', title: '外观', description: 'primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接。' },
+    { fn: 'ButtonVariants', title: '外观', description: 'primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接；accent 是主题色文字、没有底和内边距，区块标题行尾的「全部 ›」这类去往别处的入口（配 trailingIcon="chevron-right"）。' },
     { fn: 'ButtonTones', title: '色调', description: 'tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；danger 配 primary 是红色实底（挂断），配其它变体同 destructive。只有这两种，不开放任意颜色类。' },
     { fn: 'ButtonSizes', title: '尺寸', description: 'xs / sm（默认）/ md / lg。数字是当前风格和平台下的实际高度，同一行的控件用同一档。' },
     { fn: 'ButtonWithIcon', title: '带图标', description: 'icon 放文字前，trailingIcon 放文字后（展开类的 chevron）。图标尺寸跟尺寸档。' },
@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
     summary: 'Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.',
     examples: {
       ButtonUsage: { title: 'Usage' },
-      ButtonVariants: { title: 'Variants', description: 'primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only.' },
+      ButtonVariants: { title: 'Variants', description: 'primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right").' },
       ButtonTones: { title: 'Tones', description: 'tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); danger with primary is a solid red fill (hang up), and with other variants matches destructive. Only these two; arbitrary color classes are not open.' },
       ButtonSizes: { title: 'Sizes', description: 'xs / sm (default) / md / lg. Each label shows its height for the active style and platform. Use one size per row.' },
       ButtonWithIcon: { title: 'With an icon', description: 'icon goes before the text, trailingIcon after it (the chevron of a disclosure). The icon size follows the button size.' },

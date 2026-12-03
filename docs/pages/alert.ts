@@ -13,6 +13,7 @@ export const doc: ComponentDoc = {
     { fn: 'AlertTones', title: '五种语气', description: 'neutral 一般说明，info 提醒，success 已完成，warning 结果不完整或要留意，destructive 失败。不同严重程度别都用 warning。' },
     { fn: 'AlertRetry', title: '失败与重试', description: 'actions 放库的 Button：没有标题时在右侧，按钮和 size 同档（md 用 sm、sm 用 xs）。destructive 默认立即宣读。', touch: '手机上按钮排在正文下方，按钮与提示条同档；destructive 默认立即宣读。' },
     { fn: 'AlertTitled', title: '标题与正文', description: '有 title 时标题用语气色、正文降为次要色，操作排在正文下面，适合窄栏（智能回答失败）。' },
+    { fn: 'AlertInline', title: '一行横幅', description: 'inline 让手机上也保持一行：短文案在左、一个短按钮在右，适合吸顶区里常驻的状态说明（已挂起 · 上线）。桌面本来就是这样排，inline 不改变桌面。', touch: '手机上按钮留在正文右侧、垂直居中，整条一行；文案长了在左侧换行。' },
     { fn: 'AlertCompact', title: '小号与可关闭', description: 'size="sm" 放在右栏、表单、对话框里；dismissible + onDismiss 给关闭钮，显不显示由调用方的状态决定。' },
   ],
   a11y: [
@@ -32,6 +33,7 @@ export const doc: ComponentDoc = {
       AlertTones: { title: 'Five tones', description: 'neutral for plain notes, info for reminders, success for done, warning for incomplete results or things to watch, destructive for failures. Don’t make everything a warning.' },
       AlertRetry: { title: 'Failure and retry', description: 'Put library Buttons in actions: without a title they sit on the right; match the button to size (sm for md, xs for sm). destructive is announced right away by default.', touch: 'On phones the buttons sit below the text at the alert’s size; destructive is announced immediately by default.' },
       AlertTitled: { title: 'Title and body', description: 'With a title, the title takes the tone color, the body drops to the secondary color and actions go below the body — good for narrow columns (a failed AI answer).' },
+      AlertInline: { title: 'One-line banner', description: 'inline keeps it on one line on phones too: short text on the left, one short button on the right — for a status note pinned in a sticky header (Suspended · Go online). Desktop already lays it out this way; inline doesn’t change desktop.', touch: 'On phones the button stays to the right of the text, vertically centered, on one line; long text wraps on the left.' },
       AlertCompact: { title: 'Small and dismissible', description: 'size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a close button, and whether the alert shows is up to the caller’s state.' },
     },
     a11y: [

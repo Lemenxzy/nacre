@@ -2,6 +2,7 @@ import { View } from 'nsh'
 import { POINTER } from './motion'
 import type { JSX, ViewRef } from 'nsh'
 import { TRANSITION } from './motionTokens'
+import { present, slot } from './slot'
 
 export type MediaButtonRadius = 'none' | 'md' | 'lg'
 
@@ -46,6 +47,7 @@ export type MediaButtonProps = {
  * - 选中：2pt `foreground` 内描边（不只靠透明度区分），读屏读 selected
  */
 export function MediaButton(props: MediaButtonProps) {
+  const overlay = slot(() => props.overlay)
   const radius = () => RADIUS[props.radius ?? 'lg']
   const inSet = () => props.selected !== undefined
   const style = () => {
@@ -72,17 +74,17 @@ export function MediaButton(props: MediaButtonProps) {
         classList={{ 'opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100': inSet() && !props.selected }}
       >
         <View class="absolute inset-0">{props.children}</View>
-        <If when={props.overlay}>
-          <View class="absolute inset-0 items-center justify-center">{props.overlay}</View>
+        <If when={present(overlay())}>
+          <View class="absolute inset-0 items-center justify-center">{overlay() as JSX.Element}</View>
         </If>
         <If when={props.framed}>
           <View class={`absolute inset-0 border border-border ${radius()}`} />
         </If>
       </View>
       <If when={props.selected}>
-        <View testID={props.testID ? `${props.testID}-selected` : undefined} class={`absolute inset-0 border-2 border-foreground ${radius()}`} />
+        <View testID={props.testID ? `${props.testID}-selected` : undefined} class={`absolute inset-0 border-[1.5px] border-foreground ${radius()}`} />
       </If>
-      <View class={`absolute inset-0 border-2 border-ring opacity-0 group-focus-visible:opacity-100 ${radius()}`}>
+      <View class={`absolute inset-0 border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100 ${radius()}`}>
         <View class={`absolute inset-0 border border-background ${INNER_RADIUS[props.radius ?? 'lg']}`} />
       </View>
     </View>

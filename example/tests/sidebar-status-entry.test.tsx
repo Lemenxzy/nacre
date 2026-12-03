@@ -66,11 +66,11 @@ test('电话菜单覆盖原入口和拨号按钮，右下角只显示菜单底�
   await app.waitFor(close)
 })
 
-test('SidebarStatusEntry 收起：36 见方，悬停提示是读屏名，菜单仍按 240 宽长出', async () => {
+test('SidebarStatusEntry 收起：32 见方（与侧栏行同几何，ADR 0027），悬停提示是读屏名，菜单仍按 240 宽长出', async () => {
   const app = await openPage('sidebar-status-entry')
   await app.waitFor('id:sidebar-status-collapsed')
   const entry = app.layout('id:sidebar-status-collapsed')!
-  expect([entry.width, entry.height]).toEqual([36, 36])
+  expect([entry.width, entry.height]).toEqual([32, 32])
   await app.press('id:sidebar-status-collapsed')
   await app.waitFor('label:香港热线')
   await app.wait(300)

@@ -2,12 +2,12 @@
 
 > 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
-状态：experimental · 组件：PaneHeader
+状态：experimental · 组件：PaneHeader、PageIntro
 
 ## 引入
 
 ```tsx
-import { PaneHeader } from 'nacre'
+import { PaneHeader, PageIntro } from 'nacre'
 ```
 
 ## 用法
@@ -147,6 +147,44 @@ export function PaneHeaderBack() {
 }
 ```
 
+### 页面开头 PageIntro
+
+看板这类「打开先看一眼」的页面：内容的第一段就是 21 号标题，后跟淡一档的 detail，右端 aside 放新鲜度，下面最多一行（常配 StatStrip variant="inline"）。不起栏头、不画分隔线、不套卡；列表、详情这类工作页仍用 PaneHeader。
+
+```tsx
+import { Text, View } from 'nsh'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+
+export function PageIntroUsage() {
+  return (
+    <View class="w-160 max-w-full p-6 rounded-xl bg-background">
+      <PageIntro
+        testID="intro-usage"
+        title="下午好，林嘉怡"
+        detail="11月5日周四 · VIP 客服组 · 港股组"
+        aside={
+          <View class="flex-row items-center gap-1.5">
+            <View class="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>每 15 秒更新</Text>
+          </View>
+        }
+      >
+        <StatStrip
+          variant="inline"
+          testID="intro-usage-stats"
+          items={[
+            { label: '首次在线', value: '09:02' },
+            { label: '工作时长', value: '5h 12m' },
+            { label: '小休', value: '22m' },
+          ]}
+          trailing={<Button size="sm" variant="primary">回复等最久的</Button>}
+        />
+      </PageIntro>
+    </View>
+  )
+}
+```
+
 ### 自定义标题区
 
 不给 title 时 children 占标题区：会话列表栏的搜索框、会话头的头像与身份。高度、内边和分隔线仍由栏头给。
@@ -187,7 +225,7 @@ export function PaneHeaderCustom() {
 ## 无障碍
 
 - 返回与关闭都是带读屏名的按钮，compact 返回只显示箭头时读屏名就是 label。
-- 标题是普通文字，页面的标题层级由所在面板决定，不额外标 heading。
+- 标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。
 
 ## 该用 / 不该用
 
@@ -218,8 +256,23 @@ export function PaneHeaderCustom() {
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
 | `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
+| `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
 | `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+
+\* 必填
+
+### PageIntro
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
+| `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
+| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
+| `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作） |
+| `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
+| `testID` | `string` | — |  |
 
 \* 必填
 

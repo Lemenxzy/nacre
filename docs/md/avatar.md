@@ -1,6 +1,6 @@
 # 头像 Avatar
 
-> 代表一个人：有图显示图，没图显示名字首字，客户用人形兜底；右下角可叠在线状态。
+> 代表一个人：有图显示图，没图显示名字首字，客户用人形兜底；右上、右下角可叠状态与角标。
 
 状态：stable · 组件：Avatar
 
@@ -51,7 +51,7 @@ export function AvatarSizes() {
 
 ### 兜底
 
-没图、加载中或加载失败时露出兜底：坐席显示首字；客户昵称常是系统生成的，传 person 显示人形。tone 按身份给底色与前景色。
+没图、加载中或加载失败时露出兜底：坐席显示首字；客户昵称常是系统生成的，传 person 显示实心人像剪影（头 + 肩贴底裁在圆里，macOS 通讯录的占位头像）。tone 按身份给底色与前景色，剪影用前景色。
 
 ```tsx
 import { View } from 'nsh'
@@ -88,17 +88,25 @@ export function AvatarSelf() {
 
 ### 叠状态
 
-badge 放在右下角，通常是带 ring 的 PresenceDot。
+badge 放在右下角，topBadge 放在右上角。两个插槽可以同时显示，例如上方放带 ring 的 PresenceDot，下方放渠道或提醒。
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre'
 
 export function AvatarWithPresence() {
   return (
     <View class="flex-row items-center gap-3">
       <Avatar name="林嘉怡" size={36} badge={<PresenceDot ring kind="online" label="在线" />} />
       <Avatar name="王思敏" size={36} badge={<PresenceDot ring kind="offline" label="离线" />} />
+      <Avatar
+        testID="avatar-two-badges"
+        name="客户"
+        size={40}
+        person
+        topBadge={<PresenceDot testID="avatar-top-status" ring kind="online" label="在线" />}
+        badge={<Badge testID="avatar-bottom-alert" dot ring label="有新消息" />}
+      />
     </View>
   )
 }
@@ -166,8 +174,9 @@ export function AvatarPressable() {
 | `size` | `number` | — |  |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | 右下角的角标（在线点、渠道） |
+| `topBadge` | `JSX.Element` | — | 右上角的角标，可与右下角 badge 同时显示（在线状态和来源渠道） |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | 按身份取的底色与前景色（客户头像）；不给就是中性 avatar 色 |
-| `person` | `boolean` | — | 没有图片时露出人形图标而不是首字（客户：昵称常是系统生成的，首字没有意义） |
+| `person` | `boolean` | — | 没有图片时露出实心人像剪影而不是首字（客户：昵称常是系统生成的，首字没有意义）；剪影是头 + 肩、贴底裁在圆里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名，不给读 name |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |

@@ -11,6 +11,7 @@ export const doc: ComponentDoc = {
   examples: [
     { fn: 'SearchFieldCommit', title: '提交式', description: 'onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；适合请求服务端的搜索。', touch: 'onCommit 在键盘上点搜索、点清除、删空时触发，值已去掉首尾空格；适合请求服务端的搜索。' },
     { fn: 'SearchFieldSizes', title: '尺寸', description: 'xs 24 / sm 28（默认）/ md 32 / lg 36，与 TextField 同一套；独立成条（查找栏）用 md。', touch: '手机档 xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，照 iOS 26 是胶囊；框外缘上下 4 内点按也会聚焦输入。' },
+    { fn: 'SearchFieldFilled', title: '无边（栏顶）', description: 'variant="filled" 是无描边的淡灰井，放在会话列表这类侧栏式列表栏的顶部（macOS 信息、邮件的侧栏搜索框）；工具条、表单里仍用默认的 outline。聚焦时两者一样出焦点环。' },
     { fn: 'SearchFieldKeyword', title: '按字段搜索', description: 'KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段；回车、清空时交出整份筛选值。', touch: 'KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段；键盘上点搜索或清空时交出整份筛选值。' },
   ],
   keyboard: [
@@ -31,6 +32,7 @@ export const doc: ComponentDoc = {
       SearchFieldUsage: { title: 'Usage' },
       SearchFieldCommit: { title: 'Submit on commit', description: 'onCommit fires on Return, on pressing clear and on deleting all text, with the value trimmed; suited to searches that hit the server.', touch: 'onCommit fires when you tap the keyboard’s search key, tap clear or delete everything, with surrounding spaces trimmed; suited to server-side search.' },
       SearchFieldSizes: { title: 'Sizes', description: 'xs 24 / sm 28 (default) / md 32 / lg 36, the same scale as TextField; use md when it stands alone as a bar (a find bar).', touch: 'On phones: xs 32 / sm 36 (default, the iOS search bar) / md 40 / lg 44, capsule-shaped as in iOS 26; a tap within 4 pt of the field still focuses it.' },
+      SearchFieldFilled: { title: 'Borderless (column top)', description: 'variant="filled" is a borderless light well for the top of a sidebar-like list column, such as the conversation list (the sidebar search in macOS Messages and Mail); toolbars and forms keep the default outline. Both show the focus ring when focused.' },
       SearchFieldKeyword: { title: 'Search by field', description: 'KeywordSearch combines several text fields into one box, with a switcher on the left for the field to search; it hands over the full filter values on Return and on clear.', touch: 'KeywordSearch merges several text fields into one box with a field switcher on the left; it hands over the full filter value when you tap the keyboard’s search key or clear it.' },
     },
     keyboard: ['Submit (onCommit; onSubmit takes it when given)', 'Clear when there’s text; blur when empty'],

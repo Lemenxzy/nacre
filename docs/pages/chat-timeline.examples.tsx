@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import { Button, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatJumpToLatestButton, ChatMessage, ChatSystemPill, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { ChatBubble, ChatDatePill, ChatJumpToLatestButton, ChatMessage, ChatSystemPill, ChatTimelineSkeleton, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 import { tx } from '../i18n'
 
 export function ChatTimelineUsage() {
@@ -59,6 +59,19 @@ export function ChatTimelineNotice() {
     <View class="w-45 gap-2">
       <ChatSystemPill testID="demo-notice-short" label={tx('已创建工单', 'Ticket created', 'チケット作成済み', '已建立工單')} />
       <ChatSystemPill testID="demo-notice-long" label={tx('客服已创建跟进工单，将在下一个工作日与客户联系。', 'A follow-up ticket was created. Support will contact the customer on the next business day.', 'フォローアップチケットを作成しました。翌営業日にお客様へご連絡します。', '客服已建立跟進工單，將在下一個工作日與客戶聯絡。')} />
+    </View>
+  )
+}
+
+export function ChatTimelineLoading() {
+  return (
+    <View class="w-full max-w-120 gap-3">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('初次加载', 'Initial load', '初回読み込み', '初次載入')}</Text>
+      <View class="h-64 rounded-lg border border-border">
+        <ChatTimelineSkeleton testID="demo-timeline-loading" />
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('加载更早消息', 'Loading earlier messages', '過去のメッセージを読み込み中', '載入較早訊息')}</Text>
+      <ChatTimelineSkeleton testID="demo-timeline-earlier" variant="earlier" />
     </View>
   )
 }

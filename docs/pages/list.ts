@@ -19,7 +19,8 @@ export const doc: ComponentDoc = {
     { fn: 'ListSelectedCurrent', title: '选中与当前项', description: 'selected 是持久选中（selection 底，读「已选中」）；current 是临时高亮（读「当前项」）：默认 highlight 淡底，只做业务定位；建议列表里键盘移到的项是唯一的当前项指示，加 currentTone="strong"（menu-current 淡品牌底，与菜单当前行一致，不加内环）。size="sm" 是 32 的紧凑行。', touch: 'selected 是持久选中（selection 底，读「已选中」）；current 是临时高亮（highlight 淡底），只做业务定位。' },
     { fn: 'ListManage', title: '管理列表', description: '排序、改名、删除放 actions，revealActions="always" 一直显示；没有 onPress 的行不是按钮，只有操作可点。' },
     { fn: 'ListDisabledCompound', title: '禁用的复合行', description: 'disabled 时整行 40% 透明，不可点，不进 Tab 序列。', touch: 'disabled 时行内容降到 40%，不可点。' },
-    { fn: 'ListFixedHeight', title: '固定行高', description: '虚拟列表要行等高时给 height（会话列表 64）：不再按内容撑高，头像与内容垂直居中；onHoverChange 报悬停进出，content 里只在悬停时显现的次要提示用它。', touch: '虚拟列表要行等高时给 height（会话列表 64）：不再按内容撑高，头像与内容垂直居中。' },
+    { fn: 'ListFlush', title: '贴边行（主栏列表）', description: '会话列表栏这类「正在看哪一项」的主栏列表给 flush：整行贴满栏宽、不圆角，左右内边同页面边距 16，不放进 ListBox；行间细线由调用方画（h-px bg-border）。选中是中性淡底加左缘 2pt 选中标记色竖条，行内文字不变色。弹层、选人这类列表仍用默认的内缩圆角行。' },
+    { fn: 'ListFixedHeight', title: '固定行高', description: '虚拟列表要行等高时给 height（会话列表 80）：不再按内容撑高，头像与内容垂直居中；onHoverChange 报悬停进出，content 里只在悬停时显现的次要提示用它。', touch: '虚拟列表要行等高时给 height（会话列表 80）：不再按内容撑高，头像与内容垂直居中。' },
   ],
   keyboard: [
     { keys: 'Tab', action: '在可点的行（以及行尾操作）之间移动' },
@@ -34,7 +35,7 @@ export const doc: ComponentDoc = {
     'selected 读作「已选中」，current 读作「当前项」（aria-current），两者外观也不同：selection 底 / highlight 底（currentTone="strong" 时 menu-current 淡品牌底，不被 selected 盖住）。',
     '行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。',
   ],
-  dos: ['ListRow 一律放在 ListBox 里', '长标题截断并悬停看全文', '行尾状态用固定的 trailingWidth', '行内的编辑、删除放 actions，不塞进 content'],
+  dos: ['ListRow 放在 ListBox 里（贴边行 flush 除外）', '长标题截断并悬停看全文', '行尾状态用固定的 trailingWidth', '行内的编辑、删除放 actions，不塞进 content'],
   donts: ['行内放多个主按钮', '悬停改高度', '在行上自己写 p-1 / mx-1 内缩', '在 content 里放按钮（按钮套按钮）', '给行传底色类：状态外观由 selected / current / disabled 决定'],
   related: ['table', 'disclosure', 'scroll-area'],
   en: {
@@ -52,7 +53,8 @@ export const doc: ComponentDoc = {
       ListSelectedCurrent: { title: 'Selected and current', description: 'selected is a lasting selection (selection fill, read as selected); current is a passing highlight (read as the current item): by default a faint highlight fill that only marks a position; when it is the only indicator of the keyboard’s current item, as in a suggestion list, add currentTone="strong" (the menu-current brand-tinted fill, same as the menu current row, no inset ring). size="sm" is a compact 32 row.', touch: 'selected is a persistent selection (selection fill, announced as selected); current is a temporary highlight (a light highlight fill) for business focus only.' },
       ListManage: { title: 'Management list', description: 'Reorder, rename and delete go in actions, with revealActions="always" to keep them visible; a row without onPress is not a button, only its actions are pressable.' },
       ListDisabledCompound: { title: 'Disabled compound row', description: 'A disabled row shows at 40% opacity, takes no press and is not in the Tab order.', touch: 'When disabled the row content drops to 40% and is not tappable.' },
-      ListFixedHeight: { title: 'Fixed height', description: 'Give height when a virtual list needs rows of equal height (64 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.', touch: 'Give a height for equal-height rows in a virtual list (64 in the chat list): rows no longer grow with content, and avatar and content center vertically.' },
+      ListFlush: { title: 'Flush rows (main list)', description: 'Give flush to a main list that shows which item is open, such as the conversation list column: the row spans the column with no rounding and 16 side padding (the page margin), outside a ListBox; draw separators yourself (h-px bg-border). Selection is the neutral fill plus a 2pt selection-indicator bar on the left edge, and the text keeps its colors. Popover and picker lists keep the default inset rounded rows.' },
+      ListFixedHeight: { title: 'Fixed height', description: 'Give height when a virtual list needs rows of equal height (80 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.', touch: 'Give a height for equal-height rows in a virtual list (80 in the chat list): rows no longer grow with content, and avatar and content center vertically.' },
     },
     keyboard: ['Move between pressable rows (and trailing actions)', 'Press the current row', 'Open the context menu on the focused row (onContextMenu)'],
     a11y: [
@@ -63,7 +65,7 @@ export const doc: ComponentDoc = {
       'selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone="strong", the menu-current brand-tinted fill, which selected doesn’t hide).',
       'Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.',
     ],
-    dos: ['Always put ListRow in a ListBox', 'Truncate long titles and show them in full on hover', 'Use a fixed trailingWidth for trailing status', 'Put edit and delete in actions, not in content'],
+    dos: ['Put ListRow in a ListBox (except flush rows)', 'Truncate long titles and show them in full on hover', 'Use a fixed trailingWidth for trailing status', 'Put edit and delete in actions, not in content'],
     donts: ['Put several primary buttons in a row', 'Change the height on hover', 'Inset rows yourself with p-1 / mx-1', 'Put buttons in content (a button inside a button)', 'Pass fill classes to the row: selected / current / disabled decide its look'],
   },
 }

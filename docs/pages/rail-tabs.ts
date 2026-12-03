@@ -21,7 +21,7 @@ export const doc: ComponentDoc = {
   a11y: [
     '整组是一组页签（nsh/base Tabs，tablist + orientation），当前项读作 selected；面板收起时没有 selected 的项。accessibilityLabel 写这组切的是什么（「面板」）。',
     '每项的读屏名与悬停提示都是 label（全称），短名只是看的；图标是装饰。',
-    '当前项换选中底、图标换强调色、短名换前景色，不改字重；不只靠底色区分。',
+    '当前项换选中底、图标换强调色、短名换前景色，不改字重；不只靠底色区分。交互同左侧图标栏：平时深灰、悬停前景色、按下只把图标缩到 0.9。',
   ],
   dos: ['短名两三个字（英文、日文一个词），全称写进 label', '面板能收起时给 collapsible', '项的 testID 已有约定时用 itemTestID'],
   donts: ['当应用主导航（用 Sidebar）', '切同一区域里的视图（用 Segmented tabs）', '只放图标不给短名'],

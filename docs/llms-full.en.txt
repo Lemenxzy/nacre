@@ -283,10 +283,10 @@ export function SidebarStatusEntryCollapsed() {
 | `viewRef` | `(node: ViewRef) => void` | — |  |
 | `testID` | `string` | — |  |
 | `title` | `string` | — | 展开时行里的可见标题（「电话」） |
-| `collapsed` | `boolean` | — | 侧栏收成图标栏：只剩 36 见方的图标 + 状态点 |
+| `collapsed` | `boolean` | — | 侧栏收成图标栏：只剩 32 见方的图标 + 状态点 |
 | `trailing` | `(inMenu: boolean) => JSX.Element` | — | 行尾状态（展开时显示、不可点）：状态文字、计时。`inMenu` 为真时画在菜单底行，不要再挂 testID |
 | `action` | `JSX.Element` | — | 行尾常驻操作（IconButton xs）：在按钮之外，不嵌套可点控件；只在展开时显示，菜单开着时被面板盖住 |
-| `leading` | `JSX.Element` | — | 收起时代替图标的内容（通话计时），居中放在 36 见方里 |
+| `leading` | `JSX.Element` | — | 收起时代替图标的内容（通话计时），居中放在 32 见方里 |
 | `onPress` | `() => void` | — |  |
 | `menu` | `SidebarStatusEntryMenu` | — | 按下原地长出的菜单（GrowMenu，同 SidebarAccount）：底行压在这一行上，同位同内容 |
 
@@ -385,8 +385,8 @@ export function GrowMenuTriggerUsage() {
 |---|---|---|---|
 | `label` * | `string` | — |  |
 | `expanded` | `boolean` | — |  |
-| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 6pt、上下各 4pt。 |
-| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 14pt。原地展开时可传触发内容的实际偏移。 |
+| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
+| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
 | `size` | `'sm' \| 'md'` | — | 28pt 紧凑入口或 36pt 侧栏行。 |
 | `onPress` * | `(event: PressEvent) => void` | — |  |
 | `viewRef` | `(node: ViewRef) => void` | — |  |
@@ -729,7 +729,7 @@ export function ButtonUsage() {
 
 ### Variants
 
-primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only.
+primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right").
 
 ```tsx
 import { View } from 'nsh'
@@ -745,6 +745,7 @@ export function ButtonVariants() {
       <Button variant="subtle">Subtle</Button>
       <Button variant="destructive">Delete</Button>
       <Button variant="link">Link</Button>
+      <Button variant="accent" trailingIcon="chevron-right">All</Button>
     </View>
   )
 }
@@ -1335,15 +1336,48 @@ export function SelectStates() {
 The same size steps as TextField and Button; controls in one row share one step.
 
 ```tsx
-import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { View, signal } from 'nsh'
+import { SelectMenu, SelectTrigger } from 'nacre'
+
+const LANGS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'hk', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+]
+
+const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectSizes() {
   return (
     <View class="gap-2">
-      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SelectTrigger class="w-40" size={size} value="简体中文" accessibilityLabel={'Language' + ` ${size}`} />
-      ))}
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-size-${size}`}
+            accessibilityLabel={'Language' + ` ${size}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger class="w-40" size={size} expanded={open()} value={labelOf(lang())} accessibilityLabel={'Language' + ` ${size}`} />}
+          />
+        )
+      })}
+      {(['filled', 'ghost'] as const).map((variant) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-${variant}`}
+            accessibilityLabel={'Language' + ` ${variant}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger variant={variant} size="sm" expanded={open()} value={labelOf(lang())} accessibilityLabel={'Language' + ` ${variant}`} />}
+          />
+        )
+      })}
     </View>
   )
 }
@@ -1414,8 +1448,9 @@ export function SelectSizes() {
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |
 | `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
+| `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | Open below the trigger by default. Use top for a field near the bottom of a window. |
+| `placement` | `'top' \| 'bottom'` | — | Open below the trigger by default. Use top for a field near the bottom of a window. |
 | `disabled` | `boolean` | — | Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance. |
 | `block` | `boolean` | — | Fill the row. The trigger also needs flexible width. |
 
@@ -1930,7 +1965,7 @@ export function TablePaged() {
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
 | `onColumnMove` | `(order: string[]) => void` | — |  |
 | `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
-| `onOpen` | `(row: Row, index: number) => void` | — |  |
+| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
 | `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
 | `inlineActions` | `number` | — |  |
@@ -2533,7 +2568,7 @@ export function MotionChevron() {
 
 # IconButton
 
-> An icon-only button for toolbars, rows and the composer. label is required and serves as both the screen reader name and the tooltip; actions with text use Button.
+> An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.
 
 Status: stable · Components: IconButton
 
@@ -2710,7 +2745,7 @@ export function IconButtonShortcut() {
 
 ## Accessibility
 
-- The role is button and the screen reader name is label; the tooltip also defaults to label.
+- The role is button and the screen reader name is label; a tooltip shows only when you pass tooltip (information beyond label) or a shortcut.
 - pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.
 - Disabled and loading buttons can’t be pressed.
 
@@ -2736,8 +2771,8 @@ export function IconButtonShortcut() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `icon` * | `IconName \| IconRender` | — | 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） |
-| `label` * | `string` | — | 无障碍名，同时作为悬停提示 |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示，默认同 label（需要带快捷键时单独给）；null 不显示（它打开的菜单开着时，FINDINGS 49） |
+| `label` * | `string` | — | 无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0027） |
+| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49） |
 | `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
 | `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） |
 | `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |
@@ -2806,7 +2841,7 @@ export function ToolbarButtonUsage() {
 
 ### Icon only
 
-compact shows only the icon; label becomes the screen reader name and tooltip. When the toolbar gets narrow, switch the whole row to compact together. In compact mode the shortcut only appears in the tooltip.
+compact shows only the icon; label becomes the screen reader name. When the toolbar gets narrow, switch the whole row to compact together. In compact mode the shortcut only appears in the tooltip.
 
 Phone: compact shows only the icon and label becomes the screen reader name; the whole toolbar switches to compact when it narrows.
 
@@ -3013,14 +3048,14 @@ export function ToolbarButtonKeypad() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — | 读屏名，同时是文字与悬停提示 |
+| `label` * | `string` | — | 读屏名，同时是文字；不默认当悬停提示（ADR 0027） |
 | `icon` | `IconName \| ToolbarIconRender` | — | 图标：库图标名，或自带图标的渲染函数 |
 | `children` | `JSX.Element` | — | 文字图形（表情），代替图标居中显示；读屏名仍是 label |
-| `compact` | `boolean` | — | 只显示图标：文字退为读屏名与悬停提示（工具栏变窄、格式钮） |
+| `compact` | `boolean` | — | 只显示图标：文字退为读屏名（工具栏变窄、格式钮） |
 | `pressed` | `boolean` | — | 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 |
 | `expanded` | `boolean` | — | 弹浮层的触发器报给读屏的展开态；给了就不做按下缩放（ADR 0020） |
 | `shortcut` | `string` | — | 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示，默认同 label；null 不显示（按钮上方已有气泡） |
+| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡） |
 | `disabled` | `boolean` | — |  |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'keypad'` | `'sm'` | xs 24 / sm 28（默认）/ md 32；keypad 桌面 40、触控 44 高的拨号键：悬停时显底、children 放数字（title 字号、等宽数字）， 宽度不定，由 class 给（flex-1 均分一行） |
 | `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底 |
@@ -3046,12 +3081,12 @@ export function ToolbarButtonKeypad() {
 
 > Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.
 
-Status: stable · Components: TextField, TouchTextArea
+Status: stable · Components: TextField, TouchTextArea, TouchComposer
 
 ## Import
 
 ```tsx
-import { TextField, TouchTextArea } from 'nacre'
+import { TextField, TouchTextArea, TouchComposer } from 'nacre'
 ```
 
 ## Usage
@@ -3080,6 +3115,38 @@ export function TextFieldTouchNote() {
   const note = signal('')
   return <TouchGroup>
     <TouchTextArea testID="demo-touch-note" label="Note" maxLength={120} value={note()} onChange={(v) => note.set(v)} />
+  </TouchGroup>
+}
+```
+
+### Inline touch composer
+
+TouchComposer is the add-new entry at the top of a list page. Collapsed it is one prompt row (showing the first line of a draft when there is one); tapping expands it in place into multiline input, an accessory area such as tags, and a footer with the count, Cancel and Submit, and focuses the input. Submit sits inside the card, so the keyboard never covers it. A standalone edit page pins expanded to true and passes autoFocus.
+
+```tsx
+import { signal } from 'nsh'
+import { TouchComposer, TouchGroup } from 'nacre'
+
+export function TextFieldTouchComposer() {
+  const note = signal('')
+  const open = signal(false)
+  return <TouchGroup>
+    <TouchComposer
+      testID="demo-touch-composer"
+      label="Add a note"
+      value={note()}
+      onChange={(v) => note.set(v)}
+      maxLength={500}
+      expanded={open()}
+      onExpand={() => open.set(true)}
+      submitLabel="Save"
+      canSubmit={note().trim().length > 0}
+      onSubmit={() => {
+        note.set('')
+        open.set(false)
+      }}
+      onCancel={() => open.set(false)}
+    />
   </TouchGroup>
 }
 ```
@@ -3221,6 +3288,7 @@ export function TextFieldAffixes() {
 
 **Do**
 
+- Use TouchComposer for the add-new entry at the top of a list page instead of a full-width confirm button at the bottom, which the keyboard covers
 - Pair it with Field for a label and error text
 - Give accessibilityLabel when there is no visible label
 - Turn on the count for multiline input with a length limit
@@ -3282,6 +3350,32 @@ export function TextFieldAffixes() {
 | `maxLength` | `number` | — |  |
 | `minHeight` | `number` | — | 输入区最小高，默认 120 |
 | `onFocus` | `() => void` | — |  |
+
+\* required
+
+### TouchComposer
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` | `string` | — | 输入框的 testID；收起行、取消、提交分别是 `-collapsed` / `-cancel` / `-submit` |
+| `label` * | `string` | — | 读屏名；没给 placeholder 时也当收起行的提示文字 |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string) => void` | — |  |
+| `placeholder` | `string` | — |  |
+| `maxLength` | `number` | — |  |
+| `minHeight` | `number` | — | 展开后输入区最小高，默认 96；随内容长高 |
+| `expanded` * | `boolean` | — | 受控：是否展开。收起时是一行「✎ 提示文字」，有草稿时显示草稿首行 |
+| `onExpand` | `() => void` | — | 点收起行：调用方把 expanded 置 true，输入框随即聚焦弹出键盘 |
+| `autoFocus` | `boolean` | — | 展开时一出现就聚焦（推入的编辑页）；从收起行点开的总会聚焦 |
+| `header` | `JSX.Element` | — | 输入区上方（表单的值行） |
+| `titled` | `boolean` | — | 展开态在输入区上方单独一行显示 label（放在值行下面时给 true，名字对齐成一列；placeholder 另给「请输入」） |
+| `accessory` | `JSX.Element` | — | 输入区下方、底栏上方（标签胶囊） |
+| `submitLabel` * | `string` | — |  |
+| `canSubmit` * | `boolean` | — |  |
+| `submitting` | `boolean` | — |  |
+| `onSubmit` * | `() => void` | — |  |
+| `onCancel` | `() => void` | — | 不给就不出「取消」（必须填完的表单） |
+| `cancelLabel` | `string` | — |  |
 
 \* required
 
@@ -3382,6 +3476,24 @@ export function SearchFieldSizes() {
 }
 ```
 
+### Borderless (column top)
+
+variant="filled" is a borderless light well for the top of a sidebar-like list column, such as the conversation list (the sidebar search in macOS Messages and Mail); toolbars and forms keep the default outline. Both show the focus ring when focused.
+
+```tsx
+import { View, signal } from 'nsh'
+import { SearchField, TOUCH } from 'nacre'
+
+export function SearchFieldFilled() {
+  const keyword = signal('')
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
+      <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}
+```
+
 ### Search by field
 
 KeywordSearch combines several text fields into one box, with a switcher on the left for the field to search; it hands over the full filter values on Return and on clear.
@@ -3455,6 +3567,7 @@ export function SearchFieldKeyword() {
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
+| `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 
 \* required
 
@@ -3643,7 +3756,7 @@ export function FieldHorizontal() {
 
 # Segmented
 
-> Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, with the selection sliding over on a spring.
+> Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).
 
 Status: stable · Components: Segmented
 
@@ -3726,6 +3839,36 @@ export function SegmentedSizes() {
 }
 ```
 
+### Fill
+
+fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Segmented } from 'nacre'
+
+export function SegmentedFill() {
+  const filter = signal('all')
+  return (
+    <View class="w-57.5 max-w-full">
+      <Segmented
+        fill
+        testID="seg-fill"
+        accessibilityLabel="Filter chats"
+        value={filter()}
+        onChange={(v) => filter.set(v)}
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'on', label: 'Active' },
+          { value: 'todo', label: 'To-do' },
+          { value: 'closed', label: 'Closed' },
+        ]}
+      />
+    </View>
+  )
+}
+```
+
 ### Disabled
 
 The whole group can’t be pressed and drops to 40% opacity.
@@ -3785,11 +3928,12 @@ export function SegmentedDisabled() {
 | `options` * | `readonly SegmentedOption<T>[]` | — | Segments in display order, each with a value, label and optional count. |
 | `value` * | `T` | — | Currently selected value. Update it from onChange. |
 | `onChange` * | `(value: T) => void` | — | Called when another segment is selected. Each option uses the test identifier `${testID}-${value}`. |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` | Desktop track heights are 24, 28 and 32 points for xs, sm and md. The default is sm. |
+| `size` | `'xs' \| 'sm' \| 'md'` | — | Desktop track heights are 24, 28 and 32 points for xs, sm and md. The default is sm. |
 | `accessibilityLabel` | `string` | — | Spoken name for the whole group, such as Time range. |
 | `testID` | `string` | — | Base test identifier for the group. |
 | `disabled` | `boolean` | — | Disables the entire group. |
 | `tabs` | `boolean` | — | Use tab semantics to switch content panels and radio-group semantics to select a value. Set when the component is created. |
+| `fill` | `boolean` | — | Stretch across the container, as for the filter under a list column’s search field. Segments share the extra width, and in a tight column the side padding shrinks before labels truncate. |
 | `focusRef` | `(focus: () => void) => void` | — | Provides a function that moves keyboard focus to the selected segment. |
 
 \* required
@@ -3969,6 +4113,7 @@ export function RailTabsFixed() {
 | `onChange` * | `(value: T \| null) => void` | — | 选中另一项时给它的值；`collapsible` 时再点当前项给 null |
 | `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走 |
+| `compact` | `boolean` | — | 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用） |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「面板」） |
 | `testID` | `string` | — | 整组的 testID；每项默认 `${testID}-${value}` |
 | `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
@@ -4011,17 +4156,17 @@ export function RailTabsFixed() {
 
 > Phone: Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.
 
-Status: experimental · Components: Tabs
+Status: experimental · Components: Tabs, TabPanel
 
 ## Import
 
 ```tsx
-import { Tabs } from 'nacre'
+import { Tabs, TabPanel } from 'nacre'
 ```
 
 ## Usage
 
-Put it at the top of the area; the bottom divider spans the root. class only sets the side padding so the tab text lines up with the content below (each tab has 8 of its own padding). sm by default (a 40-high bar, small text); md is a 44-high bar with body text.
+Place the bar at the top of the area. The bottom divider spans its width. Each label sits 8 pt inside its tab, in addition to any horizontal padding on the bar. On desktop the default sm bar is 40 pt tall and md is 44 pt. Tab labels use body text in both sizes. More uses small text in sm and body text in md.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -4108,6 +4253,72 @@ export function TabsOverflow() {
 }
 ```
 
+### Keep a draft across tabs
+
+Give each tab that should remember its state a TabPanel with the same name. The active prop controls visibility. Type a note, open Profile, and return to Notes to find the draft intact.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
+import type { TabItem } from 'nacre'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: 'Profile' },
+  { value: 'assets', label: 'Assets' },
+  { value: 'trading', label: 'Trading' },
+  { value: 'access', label: 'Accounts' },
+  { value: 'marketing', label: 'Marketing' },
+  { value: 'service', label: 'Service' },
+]
+
+function NoteDraft() {
+  const draft = signal('')
+  return (
+    <TextField
+      testID="tabs-note-draft"
+      accessibilityLabel="Draft note"
+      placeholder="Write a note"
+      value={draft()}
+      onChange={(value) => draft.set(value)}
+    />
+  )
+}
+
+export function TabsWithPanels() {
+  const active = signal<'profile' | 'note'>('profile')
+  const items = () => [
+    { value: 'profile' as const, label: 'Profile' },
+    { value: 'note' as const, label: 'Notes' },
+  ]
+  return (
+    <View class="rounded-lg border border-border bg-card">
+      <Tabs
+        testID="tabs-panels"
+        accessibilityLabel="Customer sections"
+        items={items()}
+        value={active()}
+        onChange={(value) => active.set(value)}
+        class="px-2"
+      />
+      <Each of={items()} key={(item) => item.value}>
+        {(item) => (
+          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+            <If
+              when={item().value === 'note'}
+              else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Casey Lin</Text>}
+            >
+              <NoteDraft />
+            </If>
+          </TabPanel>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -4121,6 +4332,7 @@ export function TabsOverflow() {
 
 - The group is a tab list (nsh/base Tabs, tablist) and the current tab is read as selected; accessibilityLabel says what the group switches (“Customer sections”).
 - “More” reads as a button with its expanded state; the menu holds the tabs that didn’t fit.
+- TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.
 - The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.
 
 ## Do / Don’t
@@ -4146,11 +4358,23 @@ export function TabsOverflow() {
 | `items` * | `readonly TabItem<T>[]` | — |  |
 | `value` * | `T` | — | 当前项（受控） |
 | `onChange` * | `(value: T) => void` | — | 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` |
-| `size` | `'sm' \| 'md'` | `'sm'` | sm：栏高 40、项 28、字 small（默认）；md：栏高 44、项 32、字 body |
+| `size` | `'sm' \| 'md'` | `'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
 | `testID` | `string` | — |  |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
 | `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+
+\* required
+
+### TabPanel
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `active` * | `boolean` | — | Show this panel. An inactive panel keeps its local state and is hidden from layout and assistive technology. |
+| `accessibilityLabel` * | `string` | — | Accessible name of the panel. Use the label of the tab that opens it. |
+| `testID` | `string` | — | Test identifier for the panel. |
+| `class` | `string` | — | Layout classes for the panel, such as padding or flex sizing. |
+| `children` * | `JSX.Element` | — | Content that remains mounted when another tab is selected. |
 
 \* required
 
@@ -4361,6 +4585,117 @@ export function MediaButtonStates() {
 ## Related
 
 - IconButton (icon-button)
+- Motion (motion)
+
+---
+
+# MediaViewer
+
+> A full-window viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it follows macOS Quick Look: a top bar with the title and zoom, side buttons and a filmstrip. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.
+
+Status: experimental · Components: MediaViewer
+
+## Import
+
+```tsx
+import { MediaViewer } from 'nacre'
+```
+
+## Usage
+
+Pass the whole set as items; a null index keeps it closed. Pressing a thumbnail sets index to open it; onIndexChange / onClose write back. actions act on the current item: on desktop they sit before the close button, on phones a long press on the image lists them in an action sheet. Pass an empty src while the address is still resolving; the stage stays empty.
+
+```tsx
+import { Image, Text, View, signal } from 'nsh'
+import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre'
+import type { MediaViewerItem } from 'nacre'
+
+function photo(width: number, height: number, from: string, to: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.72}" cy="${height * 0.3}" r="${Math.min(width, height) * 0.12}" fill="#fff" fill-opacity="0.85"/><path d="M0 ${height} L${width * 0.35} ${height * 0.55} L${width * 0.6} ${height * 0.8} L${width * 0.8} ${height * 0.62} L${width} ${height} Z" fill="#000" fill-opacity="0.25"/></svg>`
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
+const ITEMS: MediaViewerItem[] = [
+  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: '陈智源 · 10:24' },
+  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: '陈智源 · 10:25' },
+  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: '林嘉怡 · 10:31' },
+]
+
+export function MediaViewerUsage() {
+  const index = signal<number | null>(null)
+  const action = signal('')
+  return (
+    <View class="gap-3">
+      <View class="flex-row items-center gap-2">
+        <Each of={ITEMS} key={(item) => item.key}>
+          {(item, i) => (
+            <MediaButton testID={`viewer-demo-${i()}`} label={item().title ?? ''} width={96} height={72} radius="md" onPress={() => index.set(i())}>
+              <Image src={item().src} class="w-full h-full" style={{ objectFit: 'cover' }} />
+            </MediaButton>
+          )}
+        </Each>
+      </View>
+      <Text testID="viewer-demo-state" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+        {action() || 'Press one to open the viewer'}
+      </Text>
+      <MediaViewer
+        items={ITEMS}
+        index={index()}
+        onIndexChange={(i) => index.set(i)}
+        onClose={() => index.set(null)}
+        actions={[{ key: 'save', label: 'Save', icon: 'download', onSelect: (item) => action.set(`$Save：${item.title}`) }]}
+      />
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| ← / → | Previous / next item |
+| ⌘= / ⌘- / ⌘0 | Zoom in / out / fit to window (images) |
+| Esc / Space | Close |
+
+## Accessibility
+
+- The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.
+- On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.
+- The backdrop is fixed: desktop follows the light or dark background; phones use media-backdrop (black in both) with media-foreground text on it.
+
+## Do / Don’t
+
+**Do**
+
+- Hand it the whole set of a conversation (or attachment list), in time order
+- Use the file name as title and the sender and time as subtitle
+- Put open-in-browser and save in actions
+
+**Don’t**
+
+- Build your own Overlay for a single image (use it with one item)
+- Put destructive actions such as delete in actions (the viewer does not confirm)
+- Add another close button beside the top bar on desktop
+
+## API
+
+### MediaViewer
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly MediaViewerItem[]` | — | 浏览的全部图片与视频，按顺序左右切换 |
+| `index` * | `number \| null` | — | 当前项下标；null 关着 |
+| `onIndexChange` * | `(index: number) => void` | — | 切到另一项（按钮、方向键、缩略图条、手机滑动） |
+| `onClose` * | `() => void` | — |  |
+| `actions` | `readonly MediaViewerAction[]` | — | 针对当前项的操作（在浏览器中打开、保存）：桌面排在顶栏关闭钮前，手机长按图片从底部操作表选 |
+| `chromeInset` | `{ height: number; left: number }` | — | 桌面：顶栏让出窗口的系统标题栏（macOS 红绿灯在左），height 是顶栏高、left 是左侧留白。默认 44 / 0 |
+
+\* required
+
+## Related
+
+- MediaButton (media-button)
 - Motion (motion)
 
 ---
@@ -4808,8 +5143,9 @@ export function ComboboxAsync() {
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |
 | `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
+| `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | Open below the trigger by default. Use top for a field near the bottom of a window. |
+| `placement` | `'top' \| 'bottom'` | — | Open below the trigger by default. Use top for a field near the bottom of a window. |
 | `disabled` | `boolean` | — | Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance. |
 | `block` | `boolean` | — | Fill the row. The trigger also needs flexible width. |
 
@@ -6001,7 +6337,7 @@ export function BadgeCounts() {
 
 ### On an icon corner
 
-ring shrinks it to 14 high with 10pt text, overlaid on the top-right corner of an icon in the collapsed sidebar without sticking out of the 48-wide rail.
+With ring it sits on the top-right corner of an icon as a single 8pt brand dot (with a cutout ring) and no number; the count goes to screen readers (label, or the number when none is given). Rail items and the notification bell look the same.
 
 ```tsx
 import { View } from 'nsh'
@@ -6012,13 +6348,13 @@ export function BadgeRing() {
     <View class="flex-row items-center gap-4">
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="chat" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={5} label="5 unread messages" />
         </View>
       </View>
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="bell" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={128} label="128 unread notifications" />
         </View>
       </View>
@@ -6108,10 +6444,11 @@ export function BadgeDot() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `count` | `number` | `0` | 计数；0 不显示。dot 时不用 |
+| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft；叠角（ring）时一律色调实底 |
+| `tone` | `BadgeTone \| BadgeDotTone` | `'brand'` | 计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand） |
 | `dot` | `boolean` | — | 圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态 |
-| `tone` | `BadgeDotTone` | `'brand'` | 圆点颜色，默认 brand |
 | `label` | `string` | — | 读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复 |
-| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出 48 宽的栏）。dot 时不用 |
+| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点） |
 | `testID` | `string` | — |  |
 
 \* required
@@ -6311,7 +6648,7 @@ export function PresenceOnAvatar() {
 
 # Avatar
 
-> Represents a person: shows the image when there is one, otherwise the first character of the name, with a person glyph as the customer fallback; a presence status can sit at the bottom-right corner.
+> Represents a person: shows the image when there is one, otherwise the first character of the name, with a person glyph as the customer fallback; the top-right and bottom-right corners can display status and badges.
 
 Status: stable · Components: Avatar
 
@@ -6362,7 +6699,7 @@ export function AvatarSizes() {
 
 ### Fallback
 
-With no image, while loading, or when loading fails, the fallback shows: agents show their initial; customer nicknames are often system-generated, so pass person to show a person glyph. tone sets the fill and foreground colors by role.
+With no image, while loading, or when loading fails, the fallback shows: agents show their initial; customer nicknames are often system-generated, so pass person to show a solid head-and-shoulders silhouette cropped by the circle (the macOS Contacts placeholder). tone sets the fill and foreground colors by role; the silhouette uses the foreground.
 
 ```tsx
 import { View } from 'nsh'
@@ -6399,17 +6736,25 @@ export function AvatarSelf() {
 
 ### With status
 
-badge sits at the bottom-right corner, usually a PresenceDot with ring.
+Use badge at the bottom right and topBadge at the top right. Both slots can be visible together, for example a ringed PresenceDot above and a channel or notification badge below.
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre'
 
 export function AvatarWithPresence() {
   return (
     <View class="flex-row items-center gap-3">
       <Avatar name="Lin Jiayi" size={36} badge={<PresenceDot ring kind="online" label="Online" />} />
       <Avatar name="Wang Simin" size={36} badge={<PresenceDot ring kind="offline" label="Offline" />} />
+      <Avatar
+        testID="avatar-two-badges"
+        name="Customer"
+        size={40}
+        person
+        topBadge={<PresenceDot testID="avatar-top-status" ring kind="online" label="Online" />}
+        badge={<Badge testID="avatar-bottom-alert" dot ring label="New messages" />}
+      />
     </View>
   )
 }
@@ -6477,8 +6822,9 @@ export function AvatarPressable() {
 | `size` | `number` | — |  |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | 右下角的角标（在线点、渠道） |
+| `topBadge` | `JSX.Element` | — | An element at the top-right corner. Use it alongside the bottom-right badge for separate status and channel indicators. |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | 按身份取的底色与前景色（客户头像）；不给就是中性 avatar 色 |
-| `person` | `boolean` | — | 没有图片时露出人形图标而不是首字（客户：昵称常是系统生成的，首字没有意义） |
+| `person` | `boolean` | — | 没有图片时露出实心人像剪影而不是首字（客户：昵称常是系统生成的，首字没有意义）；剪影是头 + 肩、贴底裁在圆里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名，不给读 name |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
@@ -6498,12 +6844,12 @@ export function AvatarPressable() {
 
 > One metric on a dashboard: title, value, change, and secondary metrics below a divider. It can be pressable and selected (press a card to switch the trend chart’s metric). Place it on plane.
 
-Status: stable · Components: StatCard
+Status: stable · Components: StatCard, StatCardGroup, StatStrip
 
 ## Import
 
 ```tsx
-import { StatCard } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre'
 ```
 
 ## Usage
@@ -6581,6 +6927,104 @@ export function StatCardSelectable() {
 }
 ```
 
+### A row of tray cards (StatCardGroup)
+
+variant="tray": a muted tray holds a raised card with the title, value and change, and the secondary metrics sit on the tray. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.
+
+```tsx
+import { StatCard, StatCardGroup } from 'nacre'
+
+export function StatCardTrayGroup() {
+  return (
+    <StatCardGroup>
+      <StatCard
+        variant="tray"
+        title="Chats handled"
+        value="128"
+        delta={{ label: '+28.0%', trend: 'up', tone: 'good' }}
+        extra={[
+          { label: 'Online', value: '96' },
+          { label: 'Calls', value: '32' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="Avg. response time"
+        value="38s"
+        delta={{ label: '-6.0%', trend: 'down', tone: 'good' }}
+        extra={[
+          { label: 'First reply', value: '21s' },
+          { label: 'Longest', value: '4m' },
+          { label: 'Overdue', value: '3' },
+        ]}
+      />
+    </StatCardGroup>
+  )
+}
+```
+
+### Joined stat strip (StatCardGroup joined)
+
+joined: a row of cards merges into one flat panel (the stat strips in Tessel and Linear Insights) with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray".
+
+```tsx
+import { StatCard, StatCardGroup } from 'nacre'
+
+export function StatCardJoinedGroup() {
+  return (
+    <StatCardGroup joined>
+      <StatCard
+        variant="tray"
+        title="Chats handled"
+        value="128"
+        delta={{ label: '+28.0%', trend: 'up', tone: 'good' }}
+        extra={[
+          { label: 'Online', value: '96' },
+          { label: 'Calls', value: '32' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="Avg. response time"
+        value="38s"
+        delta={{ label: '-6.0%', trend: 'down', tone: 'good' }}
+        extra={[
+          { label: 'First reply', value: '21s' },
+          { label: 'Overdue', value: '3' },
+        ]}
+      />
+    </StatCardGroup>
+  )
+}
+```
+
+### StatStrip
+
+After Panelo dashboard-pages-11’s “Today in numbers”: a few numbers of the same scope in one row (small label, 20pt number, a quieter note), wrapping when narrow. Separate two groups of different scope with separated, which draws a vertical rule; trailing holds the one number to act on or an action. Hovering a label shows its help. variant="inline" drops the card for one line of “label value” under a PageIntro title (see Page intro on the PaneHeader page).
+
+```tsx
+import { View } from 'nsh'
+import { Button, StatStrip } from 'nacre'
+
+export function StatStripUsage() {
+  return (
+    <View class="w-140 max-w-full">
+      <StatStrip
+        testID="strip-usage"
+        accessibilityLabel="Today"
+        items={[
+          { label: 'First online', value: '09:02', testID: 'strip-first' },
+          { label: 'Working', value: '5h 12m', help: 'Time online and available today' },
+          { label: 'On break', value: '22m', note: '7%' },
+          { label: 'Suspended', value: '0s', muted: true },
+        ]}
+        trailing={<Button size="sm" variant="secondary">Reply</Button>}
+      />
+    </View>
+  )
+}
+```
+
 ### Empty and loading
 
 muted dims the value to the placeholder color, and note gives the reason; without value, the number area is a skeleton. icon gives each card a visual anchor, and the change direction becomes a small arrow next to the number.
@@ -6631,6 +7075,7 @@ export function StatCardStates() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
 | `title` * | `string` | — |  |
 | `value` | `string` | — | 已格式化的值；加载中不给 |
 | `help` | `string` | — |  |
@@ -6646,11 +7091,205 @@ export function StatCardStates() {
 
 \* required
 
+### StatCardGroup
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` * | `JSX.Element` | — |  |
+| `class` | `string` | — | 附加类（外边距） |
+| `testID` | `string` | — |  |
+| `joined` | `boolean` | — | 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+
+\* required
+
+### StatStrip
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly StatFigure[]` | — |  |
+| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
+| `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
+| `accessibilityLabel` | `string` | — | 整条的读屏名（「今天」） |
+| `testID` | `string` | — |  |
+
+\* required
+
 ## Related
 
 - Card (card)
 - Skeleton (skeleton)
 - Tooltip (tooltip)
+
+---
+
+# ColumnChart / BarList
+
+> Two read-only dashboard charts: ColumnChart for amounts over time (per hour, per day), BarList for shares across categories. Both sit on a faint solid track; pointing at one dims the rest.
+
+Status: experimental · Components: ColumnChart, BarList
+
+## Import
+
+```tsx
+import { ColumnChart, BarList } from 'nacre'
+```
+
+## Column chart
+
+After Panelo dashboard-pages-16’s Sprint hours. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
+
+```tsx
+import { Button, ColumnChart, TEXT_SIZE } from 'nacre'
+import type { ColumnDatum } from 'nacre'
+import { Text, View, signal } from 'nsh'
+
+const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
+
+const hourly = (counts: readonly number[], now: number): ColumnDatum[] =>
+  counts.map((value, i) => ({ key: String(9 + i), label: `${String(9 + i).padStart(2, '0')}:00`, value, current: i === now }))
+
+export function ColumnChartUsage() {
+  const data = signal(hourly(HOURS, 7))
+  const active = signal<number | null>(null)
+  const unit = () => ' chats'
+  const peak = () => data().reduce((best, d) => (d.value > best.value ? d : best), data()[0])
+  // 读数行占固定高度：指向某一格时换成那一格，不指向时说最忙的一格
+  const readout = () => {
+    const i = active()
+    const d = i === null ? peak() : data()[i]
+    return i === null ? `$Busiest ${d.label} · ${d.value}${unit()}` : `${d.label} · ${d.value}${unit()}`
+  }
+  return (
+    <View class="w-110 max-w-full gap-3">
+      <Text testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <ColumnChart
+        testID="column-usage"
+        class="h-40"
+        data={data()}
+        accessibilityLabel="Chat trend"
+        describe={(d) => `${d.label} ${d.value}${unit()}`}
+        onActiveChange={(i) => active.set(i)}
+      />
+      <View class="flex-row gap-2">
+        <Button testID="column-shuffle" size="xs" onPress={() => data.set(hourly(HOURS.map((v) => (v === 0 ? 0 : Math.round(v * (0.4 + Math.random() * 1.2)))), 7))}>
+          New data
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Many columns, all emphasized
+
+With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12; emphasis="all" puts every bar in the brand color (one series with no “current”).
+
+```tsx
+import { ColumnChart } from 'nacre'
+import { View } from 'nsh'
+
+export function ColumnChartDaily() {
+  const days = Array.from({ length: 30 }, (_, i) => ({
+    key: `d${i}`,
+    label: `11-${String(i + 1).padStart(2, '0')}`,
+    value: Math.round(60 + 40 * Math.sin(i / 3) + (i % 7 === 5 || i % 7 === 6 ? -50 : 0)),
+  }))
+  return (
+    <View class="w-110 max-w-full">
+      <ColumnChart
+        testID="column-daily"
+        class="h-32"
+        data={days}
+        emphasis="all"
+        accessibilityLabel="Last 30 days"
+        describe={(d) => `${d.label} ${d.value}`}
+      />
+    </View>
+  )
+}
+```
+
+### Bar list
+
+After Panelo dashboard-pages-16’s Delivery. Each row has a name, a bar on a track, its value at the bar’s end and a trailing column. The value always sits outside the bar in the foreground color: text inside the bar cannot keep its contrast on every skin’s brand color, so the track leaves room on the right and the value fits even at 100%. tone: brand for the one to emphasize, neutral for the rest, warning / destructive for the bad ones.
+
+```tsx
+import { BarList } from 'nacre'
+import type { BarListItem } from 'nacre'
+import { View } from 'nsh'
+
+const LEVELS = (): BarListItem[] => [
+  { key: '5', label: 'Very satisfied', ratio: 0.615, value: '61.5%', trailing: '8', tone: 'brand', testID: 'bar-5' },
+  { key: '4', label: 'Satisfied', ratio: 0.308, value: '30.8%', trailing: '4', testID: 'bar-4' },
+  { key: '3', label: 'Neutral', ratio: 0, value: '0%', trailing: '0', testID: 'bar-3' },
+  { key: '2', label: 'Dissatisfied', ratio: 0.077, value: '7.7%', trailing: '1', tone: 'warning', testID: 'bar-2' },
+  { key: '1', label: 'Very dissatisfied', ratio: 0, value: '0%', trailing: '0', tone: 'destructive', testID: 'bar-1' },
+]
+
+export function BarListUsage() {
+  return (
+    <View class="w-100 max-w-full">
+      <BarList testID="bar-usage" items={LEVELS()} />
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- Read-only: a ColumnChart is one screen-reader element reading “name: first column; second…” (each told by describe); each BarList row is one element (“Satisfied 30.8% 4”). Neither takes keyboard focus.
+- Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.
+- Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.
+
+## Do / Don’t
+
+**Do**
+
+- Put a fixed-height readout above the chart naming the column worth reading
+- Use current for the one column to emphasize (this hour, today)
+- Compute and format ratios and values in the caller
+
+**Don’t**
+
+- Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)
+- Paint every category in the brand color (it is for the one to emphasize)
+- Build tracks or bars out of Views yourself
+
+## API
+
+### ColumnChart
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` * | `readonly ColumnDatum[]` | — |  |
+| `max` | `number` | — | 满格的值；默认取数据里的最大值 |
+| `describe` * | `(datum: ColumnDatum) => string` | — | 读屏里每一格的说法（「14:00，27 个会话」）；整张图读成「名称：第一格；第二格…」 |
+| `accessibilityLabel` * | `string` | — |  |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
+| `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
+| `class` | `string` | `'flex-1'` | 布局类（高度、flex）；默认 flex-1 撑满父容器 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### BarList
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly BarListItem[]` | — |  |
+| `labelWidth` | `number` | `96` | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+## Related
+
+- StatCard (stat-card)
+- Progress (progress)
 
 ---
 
@@ -6777,6 +7416,48 @@ export function DescriptionListDensity() {
 }
 ```
 
+### Key facts as tiles: layout="tiles"
+
+For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListTiles() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="tiles" testID="desc-tiles">
+        <DescriptionItem label="Account" value="12008846" copyValue="12008846" testID="desc-tile-account" />
+        <DescriptionItem label="Legal name" value="陈＊远" testID="desc-tile-name" />
+        <DescriptionItem label="Email" value="c*****@gmail.com" masked span={2} testID="desc-tile-email" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
+### Property rows: layout="spread"
+
+Metadata inside a section (source, times, device): an icon and a muted label on the left, the value (12pt, medium) at the right edge, wrapping on the right when long; labels need no fixed width. icon is drawn only in this layout, one per row, to help scanning.
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListSpread() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="spread" testID="desc-spread">
+        <DescriptionItem icon="chat" label="Entry" value="Assets › Cash › Help" testID="desc-spread-entry" />
+        <DescriptionItem icon="globe" label="Client IP" value="203.0.113.24" copyValue="203.0.113.24" testID="desc-spread-ip" />
+        <DescriptionItem icon="stop" label="Ended at" value={undefined} testID="desc-spread-end" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
 ### Click-to-copy text: CopyText
 
 IDs and values in fields or cells: the whole text is a button, so clicking the text or the icon copies. Hover tints it, pressing tints it deeper, and the icon turns into a check for 1.5 seconds after copying. Keep other buttons (a reveal eye) outside CopyText.
@@ -6860,6 +7541,7 @@ export function CopyButtonUsage() {
 | `labelWidth` | `number` | — | 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel |
 | `density` | `'compact' \| 'comfortable'` | `'comfortable'` | comfortable（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认） |
 | `truncateLabel` | `boolean` | — | 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） |
+| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -6879,6 +7561,8 @@ export function CopyButtonUsage() {
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
+| `icon` | `IconName` | — | 标签前的图标（13，muted）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
+| `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |
 
@@ -6926,6 +7610,7 @@ export function CopyButtonUsage() {
 | `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名与提示，默认「已复制」 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局逃生口（flex、宽、外边距），不改颜色 |
+| `iconSide` | `'start' \| 'end'` | — | 复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开 |
 
 \* required
 
@@ -7336,6 +8021,7 @@ export function KbdBare() {
 | `children` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `bare` | `boolean` | — |  |
+| `surface` | `'default' \| 'inverse' \| 'raised'` | — |  |
 
 \* required
 
@@ -7518,7 +8204,7 @@ export function CardSectionHeader() {
 ## Accessibility
 
 - Card is a static container. Give it an accessibilityLabel when the group needs a name. Buttons and rows inside it own their interactions.
-- SectionHeader’s title is plain text, not a screen reader heading level.
+- SectionHeader’s title is a screen reader heading, level 3 by default; pass level for a pane (2) or page (1) title.
 
 ## Do / Don’t
 
@@ -7567,6 +8253,7 @@ export function CardSectionHeader() {
 | `icon` | `JSX.Element` | — | 标题前的图标 |
 | `extra` | `JSX.Element` | — | 标题后面紧跟的小字或徽标（条数） |
 | `action` | `JSX.Element` | — | 右侧操作（按钮、开关、状态），与标题行底对齐 |
+| `level` | `number` | `3` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `testID` | `string` | — |  |
 
 \* required
@@ -8205,7 +8892,7 @@ export function DisclosureLongTitle() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — | 分组标题，单行截断、悬停看全文 |
+| `title` * | `string` | — | 分组标题，单行截断；截断了才悬停看全文 |
 | `expanded` * | `boolean` | — |  |
 | `onPress` * | `() => void` | — |  |
 | `disabled` | `boolean` | — |  |
@@ -8626,12 +9313,12 @@ export function DrawerWidth() {
 
 > The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
 
-Status: experimental · Components: PaneHeader
+Status: experimental · Components: PaneHeader, PageIntro
 
 ## Import
 
 ```tsx
-import { PaneHeader } from 'nacre'
+import { PaneHeader, PageIntro } from 'nacre'
 ```
 
 ## Usage
@@ -8771,6 +9458,44 @@ export function PaneHeaderBack() {
 }
 ```
 
+### Page intro (PageIntro)
+
+For glance-first pages such as a dashboard: the first thing in the content is a 21pt title with a muted detail after it, aside on the right for freshness, and at most one line below (often StatStrip variant="inline"). No header bar, no divider, no card; working pages such as lists and details keep PaneHeader.
+
+```tsx
+import { Text, View } from 'nsh'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+
+export function PageIntroUsage() {
+  return (
+    <View class="w-160 max-w-full p-6 rounded-xl bg-background">
+      <PageIntro
+        testID="intro-usage"
+        title="Good afternoon, Lin"
+        detail="Thu, Nov 5 · VIP · HK stocks"
+        aside={
+          <View class="flex-row items-center gap-1.5">
+            <View class="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Updates every 15s</Text>
+          </View>
+        }
+      >
+        <StatStrip
+          variant="inline"
+          testID="intro-usage-stats"
+          items={[
+            { label: 'First online', value: '09:02' },
+            { label: 'Working', value: '5h 12m' },
+            { label: 'On break', value: '22m' },
+          ]}
+          trailing={<Button size="sm" variant="primary">Reply to the longest wait</Button>}
+        />
+      </PageIntro>
+    </View>
+  )
+}
+```
+
 ### Custom title area
 
 Without title, children fill the title area: the search field of the conversation list, the avatar and identity of the conversation header. Height, insets and the divider still come from the header.
@@ -8811,7 +9536,7 @@ export function PaneHeaderCustom() {
 ## Accessibility
 
 - Back and Close are buttons with screen reader names; a compact Back reads its label.
-- The title is plain text; the heading level belongs to the surrounding panel.
+- The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3.
 
 ## Do / Don’t
 
@@ -8842,8 +9567,23 @@ export function PaneHeaderCustom() {
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
 | `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
+| `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
 | `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+
+\* required
+
+### PageIntro
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
+| `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
+| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
+| `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作） |
+| `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
+| `testID` | `string` | — |  |
 
 \* required
 
@@ -9278,11 +10018,56 @@ export function ListDisabledCompound() {
 }
 ```
 
+### Flush rows (main list)
+
+Give flush to a main list that shows which item is open, such as the conversation list column: the row spans the column with no rounding and 16 side padding (the page margin), outside a ListBox; draw separators yourself (h-px bg-border). Selection is the neutral fill plus a 2pt selection-indicator bar on the left edge, and the text keeps its colors. Popover and picker lists keep the default inset rounded rows.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+
+export function ListFlush() {
+  const rows = [
+    { id: 'p1', name: 'Lin Jiayi', preview: 'OK, I will add the documents', at: '14:32' },
+    { id: 'p2', name: 'Michael Wong', preview: 'How long does opening an HK account take?', at: 'Yesterday' },
+    { id: 'p3', name: 'Zhou Kexin', preview: 'Got it, thanks', at: 'Mon' },
+  ]
+  const opened = signal('p1')
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border overflow-hidden'}`}>
+      {rows.map((row, i) => (
+        <View>
+          <ListRow
+            flush
+            testID={`flush-${row.id}`}
+            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            height={64}
+            selected={opened() === row.id}
+            onPress={() => opened.set(row.id)}
+            leading={<Avatar name={row.name} size={40} />}
+            content={
+              <View class="gap-0.5">
+                <View class="h-5 flex-row items-center gap-1.5">
+                  <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-semibold text-foreground`}>{row.name}</Text>
+                  <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{row.at}</Text>
+                </View>
+                <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+              </View>
+            }
+          />
+          {i < rows.length - 1 ? <View class="h-px bg-border" /> : null}
+        </View>
+      ))}
+    </View>
+  )
+}
+```
+
 ### Fixed height
 
-Give height when a virtual list needs rows of equal height (64 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
+Give height when a virtual list needs rows of equal height (80 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
 
-Phone: Give a height for equal-height rows in a virtual list (64 in the chat list): rows no longer grow with content, and avatar and content center vertically.
+Phone: Give a height for equal-height rows in a virtual list (80 in the chat list): rows no longer grow with content, and avatar and content center vertically.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -9348,7 +10133,7 @@ export function ListFixedHeight() {
 
 **Do**
 
-- Always put ListRow in a ListBox
+- Put ListRow in a ListBox (except flush rows)
 - Truncate long titles and show them in full on hover
 - Use a fixed trailingWidth for trailing status
 - Put edit and delete in actions, not in content
@@ -9376,8 +10161,9 @@ export function ListFixedHeight() {
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'md' \| 'sm'` | — | md 默认，标题模式桌面单行 36 / 双行 52，手机至少 48 / 64。sm 紧凑行桌面 32、手机 44 |
-| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 64）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 |
-| `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：selection 底，读屏念「已选中」 |
+| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 |
+| `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
+| `flush` | `boolean` | — | 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中仍是中性淡底，左缘多一条 2pt 的选中标记色（selection-indicator，跟主题色）竖条标出「正在看的这一项」（颜色只占一条线，文字不变色） |
 | `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
 | `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
 | `disabled` | `boolean` | — |  |
@@ -9475,7 +10261,7 @@ export function ListFixedHeight() {
 | `label` | `string` | — | 标题；给了 content 时可省 |
 | `description` | `string` | — | 标题下面的说明或所属路径。长文字换行，整行随内容增高。 |
 | `leading` | `JSX.Element` | — | 行首（色点、图标），宽度由调用方给 |
-| `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字 |
+| `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） |
 | `detailClass` | `string` | `'text-muted-foreground'` |  |
 | `trailing` | `JSX.Element` | — | 行尾自定义内容（开关） |
 | `checked` | `boolean` | — | 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" |
@@ -9502,7 +10288,7 @@ export function ListFixedHeight() {
 
 # Sidebar
 
-> The app’s main navigation: Sidebar is the full-height column (256 expanded / a 52 icon rail collapsed, resizable from the right edge), SidebarGroup groups items and can collapse, SidebarItem is a navigation item, and SidebarAccount is the account entry at the bottom whose account menu grows out of it in place when pressed.
+> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
 
 Status: stable · Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
@@ -9514,7 +10300,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ## Usage
 
-Mark the current page with active; counts go in trailing (on the icon’s top right when collapsed). The sidebar draws no fill, letting the window material show through.
+Mark the current page with active (a neutral fill and weight 500; the icon stays muted); counts go in trailing (on the icon’s top right when collapsed). The sidebar card is the sidebar color with an inset hairline ring and no shadow.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -9530,7 +10316,7 @@ export function SidebarUsage() {
   const current = signal('chat')
   return (
     <View class="h-60 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="Workbench">
           {pages().map((page) => (
             <SidebarItem
@@ -9550,13 +10336,13 @@ export function SidebarUsage() {
 
 ## Examples
 
-### Collapse and resize
+### Icon rail
 
-Call animateLayout("spatial") before changing collapsed; give onResize to drag the right edge to resize (200–320, double-click returns to 256), and onCollapsedChange to collapse by dragging it narrow. Collapsed, each item shows a tooltip on hover.
+rail: a 64-wide column of icons with no expanded state; names are in tooltips (on the right). Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Button, SIDEBAR_WIDTH, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -9564,41 +10350,24 @@ const pages = () => [
   { key: 'history', icon: 'history', label: 'Chat history' },
 ] as const
 
-export function SidebarCollapse() {
+export function SidebarRail() {
   const current = signal('chat')
-  const collapsed = signal(false)
-  const width = signal(SIDEBAR_WIDTH)
-  const toggle = () => {
-    animateLayout('spatial')
-    collapsed.update((v) => !v)
-  }
   return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-60 rounded-xl border border-border overflow-hidden">
-        <Sidebar
-          collapsed={collapsed()}
-          width={width()}
-          onResize={(next) => width.set(next)}
-          onCollapsedChange={(next) => collapsed.set(next)}
-          resizeLabel="Resize sidebar"
-        >
-          <SidebarGroup title="Workbench" collapsed={collapsed()}>
-            {pages().map((page) => (
-              <SidebarItem
-                icon={page.icon}
-                label={page.label}
-                collapsed={collapsed()}
-                active={current() === page.key}
-                trailing={page.key === 'chat' ? <Badge testID="demo-collapse-badge" count={3} /> : undefined}
-                onPress={() => current.set(page.key)}
-              />
-            ))}
-          </SidebarGroup>
-        </Sidebar>
-      </View>
-      <Button testID="demo-collapse-toggle" size="md" variant="outline" icon="sidebar-left" onPress={toggle}>
-        {collapsed() ? 'Expand sidebar' : 'Collapse sidebar'}
-      </Button>
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar rail>
+        <SidebarGroup collapsed>
+          {pages().map((page) => (
+            <SidebarItem
+              icon={page.icon}
+              label={page.label}
+              collapsed
+              active={current() === page.key}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label="3 unread" /> : undefined}
+              onPress={() => current.set(page.key)}
+            />
+          ))}
+        </SidebarGroup>
+      </Sidebar>
     </View>
   )
 }
@@ -9617,7 +10386,7 @@ export function SidebarGroups() {
   const settingsOpen = signal(true)
   return (
     <View class="h-70 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="Workbench">
           <SidebarItem icon="chat" label="Chat" active={current() === 'chat'} onPress={() => current.set('chat')} />
         </SidebarGroup>
@@ -9638,9 +10407,9 @@ export function SidebarGroups() {
 }
 ```
 
-### Account entry
+### Account entry at the bottom of the sidebar
 
-SidebarAccount goes at the very bottom of the sidebar: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu, for switching status and signing out.
+SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -9651,7 +10420,7 @@ export function SidebarAccountMenu() {
   const away = signal(false)
   return (
     <View class="h-40 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
@@ -9660,7 +10429,7 @@ export function SidebarAccountMenu() {
           closeTestID="demo-account-close"
           accessibilityLabel="Account actions"
           tooltip="Lin Jiayi"
-          avatar={() => <Avatar name="Lin Jiayi" self size={28} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
+          avatar={() => <Avatar name="Lin Jiayi" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
           name="Lin Jiayi"
           status={away() ? 'Suspended · Not taking new chats' : 'Online · 01:24:08'}
           collapsed={false}
@@ -9704,10 +10473,9 @@ export function SidebarAccountMenu() {
 
 **Do**
 
-- Mark the current item with active (solid fill + brand text color)
+- Mark the current item with active (a neutral fill and weight 500)
 - Give each item a tooltip when collapsed (label becomes the tooltip automatically)
-- Call animateLayout("spatial") before toggling
-- Put the account entry at the very bottom of the sidebar
+- With a large table on the page, toggle in one step (120fps, FINDINGS 125)
 
 **Don’t**
 
@@ -9721,12 +10489,9 @@ export function SidebarAccountMenu() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `collapsed` * | `boolean` | — |  |
-| `width` | `number` | — | 展开宽度，默认 256（reui SIDEBAR_WIDTH） |
-| `onResize` | `(width: number) => void` | — | 给了就能拖右缘调宽（200–320），双击右缘回到 256；拖动中每步回调 |
-| `onCollapsedChange` | `(collapsed: boolean) => void` | — | 拖到 140 以下收起、收起后往外拖过 140 展开；不给就只能调宽、不能拖收 |
-| `resizeLabel` | `string` | — | 拖动条的无障碍名（库不碰 i18n） |
-| `header` | `JSX.Element` | — | 顶部一段（标题栏高）：访达式整列通顶，红绿灯与开合钮放这里；由调用方给，含窗口拖动 |
+| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
+| `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
+| `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -9737,7 +10502,10 @@ export function SidebarAccountMenu() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | — |  |
+| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
+| `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -9759,12 +10527,13 @@ export function SidebarAccountMenu() {
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态 |
 | `collapsed` | `boolean` | — |  |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 36 / 48，手机 44 / 48 / 56 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
 | `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
 | `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
 | `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
+| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12） |
 | `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
 | `testID` | `string` | — |  |
 
@@ -9774,12 +10543,13 @@ export function SidebarAccountMenu() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 28 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
 | `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |
 | `collapsed` * | `boolean` | — |  |
 | `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
+| `rail` | `boolean` | — | 放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12） |
 | `open` * | `boolean` | — | 账号菜单开着 |
 | `onPress` * | `() => void` | — |  |
 | `onClose` * | `() => void` | — |  |
@@ -9818,12 +10588,12 @@ export function SidebarAccountMenu() {
 
 > A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
 
-Status: stable · Components: DropdownMenu, LongPressMenu
+Status: stable · Components: DropdownMenu, LongPressMenu, ContextMenuHost
 
 ## Import
 
 ```tsx
-import { DropdownMenu, LongPressMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## Usage
@@ -9955,6 +10725,51 @@ export function DropdownMenuLongPress() {
 }
 ```
 
+### Context menu
+
+openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost). For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033).
+
+Phone: Phones have no right-click: use LongPressMenu for long presses.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+
+export function ContextMenuUsage() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <View
+        testID="demo-context-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) => {
+          const at = e.pagePosition
+          void openContextMenu(
+            [
+              { label: 'Copy chat ID', icon: 'copy', shortcut: '⌘C', onSelect: () => last.set('copy') },
+              { label: 'Mark as to-do', icon: 'clipboard-list', onSelect: () => last.set('todo') },
+              { type: 'separator' },
+              {
+                label: 'Delete',
+                icon: 'trash',
+                destructive: true,
+                onSelect: () => {
+                  void confirmAt(at, { title: 'Delete this chat?' }).then((ok) => last.set(ok ? 'deleted' : 'kept'))
+                },
+              },
+            ],
+            at,
+          )
+        }}
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>Right-click this card</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Open on hover
 
 openOnHover: the menu also opens when the pointer rests on the trigger for 150ms, for dense “More” buttons such as at the end of table rows.
@@ -10007,7 +10822,7 @@ export function DropdownMenuHover() {
 **Don’t**
 
 - Use it to pick a value (use Select)
-- Draw your own context menu (use the system menu)
+- Use the system Menu.popup for a context menu (use openContextMenu: the same surface and rows)
 - Tuck one or two actions into a menu (show them as buttons)
 
 ## API
@@ -10036,6 +10851,10 @@ export function DropdownMenuHover() {
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* required
+
+### ContextMenuHost
+
+No props.
 
 ## Related
 
@@ -10224,9 +11043,11 @@ export function GrowMenuCollapsed() {
 | `open` * | `boolean` | — |  |
 | `onClose` * | `() => void` | — |  |
 | `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `footer` * | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起 |
-| `left` * | `number` | — | 面板在窗口里的位置（左、下）与宽度：底边对齐触发行，向上长 |
-| `bottom` * | `number` | — |  |
+| `footer` | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给） |
+| `left` | `number` | — | 面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行； 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出 |
+| `bottom` | `number` | — |  |
+| `top` | `number` | — |  |
+| `right` | `number` | — |  |
 | `width` * | `number` | — |  |
 | `testID` | `string` | — |  |
 | `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致） |
@@ -10270,12 +11091,12 @@ export function GrowMenuCollapsed() {
 
 > Phone: Use Popover for a form or calendar opened by a trigger; on phones the hover preview opens on tap.
 
-Status: experimental · Components: Popover, HoverPreview, FloatingLayer
+Status: experimental · Components: Popover, ConfirmPopover, HoverPreview, FloatingLayer
 
 ## Import
 
 ```tsx
-import { Popover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 ```
 
 ## Usage
@@ -10380,6 +11201,33 @@ export function HoverPreviewUsage() {
     >
       <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>Attachment preview</Text>
     </HoverPreview>
+  )
+}
+```
+
+### Inline confirmation
+
+To confirm deleting a row, pass an icon and localized label to trigger. The popover focuses Cancel when opened. Escape closes it and returns focus to the icon button. Pass a function to render a custom trigger. When onConfirm returns a Promise the delete button spins and the popover closes when it settles. When the trigger sits in hover-revealed row actions, use onOpenChange to keep the row revealed while it is open (ListRow revealActions).
+
+Phone: ConfirmPopover: one question plus Cancel / Delete attached to the delete button; deletes from a long-press menu on phones still use the system confirmation.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+
+export function ConfirmPopoverDelete() {
+  const deleted = signal(0)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>Account review usually takes one business day.</Text>
+      <ConfirmPopover
+        testID="demo-confirm-delete"
+        title="Delete this quick reply?"
+        onConfirm={() => deleted.set(deleted() + 1)}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-delete-trigger', label: 'Delete' }}
+      />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{String(deleted())}</Text>
+    </View>
   )
 }
 ```
@@ -10633,6 +11481,7 @@ export function PopoverFocusInside() {
 - Styling nsh/base’s Popover with FLOAT_CLASS and popupMotion by hand
 - A popover inside a popover
 - A confirmation that interrupts the task (use Dialog)
+- A system dialog for a row’s delete button (use ConfirmPopover)
 
 ## API
 
@@ -10657,6 +11506,25 @@ export function PopoverFocusInside() {
 | `testID` | `string` | — | 面的 testID |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」） |
 | `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+
+\* required
+
+### ConfirmPopover
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `trigger` * | `Pick<IconButtonProps, 'icon' \| 'label' \| 'size' \| 'disabled' \| 'testID'> \| ((state: PopoverTriggerState) => JSX.Element)` | — | Pass an icon and a localized accessible label for the built-in button. A custom trigger function receives open and ref for its expanded state and focus restoration. |
+| `title` * | `string` | — | 一句问话（「确定要删除这条快捷语吗？」） |
+| `description` | `string` | — | 补一句后果（「删除后不可恢复」），可省 |
+| `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
+| `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
+| `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
+| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
+| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 
 \* required
 
@@ -10871,7 +11739,7 @@ export function MenuContentValue() {
 - Lay it out on a page as a list (use ListRow / lists)
 - A plain column of actions from a button (use DropdownMenu)
 - Picking one form value from fixed options (use SelectMenu / Combobox)
-- Context menus (use the system menu)
+- Context menus (use openContextMenu)
 
 ## API
 
@@ -11089,7 +11957,7 @@ export function CommandPaletteQuery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）：关时整块卸载 |
+| `open` * | `boolean` | — | 开着吗（受控）：面板随组件挂上后常驻、平时隐藏，开关只切换可见性 |
 | `query` | `string` | — | 搜索词（受控）；不给时面板自己管，每次打开都是空的 |
 | `onQueryChange` | `(query: string) => void` | — | 输入或 Esc 清空搜索词时回调；受控时在这里改 `query` |
 | `items` * | `readonly T[]` | — | 全部可选项，按显示顺序；面板按标签与 keywords 过滤（不分大小写），没有命中的组整组不显示 |
@@ -11104,7 +11972,7 @@ export function CommandPaletteQuery() {
 | `placeholder` | `string` | — | 搜索框的占位 |
 | `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
 | `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 520 |
+| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
 | `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
 
 \* required
@@ -11606,6 +12474,36 @@ export function AlertTitled() {
 }
 ```
 
+### One-line banner
+
+inline keeps it on one line on phones too: short text on the left, one short button on the right — for a status note pinned in a sticky header (Suspended · Go online). Desktop already lays it out this way; inline doesn’t change desktop.
+
+Phone: On phones the button stays to the right of the text, vertically centered, on one line; long text wraps on the left.
+
+```tsx
+import { View } from 'nsh'
+import { Alert, Button, TOUCH } from 'nacre'
+
+export function AlertInline() {
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-[420px] max-w-full'}>
+      <Alert
+        testID="alert-inline"
+        announce="off"
+        inline
+        actions={
+          <Button size="sm" variant="outline" testID="alert-inline-button">
+            Go online
+          </Button>
+        }
+      >
+        Suspended — no new chats
+      </Alert>
+    </View>
+  )
+}
+```
+
 ### Small and dismissible
 
 size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a close button, and whether the alert shows is up to the caller’s state.
@@ -11670,7 +12568,8 @@ export function AlertCompact() {
 | `title` | `string` | — | 一行粗体标题；有标题时正文降为次要色，操作放在正文下面 |
 | `children` | `JSX.Element` | — | 正文：一句话文案，或自己排的文字节点 |
 | `icon` | `IconName` | — | 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info |
-| `actions` | `JSX.Element` | — | 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面 |
+| `actions` | `JSX.Element` | — | 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面；手机上默认在正文下面 |
+| `inline` | `boolean` | — | 手机上也把操作放在正文右侧、整条一行：一句短文案配一个短按钮（吸顶区的状态横幅）。文案长了照常换行，按钮垂直居中；有 title 时不生效 |
 | `dismissible` | `boolean` | — | 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 |
 | `onDismiss` | `() => void` | — |  |
 | `dismissLabel` | `string` | — | 关闭钮的读屏名，默认「关闭」 |
@@ -11902,12 +12801,18 @@ export function ChatMessageDelivery() {
 | `afterSeparator` | `boolean` | — | 紧跟在日期胶囊、未读线这类分隔之后：不再叠组间距 |
 | `avatar` | `JSX.Element` | — | 对方的头像（只在 first 时给）；对方消息总留一列头像宽，组内消息左缘对齐 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32 |
-| `author` | `string` | — | 气泡上方的作者名（只在 first 时给） |
+| `author` | `string` | — | 气泡上方的作者名（只在 first 时给）；手机只显示我方的 |
 | `authorTestID` | `string` | — |  |
+| `meta` | `string` | — | 发送时间（应用格式化，桌面给「18:06」）。一组的第一条写在头部「名字 · 时间」；组内其余消息不重复， 悬停（或键盘聚焦）时写在工具条开头。手机不显示：时间由消息流的时间分隔承担 |
+| `metaTooltip` | `string` | — | 时间的悬停提示（完整时间，含秒） |
+| `metaTestID` | `string` | — |  |
+| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton）：浮在气泡外侧（对方在右、我方在左），对着气泡第一行，不压住任何消息； 气泡的最大宽度让出工具条的位置，工具条出现时不挪动任何东西 |
+| `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
+| `actionsTestID` | `string` | — |  |
 | `leading` | `JSX.Element` | — | 气泡旁的小件（送达状态 ChatDeliveryIndicator）：我方在气泡左侧 |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
-| `footer` | `JSX.Element` | — | 最下一行（时间、操作） |
+| `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由 leading 呈现 |
 | `highlighted` | `'flash' \| 'hit' \| null` | — | 定位闪烁（flash）或搜索命中（hit）的整行底色 |
 | `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
@@ -12150,12 +13055,12 @@ export function ChatReplyComposer() {
 
 > Separators and navigation in a conversation: the date pill, a wrapping system notice, the unread divider (the unread boundary when the chat was opened) and the jump-to-latest pill (when away from the bottom or newer messages exist). How days split, where unread starts and whether pressing loads the latest page first are the app’s call (after coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton).
 
-Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
+Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## Usage
@@ -12192,6 +13097,29 @@ export function ChatTimelineUsage() {
 ```
 
 ## Examples
+
+### Loading placeholders
+
+On first load, three alternating bubbles sit at the bottom. When fetching earlier messages, use earlier to reserve one row at the top while the conversation stays visible.
+
+```tsx
+import { Text, View } from 'nsh'
+import { TEXT_SIZE } from 'nacre'
+import { ChatTimelineSkeleton } from 'nacre/chat'
+
+export function ChatTimelineLoading() {
+  return (
+    <View class="w-full max-w-120 gap-3">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Initial load</Text>
+      <View class="h-64 rounded-lg border border-border">
+        <ChatTimelineSkeleton testID="demo-timeline-loading" />
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Loading earlier messages</Text>
+      <ChatTimelineSkeleton testID="demo-timeline-earlier" variant="earlier" />
+    </View>
+  )
+}
+```
 
 ### System notices
 
@@ -12282,6 +13210,7 @@ export function ChatTimelineJump() {
 |---|---|---|---|
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
+| `inset` | `number` | `16` |  |
 
 \* required
 
@@ -12316,6 +13245,16 @@ export function ChatTimelineJump() {
 | `testID` | `string` | — |  |
 | `labelTestID` | `string` | — | 胶囊文字的 testID |
 | `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
+
+\* required
+
+### ChatTimelineSkeleton
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `'initial' \| 'earlier'` | — | Use initial (the default) for three alternating messages, or earlier for a single incoming message at the top of the timeline. |
+| `style` | `StyleProp<ViewStyle>` | — | Layout styles such as margins for floating headers and composers. |
+| `testID` | `string` | — | Test identifier for the placeholder. |
 
 \* required
 
@@ -12849,16 +13788,16 @@ export function SkeletonLoading() {
 
 # EmptyState
 
-> Explains why something is empty and what to do next: an icon on a light tile, a title, one line of guidance and an optional action. md fills the whole area, sitting slightly above center; sm goes in right-panel sections, popovers and lists.
+> EmptyState gives an empty area a title, a short explanation and an optional action. Use RetryRow when part of a list or detail panel fails to load.
 
 > Phone: Explains why it’s empty and what to do next: one secondary-colored icon, a title, a line of guidance and an optional action, with no icon tile. md fills the area, sitting slightly above center; sm goes in sections, sheets and lists.
 
-Status: stable · Components: EmptyState
+Status: stable · Components: EmptyState, RetryRow
 
 ## Import
 
 ```tsx
-import { EmptyState } from 'nacre'
+import { EmptyState, RetryRow } from 'nacre'
 ```
 
 ## Usage
@@ -12976,6 +13915,32 @@ export function EmptyStateError() {
 }
 ```
 
+### Retry a section
+
+Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Set busy while the request runs to keep the row in place and prevent repeat presses.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { RetryRow, TEXT_SIZE } from 'nacre'
+
+export function RetryRowExample() {
+  const status = signal<'failed' | 'loading' | 'ready'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('loading')
+    timer = setTimeout(() => status.set('ready'), 1000)
+  }
+  return (
+    <View class="w-65 max-w-full">
+      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>List updated</Text>}>
+        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+      </If>
+    </View>
+  )
+}
+```
+
 ### Illustration
 
 illustration replaces the icon tile above the title (the welcome sketch shown when no chat is selected). The illustration is decorative, drawn in the app with semantic tokens only; the library handles only its position and spacing (24 below at md, 16 at sm). With an illustration, icon is not drawn.
@@ -13053,6 +14018,17 @@ export function EmptyStateIllustration() {
 
 \* required
 
+### RetryRow
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `message` | `string` | — | What failed to load. Defaults to the localized load failure message. |
+| `busy` | `boolean` | — | Shows progress and disables the retry button while a request is in flight. |
+| `onRetry` * | `() => void` | — | Called when the user activates the retry button. |
+| `testID` | `string` | — | Identifier for the row. The retry button adds the -retry suffix. |
+
+\* required
+
 ## Related
 
 - Skeleton (skeleton)
@@ -13065,12 +14041,12 @@ export function EmptyStateIllustration() {
 
 > Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.
 
-Status: experimental · Components: Progress, RatioBar
+Status: experimental · Components: Progress, RatioBar, SegmentBar
 
 ## Import
 
 ```tsx
-import { Progress, RatioBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre'
 ```
 
 ## Usage
@@ -13121,6 +14097,30 @@ export function RatioReading() {
     <View class="w-50 gap-2">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
       <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
+    </View>
+  )
+}
+```
+
+### 分段条 SegmentBar
+
+一个总量由哪几块组成（macOS 存储空间条、预算条）：段宽按 value 占合计的比例，段间 2pt 底色缝，下面一行图例（色点、段名、text）。value 为 0 的段不画、图例照列；合计为 0 只画空轨。单一比例用 RatioBar，任务进度用 Progress。tone 里 brand-soft 是同色相淡一档（算在内、次一级），muted 是不计入的一段。
+
+```tsx
+import { View } from 'nsh'
+import { SegmentBar } from 'nacre'
+
+export function SegmentComposition() {
+  return (
+    <View class="w-72">
+      <SegmentBar
+        label="Time today"
+        segments={[
+          { label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
+          { label: 'Break', tone: 'brand-soft', value: 22, text: '22m' },
+          { label: 'Away', tone: 'muted', value: 15, text: '15m' },
+        ]}
+      />
     </View>
   )
 }
@@ -13208,6 +14208,19 @@ export function ProgressIndeterminate() {
 | `tone` | `RatioTone` | `'neutral'` |  |
 | `label` * | `string` | — | 比例的名称；数值单独提供给读屏 |
 | `size` | `'sm' \| 'md'` | — | sm 6pt，md 8pt |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+### SegmentBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `segments` * | `SegmentBarItem[]` | — | 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 |
+| `label` * | `string` | — | 整条的读屏名（「今日时长构成」） |
+| `legend` | `boolean` | — | 条下列图例：色点、段名、值（默认 true） |
+| `size` | `'sm' \| 'md'` | — |  |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -13474,7 +14487,7 @@ export function KeywordSearchUsage() {
 
 ### Collapsed
 
-mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip after the button with its editor open. Active filters are removable chips on the same row as the button, wrapping when they don’t fit. It has no outer padding; the caller places it.
+Shows only the active filters (after Panelo, ADR 0027). The “Filter” button opens a two-step picker: choose a field from a searchable list (active ones are checked), and the same popover switches to that field’s editor, with “‹ Field” at the top to go back. Each active filter is a segmented capsule “field │ relation │ value │ ×” after the button, wrapping when it doesn’t fit; press the capsule to edit it in place, and × or Backspace while focused removes it. With onKeywordField, text fields join the keyword box before the button. It has no outer padding; the caller places it.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13620,6 +14633,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
 | `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |

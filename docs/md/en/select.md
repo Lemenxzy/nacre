@@ -66,15 +66,48 @@ export function SelectStates() {
 The same size steps as TextField and Button; controls in one row share one step.
 
 ```tsx
-import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { View, signal } from 'nsh'
+import { SelectMenu, SelectTrigger } from 'nacre'
+
+const LANGS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'hk', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+]
+
+const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectSizes() {
   return (
     <View class="gap-2">
-      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SelectTrigger class="w-40" size={size} value="简体中文" accessibilityLabel={'Language' + ` ${size}`} />
-      ))}
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-size-${size}`}
+            accessibilityLabel={'Language' + ` ${size}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger class="w-40" size={size} expanded={open()} value={labelOf(lang())} accessibilityLabel={'Language' + ` ${size}`} />}
+          />
+        )
+      })}
+      {(['filled', 'ghost'] as const).map((variant) => {
+        const lang = signal('zh')
+        return (
+          <SelectMenu
+            testID={`demo-select-${variant}`}
+            accessibilityLabel={'Language' + ` ${variant}`}
+            options={LANGS}
+            value={lang()}
+            onChange={(value) => lang.set(value)}
+            searchable={false}
+            trigger={(open) => <SelectTrigger variant={variant} size="sm" expanded={open()} value={labelOf(lang())} accessibilityLabel={'Language' + ` ${variant}`} />}
+          />
+        )
+      })}
     </View>
   )
 }
@@ -145,8 +178,9 @@ export function SelectSizes() {
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |
 | `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
+| `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | Open below the trigger by default. Use top for a field near the bottom of a window. |
+| `placement` | `'top' \| 'bottom'` | — | Open below the trigger by default. Use top for a field near the bottom of a window. |
 | `disabled` | `boolean` | — | Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance. |
 | `block` | `boolean` | — | Fill the row. The trigger also needs flexible width. |
 

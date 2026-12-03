@@ -42,13 +42,15 @@ export function presetOf(seed: StyleSeed): StylePreset | null {
 /** 默认密度下的高 / 左右内边距 / 圆角（component-standard §2：≤ 28 圆角 8，≥ 32 圆角 10） */
 /**
  * px：按钮左右内边距；field：输入类（TextField、SearchField、SelectTrigger 左侧）左右内边距；
+ * field 在 sm / md / lg 都是 13：和下拉选项文字离浮层左沿的距离（边 1 + 行区内缩 4 + 行内边距 8）相同，
+ * 输入框的值、选择框的值、展开后的选项文字在同一条竖线上（设计四原则的对齐；也等于页面边距 --space-panel）；
  * inset：分段控件轨道的内缩，内层（选中块、标签）圆角 = 外圆角 − inset，保持同心
  */
 const BASE: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
   xs: { h: 24, px: 8, field: 6, r: 8, gap: 4, icon: 12, inset: 2 },
-  sm: { h: 28, px: 10, field: 8, r: 8, gap: 4, icon: 14, inset: 3 },
-  md: { h: 32, px: 10, field: 10, r: 10, gap: 6, icon: 14, inset: 3 },
-  lg: { h: 36, px: 12, field: 12, r: 10, gap: 6, icon: 16, inset: 3 },
+  sm: { h: 28, px: 10, field: 13, r: 8, gap: 6, icon: 14, inset: 3 },
+  md: { h: 32, px: 12, field: 13, r: 10, gap: 6, icon: 16, inset: 3 },
+  lg: { h: 36, px: 14, field: 13, r: 10, gap: 6, icon: 16, inset: 3 },
 }
 
 /** 菜单项默认 32 高、高亮圆角 8（component-standard §2） */

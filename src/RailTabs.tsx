@@ -1,19 +1,25 @@
 import { Tab, Tabs } from 'nsh/base'
-import { Image, Text, platform, token } from 'nsh'
+import { Image, Text, View, createMotion, effect, platform, reduceMotion, signal, token, untracked } from 'nsh'
 import type { ImageAsset, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { textTooltip } from './HelpTip'
 import { FOCUS_RING_COMPACT, animateLayout, POINTER } from './motion'
-import { TRANSITION } from './motionTokens'
+import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
 
 /** 一格：宽 52、高 46（图标 18 + 间距 3 + caption 行高 14，上下各留 5）；放在 60 宽的栏里两侧各留 4 */
 export const RAIL_TAB_WIDTH = 52
 export const RAIL_TAB_HEIGHT = 46
 const ICON_SIZE = 18
+/** 紧凑档：与 sm 控件同高 28，图标 16（检查器栏头一行） */
+const COMPACT_SIZE = 28
+const COMPACT_ICON = 16
 /** 短名的最大宽：格宽减两侧 2，超出才截断（四语短名都在 48 以内） */
 const LABEL_MAX = RAIL_TAB_WIDTH - 4
+/** 格间距：标准档 gap-1、紧凑档 gap-0.5，选中底按它算位移 */
+const GAP = 4
+const COMPACT_GAP = 2
 
 /** `label` 是全称（读屏名、悬停提示），`shortLabel` 是图标下面那两三个字；`icon` 可以是图标名或应用自己的 SVG 资源（按 token 着色） */
 export type RailTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset }
@@ -29,6 +35,11 @@ export type RailTabsProps<T extends string> = {
   collapsible?: boolean
   /** 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走 */
   orientation?: 'vertical' | 'horizontal'
+  /**
+   * 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。
+   * 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用）
+   */
+  compact?: boolean
   /** 整组的读屏名（「面板」） */
   accessibilityLabel?: string
   /** 整组的 testID；每项默认 `${testID}-${value}` */
@@ -39,12 +50,14 @@ export type RailTabsProps<T extends string> = {
 
 /**
  * 竖向图标页签：右栏最外侧切面板的那一列（Xcode 检查器、Zendesk 上下文栏）。每格图标 + 两三个字的短名，不用悬停也知道是哪个面板；
- * 悬停提示与读屏名是全称。当前项用 selected-tint 底、图标换 selection-indicator（Xcode 检查器同样给图标上强调色）、短名换前景色，
- * 不改字重；其余项图标与短名都是次要色，悬停 hover-tint、按下 selected-tint。面板收起时没有当前项。
+ * 悬停提示与读屏名是全称。交互和左侧图标栏（Sidebar rail）是一套（2026-12-03 用户：「和侧边栏不一致」）：
+ * 平时图标是次要文字色（深灰），悬停提到前景色、加 hover-tint 底；按下只把图标缩到 0.9（150ms，不换底色，减弱动态效果时不缩）；
+ * 当前项 selected-tint 底（一层底在格之间滑过去，同侧栏选中底：200ms between 曲线，减弱动态效果时直接落位；从收起到打开淡入）、图标换 selection-indicator（跟主题色，Xcode 检查器同样给图标上强调色）、短名换前景色，不改字重。面板收起时没有当前项。
  * 整组是一个 nsh/base Tabs（页签语义）：一个 Tab 停点，↑↓（横排 ←→）在项之间走并直接切过去，Home / End 到首尾。
  */
 export function RailTabs<T extends string>(props: RailTabsProps<T>) {
   const vertical = () => (props.orientation ?? 'vertical') === 'vertical'
+  const iconSize = () => (props.compact ? COMPACT_ICON : ICON_SIZE)
   // 面板从收起到打开、或再点当前项收起：栏宽会变，先配好下一次布局动画（glide 弹簧，同侧栏开合），调用方不用自己记得配（component-standard §15 D8）；
   // 面板之间切换宽度不变，不配（内容换由调用方 Swap）
   const press = (value: T) => {
@@ -56,20 +69,61 @@ export function RailTabs<T extends string>(props: RailTabsProps<T>) {
       props.onChange(null)
     }
   }
+  // 选中底是整组共用的一层，按序号算位移：格等大等距，不用量
+  const step = () => (props.compact ? COMPACT_SIZE + COMPACT_GAP : (vertical() ? RAIL_TAB_HEIGHT : RAIL_TAB_WIDTH) + GAP)
+  const indexOf = () => props.items.findIndex((item) => item.value === props.value)
+  const startIndex = untracked(indexOf)
+  // 方向建组时定下，之后不变
+  const axis = untracked(vertical) ? 'translateY' : 'translateX'
+  const selection = createMotion({ initial: { [axis]: Math.max(0, startIndex) * untracked(step), opacity: startIndex >= 0 ? 1 : 0 } })
+  const slide = () => (axis === 'translateY' ? selection.translateY : selection.translateX)
+  let wasShown = startIndex >= 0
+  effect(() => {
+    const index = indexOf()
+    const offset = Math.max(0, index) * step()
+    untracked(() => {
+      const shown = index >= 0
+      const snap = reduceMotion()
+      if (!shown) {
+        if (snap) selection.opacity.set(0)
+        else void selection.opacity.timing(0, { duration: DURATION.fast, easing: [...EASE.state] as [number, number, number, number] })
+      } else if (!wasShown || snap) {
+        slide().set(offset)
+        if (snap) selection.opacity.set(1)
+        else void selection.opacity.timing(1, { duration: DURATION.fast, easing: [...EASE.state] as [number, number, number, number] })
+      } else {
+        void slide().timing(offset, { duration: DURATION.base, easing: [...EASE.between] as [number, number, number, number] })
+      }
+      wasShown = shown
+    })
+  })
+  const layerStyle = () => {
+    const size = props.compact ? { width: COMPACT_SIZE, height: COMPACT_SIZE } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }
+    return { ...size, pointerEvents: 'none' as const, ...selection.style }
+  }
   const testIDOf = (value: T) => (props.itemTestID ? props.itemTestID(value) : props.testID ? `${props.testID}-${value}` : undefined)
   return (
+    <View class="relative">
+    <View
+      testID={props.testID ? `${props.testID}-selection` : undefined}
+      class="absolute left-0 top-0 bg-selected-tint"
+      classList={{ 'rounded-lg': !props.compact, 'rounded-(--r-control-sm)': props.compact === true }}
+      style={layerStyle()}
+    />
     <Tabs
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       orientation={props.orientation ?? 'vertical'}
-      class="items-center gap-1"
-      classList={{ 'flex-col': vertical(), 'flex-row': !vertical() }}
+      class="items-center"
+      classList={{ 'flex-col': vertical(), 'flex-row': !vertical(), 'gap-1': !props.compact, 'gap-0.5': props.compact === true }}
     >
       <Each of={props.items} key={(item) => item.value}>
         {(item) => {
           let tab: ViewRef | undefined
           const selected = () => props.value === item().value
-          const color = () => (selected() ? 'selection-indicator' : 'muted-foreground')
+          const hovered = signal(false)
+          // 同图标栏：当前项 selection-indicator，悬停前景色，平时次要文字色
+          const color = () => (selected() ? 'selection-indicator' : hovered() ? 'foreground' : 'text-secondary')
           return (
             <Tab
               ref={(node) => (tab = node)}
@@ -82,23 +136,31 @@ export function RailTabs<T extends string>(props: RailTabsProps<T>) {
                 press(item().value)
               }}
               // scale-allow: 图标与两字标签的光学间距，落在 2 与 4 之间
-              class={`rounded-lg items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
-              classList={{ 'bg-selected-tint': selected(), 'hover:bg-hover-tint active:bg-selected-tint': !selected() }}
-              style={{ width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
+              class={`group items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
+              classList={{ 'hover:bg-hover-tint': !selected(), 'rounded-lg': !props.compact, 'rounded-(--r-control-sm)': props.compact === true }}
+              onMouseEnter={() => hovered.set(true)}
+              onMouseLeave={() => hovered.set(false)}
+              style={props.compact ? { width: COMPACT_SIZE, height: COMPACT_SIZE } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
             >
-              <If
-                when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
-                else={<Image src={item().icon as ImageAsset} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: token(color()) }} />}
-              >
-                {(name) => <Icon name={name()} size={ICON_SIZE} color={color()} />}
+              {/* 按下只缩图标（同图标栏），短名不动 */}
+              <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
+                <If
+                  when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
+                  else={<Image src={item().icon as ImageAsset} style={{ width: iconSize(), height: iconSize(), tintColor: token(color()) }} />}
+                >
+                  {(name) => <Icon name={name()} size={iconSize()} color={color()} />}
+                </If>
+              </View>
+              <If when={!props.compact}>
+                <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
+                  {item().shortLabel}
+                </Text>
               </If>
-              <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
-                {item().shortLabel}
-              </Text>
             </Tab>
           )
         }}
       </Each>
     </Tabs>
+    </View>
   )
 }

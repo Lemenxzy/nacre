@@ -440,9 +440,10 @@ export function ComboboxAsync() {
 | `value` * | `string` | — | 当前选中项的值。 |
 | `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |
-| `minWidth` | `number` | — | 浮层最小宽；默认与触发器同宽，内容（最长选项、搜索提示）放不下才加宽，最大 320 |
+| `minWidth` | `number` | — | 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320 |
+| `fitTrigger` | `boolean` | — | 触发器按最长选项留宽（默认 true）。触发器的宽已经由版面定死时（日期行里固定 84 宽的时间框）传 false： 触发器保持自己的宽，浮层比它宽出去的部分仍左沿对齐，放不下时照 dropdownFit 收窄或改右沿对齐 |
 | `searchable` | `boolean` | — | 控制搜索行是否可见，默认在选项多于十个时显示。 |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | 弹出方向，默认 bottom；贴着窗口底部的（分页）用 top |
+| `placement` | `'top' \| 'bottom'` | — | 弹出方向，默认 bottom；贴着窗口底部的（分页）用 top |
 | `disabled` | `boolean` | — | 禁用时不弹出（触发器自己负责禁用样式） |
 | `block` | `boolean` | — | 触发器撑满所在行（表单里的整行选择框）；触发器自己要写 flex-1 |
 

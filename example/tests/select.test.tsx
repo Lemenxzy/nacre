@@ -25,7 +25,7 @@ test('SelectTrigger：占位、出错、禁用；尺寸档高度跟 control-h-*'
   expect(app.shows('label:分类：请选择')).toBe(true)
   expect(app.shows('label:状态：必填未选')).toBe(true)
   expect(app.enabled('label:结果：已解决')).toBe(false)
-  const heights = ['xs', 'sm', 'md', 'lg'].map((size) => app.layout(`label:语言 ${size}：简体中文`)!.height)
+  const heights = ['xs', 'sm', 'md', 'lg'].map((size) => app.layout(`id:demo-select-size-${size}-list`)!.height)
   expect(heights).toEqual([24, 28, 32, 36])
 })
 
@@ -50,8 +50,12 @@ test('SelectMenu 宽度：内容放得下时与触发器同宽；弹在触发器
   await app.waitFor('id:demo-select-lang-list-option-zh')
   const box = app.layout(trigger)!
   const row = app.layout('id:demo-select-lang-list-option-zh')!
-  // 行宽 = 浮层宽 − 行左右 mx-1.5 + px-2（28）
-  expect(row.width).toBe(box.width - 28)
+  // 行宽 = 浮层宽 − 边 2 − 行左右 mx-1 + px-2（共 26）
+  expect(row.width).toBe(box.width - 26)
+  // 对齐：选项文字与触发器里的值同一条左缘；行尾勾的中线对着触发器箭头的中线（离右沿 21）
+  expect(app.layout('id:demo-select-lang-list-option-zh >> text:简体中文')?.x).toBe(app.layout(`${trigger} >> text:简体中文`)?.x)
+  const mark = app.layout('id:demo-select-lang-list-check-zh')!
+  expect(mark.x + mark.width / 2).toBe(box.x + box.width - 21)
   // cover={false}：第一行在触发器下沿之下（ADR 0026、FINDINGS 35）
   expect(row.y).toBeGreaterThanOrEqual(box.y + box.height + 4)
   const label = app.layout('id:demo-select-lang-list-option-zh >> text:简体中文')!

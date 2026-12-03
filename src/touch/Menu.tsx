@@ -80,7 +80,7 @@ function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: bo
       <If when={props.checkSlot}>
         <View class="w-5 h-5 items-center justify-center">
           <If when={props.item.checked === true}>
-            <Icon name="check" size={18} color="menu-indicator" />
+            <Icon name="check" size={18} color="selection-indicator" />
           </If>
         </View>
       </If>

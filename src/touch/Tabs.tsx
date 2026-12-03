@@ -1,11 +1,13 @@
 import { Tab, Tabs as TabList } from 'nsh/base'
 import { Text, View } from 'nsh'
+import type { JSX } from 'nsh'
 import { ScrollArea } from '../ScrollArea'
 import type { TabsProps } from '../Tabs'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { TEXT_SIZE } from '../textSize'
 import { hairlineBottom } from './list'
+import { present, slot } from '../slot'
 
 /**
  * 手机端的下划线页签（antd-mobile Tabs、Vant Tabs、Material tabs 的共同做法）：
@@ -15,6 +17,7 @@ import { hairlineBottom } from './list'
  * 桌面实现见 `../Tabs.tsx`，入口只在那里分流一次。
  */
 export function TouchTabs<T extends string>(props: TabsProps<T>) {
+  const trailing = slot(() => props.trailing)
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   const text = () => (props.size === 'md' ? TEXT_SIZE.body : TEXT_SIZE.small)
   return (
@@ -50,8 +53,8 @@ export function TouchTabs<T extends string>(props: TabsProps<T>) {
           </Each>
         </TabList>
       </ScrollArea>
-      <If when={props.trailing}>
-        <View class="shrink-0 pl-2 flex-row items-center gap-2">{props.trailing}</View>
+      <If when={present(trailing())}>
+        <View class="shrink-0 pl-2 flex-row items-center gap-2">{trailing() as JSX.Element}</View>
       </If>
     </View>
   )

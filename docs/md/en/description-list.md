@@ -121,6 +121,48 @@ export function DescriptionListDensity() {
 }
 ```
 
+### Key facts as tiles: layout="tiles"
+
+For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListTiles() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="tiles" testID="desc-tiles">
+        <DescriptionItem label="Account" value="12008846" copyValue="12008846" testID="desc-tile-account" />
+        <DescriptionItem label="Legal name" value="陈＊远" testID="desc-tile-name" />
+        <DescriptionItem label="Email" value="c*****@gmail.com" masked span={2} testID="desc-tile-email" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
+### Property rows: layout="spread"
+
+Metadata inside a section (source, times, device): an icon and a muted label on the left, the value (12pt, medium) at the right edge, wrapping on the right when long; labels need no fixed width. icon is drawn only in this layout, one per row, to help scanning.
+
+```tsx
+import { View } from 'nsh'
+import { DescriptionItem, DescriptionList } from 'nacre'
+
+export function DescriptionListSpread() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="spread" testID="desc-spread">
+        <DescriptionItem icon="chat" label="Entry" value="Assets › Cash › Help" testID="desc-spread-entry" />
+        <DescriptionItem icon="globe" label="Client IP" value="203.0.113.24" copyValue="203.0.113.24" testID="desc-spread-ip" />
+        <DescriptionItem icon="stop" label="Ended at" value={undefined} testID="desc-spread-end" />
+      </DescriptionList>
+    </View>
+  )
+}
+```
+
 ### Click-to-copy text: CopyText
 
 IDs and values in fields or cells: the whole text is a button, so clicking the text or the icon copies. Hover tints it, pressing tints it deeper, and the icon turns into a check for 1.5 seconds after copying. Keep other buttons (a reveal eye) outside CopyText.
@@ -204,6 +246,7 @@ export function CopyButtonUsage() {
 | `labelWidth` | `number` | — | 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel |
 | `density` | `'compact' \| 'comfortable'` | `'comfortable'` | comfortable（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认） |
 | `truncateLabel` | `boolean` | — | 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） |
+| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -223,6 +266,8 @@ export function CopyButtonUsage() {
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
+| `icon` | `IconName` | — | 标签前的图标（13，muted）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
+| `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |
 
@@ -270,6 +315,7 @@ export function CopyButtonUsage() {
 | `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名与提示，默认「已复制」 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局逃生口（flex、宽、外边距），不改颜色 |
+| `iconSide` | `'start' \| 'end'` | — | 复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开 |
 
 \* required
 

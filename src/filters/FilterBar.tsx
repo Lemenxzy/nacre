@@ -1,11 +1,11 @@
 import { Text, View, computed, effect, signal, untracked } from 'nsh'
 import type { InputRef, JSX } from 'nsh'
 import { Badge } from '../Badge'
-import { DropdownMenu } from '../DropdownMenu'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { uiText } from '../../text'
 import { FilterChip } from './FilterChip'
+import { FilterCapsule, FilterPicker } from './FilterPicker'
 import { KeywordSearch } from './KeywordSearch'
 import type { FilterField, FilterValues } from './types'
 import { FOCUS_RING, POINTER } from '../motion'
@@ -22,6 +22,8 @@ export type FilterBarProps = {
    * 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次
    */
   mode?: 'inline' | 'collapsed'
+  /** 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 */
+  inset?: boolean
   /** 关键词框选中的字段，由调用方持久化（inline） */
   keywordField?: string
   onKeywordField?: (key: string) => void
@@ -88,73 +90,64 @@ function actions(props: FilterBarProps) {
   )
 }
 
-/** 收起档：「筛选」按钮 → 字段菜单（有值的打勾）→ 选中的字段以芯片接在按钮后面并打开它的编辑器；关掉时仍没值就收回 */
+/**
+ * 收起档（ADR 0027，参照 Panelo dashboard-pages-14）：只摆生效的条件。
+ * 工具行 = [leading] [关键词框（给了 onKeywordField 且有文本字段时）] [筛选] [条件胶囊…] ··· [刷新 / 工具位 / 清空] [trailing]。
+ * 「筛选」打开两步选择器：搜索字段 → 同一浮层里编辑值；生效的条件以分段胶囊接在按钮后面，放不下再折行，点胶囊就地改值，× 移除。
+ * 首屏已有的条件不播动效，之后加上的从 0.95 淡入。
+ */
 function collapsedBar(props: FilterBarProps) {
   const openKey = signal<string | null>(null)
-  const adding = signal<string | null>(null)
-  const active = () => props.fields.filter((f) => !!props.values[f.key])
-  const shown = () => props.fields.filter((f) => !!props.values[f.key] || adding() === f.key)
-  const count = () => active().length
+  const keyword = () => !!props.onKeywordField && props.fields.some(isText)
+  const textFields = () => props.fields.filter(isText)
+  const pickable = () => (keyword() ? props.fields.filter((f) => !isText(f)) : props.fields)
+  const active = () => pickable().filter((f) => !!props.values[f.key])
+  // 只有用户刚从选择器加上的条件播出现动效；首屏、模板默认值、套用常用筛选带进来的不播
+  const justAdded = new Set<string>()
   const setValue = (key: string, value: string | undefined) => {
     const current = untracked(() => props.values)
     if ((value ?? '') === (current[key] ?? '')) return
+    if (value && !current[key]) justAdded.add(key)
+    else if (!value) justAdded.delete(key)
     const next = { ...current }
     if (value) next[key] = value
     else delete next[key]
     props.onChange(next)
   }
-  const pick = (key: string) => {
-    adding.set(key)
-    // 字段菜单收起、焦点交还按钮之后再开编辑器，免得编辑器刚开就被菜单的收尾关掉
-    setTimeout(() => openKey.set(key), 0)
-  }
-  const openChange = (key: string, open: boolean) => {
-    openKey.set(open ? key : null)
-    if (!open && untracked(adding) === key) adding.set(null)
-  }
-  const buttonLabel = () => (count() > 0 ? `${uiText('ui.filter.title')}, ${uiText('ui.filter.more_active', [count()])}` : uiText('ui.filter.title'))
   return (
-    <View testID="record-filter-bar" class="flex-row flex-wrap items-center gap-2">
-      {props.leading}
-      <DropdownMenu
-        align="start"
-        items={() =>
-          props.fields.map((f) => ({
-            label: f.label,
-            checked: !!props.values[f.key],
-            disabled: f.disabled === true,
-            onSelect: () => pick(f.key),
-          }))
-        }
-        trigger={(open) => (
-          <View
-            role="button"
-            testID="filter-menu"
-            accessibilityLabel={buttonLabel()}
-            accessibilityState={{ expanded: open() }}
-            class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--control-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
-            classList={{ 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open(), '-ml-2.5': !props.leading }}
-          >
-            <Icon name="filter" size={14} color="muted-foreground" />
-            <Text class={`${TEXT_SIZE.small} text-foreground`}>{uiText('ui.filter.title')}</Text>
-            <Badge testID="filter-menu-count" count={count()} label={uiText('ui.filter.more_active', [count()])} />
-          </View>
-        )}
-      />
-      {/* 生效条件接在「筛选」后面同一行，放不下再折行：条件少时不另占一行高 */}
-      <Each of={shown()} key={(field) => field.key}>
-        {(field) => (
-          <FilterChip
-            field={field()}
-            value={props.values[field().key] ?? ''}
-            open={openKey() === field().key}
-            onOpenChange={(open) => openChange(field().key, open)}
-            onChange={(value) => setValue(field().key, value)}
-            onRemove={() => setValue(field().key, undefined)}
+    <View testID="record-filter-bar" class="flex-row items-start gap-2" classList={{ 'px-(--space-panel) py-2.5': props.inset === true }}>
+      {/* 关键词、筛选、胶囊在同一个流里从左往右排，折行回到左缘；内外 3pt 抵消，只为不裁掉焦点环 */}
+      <View
+        testID="filter-chips"
+        // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
+        class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]"
+      >
+        {props.leading}
+        <If when={keyword()}>
+          <KeywordSearch
+            fields={textFields()}
+            field={props.keywordField ?? ''}
+            onField={(key) => props.onKeywordField?.(key)}
+            values={props.values}
+            onSearch={props.onChange}
+            inputRef={props.keywordRef}
           />
-        )}
-      </Each>
-      <View class="flex-1" />
+        </If>
+        <FilterPicker fields={pickable()} values={props.values} onValue={setValue} count={active().length} />
+        <Each of={active()} key={(field) => field.key}>
+          {(field) => (
+            <FilterCapsule
+              field={field()}
+              value={props.values[field().key] ?? ''}
+              open={openKey() === field().key}
+              animateIn={justAdded.has(field().key)}
+              onOpenChange={(open) => openKey.set(open ? field().key : null)}
+              onChange={(value) => setValue(field().key, value)}
+              onRemove={() => setValue(field().key, undefined)}
+            />
+          )}
+        </Each>
+      </View>
       {actions(props)}
     </View>
   )

@@ -38,3 +38,11 @@ test('IconButton：inverse / media 表面仍是按钮；media 自带半透明底
   const box = app.layout(remove)!
   expect([box.width, box.height]).toEqual([16, 16])
 })
+
+test('IconButton：悬停不复述 label，只有快捷键或显式 tooltip 时才出提示（ADR 0027）', async () => {
+  const app = await openPage('icon-button')
+  await app.waitFor('id:example-IconButtonVariants')
+  await app.hover('id:example-IconButtonVariants >> label:复制')
+  await app.wait(800)
+  expect(app.texts()).not.toContain('复制')
+})

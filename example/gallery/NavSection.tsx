@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, Button, Kbd, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Avatar, Badge, Button, Kbd, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre'
 import { Section } from './Section'
 
 const ITEMS = [
@@ -10,22 +10,21 @@ const ITEMS = [
 
 export function NavSection() {
   const current = signal('chat')
-  const collapsed = signal(false)
   const account = signal(false)
   const offline = signal(false)
   return (
     <Section title="侧栏 Sidebar · 键帽 Kbd · 按钮变体" testID="gallery-nav">
       <View class="flex-row flex-wrap gap-6">
         <View class="h-[400px] rounded-xl border border-border overflow-hidden">
-          <Sidebar collapsed={collapsed()} testID="demo-sidebar">
-            <SidebarGroup title="工作台" collapsed={collapsed()}>
+          <Sidebar testID="demo-sidebar">
+            <SidebarGroup title="工作台">
               <Each of={[...ITEMS]} key={(item) => item.key}>
                 {(item) => (
                   <SidebarItem
                     testID={`demo-nav-${item().key}`}
                     icon={item().icon}
                     label={item().label}
-                    collapsed={collapsed()}
+                   
                     active={current() === item().key}
                     trailing={item().key === 'chat' ? <Badge count={3} /> : undefined}
                     onPress={() => current.set(item().key)}
@@ -33,9 +32,9 @@ export function NavSection() {
                 )}
               </Each>
             </SidebarGroup>
-            <SidebarGroup title="个人设置" collapsed={collapsed()} collapsible expandLabel="展开分组" collapseLabel="收起分组" testID="demo-settings-group">
-              <SidebarItem testID="demo-nav-profile" icon="user" label="信息设置" collapsed={collapsed()} active={current() === 'profile'} onPress={() => current.set('profile')} />
-              <SidebarItem testID="demo-nav-notify" icon="bell" label="通知设置" collapsed={collapsed()} active={current() === 'notify'} onPress={() => current.set('notify')} />
+            <SidebarGroup title="个人设置" collapsible expandLabel="展开分组" collapseLabel="收起分组" testID="demo-settings-group">
+              <SidebarItem testID="demo-nav-profile" icon="user" label="信息设置" active={current() === 'profile'} onPress={() => current.set('profile')} />
+              <SidebarItem testID="demo-nav-notify" icon="bell" label="通知设置" active={current() === 'notify'} onPress={() => current.set('notify')} />
             </SidebarGroup>
             <View class="flex-1" />
             {/* 账号菜单按侧栏贴窗口左下定位，画廊里会从窗口左下角长出来 */}
@@ -45,11 +44,12 @@ export function NavSection() {
               closeTestID="demo-account-close"
               accessibilityLabel="账号操作"
               tooltip="林嘉怡"
-              avatar={() => <Avatar name="林嘉怡" self size={28} badge={<PresenceDot ring kind={offline() ? 'offline' : 'online'} label={offline() ? '离线' : '在线'} />} />}
+              avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={offline() ? 'offline' : 'online'} label={offline() ? '离线' : '在线'} />} />}
               name="林嘉怡"
               status={offline() ? '连接已断开，正在重连…' : '在线 · 01:24:08'}
               statusTone={offline() ? 'warning' : 'muted'}
-              collapsed={collapsed()}
+              collapsed={false}
+             
               width={SIDEBAR_WIDTH}
               open={account()}
               onPress={() => account.set(true)}
@@ -65,13 +65,6 @@ export function NavSection() {
         </View>
         <View class="gap-3">
           <View class="flex-row items-center gap-2">
-            <Button size="md" testID="demo-toggle-sidebar" variant="outline" onPress={() => {
-              // 改侧栏宽度前先配布局动画（同应用壳，component-standard §15 D8）：不配时宽度瞬间跳到 48，淡出中的标签被裁成半个字
-              animateLayout('spatial')
-              collapsed.update((v) => !v)
-            }}>
-              收起 / 展开
-            </Button>
             <Text testID="demo-nav-current" class="text-small text-muted-foreground">{`current=${current()}`}</Text>
           </View>
           <View class="flex-row items-center gap-2">
@@ -79,6 +72,7 @@ export function NavSection() {
             <Button size="md" variant="secondary">次按钮</Button>
             <Button size="md" variant="outline">描边</Button>
             <Button size="md" variant="ghost">幽灵</Button>
+            <Button size="md" variant="accent" trailingIcon="chevron-right">全部</Button>
             <Button size="md" variant="destructive">删除</Button>
           </View>
           <View class="flex-row items-center gap-2">

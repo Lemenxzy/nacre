@@ -1,6 +1,6 @@
 # 侧栏 Sidebar
 
-> 应用主导航：Sidebar 是整列容器（展开 256 / 收起成 52 的图标栏，右缘可拖宽），SidebarGroup 分组、可折叠，SidebarItem 是导航项，SidebarAccount 是底部账号入口、按下原地长出账号菜单。
+> 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
 
 状态：stable · 组件：Sidebar、SidebarGroup、SidebarItem、SidebarAccount、FocusRegion
 
@@ -12,7 +12,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ## 用法
 
-当前页用 active；计数放 trailing（收起后叠在图标右上角）。侧栏不画底色，透出窗口材质。
+当前页用 active（中性底 + 500 字重，图标仍是 muted）；计数放 trailing（收起后叠在图标右上角）。侧栏卡是 sidebar 底 + 内描边发丝环，不加投影。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -28,7 +28,7 @@ export function SidebarUsage() {
   const current = signal('chat')
   return (
     <View class="h-60 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="工作台">
           {pages().map((page) => (
             <SidebarItem
@@ -48,13 +48,13 @@ export function SidebarUsage() {
 
 ## 示例
 
-### 收起与拖宽
+### 图标栏
 
-改 collapsed 之前调 animateLayout("spatial")；给 onResize 能拖右缘调宽（200–320、双击回 256），给 onCollapsedChange 能拖到窄处收起。收起后每项悬停有提示。
+rail：宽 64 的一列图标，没有展开态，名字在悬停提示里（弹在右侧）；项、组给 collapsed。计数叠在图标右上角只亮一个点，条数在读屏名里。应用的全局导航用它（ADR 0029）。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Button, SIDEBAR_WIDTH, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -62,41 +62,24 @@ const pages = () => [
   { key: 'history', icon: 'history', label: '会话记录' },
 ] as const
 
-export function SidebarCollapse() {
+export function SidebarRail() {
   const current = signal('chat')
-  const collapsed = signal(false)
-  const width = signal(SIDEBAR_WIDTH)
-  const toggle = () => {
-    animateLayout('spatial')
-    collapsed.update((v) => !v)
-  }
   return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <View class="h-60 rounded-xl border border-border overflow-hidden">
-        <Sidebar
-          collapsed={collapsed()}
-          width={width()}
-          onResize={(next) => width.set(next)}
-          onCollapsedChange={(next) => collapsed.set(next)}
-          resizeLabel="调整侧栏宽度"
-        >
-          <SidebarGroup title="工作台" collapsed={collapsed()}>
-            {pages().map((page) => (
-              <SidebarItem
-                icon={page.icon}
-                label={page.label}
-                collapsed={collapsed()}
-                active={current() === page.key}
-                trailing={page.key === 'chat' ? <Badge testID="demo-collapse-badge" count={3} /> : undefined}
-                onPress={() => current.set(page.key)}
-              />
-            ))}
-          </SidebarGroup>
-        </Sidebar>
-      </View>
-      <Button testID="demo-collapse-toggle" size="md" variant="outline" icon="sidebar-left" onPress={toggle}>
-        {collapsed() ? '展开侧栏' : '收起侧栏'}
-      </Button>
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar rail>
+        <SidebarGroup collapsed>
+          {pages().map((page) => (
+            <SidebarItem
+              icon={page.icon}
+              label={page.label}
+              collapsed
+              active={current() === page.key}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label="3 条未读" /> : undefined}
+              onPress={() => current.set(page.key)}
+            />
+          ))}
+        </SidebarGroup>
+      </Sidebar>
     </View>
   )
 }
@@ -115,7 +98,7 @@ export function SidebarGroups() {
   const settingsOpen = signal(true)
   return (
     <View class="h-70 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <SidebarGroup title="工作台">
           <SidebarItem icon="chat" label="会话" active={current() === 'chat'} onPress={() => current.set('chat')} />
         </SidebarGroup>
@@ -136,9 +119,9 @@ export function SidebarGroups() {
 }
 ```
 
-### 账号入口
+### 侧栏底部账号入口
 
-SidebarAccount 放在侧栏最底部：头像带在线状态，名字下一行写状态与时长；按下长出账号菜单，切状态、退出登录。
+SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一行写状态与时长；按下从这一行原地向上长出账号菜单，底行与触发行同位同内容。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -149,7 +132,7 @@ export function SidebarAccountMenu() {
   const away = signal(false)
   return (
     <View class="h-40 rounded-xl border border-border overflow-hidden">
-      <Sidebar collapsed={false}>
+      <Sidebar>
         <View class="flex-1" />
         {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
@@ -158,7 +141,7 @@ export function SidebarAccountMenu() {
           closeTestID="demo-account-close"
           accessibilityLabel="账号操作"
           tooltip="林嘉怡"
-          avatar={() => <Avatar name="林嘉怡" self size={28} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? '挂起' : '在线'} />} />}
+          avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? '挂起' : '在线'} />} />}
           name="林嘉怡"
           status={away() ? '挂起 · 不接新会话' : '在线 · 01:24:08'}
           collapsed={false}
@@ -202,10 +185,9 @@ export function SidebarAccountMenu() {
 
 **该用**
 
-- 当前项用 active（实底 + 品牌字色）
+- 当前项用 active（中性底 + 500 字重）
 - 收起后每项有提示（label 自动当 tooltip）
-- 开合前调 animateLayout("spatial")
-- 账号入口放在侧栏最底部
+- 页面里有大表格时开合一次切换到位（120fps，FINDINGS 125）
 
 **不该用**
 
@@ -219,12 +201,9 @@ export function SidebarAccountMenu() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `collapsed` * | `boolean` | — |  |
-| `width` | `number` | — | 展开宽度，默认 256（reui SIDEBAR_WIDTH） |
-| `onResize` | `(width: number) => void` | — | 给了就能拖右缘调宽（200–320），双击右缘回到 256；拖动中每步回调 |
-| `onCollapsedChange` | `(collapsed: boolean) => void` | — | 拖到 140 以下收起、收起后往外拖过 140 展开；不给就只能调宽、不能拖收 |
-| `resizeLabel` | `string` | — | 拖动条的无障碍名（库不碰 i18n） |
-| `header` | `JSX.Element` | — | 顶部一段（标题栏高）：访达式整列通顶，红绿灯与开合钮放这里；由调用方给，含窗口拖动 |
+| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
+| `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
+| `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -235,7 +214,10 @@ export function SidebarAccountMenu() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `title` | `string` | — |  |
+| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
+| `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -257,12 +239,13 @@ export function SidebarAccountMenu() {
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态 |
 | `collapsed` | `boolean` | — |  |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 36 / 48，手机 44 / 48 / 56 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
 | `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
 | `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
 | `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
+| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12） |
 | `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
 | `testID` | `string` | — |  |
 
@@ -272,12 +255,13 @@ export function SidebarAccountMenu() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 28 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
 | `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |
 | `collapsed` * | `boolean` | — |  |
 | `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
+| `rail` | `boolean` | — | 放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12） |
 | `open` * | `boolean` | — | 账号菜单开着 |
 | `onPress` * | `() => void` | — |  |
 | `onClose` * | `() => void` | — |  |

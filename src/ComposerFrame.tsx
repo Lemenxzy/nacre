@@ -1,4 +1,5 @@
 import { Text, View, signal } from 'nsh'
+import { noteFieldBlur, noteFieldFocus } from './focusMemory'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
@@ -89,6 +90,7 @@ export function ComposerFrame(props: ComposerFrameProps) {
   const sub = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined)
   const disabled = () => props.disabled === true
   const inputFocused = signal(false)
+  let composerInput: InputRef | undefined
   const focused = () => !disabled() && (props.focused ?? inputFocused())
   const height = signal(LINE_HEIGHT)
   const stopping = () => props.streaming === true && props.onStop !== undefined
@@ -103,7 +105,7 @@ export function ComposerFrame(props: ComposerFrameProps) {
         // 大面积输入区的焦点：描边 ring 50% + 15% 光晕。整块输入区四边都换色，面积远大于单行输入框，实色 ring 读成一圈黑框
         // （2026-11-27 用户审查「黑线太重」）；光标与光晕已标明焦点，不按 1.4.11 拉到 3:1（component-standard §15 D2）
         'border-ring/50 ring-2 ring-ring/15': focused(),
-        'border-foreground/10': !focused() && !disabled(),
+        'border-input': !focused() && !disabled(),
       }}
       onPress={props.onPress ? () => props.onPress?.() : undefined}
     >
@@ -140,19 +142,28 @@ export function ComposerFrame(props: ComposerFrameProps) {
         {props.children ?? (
           <Input
             testID={sub('input')}
-            ref={(node) => props.inputRef?.(node)}
+            ref={(node) => {
+              composerInput = node
+              props.inputRef?.(node)
+            }}
             accessibilityLabel={props.accessibilityLabel ?? props.placeholder}
             multiline
             submitBehavior="submit"
             value={props.value ?? ''}
             onChange={(e) => props.onChange?.(e.value)}
             onSubmit={() => props.onSubmit?.()}
-            onFocus={() => inputFocused.set(true)}
-            onBlur={() => inputFocused.set(false)}
+            onFocus={() => {
+              noteFieldFocus(composerInput)
+              inputFocused.set(true)
+            }}
+            onBlur={() => {
+              noteFieldBlur(composerInput)
+              inputFocused.set(false)
+            }}
             onContentSizeChange={(e) => height.set(Math.min(props.maxHeight ?? 108, Math.max(LINE_HEIGHT, e.size.height)))}
             placeholder={props.placeholder}
             disabled={disabled()}
-            class={`flex-1 mx-2 my-1.5 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed`}
+            class={`flex-1 mx-2 my-1.5 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
             style={{ height: height() }}
           />
         )}

@@ -106,3 +106,27 @@ export function CopyTextUsage() {
     </View>
   )
 }
+
+export function DescriptionListTiles() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="tiles" testID="desc-tiles">
+        <DescriptionItem label={tx('证券账号', 'Account', '口座番号', '證券賬號')} value="12008846" copyValue="12008846" testID="desc-tile-account" />
+        <DescriptionItem label={tx('真实姓名', 'Legal name', '氏名', '真實姓名')} value="陈＊远" testID="desc-tile-name" />
+        <DescriptionItem label={tx('邮箱', 'Email', 'メール', '郵箱')} value="c*****@gmail.com" masked span={2} testID="desc-tile-email" />
+      </DescriptionList>
+    </View>
+  )
+}
+
+export function DescriptionListSpread() {
+  return (
+    <View class="w-80 max-w-full">
+      <DescriptionList layout="spread" testID="desc-spread">
+        <DescriptionItem icon="chat" label={tx('咨询入口', 'Entry', '入口', '諮詢入口')} value={tx('资产 › 现金 › 帮助', 'Assets › Cash › Help', '資産 › 現金 › ヘルプ', '資產 › 現金 › 幫助')} testID="desc-spread-entry" />
+        <DescriptionItem icon="globe" label={tx('客户端 IP', 'Client IP', 'クライアント IP', '客戶端 IP')} value="203.0.113.24" copyValue="203.0.113.24" testID="desc-spread-ip" />
+        <DescriptionItem icon="stop" label={tx('结束时间', 'Ended at', '終了時刻', '結束時間')} value={undefined} testID="desc-spread-end" />
+      </DescriptionList>
+    </View>
+  )
+}

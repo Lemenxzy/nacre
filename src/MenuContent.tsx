@@ -120,7 +120,7 @@ export function MenuContent(props: MenuContentProps) {
         accessibilityState={{ checked: checked() === true, disabled: disabled() }}
         disabled={disabled()}
         onPress={() => select(p.item)}
-        class={`${MENU_ROW} mx-1.5`}
+        class={`${MENU_ROW} mx-1`}
       >
         <MenuRowBody item={{ ...p.item, checked: checked() }} markSlot={markSlot()} checkSlot={checkSlot()} />
       </View>
@@ -128,18 +128,18 @@ export function MenuContent(props: MenuContentProps) {
   }
 
   return (
-    <View testID={props.testID} role="menu" accessibilityLabel={props.accessibilityLabel} class="py-1.5" style={props.width !== undefined ? { width: props.width } : undefined}>
+    <View testID={props.testID} role="menu" accessibilityLabel={props.accessibilityLabel} class="py-1" style={props.width !== undefined ? { width: props.width } : undefined}>
       <Each of={entries()} key={(_, index) => index}>
         {(item, index) => (
           <If
             when={item().type === 'separator'}
             else={
-              <If when={item().type !== 'heading'} else={<Text class={`${MENU_HEADING} mx-1.5`}>{item().label}</Text>}>
+              <If when={item().type !== 'heading'} else={<Text class={`${MENU_HEADING} mx-1`}>{item().label}</Text>}>
                 <Row item={item()} index={index()} />
               </If>
             }
           >
-            <View class="h-px my-1 mx-3 bg-border" />
+            <View class="h-px my-1 bg-border" />
           </If>
         )}
       </Each>

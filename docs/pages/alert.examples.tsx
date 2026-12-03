@@ -109,3 +109,22 @@ export function AlertInverse() {
     </Card>
   )
 }
+
+export function AlertInline() {
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-[420px] max-w-full'}>
+      <Alert
+        testID="alert-inline"
+        announce="off"
+        inline
+        actions={
+          <Button size="sm" variant="outline" testID="alert-inline-button">
+            {tx('上线', 'Go online', 'オンラインにする', '上線')}
+          </Button>
+        }
+      >
+        {tx('已挂起，不会分配新会话', 'Suspended — no new chats', '一時停止中。新しい会話は割り当てられません', '已掛起，不會分配新會話')}
+      </Alert>
+    </View>
+  )
+}

@@ -17,16 +17,20 @@ test('HelpTip：读屏名就是提示文字；悬停出提示', async () => {
   await app.waitUntil(() => !app.texts().includes(label))
 })
 
-test('文字提示：额外的同步时间可移入阅读，Esc 收起', async () => {
+// 照 NSH 官方的 Tooltip：停留后出现、Esc 收起；提示从不接指针，指针移到提示所在处就是离开了触发器，提示收起
+test('文字提示：悬停出现，Esc 收起；提示不接指针', async () => {
   const app = await openPage('tooltip')
   const example = 'id:example-TooltipPlacement'
-  await app.hover(example + ' >> text:已同步')
+  const trigger = example + ' >> text:已同步'
   const hint = 'text:最后同步：今天 14:05'
+  await app.hover(trigger)
+  await app.waitFor(hint)
+  await app.keyboard.press('escape')
+  await app.waitFor(hint, { state: 'gone' })
+  await app.hover(example + ' >> text:下一个会话')
+  await app.hover(trigger)
   await app.waitFor(hint)
   await app.hover(hint)
-  await app.wait(700)
-  expect(app.shows(hint)).toBe(true)
-  await app.keyboard.press('escape')
   await app.waitFor(hint, { state: 'gone' })
 })
 
@@ -63,33 +67,34 @@ test('独立文字提示的焦点框左右留 8pt、上下留 4pt', async () => 
   await shot(app, '.nsh/shots/tooltip-label-dark.png')
 })
 
-test('Tab 聚焦文字后显示提示，切到下一项后关闭', async () => {
+test('Tab 聚焦文字只画焦点框、不出提示（macOS 平台规则），悬停照常出', async () => {
   const app = await open('./fixtures/tooltip-label.tsx', { platform: 'macos', colorScheme: 'light', width: 520, height: 200 })
+  const hint = 'text:最后同步：今天 14:05'
   await app.waitFor('id:sync-label')
   await app.keyboard.press('tab')
-  await app.waitFor('text:最后同步：今天 14:05')
+  await app.wait(700)
+  expect(app.shows(hint)).toBe(false)
   await shot(app, '.nsh/shots/tooltip-label-keyboard-light.png')
   await shot(app, '.nsh/shots/tooltip-label-keyboard-dark.png')
-  await app.keyboard.press('tab')
-  await app.waitFor('text:最后同步：今天 14:05', { state: 'gone' })
+  await app.hover('id:sync-label')
+  await app.waitFor(hint)
 })
 
-test('画廊三段文字提示：左右键与 Tab 顺序一致，离开后方向键交还', async () => {
+test('画廊三段文字提示：Tab 进出与方向键不出提示（macOS 平台规则），离开后方向键交还', async () => {
   const app = await openPage('tooltip')
+  const hints = ['text:最后同步：今天 14:05', 'text:切到下一个会话']
+  const noHint = () => hints.every((hint) => !app.shows(hint))
   await app.press('id:example-TooltipPlacement-tab-code')
   await app.keyboard.press('left')
   await app.waitFor('id:demo-tooltip-label-1')
   await app.keyboard.press('tab') // 示例的第一段
-  await app.waitFor('text:最后同步：今天 14:05')
   await app.keyboard.press('right')
   await app.keyboard.press('right')
-  await app.waitFor('text:切到下一个会话')
   await app.keyboard.press('left')
-  await app.waitFor('text:最后同步：今天 14:05')
   await app.keyboard.press('tab')
-  await app.waitFor('text:切到下一个会话')
   await app.keyboard.press('shift+tab')
-  await app.waitFor('text:最后同步：今天 14:05')
+  await app.wait(700)
+  expect(noHint()).toBe(true)
   await app.keyboard.press('left') // 第一段
   await app.keyboard.press('shift+tab') // 回到示例页签
   await app.keyboard.press('right')

@@ -97,7 +97,7 @@ test('b10 sizes + button rows + seeds', async () => {
 test('b10 query table empty result: no scrollToRow warning', async () => {
   const app = await openPage('table', { width: 1100 })
   await app.waitFor('id:demo-pager')
-  await app.press('id:gallery-table >> id:demo-pagination >> text:2')
+  await app.press('id:gallery-table >> id:demo-next')
   await app.type('id:gallery-table >> id:filter-search', 'zzzz\n')
   await app.wait(200)
   await scrollTo(app, 'id:gallery-table', 120)

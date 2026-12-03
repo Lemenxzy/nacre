@@ -143,6 +143,36 @@ export function AlertTitled() {
 }
 ```
 
+### One-line banner
+
+inline keeps it on one line on phones too: short text on the left, one short button on the right — for a status note pinned in a sticky header (Suspended · Go online). Desktop already lays it out this way; inline doesn’t change desktop.
+
+Phone: On phones the button stays to the right of the text, vertically centered, on one line; long text wraps on the left.
+
+```tsx
+import { View } from 'nsh'
+import { Alert, Button, TOUCH } from 'nacre'
+
+export function AlertInline() {
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-[420px] max-w-full'}>
+      <Alert
+        testID="alert-inline"
+        announce="off"
+        inline
+        actions={
+          <Button size="sm" variant="outline" testID="alert-inline-button">
+            Go online
+          </Button>
+        }
+      >
+        Suspended — no new chats
+      </Alert>
+    </View>
+  )
+}
+```
+
 ### Small and dismissible
 
 size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a close button, and whether the alert shows is up to the caller’s state.
@@ -207,7 +237,8 @@ export function AlertCompact() {
 | `title` | `string` | — | 一行粗体标题；有标题时正文降为次要色，操作放在正文下面 |
 | `children` | `JSX.Element` | — | 正文：一句话文案，或自己排的文字节点 |
 | `icon` | `IconName` | — | 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info |
-| `actions` | `JSX.Element` | — | 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面 |
+| `actions` | `JSX.Element` | — | 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面；手机上默认在正文下面 |
+| `inline` | `boolean` | — | 手机上也把操作放在正文右侧、整条一行：一句短文案配一个短按钮（吸顶区的状态横幅）。文案长了照常换行，按钮垂直居中；有 title 时不生效 |
 | `dismissible` | `boolean` | — | 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 |
 | `onDismiss` | `() => void` | — |  |
 | `dismissLabel` | `string` | — | 关闭钮的读屏名，默认「关闭」 |

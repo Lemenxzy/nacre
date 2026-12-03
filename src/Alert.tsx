@@ -5,6 +5,7 @@ import type { ColorToken, IconName } from './Icon'
 import { IconButton } from './IconButton'
 import { uiText } from '../text'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 /** 语气：neutral 一般说明，info 提醒，success 已完成，warning 结果不完整或要留意，destructive 失败 */
 export type AlertTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructive'
@@ -20,8 +21,10 @@ export type AlertProps = {
   children?: JSX.Element
   /** 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info */
   icon?: IconName
-  /** 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面 */
+  /** 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面；手机上默认在正文下面 */
   actions?: JSX.Element
+  /** 手机上也把操作放在正文右侧、整条一行：一句短文案配一个短按钮（吸顶区的状态横幅）。文案长了照常换行，按钮垂直居中；有 title 时不生效 */
+  inline?: boolean
   /** 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 */
   dismissible?: boolean
   onDismiss?: () => void
@@ -75,6 +78,7 @@ const SIZE = {
  * 淡语气底 + 图标 + 文字 + 可选操作；不浮起、不自动消失。几秒就该消失的结果用 toast，要用户做决定用对话框。
  */
 export function Alert(props: AlertProps) {
+  const children = slot(() => props.children)
   const tone = () => props.tone ?? 'neutral'
   const size = () => SIZE[props.size ?? 'md']
   const inverse = () => props.surface === 'inverse'
@@ -86,14 +90,16 @@ export function Alert(props: AlertProps) {
     return mode === 'off' ? 'none' : mode
   }
   const titled = () => !!props.title
-  const stacked = () => TOUCH || titled()
+  const stacked = () => (TOUCH && !props.inline) || titled()
+  // 竖排与横排各放一处：换排法时重建一份放到新位置，不把同一棵子树挪来挪去
+  const actions = slot(() => (stacked(), props.actions))
   const icon = () => ICON[tone()]
   return (
     <View
       testID={props.testID}
       role={announce() === 'assertive' ? 'alert' : undefined}
       accessibilityLiveRegion={live()}
-      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? 'gap-2 pl-3.5 pr-2 py-3 rounded-xl' : size().frame} ${fill()} ${props.class ?? ''}`}
+      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `gap-2 pl-3.5 pr-2 ${stacked() ? 'py-3' : 'py-2'} rounded-xl` : size().frame} ${fill()} ${props.class ?? ''}`}
     >
       <View class={`flex-1 min-w-0 flex-row items-start ${size().gap}`} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
         <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
@@ -107,18 +113,18 @@ export function Alert(props: AlertProps) {
               </Text>
             )}
           </If>
-          <If when={props.children}>
+          <If when={present(children())}>
             <Text testID={props.testID ? `${props.testID}-text` : undefined} class={`${!TOUCH && props.size === 'xs' ? 'text-caption leading-4.5' : TEXT_SIZE.smallLoose} ${titled() && !inverse() ? 'text-text-secondary' : foreground()}`}>
-              {props.children}
+              {children() as JSX.Element}
             </Text>
           </If>
-          <If when={stacked() ? props.actions : undefined}>
-            <View class="flex-row flex-wrap gap-2 mt-1.5">{props.actions}</View>
+          <If when={stacked() && present(actions())}>
+            <View class="flex-row flex-wrap gap-2 mt-1.5">{actions() as JSX.Element}</View>
           </If>
         </View>
       </View>
-      <If when={stacked() ? undefined : props.actions}>
-        <View class="shrink-0 flex-row items-center gap-2">{props.actions}</View>
+      <If when={!stacked() && present(actions())}>
+        <View class="shrink-0 flex-row items-center gap-2">{actions() as JSX.Element}</View>
       </If>
       <If when={props.dismissible}>
         <IconButton

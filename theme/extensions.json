@@ -10,29 +10,29 @@
     "control-h-sm": "28px",
     "control-px-sm": "10px",
     "r-control-sm": "8px",
-    "control-gap-sm": "4px",
+    "control-gap-sm": "6px",
     "control-icon-sm": "14px",
     "control-h-md": "32px",
-    "control-px-md": "10px",
+    "control-px-md": "12px",
     "r-control-md": "10px",
     "control-gap-md": "6px",
-    "control-icon-md": "14px",
+    "control-icon-md": "16px",
     "control-h-lg": "36px",
-    "control-px-lg": "12px",
+    "control-px-lg": "14px",
     "r-control-lg": "10px",
     "control-gap-lg": "6px",
     "control-icon-lg": "16px",
     "field-px-xs": "6px",
     "r-control-inner-xs": "6px",
-    "field-px-sm": "8px",
+    "field-px-sm": "13px",
     "r-control-inner-sm": "5px",
-    "field-px-md": "10px",
+    "field-px-md": "13px",
     "r-control-inner-md": "7px",
-    "field-px-lg": "12px",
+    "field-px-lg": "13px",
     "r-control-inner-lg": "7px",
     "menu-item-h": "32px",
     "r-menu-item": "8px",
-    "space-panel": "13px",
+    "space-panel": "16px",
     "space-section": "21px"
   },
   "tokens": {
@@ -136,14 +136,14 @@
       "dark": "#737373"
     },
     "avatar": {
-      "note": "他人头像的底色",
-      "light": "#737373",
-      "dark": "#a1a1a1"
+      "note": "他人头像兜底的底色：淡底（ADR 0027，Panelo 的淡底 + 深字），边缘由头像的 1pt 内描边交代",
+      "light": "#e4e4e7",
+      "dark": "#4a4a4e"
     },
     "avatar-foreground": {
-      "note": "他人头像的首字母色",
-      "light": "#ffffff",
-      "dark": "#171717"
+      "note": "他人头像的首字母色（淡底上的深字）",
+      "light": "#404040",
+      "dark": "#e5e5e5"
     },
     "bubble-other": {
       "note": "对方消息气泡底：比 muted 偏冷一档，与自己气泡的青拉开冷暖",
@@ -179,6 +179,21 @@
       "light": "#8a8a8a",
       "dark": "#737373"
     },
+    "cutout": {
+      "note": "叠角描边（Badge 圆点、Pill 在线点的 ring-2）：要和它所在的底同色，读成从图标上「抠出」一圈。默认是侧栏底；应用把图标栏换成别的底（玻璃 + ground-tint）时在 themes/app.json 覆盖成同一个值，组件不跟着改",
+      "light": "#f4f4f5",
+      "dark": "#2a2a2d"
+    },
+    "tooltip": {
+      "note": "悬停提示的底（2026-12-02 用户：反色太重、不像 macOS）：浅色是带一点透明的深灰（zinc-800 的 92%），不是纯黑；深色不反成白块，是比浮层亮一档的中性灰（macOS 深色帮助提示同样是深灰）",
+      "light": "rgba(39,39,42,0.92)",
+      "dark": "#3f3f43"
+    },
+    "tooltip-foreground": {
+      "note": "悬停提示的字",
+      "light": "#fafafa",
+      "dark": "#f4f4f5"
+    },
     "overlay": {
       "note": "对话框 / Sheet 遮罩（reui cn-dialog-overlay bg-black/10）",
       "light": "rgba(0,0,0,0.10)",
@@ -188,6 +203,16 @@
       "note": "手机的底部面板与提示框遮罩：压住底下内容、聚焦到弹层（Ionic / Vaul / HIG 的 0.4，深色 0.5）；桌面对话框仍用 overlay",
       "light": "rgba(0,0,0,0.40)",
       "dark": "rgba(0,0,0,0.50)"
+    },
+    "media-backdrop": {
+      "note": "全屏看图层（MediaViewer）的底：浅深色都是纯黑（微信 / iOS 照片的做法），手机下拉关闭时按拖动距离变透明",
+      "light": "#000000",
+      "dark": "#000000"
+    },
+    "media-foreground": {
+      "note": "压在看图层黑底上的文字与图标，浅深色同值",
+      "light": "rgba(255,255,255,0.92)",
+      "dark": "rgba(255,255,255,0.92)"
     },
     "hover-tint": {
       "note": "可交互面的悬停叠色（图标按钮、筛选项、表格行）：浅色等于 reui ghost 按钮 hover:bg-muted（#f5f5f5）叠在白底上的量；2% 在白卡上只有 1.04:1，看不出来（2026-11-26 组件交互评审）",
@@ -208,6 +233,16 @@
       "note": "占位与轨道的实色填充（骨架块、进度条轨道）：浅深两套一样看得出（原 muted / secondary 在白底只有 1.09:1、深色 1.35:1，2026-11-26 组件交互评审）",
       "light": "#e5e5e5",
       "dark": "#3a3a3d"
+    },
+    "chart-track": {
+      "note": "图表底轨：柱图、横条里还空着的地方，一层很淡的实色，只表示「满格在哪」（原斜线纹 hatch 是网页模板的装饰，2026-12-03 去掉，ADR 0031）",
+      "light": "rgba(10,10,10,0.045)",
+      "dark": "rgba(250,250,250,0.06)"
+    },
+    "chart-neutral": {
+      "note": "图表里未被强调的柱、条（Panelo dashboard-pages-16 barFill：前景色 16% 合成在卡片上）：比 chart-1 暖一点、深浅两套都看得出，强调的那一根用 brand",
+      "light": "rgba(10,10,10,0.16)",
+      "dark": "rgba(250,250,250,0.2)"
     },
     "raised": {
       "note": "凸起控件（outline 按钮、选择框、分段选中块）的底：浅色白，深色比 secondary 亮一档，深色下和次按钮分得开",
@@ -276,23 +311,23 @@
     },
     "chrome-hover": {
       "note": "窗口材质上的悬停（标题栏图标、侧栏项、搜索框），见 tokens.md §1.5",
-      "light": "rgba(0,0,0,0.07)",
-      "dark": "rgba(255,255,255,0.10)"
+      "light": "rgba(0,0,0,0.05)",
+      "dark": "rgba(255,255,255,0.06)"
     },
     "chrome-press": {
       "note": "窗口材质上的按下 / 打开 / 侧栏当前项，见 tokens.md §1.5",
-      "light": "rgba(0,0,0,0.10)",
-      "dark": "rgba(255,255,255,0.14)"
+      "light": "rgba(0,0,0,0.08)",
+      "dark": "rgba(255,255,255,0.09)"
     },
     "letter-bg-3": {
-      "note": "见 docs/design/2026-11-workbench/tokens.md §8",
-      "light": "#b4d9e0",
-      "dark": "#224349"
+      "note": "字母头像：六个色相等距、同一明度与彩度（OKLCH 浅色底 L .91 C .04 / 字 L .43 C .085，深色底 L .38 C .045 / 字 L .88 C .055），见 docs/design/2026-11-workbench/tokens.md §8",
+      "light": "#c7e7f7",
+      "dark": "#284756"
     },
     "letter-fg-3": {
-      "note": "见 docs/design/2026-11-workbench/tokens.md §8",
-      "light": "#003b44",
-      "dark": "#acdbe3"
+      "note": "字母头像：六个色相等距、同一明度与彩度（OKLCH 浅色底 L .91 C .04 / 字 L .43 C .085，深色底 L .38 C .045 / 字 L .88 C .055），见 docs/design/2026-11-workbench/tokens.md §8",
+      "light": "#025875",
+      "dark": "#b3dff5"
     },
     "highlight": {
       "note": "淡高亮底：纯悬停反馈（菜单收起行、树形筛选行）与 ListRow current 的业务定位；选中态（2026-11-24，codex 评审）：底色微染品牌、文字保持中性、标记用灰调品牌色。浅色 = 主色按 6% / 11% / 4.5% 混进白（highlight / selection / selection-raised），标记 = 主色 35% 混进 #737373；深色先取主色与 #8a8a8a 各半的灰调色，再按 10% / 20% / 12% 混进 popover / popover / raised，标记 = 灰调色 40% 混进 #d4d4d4。",
@@ -305,13 +340,9 @@
       "dark": "#89d1c4"
     },
     "menu-current": {
-      "note": "菜单导航行的淡底随皮肤 selection；键盘焦点用独立内环，已选值用勾",
-      "light": {
-        "from": "selection"
-      },
-      "dark": {
-        "from": "selection"
-      }
+      "note": "菜单导航行的淡底：中性灰（ADR 0027，Panelo 的 accent），不染品牌色；键盘焦点用独立内环，已选值用勾",
+      "light": "#f5f5f5",
+      "dark": "#3a3a3d"
     },
     "menu-current-foreground": {
       "note": "淡底上使用浮层原有的文字明暗关系",
@@ -328,13 +359,13 @@
       "dark": "#2f4342"
     },
     "selection-raised": {
-      "note": "分段控件的选中块（凸起，保留投影；浅色微染品牌，深色比分段轨道亮一档）",
-      "light": "#f4f9f9",
-      "dark": "#485454"
+      "note": "分段控件的选中块（凸起：白底 + 发丝环 + 近影，不染品牌色，ADR 0027、Panelo 分段；深色比分段轨道亮一档的中性灰）",
+      "light": "#ffffff",
+      "dark": "#48484c"
     },
     "segmented-track": {
       "note": "分段控件的轨道（专用，比 fill-subtle 深一档；深色是压暗的轨道，选中块靠更亮凸起，2026-11-24 用户反馈「看不清」，codex 评审）",
-      "light": "rgba(10,10,10,0.08)",
+      "light": "rgba(10,10,10,0.05)",
       "dark": "rgba(0,0,0,0.18)"
     },
     "segmented-item-hover": {
@@ -393,18 +424,42 @@
       "dark": "#00f0c4"
     },
     "field": {
-      "note": "输入框底（FIELD_*、TextField）：默认同 background；lit 表面种子覆盖成浅灰「井」（style.ts LIT_FIELD，ADR 0017）",
-      "light": {
-        "from": "background"
-      },
-      "dark": {
-        "from": "background"
-      }
+      "note": "输入框底（FIELD_*、TextField、SearchField、勾选框、单选圈）：很淡的一层底，和浅描边一起交代「这是可以填的框」——边界不只靠一条线（NSH Design Guides：meaningful boundaries，ADR 0027）。浅色比白卡暗一档，深色比卡面暗一档；lit 表面种子另有覆盖（style.ts LIT_FIELD，ADR 0017）",
+      "light": "#fafafa",
+      "dark": "#1c1c1e"
     },
     "separator": {
       "note": "手机分组列表、导航栏、tab 栏的发丝分隔线（一个物理像素粗，packages/ui touch/list.tsx hairline）；取 UIKit separator，桌面不用",
       "light": "rgba(60,60,67,0.29)",
       "dark": "rgba(84,84,88,0.65)"
+    }
+  },
+  "paper": {
+    "note": "纸面（Panelo dashboard-pages-16：--card 往点缀色混 1.5%、面板环 border/70）：页面与卡片底往品牌色偏 1.5%，不再是纯白；容器与分隔线淡一档（浅色按 70% 合成在卡片上，深色 8%），卡和线的反差小、整页一个色调。浮层（popover）不偏，浮起来的东西保持最亮。皮肤换品牌色纸面跟着换（2026-12-02 用户：模板卡片没有我们这么白，和边框差距小）",
+    "toward": "brand",
+    "light": {
+      "background": {
+        "mix": 0.015
+      },
+      "card": {
+        "mix": 0.015
+      },
+      "border": {
+        "fade": 0.7,
+        "over": "card"
+      }
+    },
+    "dark": {
+      "background": {
+        "mix": 0.015
+      },
+      "card": {
+        "mix": 0.015
+      },
+      "border": {
+        "fade": 0.8,
+        "over": "card"
+      }
     }
   },
   "contrastWaivers": []

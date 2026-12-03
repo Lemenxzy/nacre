@@ -1,15 +1,17 @@
 import { Text, View, context } from 'nsh'
 import type { JSX } from 'nsh'
 import { CopyText } from './CopyText'
+import { Icon } from './Icon'
+import type { IconName } from './Icon'
 import { textTooltip } from './HelpTip'
 import { uiText } from '../text'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
-type ListSettings = { labelWidth: number; density: 'compact' | 'comfortable'; truncateLabel: boolean }
+type ListSettings = { labelWidth: number; density: 'compact' | 'comfortable'; truncateLabel: boolean; layout: 'rows' | 'tiles' | 'spread' }
 
 const DEFAULT_LABEL_WIDTH = 72
 
-const Settings = context<() => ListSettings>(() => ({ labelWidth: DEFAULT_LABEL_WIDTH, density: 'comfortable', truncateLabel: false }))
+const Settings = context<() => ListSettings>(() => ({ labelWidth: DEFAULT_LABEL_WIDTH, density: 'comfortable', truncateLabel: false, layout: 'rows' }))
 
 export type DescriptionListProps = {
   /** 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel */
@@ -18,6 +20,14 @@ export type DescriptionListProps = {
   density?: 'compact' | 'comfortable'
   /** 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） */
   truncateLabel?: boolean
+  /**
+   * rows（默认）：标签列定宽在左、值在右，一行一项。
+   * tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。
+   * 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。
+   * spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）；
+   * 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截
+   */
+  layout?: 'rows' | 'tiles' | 'spread'
   testID?: string
   class?: string
   children?: JSX.Element
@@ -32,7 +42,18 @@ export function DescriptionList(props: DescriptionListProps) {
     labelWidth: props.labelWidth ?? DEFAULT_LABEL_WIDTH,
     density: props.density ?? 'comfortable',
     truncateLabel: props.truncateLabel === true,
+    layout: props.layout ?? 'rows',
   })
+  if (props.layout === 'tiles') {
+    // 块之间 8：每块外留 4、整体往外让 4，两列宽各 50%
+    return (
+      <Settings.Provider value={settings}>
+        <View testID={props.testID} class={`flex-row flex-wrap -m-1 ${props.class ?? ''}`}>
+          {props.children}
+        </View>
+      </Settings.Provider>
+    )
+  }
   return (
     <Settings.Provider value={settings}>
       <View testID={props.testID} class={props.class ?? ''} classList={{ 'gap-1.5': settings().density === 'comfortable', 'gap-0.5': settings().density === 'compact' }}>
@@ -60,6 +81,10 @@ export type DescriptionItemProps = {
   truncate?: boolean
   /** 只这一行改标签宽（一般在 DescriptionList 上统一给） */
   labelWidth?: number
+  /** 标签前的图标（13，muted）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 */
+  icon?: IconName
+  /** tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） */
+  span?: 1 | 2
   /** 值的 testID：value 时在文字上，children 时在值容器上 */
   testID?: string
   copyTestID?: string
@@ -94,6 +119,97 @@ export function DescriptionItem(props: DescriptionItemProps) {
       {text() || (props.emptyText ?? '--')}
     </Text>
   )
+  if (list().layout === 'spread') {
+    const spreadText = () => (
+      <Text
+        testID={props.testID}
+        accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
+        tooltip={props.truncate === true && text() ? textTooltip(text()) : undefined}
+        class={`shrink min-w-0 text-right ${TOUCH ? TEXT_SIZE.body : `${TEXT_SIZE.small} leading-4.5 py-px`} font-medium tabular-nums`}
+        classList={{ truncate: props.truncate === true, 'text-foreground': !!text(), 'text-muted-foreground': !text() }}
+      >
+        {text() || (props.emptyText ?? '--')}
+      </Text>
+    )
+    return (
+      <View class={`flex-row items-start gap-3 ${rowHeight()}`}>
+        <View class={`shrink-0 flex-row items-center gap-1.5 ${TOUCH ? 'h-6' : 'h-5'}`}>
+          <If when={props.icon}>{(name) => <Icon name={name()} size={13} color="muted-foreground" />}</If>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.label}</Text>
+        </View>
+        <If
+          when={textMode}
+          else={
+            <View testID={props.testID} class={`flex-1 min-w-0 flex-row flex-wrap items-center justify-end gap-x-1.5 gap-y-1 ${rowHeight()}`}>
+              {wrapCopy ? (
+                <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID} iconSide="start">
+                  {props.children}
+                </CopyText>
+              ) : (
+                props.children
+              )}
+            </View>
+          }
+        >
+          <View class="flex-1 min-w-0 flex-row items-start justify-end">
+            {wrapCopy ? (
+              <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID} class="shrink" iconSide="start">
+                {spreadText()}
+              </CopyText>
+            ) : (
+              spreadText()
+            )}
+          </View>
+        </If>
+      </View>
+    )
+  }
+  if (list().layout === 'tiles') {
+    const tileText = () => (
+      <Text
+        testID={props.testID}
+        accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
+        tooltip={text() ? textTooltip(text()) : undefined}
+        class={`shrink min-w-0 truncate ${TEXT_SIZE.body} font-medium tabular-nums`}
+        classList={{ 'text-foreground': !!text(), 'text-muted-foreground': !text() }}
+      >
+        {text() || (props.emptyText ?? '--')}
+      </Text>
+    )
+    return (
+      <View class="p-1" style={{ width: props.span === 2 ? '100%' : '50%' }}>
+        <View class={`flex-1 gap-0.5 px-3 py-2 ${TOUCH ? 'rounded-2xl' : 'rounded-lg'} bg-muted`}>
+          <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} tooltip={textTooltip(props.label)}>
+            {props.label}
+          </Text>
+          <If
+            when={textMode}
+            else={
+              <View testID={props.testID} class="min-w-0 min-h-5 flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+                {wrapCopy ? (
+                  <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID}>
+                    {props.children}
+                  </CopyText>
+                ) : (
+                  props.children
+                )}
+              </View>
+            }
+          >
+            <View class="min-h-5 flex-row items-center">
+              {wrapCopy ? (
+                <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID} class="shrink">
+                  {tileText()}
+                </CopyText>
+              ) : (
+                tileText()
+              )}
+            </View>
+          </If>
+        </View>
+      </View>
+    )
+  }
   return (
     <View class={`flex-row items-start gap-2.5 ${rowHeight()}`}>
       <Text

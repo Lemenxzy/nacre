@@ -1,9 +1,9 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { FLOAT_TIP_CLASS, tipStyle } from './surface'
+import { tipStyle } from './surface'
 import type { JSX } from 'nsh'
 import { HoverCard, Tooltip, AlertDialog } from 'nsh/base'
 import { Icon } from './Icon'
-import { FOCUS_RING, POINTER } from './motion'
+import { FOCUS_RING, POINTER, popupMotion } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { uiText } from '../text'
@@ -13,12 +13,14 @@ export type HelpTipProps = { text: string; testID?: string }
 export type TooltipContent = string | readonly { label: string; shortcut: string }[]
 
 /**
- * 自定义内容 tooltip 的外观：照 macOS 帮助提示（help tag），不透明 `popover` 面 + 1pt 描边 + 近投影，深色下是深灰而不是反色白块；
- * 面和投影在 `tipStyle()` 里，`TOOLTIP_CLASS` 一定配它用（`<Tooltip class={TOOLTIP_CLASS} style={tipStyle()}>`）。
- * 进场淡入并从触发器一侧挪近 2pt，退场只淡出，都是 100（components.md Tooltip）。
+ * 提示的外观（2026-12-02 用户定：照 Panelo 的形状与手感，轻重照 macOS）：浅色是略透明的深灰底白字，深色是中性灰底浅字，
+ * 圆角 8，左右 8 上下 4，不加投影（`tooltip` token）。面在 `tipStyle()` 里，`TOOLTIP_CLASS` 一定配它用。
+ * 进场 0.96 → 1 + 淡入 150ms 减速、原点在挨着触发器的那一边，退场淡出 100ms；只动透明度与变换（TOOLTIP_TRANSITION_STYLE）
  */
-export const TOOLTIP_CLASS = `max-w-70 px-2 py-1 ${FLOAT_TIP_CLASS} motion-safe:transition duration-100 ease-ui`
-export const TOOLTIP_TEXT_CLASS = `${TEXT_SIZE.smallLoose} text-popover-foreground`
+export const TOOLTIP_CLASS = `max-w-70 px-2 py-1 rounded-md`
+/** 提示只过渡透明度与变换（类名的 transition 含阴影与颜色，写不了属性列表，FINDINGS 70） */
+const TOOLTIP_TRANSITION_STYLE = { transitionProperty: 'opacity, transform' } as const
+export const TOOLTIP_TEXT_CLASS = `${TEXT_SIZE.smallLoose} text-tooltip-foreground`
 
 /** 文字一行能放的宽（气泡最宽 280 − 左右内边距 16） */
 const TIP_LINE = 264
@@ -74,9 +76,10 @@ function wrapToWidth(text: string, width: number): string {
     })
     .join('\n')
 }
-/** 进场的起点：弹在下方时从上 2pt 处落下来，弹在上方时从下方升上去 */
-export function tooltipStarting(placement: 'top' | 'bottom' = 'bottom'): string {
-  return placement === 'top' ? 'opacity-0 translate-y-0.5' : 'opacity-0 -translate-y-0.5'
+export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right'
+/** 进场的起点：0.96 + 透明（popupMotion('hint')），原点在挨着触发器的那一边 */
+export function tooltipStarting(placement: TooltipPlacement = 'bottom'): string {
+  return popupMotion('hint', placement).starting
 }
 
 /**
@@ -86,42 +89,29 @@ export function tooltipStarting(placement: 'top' | 'bottom' = 'bottom'): string 
  */
 export function textTooltip(
   text: TooltipContent | null | undefined,
-  placement: 'top' | 'bottom' = 'bottom',
+  placement: TooltipPlacement = 'bottom',
   shortcut?: string | null,
 ): JSX.Element | undefined {
   if (!text || !text.length) return undefined
   return <TextHint text={text} placement={placement} shortcut={shortcut} />
 }
 
-function TextHint(props: { text: TooltipContent; placement: 'top' | 'bottom'; shortcut?: string | null }) {
+function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null }) {
   const line = (label: string, key: string) => (
     <View class="flex-row items-center justify-between gap-2">
       <Text class={TOOLTIP_TEXT_CLASS} style={TIP_TEXT_STYLE}>{wrapToWidth(label, Math.max(12, TIP_LINE - 8 - estimateWidth(key)))}</Text>
-      <Text class={`shrink-0 ${TEXT_SIZE.smallLoose} text-muted-foreground tabular-nums`}>{key}</Text>
+      <Text class={`shrink-0 ${TEXT_SIZE.smallLoose} text-tooltip-foreground opacity-60 tabular-nums`}>{key}</Text>
     </View>
   )
-  const open = signal(false)
-  let over = false
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const closeAfterLeave = () => {
-    clearTimeout(timer)
-    timer = setTimeout(() => { if (!over) open.set(false) }, 300)
-  }
-  cleanup(() => clearTimeout(timer))
-  // 关着时不接指针：否则所在 DataTable 单元格整格收不到悬停（FINDINGS 93）
+  // 照 NSH 官方的 Tooltip（elements/tooltip）：开合全交给原生——指针停 500ms 出现，出现过一个之后 300ms 内移到下一个触发器立即出现
+  // （一排图标逐个读过去），离开、按下、Esc 收起，键盘聚焦立即出现；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
+  // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0（照 Panelo）、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
   return (
-    <Tooltip open={open()} placement={props.placement} offset={6} class={TOOLTIP_CLASS} style={{ ...tipStyle(), pointerEvents: open() ? 'auto' : 'none' }}
-      startingClass={tooltipStarting(props.placement)} endingClass="opacity-0"
-      onMouseEnter={() => { over = true; clearTimeout(timer) }}
-      onMouseLeave={() => { over = false; closeAfterLeave() }}
-      onOpenChange={(e) => {
-        clearTimeout(timer)
-        if (!e.open && e.reason === 'hover') closeAfterLeave()
-        else {
-          if (!e.open) over = false
-          open.set(e.open)
-        }
-      }}
+    <Tooltip placement={props.placement} offset={props.placement === 'left' || props.placement === 'right' ? 8 : 4} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
+      style={{ ...tipStyle(), ...TOOLTIP_TRANSITION_STYLE, pointerEvents: 'none' }}
+      // 进出场：0.95 + 透明 ↔ 1，150ms，标准缓动，原点在挨着触发器的那一边
+      startingClass={popupMotion('hint', props.placement).starting}
+      endingClass={popupMotion('hint').ending}
     >
       {typeof props.text !== 'string' ? <View>{props.text.map(({ label, shortcut: key }) => line(label, key))}</View>
         : props.shortcut ? line(props.text, props.shortcut)
@@ -151,7 +141,7 @@ export function HelpTip(props: HelpTipProps) {
       closeDelay={300}
       placement="bottom"
       offset={6}
-      popupClass={TOOLTIP_CLASS}
+      popupClass={`${TOOLTIP_CLASS} ${popupMotion('hint').transition}`}
       popupStyle={tipStyle()}
       popupStartingClass={tooltipStarting('bottom')}
       popupEndingClass="opacity-0"

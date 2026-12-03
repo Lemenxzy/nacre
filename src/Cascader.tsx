@@ -1,4 +1,6 @@
 import { Text, View, computed, effect, keymap, signal, untracked } from 'nsh'
+import { MenuEmpty } from './MenuEmpty'
+import { createDropdownFit } from './dropdownFit'
 import { floatStyle } from './surface'
 import { Command, Popover } from 'nsh/base'
 import type { CommandRef, OpenChangeReason } from 'nsh/base'
@@ -48,7 +50,7 @@ const SEARCH_LIMIT = 50
 const FALLBACK_WIDTH = 256
 const MAX_WIDTH = 360
 
-/** 整棵树最长节点要的行宽：行内边距 28 + 文字 + 勾 24 + 箭头 20。按整棵树算：每下钻一层浮层不变宽 */
+/** 整棵树最长节点要的行宽：行内边距 24 + 文字 + 勾 24 + 箭头 20。按整棵树算：每下钻一层浮层不变宽 */
 function treeWidth(nodes: readonly CascaderNode[]): number {
   return Math.max(0, ...nodes.map((node) => Math.max(estimateTextWidth(node.label, 13) + 72, treeWidth(node.children))))
 }
@@ -56,7 +58,7 @@ function treeWidth(nodes: readonly CascaderNode[]): number {
 // 菜单行：瞬时不过渡（键盘移动高亮不做动效）。当前导航行（↑↓ 与指针共用，Command 的 focus:）是 menu-current 淡底（只有底色，不加内环），
 // 只挂 focus: 不挂 hover:，方向键移走后指针停着的旧行不留第二条高亮（菜单族一致，menuRow.tsx MENU_CURRENT_ROW）。
 // 已展开 / 已选的路径与当前导航行分开：路径在面包屑里，路径上的项只打勾，不用实底；← 回上一层时高亮落在刚才下钻的那一项
-const ITEM_CLASS = `h-(--menu-item-h) px-2 mx-1.5 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `h-(--menu-item-h) px-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
 
 /**
  * 逐级下钻的分类选择（网页版 complaint/CategoryPicker、ServiceNoteForm 分类同款交互）：
@@ -71,14 +73,17 @@ export function Cascader(props: CascaderProps) {
   if (TOUCH) return TouchCascader(props)
   const open = signal(false)
   const anchorWidth = signal(0)
+  const edge = createDropdownFit()
   const contentWidth = computed(() =>
     Math.ceil(Math.max(treeWidth(props.tree), estimateTextWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'), 13) + 46)),
   )
-  const width = () => {
+  // 比触发器宽、右边又放不下时先收窄；收不动改成右沿对齐（dropdownFit.ts）
+  const placed = () => {
     const anchor = anchorWidth()
-    if (anchor <= 0) return FALLBACK_WIDTH
-    return Math.min(Math.max(MAX_WIDTH, anchor), Math.max(anchor, contentWidth()))
+    if (anchor <= 0) return { width: FALLBACK_WIDTH, align: 'start' as const }
+    return edge.place(Math.min(Math.max(MAX_WIDTH, anchor), Math.max(anchor, contentWidth())), anchor)
   }
+  const width = () => placed().width
   const draft = signal<string[]>([])
   const query = signal('')
   trackPopup(open)
@@ -101,7 +106,9 @@ export function Cascader(props: CascaderProps) {
       draft.set(path.length > 0 ? path.slice(0, -1) : [])
       query.set('')
     }
-    open.set(next)
+    // 打开前先量触发器离窗口右边还有多宽，浮层第一帧就是最终宽度
+    if (next) void edge.measure().then(() => open.set(true))
+    else open.set(false)
   }
   // 当前层（与 view() 同 key）的 Command 与它的高亮行：键盘从这里走；换层时离场的旧层不再登记
   let current: { ref: CommandRef; at: View_ } | undefined
@@ -146,7 +153,7 @@ export function Cascader(props: CascaderProps) {
   // 某层里落在已选路径上的那一项（中间节点或叶子）
   const onPathOf = (path: readonly string[]) => (path.every((v, i) => props.value[i] === v) ? props.value[path.length] : undefined)
   const parentIdsOf = (at: View_) => new Set(at.key === '?' ? [] : levelAt(props.tree, at.path).filter((n) => n.children.length > 0).map((n) => n.value))
-  const rowWidthOf = (count: number) => width() - 28 - (count > 8 ? 10 : 0)
+  const rowWidthOf = (count: number) => width() - 26 - (count > 8 ? 10 : 0)
   // 每次换层都重建列表：把已选项（← 回来时是刚才下钻的那一项）滚到视野里并高亮
   const attach = (ref: CommandRef, at: View_) => {
     if (at.key !== untracked(view).key) return
@@ -217,6 +224,7 @@ export function Cascader(props: CascaderProps) {
   return (
     // 路径会被截断：悬停看全文挂在外层（SelectTrigger 没有 tooltip 口）
     <View
+      ref={edge.ref}
       class="relative self-stretch flex-row"
       tooltip={textTooltip(selectedLabels().length ? selectedLabels().join(' / ') : undefined)}
       onLayout={(e) => anchorWidth.set(e.bounds.size.width)}
@@ -230,7 +238,7 @@ export function Cascader(props: CascaderProps) {
           setOpen(e.open)
         }}
         placement="bottom"
-        align="start"
+        align={placed().align}
         offset={4}
         popupClass={`${COMBOBOX_POPUP_CLASS} ${popupMotion('menu').transition}`}
         popupStyle={floatStyle()}
@@ -301,7 +309,7 @@ export function Cascader(props: CascaderProps) {
                 </View>
               </If>
                 {/* 上下 6 的留白在外层（外圆角 14 − 6 = 行圆角 8）：listClass 的内边距不算进内容高（FINDINGS 51） */}
-                <View class="py-1.5">
+                <View class="py-1">
                 <Command
                   ref={(ref) => attach(ref, at)}
                   testID={`${props.testID}-list`}
@@ -314,9 +322,7 @@ export function Cascader(props: CascaderProps) {
                   listClass="max-h-66"
                   itemClass={ITEM_CLASS}
                   empty={
-                    <Text class={`h-8 px-3 leading-8 ${TEXT_SIZE.small} text-muted-foreground`}>
-                      {at.key === '?' || at.path.length > 0 ? uiText('ui.select.no_options') : props.emptyText ?? uiText('ui.select.no_options')}
-                    </Text>
+                    <MenuEmpty text={at.key === '?' || at.path.length > 0 ? uiText('ui.select.no_options') : props.emptyText ?? uiText('ui.select.no_options')} />
                   }
                   renderItem={(entry) => (
                     // 勾在行尾（同 Combobox）；有下级的行最右是箭头，已选路径上的中间层勾在箭头前；列表会滚动时右侧让出 10 给滚动条
@@ -328,7 +334,7 @@ export function Cascader(props: CascaderProps) {
                         {entry.label}
                       </Text>
                       <View class="w-4 h-4 items-center justify-center opacity-0 group-checked:opacity-100">
-                        <Icon name="check" size={14} color="menu-indicator" />
+                        <Icon name="check" size={14} color="selection-indicator" />
                       </View>
                       <If when={untracked(parentIds).has(entry.id)}>
                         <Icon name="chevron-right" size={12} color="muted-foreground" />

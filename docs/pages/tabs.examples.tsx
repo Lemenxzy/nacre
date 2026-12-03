@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
+import { TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre'
 import type { TabItem } from 'nacre'
 import { tx } from '../i18n'
 
@@ -53,6 +53,51 @@ export function TabsOverflow() {
           {sections().find((s) => s.value === section())?.label ?? ''}
         </Text>
       </View>
+    </View>
+  )
+}
+
+function NoteDraft() {
+  const draft = signal('')
+  return (
+    <TextField
+      testID="tabs-note-draft"
+      accessibilityLabel={tx('备注草稿', 'Draft note', 'メモの下書き', '備註草稿')}
+      placeholder={tx('写备注', 'Write a note', 'メモを書く', '寫備註')}
+      value={draft()}
+      onChange={(value) => draft.set(value)}
+    />
+  )
+}
+
+export function TabsWithPanels() {
+  const active = signal<'profile' | 'note'>('profile')
+  const items = () => [
+    { value: 'profile' as const, label: tx('客户资料', 'Profile', '顧客情報', '客戶資料') },
+    { value: 'note' as const, label: tx('备注', 'Notes', 'メモ', '備註') },
+  ]
+  return (
+    <View class="rounded-lg border border-border bg-card">
+      <Tabs
+        testID="tabs-panels"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={items()}
+        value={active()}
+        onChange={(value) => active.set(value)}
+        class="px-2"
+      />
+      <Each of={items()} key={(item) => item.value}>
+        {(item) => (
+          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+            <If
+              when={item().value === 'note'}
+              else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('林嘉怡', 'Casey Lin', '林 嘉怡', '林嘉怡')}</Text>}
+            >
+              <NoteDraft />
+            </If>
+          </TabPanel>
+        )}
+      </Each>
     </View>
   )
 }

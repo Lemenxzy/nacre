@@ -32,7 +32,7 @@
       "chart-3": "#525252",
       "chart-4": "#404040",
       "chart-5": "#262626",
-      "sidebar": "#fafafa",
+      "sidebar": "#f4f4f5",
       "sidebar-foreground": "#0a0a0a",
       "sidebar-accent": "#f5f5f5",
       "sidebar-ring": "#507572"
@@ -62,7 +62,7 @@
       "chart-3": "#a1a1a1",
       "chart-4": "#d4d4d4",
       "chart-5": "#e5e5e5",
-      "sidebar": "#161618",
+      "sidebar": "#2a2a2d",
       "sidebar-foreground": "#fafafa",
       "sidebar-accent": "#333336",
       "sidebar-ring": "#83aaa6"

@@ -25,7 +25,7 @@ export const doc: ComponentDoc = {
     '挂着时方向键与字母键归它：只放在浮层里，不铺在页面上。',
   ],
   dos: ['自绘菜单行从库入口取 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT', '放进 Popover 并加 flush', '要连着试的设置（外观、主题色）用 closeOnSelect={false}', '组标题显式写 heading', '危险项标红放最后'],
-  donts: ['铺在页面上当列表（用 ListRow / 列表）', '按钮弹出的一列动作且没有别的需求（直接用 DropdownMenu）', '从固定选项里选一个表单值（用 SelectMenu / Combobox）', '右键菜单（用系统菜单）'],
+  donts: ['铺在页面上当列表（用 ListRow / 列表）', '按钮弹出的一列动作且没有别的需求（直接用 DropdownMenu）', '从固定选项里选一个表单值（用 SelectMenu / Combobox）', '右键菜单（用 openContextMenu）'],
   related: ['dropdown-menu', 'grow-menu', 'popover', 'select'],
   en: {
     title: 'MenuContent',
@@ -48,6 +48,6 @@ export const doc: ComponentDoc = {
       'While mounted it owns the arrow and letter keys: use it only inside a floating surface, never laid out on a page.',
     ],
     dos: ['For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point', 'Put it in a Popover with flush', 'Use closeOnSelect={false} for settings people try in a row (appearance, accent color)', 'Set heading explicitly for group titles', 'Put destructive items last, in red'],
-    donts: ['Lay it out on a page as a list (use ListRow / lists)', 'A plain column of actions from a button (use DropdownMenu)', 'Picking one form value from fixed options (use SelectMenu / Combobox)', 'Context menus (use the system menu)'],
+    donts: ['Lay it out on a page as a list (use ListRow / lists)', 'A plain column of actions from a button (use DropdownMenu)', 'Picking one form value from fixed options (use SelectMenu / Combobox)', 'Context menus (use openContextMenu)'],
   },
 }

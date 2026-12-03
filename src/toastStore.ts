@@ -11,7 +11,7 @@ export type ToastInput = {
   description?: string
   action?: ToastAction
   /**
-   * 停留毫秒，默认 3000（手机 2000），错误类或带动作的默认 10000（要读、要点，WCAG 2.2.1）；手机上的 error / warning 不计时，常驻到手动关闭。
+   * 停留毫秒，默认 4000（手机 2000），错误类或带动作的默认 10000（要读、要点，WCAG 2.2.1）；手机上的 error / warning 不计时，常驻到手动关闭。
    * 显式给了就一定按时收走（手机也不常驻）：用于「不是失败、只是知会」的 warning（客户已结束会话）
    */
   duration?: number
@@ -37,11 +37,11 @@ export type ToastItem = {
 }
 
 const MAX_TOASTS = 3
-const DURATION_MS = TOUCH ? 2000 : 3000
+const DURATION_MS = TOUCH ? 2000 : 4000
 /** 错误与带动作的提示：用户要读原因、可能要点「重试」，3 秒不够（2026-11-26 组件交互评审：2.65s 就收走了带重试的错误） */
 const LONG_DURATION_MS = 10000
 /** 视图没在 100ms 退场后回调时（headless、被卸载）的兜底移除 */
-const EXIT_FALLBACK_MS = 300
+const EXIT_FALLBACK_MS = 200
 
 /** ToastHost 读它画提示栈 */
 export const toastItems = signal<ToastItem[]>([])

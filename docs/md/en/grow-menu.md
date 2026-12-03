@@ -176,9 +176,11 @@ export function GrowMenuCollapsed() {
 | `open` * | `boolean` | — |  |
 | `onClose` * | `() => void` | — |  |
 | `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `footer` * | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起 |
-| `left` * | `number` | — | 面板在窗口里的位置（左、下）与宽度：底边对齐触发行，向上长 |
-| `bottom` * | `number` | — |  |
+| `footer` | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给） |
+| `left` | `number` | — | 面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行； 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出 |
+| `bottom` | `number` | — |  |
+| `top` | `number` | — |  |
+| `right` | `number` | — |  |
 | `width` * | `number` | — |  |
 | `testID` | `string` | — |  |
 | `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致） |

@@ -97,11 +97,11 @@ test('toast: a keyed toast replaces the visible one, shows its description and s
   expect(app.count('id:toast')).toBe(0)
 })
 
-test('toasts stack up to three and leave after 3 seconds', async () => {
+test('toasts stack up to three and leave after 4 seconds', async () => {
   const app = await openGallery(true)
   for (let i = 0; i < 4; i++) await app.press('id:toast-btn')
   expect(app.count('id:toast')).toBe(3)
-  await app.clock?.runFor(3100)
+  await app.clock?.runFor(4100)
   expect(app.count('id:toast')).toBe(0)
 })
 
@@ -141,13 +141,14 @@ test('gallery baseline: every screen, light and dark, focused input', async () =
   }
 }, 90_000)
 
-const openTall = () => open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1100, height: 1400 })
+// 宽 1140：画廊的壳是内容卡 + 卡内导航（ADR 0029），正文比原来窄约 20，1100 时筛选栏的第三枚芯片会被收进「更多」
+const openTall = () => open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1140, height: 1400 })
 
 test('QueryTable: pages, selection bar shares the footer with the pager, actions fold into the injected menu, finished rows cannot be checked', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-data-table')
   expect(app.texts()).toContain('总计 45 条')
-  await app.press('id:demo-pagination >> text:2')
+  await app.press('id:demo-next')
   await app.waitUntil(() => app.texts().includes('T011'))
   expect(app.enabled('id:demo-select-2')).toBe(false)
   await app.press('id:demo-select-1')
@@ -180,14 +181,14 @@ test('QueryTable: 没有行的加载态过 SKELETON_DELAY 才出骨架，之前�
   expect(app.shows('id:demo-table-loading')).toBe(false)
 })
 
-test('QueryTable: 行尾「更多」悬停即展开；悬停开着时点它不收起，Esc 收起', async () => {
+test('QueryTable: 行尾「更多」悬停不展开，点开后 Esc 收起', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-action-0-more')
   await app.hover('id:demo-action-0-more')
-  await app.waitFor('role:menuitem[分配]')
-  await app.press('id:demo-action-0-more')
   await app.wait(300)
-  expect(app.shows('role:menuitem[分配]')).toBe(true)
+  expect(app.shows('role:menuitem[分配]')).toBe(false)
+  await app.press('id:demo-action-0-more')
+  await app.waitFor('role:menuitem[分配]')
   await app.keyboard.press('escape')
   await app.waitFor('role:menuitem[分配]', { state: 'gone' })
 })
@@ -208,6 +209,8 @@ test('popupOpen counts held popups; a release only counts once', () => {
 test('QueryTable: an open filter dropdown takes ↓ ⏎ from the table', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-data-table')
+  // 单击只选中，再点一下才打开
+  await app.press('text:T001')
   await app.press('text:T001')
   await app.waitUntil(() => app.texts().some((t) => t.includes('opened=T001')))
   await app.press('id:filter-chip-status')
@@ -296,27 +299,21 @@ test('FilterChip: the clear button shows on hover inside the chip, Backspace cle
   await app.waitUntil(() => app.texts().some((t) => t.includes('filters=—')))
 })
 
-test('Sidebar: items switch the current page, collapse keeps them pressable by icon; Kbd renders', async () => {
+test('Sidebar: items switch the current page; Kbd renders', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-sidebar')
   expect(app.texts()).toContain('工作台')
   await app.press('id:demo-nav-history')
   await app.waitUntil(() => app.texts().includes('current=history'))
-  await app.press('id:demo-toggle-sidebar')
-  await app.waitUntil(() => !app.texts().includes('工作台'))
   await app.press('id:demo-nav-dashboard')
   await app.waitUntil(() => app.texts().includes('current=dashboard'))
   expect(app.texts()).toContain('⌘K')
 })
 
-test('SidebarGroup: a collapsible branch toggles its items from the title row, and shows them all when the sidebar is icons only', async () => {
+test('SidebarGroup: a collapsible branch toggles its items from the title row', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-nav-profile')
   await app.press('id:demo-settings-group-toggle')
-  await app.waitUntil(() => !app.shows('id:demo-nav-profile'))
-  await app.press('id:demo-toggle-sidebar')
-  await app.waitFor('id:demo-nav-profile')
-  await app.press('id:demo-toggle-sidebar')
   await app.waitUntil(() => !app.shows('id:demo-nav-profile'))
   await app.press('id:demo-settings-group-toggle')
   await app.waitFor('id:demo-nav-notify')
@@ -341,11 +338,12 @@ test('ListRow: press toggles selection, disabled rows stay put, long text stays 
   await app.waitUntil(() => app.texts().includes('picked=b'))
 })
 
-test('StatCard: delta text and trend square, sub-metrics with help, muted value, loading', async () => {
+test('StatCard: delta text (no trend square on desktop, ADR 0028), sub-metrics with help, muted value, loading', async () => {
   const app = await openTall()
   await app.waitFor('id:stat-main')
   expect(app.texts()).toContain('1,284')
   expect(app.texts()).toContain('较昨日 +5.0%')
+  // 桌面：环比是贴着数字的箭头 + 变化（2026-12-02 看板改版）
   expect(app.shows('id:stat-main-trend')).toBe(true)
   expect(app.texts()).toContain('机器人接待')
   await app.press('id:stat-main-manual-help')

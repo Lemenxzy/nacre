@@ -2,7 +2,7 @@ import { Text, View, signal, token } from 'nsh'
 import type { JSX, PressEvent, Tokens, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_RING, PRESS, POINTER } from './motion'
+import { FOCUS_RING, LINK_POINTER, PRESS, POINTER } from './motion'
 import { FLOAT_CONTROL_CLASS, RAISED_CLASS, RAISED_HOVER_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow, raisedShadow } from './surface'
 import { textTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
@@ -11,7 +11,7 @@ import { TEXT_SIZE, TOUCH, iconSize as renderedIconSize } from './textSize'
 import { touchHitSlop } from './style'
 
 /** subtle：次要文字操作（查看、收起、编辑），muted 字、悬停加深，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影 */
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link'
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link' | 'accent'
 /** xs 24 / sm 28（默认）/ md 32 / lg 36（component-standard.md §2）；inline 不占高也不留边距，嵌在一行字里的文字按钮（11pt） */
 export type ButtonSize = 'inline' | 'xs' | 'sm' | 'md' | 'lg'
 /** 语义色调：warning 浅黄底深黄字（话后小记、要尽快处理的提醒动作）；danger 配 primary 是红色实底（挂断），配其它变体同 destructive */
@@ -77,6 +77,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
   destructive: 'bg-destructive/10 text-destructive-text hover:bg-destructive/20',
   // 静止就带下划线：中性主题下 brand-text 近黑，不画线时和 ghost 分不开（2026-11-26 组件交互评审）
   link: 'text-brand-text underline',
+  // 「全部会话 ›」这类去处（macOS「显示全部」）：强调色常规字重，悬停不加底，按下变淡（textual）；不留水平内边距，字和箭头贴着内容右缘，
+  // 箭头小一档、紧贴文字。悬停出灰底、加粗、箭头隔开是网页按钮的样子（2026-12-03 用户截图）
+  accent: 'text-brand-text',
 }
 
 /**
@@ -112,6 +115,7 @@ const PRESSED: Partial<Record<ButtonVariant, string>> = {
   secondary: 'bg-secondary-pressed text-secondary-foreground',
   outline: 'bg-raised-pressed text-foreground',
   ghost: 'bg-selected-tint text-foreground',
+  accent: 'text-brand-text opacity-70',
   float: `${FLOAT_CONTROL_CLASS} bg-muted text-popover-foreground`,
 }
 
@@ -128,17 +132,21 @@ const solidTone = (props: ButtonProps) => props.tone === 'danger' && (props.vari
 const toneClass = (props: ButtonProps) => (props.tone ? TONES[props.tone][solidTone(props) ? 'solid' : 'soft'] : undefined)
 const toneFg = (props: ButtonProps): ColorToken | undefined => (props.tone ? TONES[props.tone][solidTone(props) ? 'solidFg' : 'softFg'] : undefined)
 
-/** loader 图标是图片，跟不了文字色，按变体取对应的前景 token */
+/**
+ * 图标与 loader 的颜色（图片跟不了文字色，按变体取 token）：实底变体跟前景；outline / ghost / secondary 的图标退一档用 muted-foreground，
+ * 文字仍是 foreground——图标是标签的注脚，不和字抢（ADR 0027，Panelo dashboard-pages-9 的白底按钮）
+ */
 const SPINNER: Record<ButtonVariant, ColorToken> = {
   primary: TOUCH ? 'primary-solid-foreground' : 'primary-foreground',
-  secondary: 'secondary-foreground',
-  outline: 'foreground',
-  ghost: 'foreground',
+  secondary: 'muted-foreground',
+  outline: 'muted-foreground',
+  ghost: 'muted-foreground',
   plain: 'foreground',
   subtle: 'muted-foreground',
   float: 'muted-foreground',
   destructive: 'destructive-text',
   link: 'brand-text',
+  accent: 'brand-text',
 }
 
 /** 圆角按档取 token（默认种子：≤ 28 → 8，≥ 32 → 10，component-standard.md §2；胶囊种子取高的一半） */
@@ -165,7 +173,11 @@ const PRESSED_SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>
 const iconToken = (size: ButtonSize): number => (size === 'inline' ? 12 : Number(token(`control-icon-${size}` as keyof Tokens)) || 14)
 
 /** 文字按钮：链接、subtle（查看、收起、编辑这类次要文字操作）、行内尺寸。按下 70% 透明度，不缩放（ADR 0020） */
-const textual = (props: ButtonProps) => props.variant === 'link' || props.variant === 'subtle' || props.size === 'inline'
+const textual = (props: ButtonProps) => props.variant === 'link' || props.variant === 'subtle' || props.variant === 'accent' || props.size === 'inline'
+/** accent 去掉水平内边距、图文间距收到 2：尺寸档只留高度与字号 */
+const sizeClass = (props: ButtonProps) => (props.variant === 'accent' && props.size !== 'inline' && !TOUCH ? `${SIZES[props.size ?? 'sm'].replace(/\bpx-\S+|\bgap-\S+/g, '')} gap-0.5` : SIZES[props.size ?? 'sm'])
+/** accent 的行尾箭头小一档，跟着文字走，不和字等大 */
+const trailingSize = (props: ButtonProps, size: number) => (props.variant === 'accent' ? Math.max(10, size - 2) : size)
 /** 按下缩放只给命令按钮：弹浮层的触发器（给了 expanded）与文字按钮不缩放（motion.tsx PRESS） */
 const scales = (props: ButtonProps) => props.expanded === undefined && !textual(props)
 
@@ -196,7 +208,7 @@ export function Button(props: ButtonProps) {
     <Text
       testID={props.labelTestID}
       style={offset ? { left: offset() } : undefined}
-      class={props.size === 'inline' ? 'shrink min-w-0 truncate' : 'shrink min-w-0 truncate font-medium tabular-nums'}
+      class={props.size === 'inline' ? 'shrink min-w-0 truncate' : `shrink min-w-0 truncate tabular-nums ${props.variant === 'accent' ? '' : 'font-medium'}`}
     >
       {props.children}
     </Text>
@@ -235,7 +247,7 @@ export function Button(props: ButtonProps) {
       style={{ ...PRESS_TRANSITION_STYLE, ...shadow()?.() }}
       focusVisibleStyle={shadow() ? { boxShadow: focusShadow(shadow()!().boxShadow) } : undefined}
       activeStyle={props.disabled || props.loading || !shadow() ? undefined : PRESSED_SHADOW[props.variant ?? 'secondary']?.()}
-      class={`flex-row items-center ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${textual(props) && !props.disabled && !props.loading ? 'active:opacity-70' : ''} ${FOCUS_RING} ${toneClass(props) ?? ((props.pressed && PRESSED[props.variant ?? 'secondary']) || VARIANTS[props.variant ?? 'secondary'])} ${TOUCH && !props.tone && !props.pressed ? TOUCH_ACTIVE[props.variant ?? 'secondary'] ?? '' : ''} ${SIZES[props.size ?? 'sm']} ${props.class ?? ''} ${POINTER}`}
+      class={`flex-row items-center ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${textual(props) && !props.disabled && !props.loading ? 'active:opacity-70' : ''} ${FOCUS_RING} ${toneClass(props) ?? ((props.pressed && PRESSED[props.variant ?? 'secondary']) || VARIANTS[props.variant ?? 'secondary'])} ${TOUCH && !props.tone && !props.pressed ? TOUCH_ACTIVE[props.variant ?? 'secondary'] ?? '' : ''} ${sizeClass(props)} ${props.class ?? ''} ${props.variant === 'link' ? LINK_POINTER : POINTER}`}
     >
       <If when={'loading' in props && !props.icon && hasLabel()} else={<>
         <If when={props.loading ? 'loader' : typeof props.icon === 'string' ? props.icon : undefined}>
@@ -243,7 +255,7 @@ export function Button(props: ButtonProps) {
         </If>
         <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
         <If when={hasLabel()}>{label()}</If>
-        <If when={props.trailingIcon}>{(name) => <Icon name={name()} size={iconSize()} color={iconColor()} />}</If>
+        <If when={props.trailingIcon}>{(name) => <Icon name={name()} size={trailingSize(props, iconSize())} color={iconColor()} />}</If>
       </>}>
         {loadingContents()}
       </If>

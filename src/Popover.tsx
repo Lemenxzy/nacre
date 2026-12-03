@@ -145,7 +145,7 @@ export function Popover(props: PopoverProps) {
           focusInside = true
         }}
         accessibilityLabel={props.accessibilityLabel}
-        class={`${inset()} ${card() ? `rounded-xl ${FOCUS_RING_INSET}` : ''}`}
+        class={`${inset()} ${card() ? `rounded-lg ${FOCUS_RING_INSET}` : ''}`}
       >
         <PopoverClose.Provider value={() => props.onOpenChange(false, 'cancel')}>
           <PopoverInitialFocus.Provider value={registerInitialFocus}>{props.children}</PopoverInitialFocus.Provider>

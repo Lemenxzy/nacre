@@ -183,7 +183,7 @@ export function TablePaged() {
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
 | `onColumnMove` | `(order: string[]) => void` | — |  |
 | `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
-| `onOpen` | `(row: Row, index: number) => void` | — |  |
+| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
 | `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
 | `inlineActions` | `number` | — |  |

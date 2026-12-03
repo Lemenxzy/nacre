@@ -1,9 +1,23 @@
-// covers: Tabs
+// covers: Tabs, TabPanel
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shot } from 'nacre/testing'
 
 const selectedOf = (app: Awaited<ReturnType<typeof openPage>>, selector: string) => app.accessibility(selector)?.selected ?? null
+
+test('TabPanel：当前内容有页签名称，切走后不占布局，切回来保留输入', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-panels-note')
+  expect(app.shows('role:tabpanel[客户资料]')).toBe(true)
+  expect(app.shows('role:tabpanel[备注]')).toBe(false)
+  await app.press('id:tabs-panels-note')
+  await app.type('id:tabs-note-draft', '下午回电')
+  await app.press('id:tabs-panels-profile')
+  expect(app.shows('id:tabs-note-draft')).toBe(false)
+  await app.press('id:tabs-panels-note')
+  expect(app.shows('role:tabpanel[备注]')).toBe(true)
+  expect(app.value('id:tabs-note-draft')).toBe('下午回电')
+})
 
 test('Tabs：tablist 语义，点一项切过去，栏高 40 / md 44', async () => {
   const app = await openPage('tabs')

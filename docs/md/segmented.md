@@ -1,6 +1,6 @@
 # 分段 Segmented
 
-> 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块弹簧滑过去。
+> 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
 
 状态：stable · 组件：Segmented
 
@@ -83,6 +83,36 @@ export function SegmentedSizes() {
 }
 ```
 
+### 铺满
+
+fill 让分段铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽再平分多出来的宽；空间紧时先把左右内边收到 8，不先截断文字。窄栏里不放计数。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Segmented } from 'nacre'
+
+export function SegmentedFill() {
+  const filter = signal('all')
+  return (
+    <View class="w-57.5 max-w-full">
+      <Segmented
+        fill
+        testID="seg-fill"
+        accessibilityLabel="会话筛选"
+        value={filter()}
+        onChange={(v) => filter.set(v)}
+        options={[
+          { value: 'all', label: '全部' },
+          { value: 'on', label: '在线' },
+          { value: 'todo', label: '待办' },
+          { value: 'closed', label: '已关闭' },
+        ]}
+      />
+    </View>
+  )
+}
+```
+
 ### 禁用
 
 整组不可点、降到 40% 不透明度。
@@ -142,11 +172,12 @@ export function SegmentedDisabled() {
 | `options` * | `readonly SegmentedOption<T>[]` | — | 按显示顺序排列的分段，每项含值、标签和可选计数。 |
 | `value` * | `T` | — | 当前值（受控）：照组件库统一契约 `value + onChange`，不收 Signal（漏传回调会静默失效） |
 | `onChange` * | `(value: T) => void` | — | 选中另一项时调用；选项的 testID 是 `${testID}-${value}` |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` | xs 24（区块标题行里）/ sm 28（默认）/ md 32 |
+| `size` | `'xs' \| 'sm' \| 'md'` | — | xs 24（区块标题行里）/ sm 28（默认）/ md 32 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「时间段」） |
 | `testID` | `string` | — | 分段组的测试标识前缀。 |
 | `disabled` | `boolean` | — | 禁用整组分段。 |
 | `tabs` | `boolean` | — | 切内容面板（预览 / 代码、页面内分区）时给 true：用页签语义（nsh/base Tabs），读屏读成一组页签，方向键切到哪个就显示哪个； 默认是选一个值（单选组语义）。外观相同，创建时读一次 |
+| `fill` | `boolean` | — | 铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按自己的内容宽再平分多出来的宽，sm 的左右内边收到 8， 窄栏里先让出内边、不先截断文字。默认按内容宽（手机一律铺满） |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给选中的那一段」的函数（焦点区域的入口、F6 落点） |
 
 \* 必填

@@ -1,4 +1,4 @@
-// covers: TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchTextArea, TouchCascaderSheet, TouchCascader
+// covers: TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchTextArea, TouchComposer, TouchCascaderSheet, TouchCascader
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
@@ -158,4 +158,23 @@ test('TouchRow content：插槽只建一次；只读行保留调用方给的读�
   // 条件 content 还没渲染（false）时显示标题、念标题，不是空白按钮
   expect(app.texts()).toContain('加载中')
   expect(app.accessibility('id:cond')?.label).toBe('加载中')
+})
+
+test('触控端：TouchComposer 收起是一行，点开展开输入与底栏；取消收起保留草稿，提交后清空收起', async () => {
+  const app = await openAs('ios')
+  expect(app.shows('id:composer')).toBe(false)
+  await app.press('id:composer-collapsed')
+  await app.waitFor('id:composer')
+  expect(app.shows('id:composer-submit')).toBe(true)
+  await app.type('id:composer', '已核实')
+  await app.waitUntil(() => app.texts().includes('3/10'))
+  await app.press('id:composer-cancel')
+  await app.waitFor('id:composer', { state: 'gone' })
+  // 收起行显示草稿首行
+  expect(app.texts()).toContain('已核实')
+  await app.press('id:composer-collapsed')
+  await app.waitFor('id:composer-submit')
+  await app.press('id:composer-submit')
+  await app.waitUntil(() => app.texts().includes('sent:已核实'))
+  await app.waitFor('id:composer', { state: 'gone' })
 })

@@ -1,6 +1,6 @@
 import { Text, View } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { FOCUS_RING, POINTER } from './motion'
+import { FOCUS_RING, LINK_POINTER, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TOUCH } from './textSize'
 import { textTooltip } from './HelpTip'
@@ -27,7 +27,7 @@ export function InlineLink(props: InlineLinkProps) {
       accessibilityLabel={props.href}
       testID={props.testID}
       onPress={() => props.onOpen(props.href)}
-      class={`underline ${POINTER} ${props.tone === 'inverse' ? 'text-primary-foreground' : props.tone === 'neutral' ? 'text-foreground' : 'text-brand-text'} ${FOCUS_RING} ${props.class ?? ''}`}
+      class={`underline ${LINK_POINTER} ${props.tone === 'inverse' ? 'text-primary-foreground' : props.tone === 'neutral' ? 'text-foreground' : 'text-brand-text'} ${FOCUS_RING} ${props.class ?? ''}`}
     >
       {props.label}
     </Text>

@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, PaneHeader, SearchField, Swap } from 'nacre'
+import { Badge, Button, PageIntro, PaneHeader, SearchField, StatStrip, Swap, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
@@ -107,5 +107,34 @@ export function PaneHeaderCustom() {
         <SearchField testID="demo-custom-search" class="flex-1" value={q()} onChange={(v) => q.set(v)} />
       </PaneHeader>
     </Frame>
+  )
+}
+
+export function PageIntroUsage() {
+  return (
+    <View class="w-160 max-w-full p-6 rounded-xl bg-background">
+      <PageIntro
+        testID="intro-usage"
+        title={tx('下午好，林嘉怡', 'Good afternoon, Lin', 'こんにちは、林さん', '午安，林嘉怡')}
+        detail={tx('11月5日周四 · VIP 客服组 · 港股组', 'Thu, Nov 5 · VIP · HK stocks', '11月5日(木) · VIP · 香港株', '11月5日週四 · VIP 客服組 · 港股組')}
+        aside={
+          <View class="flex-row items-center gap-1.5">
+            <View class="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('每 15 秒更新', 'Updates every 15s', '15 秒ごとに更新', '每 15 秒更新')}</Text>
+          </View>
+        }
+      >
+        <StatStrip
+          variant="inline"
+          testID="intro-usage-stats"
+          items={[
+            { label: tx('首次在线', 'First online', '初回オンライン', '首次在線'), value: '09:02' },
+            { label: tx('工作时长', 'Working', '稼働時間', '工作時長'), value: '5h 12m' },
+            { label: tx('小休', 'On break', '休憩', '小休'), value: '22m' },
+          ]}
+          trailing={<Button size="sm" variant="primary">{tx('回复等最久的', 'Reply to the longest wait', '最長待ちに返信', '回覆等最久的')}</Button>}
+        />
+      </PageIntro>
+    </View>
   )
 }

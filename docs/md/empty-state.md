@@ -1,15 +1,15 @@
 # 空态 EmptyState
 
-> 说明为什么空、接下来能做什么：浅底图标块 + 标题 + 一句引导 + 可选动作。md 撑满整块、略高于正中；sm 用在右栏分区、浮层、列表里。
+> 整块内容为空时，EmptyState 用标题、说明和可选动作给出下一步。仅一部分加载失败时，用 RetryRow 在列表或详情里原位重试。
 
 > 手机：说明为什么空、接下来能做什么：一个次要色图标 + 标题 + 一句引导 + 可选动作，不套图标块。md 撑满整块、略高于正中；sm 用在分区、面板、列表里。
 
-状态：stable · 组件：EmptyState
+状态：stable · 组件：EmptyState、RetryRow
 
 ## 引入
 
 ```tsx
-import { EmptyState } from 'nacre'
+import { EmptyState, RetryRow } from 'nacre'
 ```
 
 ## 用法
@@ -127,6 +127,32 @@ export function EmptyStateError() {
 }
 ```
 
+### 分区加载失败
+
+RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRetry，busy 期间保持原位并阻止重复提交。
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { RetryRow, TEXT_SIZE } from 'nacre'
+
+export function RetryRowExample() {
+  const status = signal<'failed' | 'loading' | 'ready'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('loading')
+    timer = setTimeout(() => status.set('ready'), 1000)
+  }
+  return (
+    <View class="w-65 max-w-full">
+      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>列表已更新</Text>}>
+        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+      </If>
+    </View>
+  )
+}
+```
+
 ### 插画
 
 illustration 代替图标徽记放在标题上方（会话区没选会话时的欢迎示意图）。插画是装饰，在应用里画，只用语义 token；库只管位置和间距（md 下方 24、sm 下方 16）。给了插画就不画 icon。
@@ -201,6 +227,17 @@ export function EmptyStateIllustration() {
 | `testID` | `string` | — |  |
 | `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
 | `class` | `string` | — |  |
+
+\* 必填
+
+### RetryRow
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `message` | `string` | — | 失败原因。缺省时显示当前语言的「加载失败」。 |
+| `busy` | `boolean` | — | 重试正在进行，保留行的位置并禁用重复操作。 |
+| `onRetry` * | `() => void` | — | 用户激活重试按钮时调用。 |
+| `testID` | `string` | — | 行的 testID，重试按钮使用同一名称加 -retry。 |
 
 \* 必填
 

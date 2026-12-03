@@ -55,6 +55,9 @@ export type DialogPanelProps = Omit<DialogProps, 'open'> & {
   leave?: Leave
 }
 
+/** 左右内边距：桌面 24（ADR 0027，Panelo dialog p-6），手机 20 */
+const PX = TOUCH ? 'px-5' : 'px-6'
+
 /**
  * 对话框本体（遮罩 + 卡片），不管开合：调用方已经用 `Presence` 包着时用它，退场句柄从外面传进来。
  * 一般用 `Dialog`（自带开合与退场）
@@ -123,28 +126,28 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         role={p.role ?? 'dialog'}
         accessibilityLabel={p.title}
         accessibilityHint={p.description}
-        class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-4 pb-4 gap-3'} ${TOUCH ? OVERLAY_CLASS.replace('rounded-2xl', 'rounded-4xl') : OVERLAY_CLASS} ${FOCUS_RING_INSET}`}
+        class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-5 pb-5 gap-4'} ${TOUCH ? OVERLAY_CLASS.replace('rounded-xl', 'rounded-4xl') : OVERLAY_CLASS} ${FOCUS_RING_INSET}`}
         // 手机上的简短确认（alert）照 iOS 26 是玻璃；表单类对话框要长时间读写，仍是不透明面
         style={{ ...(alert() ? glassControlStyle() : overlayStyle()), width: width(), ...card.style }}
       >
         <If
           when={p.header}
           else={
-            <View class="px-5 gap-1" classList={{ 'items-center': alert() }}>
+            <View class={`${PX} gap-1`} classList={{ 'items-center': alert() }}>
               <View class="gap-2" classList={{ 'flex-row items-center': !alert(), 'items-center': alert() }}>
                 {/* 手机提示框不放图标（iOS 提示框同样没有）：危险由主按钮的红色交代，居中的大图标只是装饰 */}
                 <If when={alert() ? undefined : p.icon}>{(name) => <Icon name={name()} size={16} color={iconColor()} />}</If>
                 <Text testID={p.testID ? `${p.testID}-title` : undefined}
-                  class={`${TEXT_SIZE.title} ${TOUCH ? 'font-semibold' : 'font-medium'} text-popover-foreground`}
+                  class={`${TEXT_SIZE.title} font-semibold text-popover-foreground`}
                   classList={{ 'flex-1': !alert(), 'text-center': alert() }}>
                   {p.title}
                 </Text>
               </View>
-              <If when={p.description}>{(text) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'text-center': alert() }}>{text()}</Text>}</If>
+              <If when={p.description}>{(text) => <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-muted-foreground`} classList={{ 'text-center': alert() }}>{text()}</Text>}</If>
             </View>
           }
         >
-          {(header) => <View class="px-5">{header()}</View>}
+          {(header) => <View class={PX}>{header()}</View>}
         </If>
         {/* 正文给空（条件内容不成立时传 null）就不画正文区，标题与按钮行之间不留空 */}
         <If when={p.children}>
@@ -152,13 +155,13 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
             // 滚动区会裁掉超出边界的内容：正文上下各留 4pt 给贴边控件的聚焦光晕（3pt）与出错外环，
             // 外边距 -4pt 抵消，和标题、按钮行的间距不变
             <ScrollArea fade class="min-h-0 shrink -my-1">
-              <View class="px-5 py-1 gap-3">{body()}</View>
+              <View class={`${PX} py-1 gap-3`}>{body()}</View>
             </ScrollArea>
           )}
         </If>
         <If when={p.footer && TOUCH}>
           {/* 手机按钮行：整宽竖排、主操作在上（footer 按「取消、确认」的顺序写，倒排后确认在上）；原因提示在按钮上方 */}
-          <View class="px-5 pt-1 gap-2">
+          <View class={`${PX} pt-1 gap-2`}>
             <If when={p.footerHint}>
               {(hint) => <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'text-center': alert() }}>{hint()}</Text>}
             </If>
@@ -166,7 +169,7 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
           </View>
         </If>
         <If when={p.footer && !TOUCH}>
-          <View class="px-5 pt-1 flex-row items-center justify-end gap-2">
+          <View class={`${PX} pt-1 flex-row items-center justify-end gap-2`}>
             <If when={p.footerHint}>
               {(hint) => (
                 <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground`}>

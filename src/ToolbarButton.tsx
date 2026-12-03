@@ -12,13 +12,13 @@ import { TEXT_SIZE, TOUCH } from './textSize'
 export type ToolbarIconRender = IconRender
 
 export type ToolbarButtonProps = {
-  /** 读屏名，同时是文字与悬停提示 */
+  /** 读屏名，同时是文字；不默认当悬停提示（ADR 0027） */
   label: string
   /** 图标：库图标名，或自带图标的渲染函数 */
   icon?: IconName | ToolbarIconRender
   /** 文字图形（表情），代替图标居中显示；读屏名仍是 label */
   children?: JSX.Element
-  /** 只显示图标：文字退为读屏名与悬停提示（工具栏变窄、格式钮） */
+  /** 只显示图标：文字退为读屏名（工具栏变窄、格式钮） */
   compact?: boolean
   /** 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 */
   pressed?: boolean
@@ -26,7 +26,7 @@ export type ToolbarButtonProps = {
   expanded?: boolean
   /** 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 */
   shortcut?: string
-  /** 悬停提示，默认同 label；null 不显示（按钮上方已有气泡） */
+  /** 悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡） */
   tooltip?: TooltipContent | null
   disabled?: boolean
   /**
@@ -100,7 +100,7 @@ export function ToolbarButton(props: ToolbarButtonProps) {
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       accessibilityLabel={props.label}
       accessibilityState={state()}
-      tooltip={props.tooltip === null ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
+      tooltip={props.tooltip === null || (props.tooltip === undefined && !props.shortcut) ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
       disabled={props.disabled}
       onPress={(e) => props.onPress?.(e)}
       style={PRESS_TRANSITION_STYLE}

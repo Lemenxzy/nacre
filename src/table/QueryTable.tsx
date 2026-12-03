@@ -1,6 +1,8 @@
 import { Text, View, computed, effect, keymap, signal, token, untracked } from 'nsh'
 import { Button } from '../Button'
-import { POINTER } from '../motion'
+import { FOCUS_RING, POINTER } from '../motion'
+import { TRANSITION } from '../motionTokens'
+import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import type { JSX, ViewRef } from 'nsh'
 import { DataTable } from 'nsh/base'
@@ -35,6 +37,8 @@ export type QueryColumn<Row> = {
   help?: string
   /** 右对齐 + tabular */
   numeric?: boolean
+  /** 默认文字的轻重：不给时首个数据列是 500 字重的前景色（这一行的名字），其余列退一档 text-secondary；`muted` 再退一档（时间、编号这类次要列）。自带 render 的列不受影响 */
+  tone?: 'primary' | 'secondary' | 'muted'
   sortable?: boolean
   fixed?: boolean | 'left' | 'right'
   /** 不可拖动（列设置里也不可隐藏，由调用方处理） */
@@ -63,6 +67,7 @@ export type QueryTableProps<Row> = {
   onColumnMove?: (order: string[]) => void
   /** 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） */
   onColumnResize?: (key: string, width: number) => void
+  /** 双击或回车打开一行（单击只选中） */
   onOpen?: (row: Row, index: number) => void
   /** 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 */
   opened?: number | null
@@ -263,11 +268,12 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     }))
     // 勾选列固定在最左；表头与行内同一结构（44 宽、勾选框居中），上下对齐
     if (props.selection) list.unshift({ key: SELECT_KEY, title: '', width: 44, minWidth: 44, fixed: 'left', movable: false, resizable: false, cellClass: 'px-0', headerClass: 'px-0' })
-    // 给了 rowActions 就常驻「操作」列：加载中、空结果时表头照样有它，数据回来其余列不左右挪（无行时宽 = 上次最宽或最小 72）
+    // 列头不写「操作」：每行里就是动作本身，泛泛的列名不带信息（NSH Design Guides「Let context carry context」）
+    // 给了 rowActions 就常驻操作列：加载中、空结果时表头照样有它，数据回来其余列不左右挪（无行时宽 = 上次最宽或最小 72）
     if (props.rowActions) {
-      // 左边有别的列才画分隔线：它是唯一一列时线就落在表格左缘，表格要融进页面，不要外框
-      const divider = list.some((c) => c.key !== SELECT_KEY) ? ' border-l border-border' : ''
-      list.push({ key: ACTIONS_KEY, title: uiText('ui.table.actions'), width: actionsColumnWidth(), fixed: 'right', movable: false, resizable: false, cellClass: `px-2${divider}`, headerClass: `px-3${divider}` })
+      // 不画列与列之间的竖线（tables-1：表格只有行线）；固定列滚动时的边界由 fixedEdge 的阴影交代
+      const divider = ''
+      list.push({ key: ACTIONS_KEY, title: '', width: actionsColumnWidth(), fixed: 'right', movable: false, resizable: false, cellClass: `px-2${divider}`, headerClass: `px-3${divider}` })
     }
     // 列加起来不满一屏：差额补给最后一个滚动列，右固定的「操作」列才会贴着右边、行线铺满（DataTable 的右固定列排在其余列之后，不会自己贴边）
     const room = viewportWidth()
@@ -285,7 +291,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     if (beforeActions && !beforeActions.fixed && beforeActions.resizable) list[list.length - 2] = { ...beforeActions, resizable: false }
     const leadIndex = leadIndexOf(list)
     const lead = leadIndex >= 0 ? list[leadIndex] : undefined
-    if (lead) list[leadIndex] = { ...lead, cellClass: 'px-0' }
+    // 首列的左内边距 = 页面边距（--space-panel）：表头、行内的第一列文字与上面的筛选栏、下面的页脚同一条左缘（tables-1：th / td 的 first:ps-5 与页脚 px-5 同值）
+    if (lead) list[leadIndex] = { ...lead, cellClass: 'px-0', headerClass: 'pl-(--space-panel) pr-3' }
     return list
   })
   // 横向滚动时固定列浮起来：左边有列滚出去、右边还有列没露出来时，对应的固定区边缘加阴影（antd / Linear 的固定列做法）
@@ -381,7 +388,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       return
     }
     state.active.set(e.row)
-    open(e.row)
+    // 单击只选中，双击或回车才打开；详情已开着时单击换行即换详情（同方向键）
+    if (e.clicks >= 2 || untracked(() => (props.opened ?? -1) >= 0)) open(e.row)
   }
 
   // ↑↓ ⏎：arrowKeys="focus" 时只在焦点在表格里时绑；库里有浮层开着（筛选下拉、每页条数、行操作菜单）时解绑，让浮层里的列表收键；关掉后重新绑上。
@@ -422,13 +430,13 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   })
 
   /**
-   * 行底：打开详情的行 selection（淡品牌底，常亮）；勾选的行 selected-tint；键盘当前行（DataTable 的 selection）与右键指向的行（rowActive）由 classes 给 selected-tint。
+   * 行底：打开详情的行与勾选的行都是中性 selected-tint（ADR 0028：选中不带品牌色）；键盘当前行（DataTable 的 selection）与右键指向的行（rowActive）由 classes 给 selected-tint。
    * 不画竖条之类的装饰（2026-11-27 用户定：竖条是 AI 味），打开着的行靠整行底色认
    */
   const rowClasses = computed(() => {
     const picked = new Set(state.selected())
     const opened = props.opened ?? -1
-    return rows().map((_, i) => (i === opened ? 'bg-selection' : picked.has(i) ? 'bg-selected-tint' : ''))
+    return rows().map((_, i) => (i === opened || picked.has(i) ? 'bg-selected-tint' : ''))
   })
   /** 勾选列的格子（表头与行内同一结构）：44 宽里居中 */
   const selectCell = (content: JSX.Element) => <View class="flex-1 flex-row items-center justify-center">{content}</View>
@@ -451,7 +459,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
    * 加同样的密度偏移。表头同理（40 / dense 32 加偏移）。DataTable 要数字，运行时从 token 读
    */
   const densityShift = () => (Number(token('control-h-lg')) || 36) - 36
-  const rowHeight = () => (maxLines() >= 3 ? 64 : maxLines() === 2 ? 48 : dense() ? 32 : 36) + densityShift()
+  // 默认行高 44（Panelo tables-1 的表格视图 h-11）：一行一条记录，行间有呼吸；dense 32 给嵌在面板里的小表
+  const rowHeight = () => (maxLines() >= 3 ? 64 : maxLines() === 2 ? 48 : dense() ? 32 : 44) + densityShift()
   const headerHeight = () => (dense() ? 32 : 40) + densityShift()
   const emptyView = () =>
     props.onClearFilters ? (
@@ -572,17 +581,33 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           // 数字列表头与单元格一样靠右
           return (
             <View class="flex-1 min-w-0 flex-row items-center gap-1" classList={{ 'justify-end': columnOf().get(cell.key)?.numeric === true }}>
-              <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground': !direction() }}>
-                {cell.title}
-              </Text>
-              <If when={help}>{(text) => <HelpTip text={text()} testID={`${id()}-help-${cell.key}`} />}</If>
-              <If when={column()?.sortable}>
-                <IconButton testID={`sort:${cell.key}`} size="xs" variant="ghost" disabled={!props.onSortChange}
-                  viewRef={(node) => { sortButton = node }}
-                  icon={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'}
-                  label={uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title])}
-                  onPress={toggleSort} />
+              <If
+                when={column()?.sortable}
+                else={
+                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{cell.title}</Text>
+                }
+              >
+                {/* 可排序的列头：标题和箭头是同一个按钮（tables-1：h-7、圆角 7、左右 6、负外边距 6 让文字仍对齐列的左缘），点标题就排序；
+                    未排序时箭头退到一半，排着序的那一列标题与箭头都是前景色 */}
+                <View
+                  role="button"
+                  testID={`sort:${cell.key}`}
+                  ref={(node) => { sortButton = node }}
+                  disabled={!props.onSortChange}
+                  accessibilityLabel={uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title])}
+                  tooltip={textTooltip(uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title]))}
+                  onPress={toggleSort}
+                  class={`group shrink min-w-0 h-6 -mx-1.5 px-1.5 rounded-sm flex-row items-center gap-1 ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+                >
+                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium ${TRANSITION.color}`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground': !direction() }}>
+                    {cell.title}
+                  </Text>
+                  <View classList={{ 'opacity-50 group-hover:opacity-100': !direction() }}>
+                    <Icon name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
+                  </View>
+                </View>
               </If>
+              <If when={help}>{(text) => <HelpTip text={text()} testID={`${id()}-help-${cell.key}`} />}</If>
             </View>
           )
         }}
@@ -608,16 +633,19 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               <RowActionsCell actions={actionLists()[cell.row] ?? []} inline={props.inlineActions} testID={`${id()}-action-${cell.row}`} />
             )
           const column = columnOf().get(cell.key)
+          // 列的轻重（ADR 0027，Panelo 表格：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
+          const tone = column?.tone ?? (cell.key === leadKey() ? 'primary' : 'secondary')
+          const toneClass = tone === 'primary' ? 'text-foreground font-medium' : tone === 'muted' ? 'text-muted-foreground' : 'text-text-secondary'
           const content =
             row !== undefined && column?.render ? (
               column.render(row, cell.row)
             ) : (column?.lines ?? 1) >= 2 ? (
-              <Text class={`w-full min-w-0 text-foreground ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, column?.lines ?? 1)}>
+              <Text class={`w-full min-w-0 ${toneClass} ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, column?.lines ?? 1)}>
                 {cell.text}
               </Text>
             ) : (
               // 宽度要收在格子内边距以内，truncate 才出省略号；否则文字溢出后被格子硬裁，贴着下一列
-              <Text class={`shrink min-w-0 truncate text-foreground ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, 1)}>
+              <Text class={`shrink min-w-0 truncate ${toneClass} ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, 1)}>
                 {cell.text}
               </Text>
             )
@@ -628,7 +656,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               {content}
             </View>
           )
-          return cell.key === leadKey() ? leadCell(cell.row, 'px-3', aligned) : aligned
+          return cell.key === leadKey() ? leadCell(cell.row, 'pl-(--space-panel) pr-3', aligned) : aligned
         }}
         empty={props.empty ?? emptyView()}
         loadingView={
@@ -650,19 +678,18 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           header: props.sizing === 'content' && rows().length > 0 ? 'bg-surface' : 'bg-surface border-b border-border',
           headerCell: `${TEXT_SIZE.small} text-muted-foreground font-medium`,
           // 上下各 1pt 常驻（分隔线一边、另一边透明）：选中只换颜色不换线宽，行高固定时内容区不缩、文字不下移
-          // 行能点开详情时整行手形（component-standard §15 D10）；只读表格保持箭头
           row: `${props.sizing === 'content' ? 'border-y border-t-border border-b-transparent' : 'border-y border-t-transparent border-b-border'} ${props.onOpen ? POINTER : ''}`,
           rowHover: 'bg-hover-tint',
           // 键盘当前行（回车将打开的行）：只换淡品牌底，不画上下描边——复合控件的当前项只用底色（component-standard §15 D1 D2），
           // 同 macOS 表格：有焦点时当前行是强调色淡底，焦点离开后退成中性灰（selected-tint），仍看得出停在哪一行。批量勾选仍用勾选框，已打开详情是整行 selection 底。
-          rowSelected: gridFocus() ? 'bg-menu-current' : 'bg-selected-tint',
+          rowSelected: gridFocus() ? 'bg-selection' : 'bg-selected-tint',
           rowActive: 'bg-selected-tint',
           cell: `text-foreground ${textClass()}`,
           // 没有行时固定列的分隔线会从表头一直画穿空态，空表不画
           fixedEdge: rows().length === 0 ? 'bg-transparent' : 'bg-border',
-          // 列右缘拖动线也是表头的列分隔线（一直显示）：平时 1pt border，悬停 / 拖动换 2pt brand-strong（非文本指示 ≥ 3:1，与侧栏拖动条一致）。
+          // 列右缘的拖动线平时不画（tables-1：表头没有竖线），悬停 / 拖动才出现 2pt brand-strong（非文本指示 ≥ 3:1，与侧栏拖动条一致）。
           // 接指针的是比线宽的拖动带（group），线自己只有 1pt：用 hover: 只在指针正压在线上时才变色，要用 group-hover（NSH 文档写法）
-          resizeHandle: 'w-px bg-border group-hover:w-0.5 group-hover:bg-brand-strong group-active:w-0.5 group-active:bg-brand-strong',
+          resizeHandle: 'w-px bg-transparent group-hover:w-0.5 group-hover:bg-brand-strong group-active:w-0.5 group-active:bg-brand-strong',
           moveIndicator: 'bg-text-tertiary',
         }}
       />

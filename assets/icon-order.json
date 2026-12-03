@@ -3,6 +3,7 @@
   "loader",
   "undo",
   "settings",
+  "sliders-horizontal",
   "circle-help",
   "user",
   "arrow-left",
@@ -75,5 +76,14 @@
   "filter",
   "export",
   "trending-up",
-  "trending-down"
+  "trending-down",
+  "dashboard-filled",
+  "chat-filled",
+  "history-filled",
+  "phone-filled",
+  "audio-lines-filled",
+  "mail-filled",
+  "clipboard-list-filled",
+  "bell-filled",
+  "settings-filled"
 ]

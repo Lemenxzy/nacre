@@ -1,9 +1,11 @@
-import { Text, View, keymap, signal, untracked } from 'nsh'
+import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { MenuEmpty } from './MenuEmpty'
 import { Command } from 'nsh/base'
 import type { JSX } from 'nsh'
 import type { CommandRef } from 'nsh/base'
 import { Button } from './Button'
 import { estimateTextWidth, textTooltip } from './HelpTip'
+import { batchedRows } from './batchMount'
 import { Icon } from './Icon'
 import { whenActive } from './Activity'
 import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
@@ -58,6 +60,10 @@ export type ComboboxProps = {
 }
 
 export const COMBOBOX_SEARCH_THRESHOLD = 10
+/**
+ * 分批挂载：首帧 2 行，之后每帧 4 行，约 60ms 内由上往下长满（NSH「lists enter as a wave」）。
+ * 2026-12-01 实测（30 个字段的筛选选择器）：一次挂全渲染 25ms、掉 3 帧；首帧 8 行掉 2 帧；首帧 2 行只剩浮层 + 自动聚焦输入框本身那约 8ms，掉 1 帧（FINDINGS 124）
+ */
 /** 浮层框：浮层玻璃（surface.ts），popupClass 用它、popupStyle 用 floatStyle()；宽度取锚点与 220 的较大值、最大 320 由内容的 min / max 宽决定 */
 export const COMBOBOX_POPUP_CLASS = FLOAT_CLASS
 
@@ -68,17 +74,17 @@ const STATUS_ID = ':status'
 
 // 行的 focus: 由键盘和指针共同触发（FINDINGS #34），正好是「↑↓ 与指针共用一个当前行」：当前行 menu-current 淡底（只有底色），
 // 只挂 focus: 不挂 hover:（方向键移走后旧行不留第二条高亮）；菜单族一致，见 menuRow.tsx MENU_CURRENT_ROW。高亮瞬时不过渡
-const ITEM_CLASS = `relative px-2 mx-1.5 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `relative px-2 mx-1 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
 
 /**
  * 搜索与列表在同一个浮层里的单选 / 多选（reui Command 样式）：选项多于 10 个才出搜索行；行高 32，最多 8 行后滚动，滚动时右侧让出滚动条位；选中在行尾打勾、不加底色；输入搜索词后第一项自动高亮（Command 自带），回车即选；多选底部「清除 / 应用」。
  * 异步模式（`onSearch`）：不在本地过滤，调用方按搜索词换 `options`，配 `loading`、提示行 `status` 与自定义行 `renderOption`
  */
 export function Combobox(props: ComboboxProps) {
-  // 内容要的宽：最长选项 + 行内边距 28 + 行尾勾 24（+ 行首 / 行尾附加 lane、滚动条让位）；有搜索行时搜索提示也要放下
+  // 内容要的宽：最长选项 + 行内边距 24 + 行尾勾 24（+ 行首 / 行尾附加 lane、滚动条让位）；有搜索行时搜索提示也要放下
   const contentWidth = () => {
     const label = Math.max(0, ...props.options.map((o) => estimateTextWidth(o.label, 13)))
-    const row = label + 28 + 24 + (props.leading ? 24 : 0) + (props.trailing ? 48 : 0) + (overflow() ? 10 : 0)
+    const row = label + 26 + 24 + 4 + (props.leading ? 24 : 0) + (props.trailing ? 48 : 0) + (overflow() ? 10 : 0)
     const search = searchable() ? estimateTextWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'), 13) + 46 : 0
     return Math.ceil(Math.max(row, search))
   }
@@ -96,14 +102,21 @@ export function Combobox(props: ComboboxProps) {
     return (props.status ? ROW_H : 0) + rows + groups * GROUP_H
   }
   const overflow = () => (remote() ? estimatedHeight() > LIST_MAX_H : matchedOverflow())
-  // 行内容外面还隔着一层按内容定宽的容器，宽度要写死（行左右 mx-1.5 + px-2，溢出时再让 10）
-  const rowWidth = () => width() - 28 - (overflow() ? 10 : 0)
+  // 行内容外面还隔着一层按内容定宽的容器，宽度要写死（浮层边 2 + 行左右 mx-1 + px-2 = 26，溢出时再让 10；行尾勾的中线才落在离右沿 21 处，对齐 SelectTrigger 的箭头）
+  const rowWidth = () => width() - 26 - (overflow() ? 10 : 0)
   let command: CommandRef | undefined
   const measure = () => void command?.matchedCount().then((n) => matchedOverflow.set(n > 8))
   const draft = signal<string[]>([...props.value])
   const query = signal('')
   const highlighted = signal<string | null>(null)
   const searchable = () => remote() || (props.searchable ?? props.options.length > COMBOBOX_SEARCH_THRESHOLD)
+  /**
+   * 长列表分批挂载（120fps 门槛，ADR 0027 第 10 条）：Command 不虚拟化，每行约 0.5ms，30 行一次挂上去打开那一帧要 25ms。
+   * 先挂可视区的 FIRST_ROWS 行，之后每帧再挂 ROWS_PER_FRAME 行；已经输入了搜索词就一次挂全（过滤要看全部）。
+   * 不带搜索的列表最多 10 行，不分批（键盘打开时要高亮已选项，它可能在第 9、10 行）
+   */
+  const mounted = batchedRows(() => props.options.length)
+  const visibleOptions = () => (!searchable() || query() ? props.options : props.options.slice(0, mounted()))
   const checked = (value: string) => (props.multiple ? draft() : props.value).includes(value)
   const finish = (values: string[]) => {
     if (props.onChange(values) === false) return
@@ -138,12 +151,12 @@ export function Combobox(props: ComboboxProps) {
   return (
     <View testID={props.testID} style={{ width: width() }}>
       {/* 列表上下 6 的留白（外圆角 14 − 6 = 行圆角 8，同心）放在外层：Command 的 listClass 内边距不算进内容高，两三项也会多出 8 可滚（FINDINGS 51） */}
-      <View class="pb-1.5" classList={{ 'pt-1.5': !searchable() }}>
+      <View class="pb-1" classList={{ 'pt-1': !searchable() }}>
       <Command
         ref={attach}
         items={[
           ...(statusRow() ? [{ id: STATUS_ID, label: props.status?.text ?? '', disabled: !props.status?.action }] : []),
-          ...props.options.map((o) => ({ id: o.value, label: o.label, keywords: o.keywords, group: o.group, disabled: o.disabled, checked: checked(o.value) })),
+          ...visibleOptions().map((o) => ({ id: o.value, label: o.label, keywords: o.keywords, group: o.group, disabled: o.disabled, checked: checked(o.value) })),
         ]}
         searchable={searchable()}
         filterable={!remote()}
@@ -170,9 +183,9 @@ export function Combobox(props: ComboboxProps) {
         searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
         listClass="max-h-66"
         itemClass={`${ITEM_CLASS} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
-        groupClass="h-7 mx-1.5 px-2 justify-center"
+        groupClass="h-7 mx-1 px-2 justify-center"
         renderGroup={(group) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{group.heading}</Text>}
-        empty={statusLine() ? undefined : <Text class={`h-8 px-3 leading-8 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.select.no_options')}</Text>}
+        empty={statusLine() ? undefined : <MenuEmpty text={uiText('ui.select.no_options')} />}
         renderItem={(entry) => {
           if (entry.id === STATUS_ID) {
             return (
@@ -207,7 +220,7 @@ export function Combobox(props: ComboboxProps) {
                 <View class="flex-1 min-w-0 flex-row items-center">{custom!(option!, { current: () => highlighted() === entry.id })}</View>
               </If>
               <View testID={checked(entry.id) ? 'menu-check' : undefined} class="w-4 h-4 items-center justify-center opacity-0 group-checked:opacity-100">
-                <Icon name="check" size={14} color="menu-indicator" />
+                <Icon name="check" size={14} color="selection-indicator" />
               </View>
             </View>
           )

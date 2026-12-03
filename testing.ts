@@ -31,3 +31,43 @@ export const onRealTarget = realPlatform
 
 // 测试入口读取与 ToastHost 相同的队列，便于在业务 harness 中断言通知。
 export { toastItems } from './src/toastStore'
+
+/** 右键菜单（ContextMenu）里一项：和 nsh/test 的 `app.menu()` 同形，系统菜单换成库菜单后测试照旧断言 */
+export type ContextMenuEntry = { label: string; disabled: boolean; checked?: boolean | null }
+
+type MenuQueries = Pick<App, 'shows' | 'accessibility'>
+
+/** 开着的右键菜单的项（不含分隔线、组标题），没开时 null；代替系统菜单的 `app.menu()` */
+export function contextMenuEntries(app: MenuQueries): ContextMenuEntry[] | null {
+  if (!app.shows('id:context-menu-item-0')) return null
+  const out: ContextMenuEntry[] = []
+  for (let i = 0; app.shows(`id:context-menu-item-${i}`); i++) {
+    const node = app.accessibility(`id:context-menu-item-${i}`)
+    out.push({ label: node?.name ?? '', disabled: node?.disabled === true, checked: node?.checked === 'true' ? true : node?.checked === 'false' ? false : null })
+  }
+  return out
+}
+
+/** 在开着的右键菜单里选一项（按文字），等菜单收起；代替系统菜单的 `app.chooseMenuItem(label)` */
+export async function chooseContextMenuItem(app: Pick<App, 'shows' | 'accessibility' | 'press' | 'waitUntil'>, label: string): Promise<void> {
+  await app.waitUntil(() => (contextMenuEntries(app) ?? []).some((entry) => entry.label === label))
+  const index = (contextMenuEntries(app) ?? []).findIndex((entry) => entry.label === label)
+  await app.press(`id:context-menu-item-${index}`)
+  await app.waitUntil(() => !app.shows('id:context-menu-item-0'))
+}
+
+/**
+ * 右键并等右键菜单出来（库菜单要排一帧版，不像系统菜单 rightClick 一返回就能读）；
+ * 那处本来就不弹菜单时最多等 500ms，不报错，后面照样断言 `contextMenuEntries(app)` 为 null
+ */
+export async function rightClickMenu(app: Pick<App, 'rightClick' | 'shows' | 'wait'>, selector: string): Promise<void> {
+  await app.rightClick(selector)
+  for (let i = 0; i < 10 && !app.shows('id:context-menu-item-0'); i++) await app.wait(50)
+}
+
+/** 不选、收起开着的右键菜单（Esc），等它消失；代替系统菜单的 `app.closeMenu()` */
+export async function closeContextMenu(app: Pick<App, 'keyboard' | 'shows' | 'waitUntil'>): Promise<void> {
+  if (!app.shows('id:context-menu-item-0')) return
+  await app.keyboard.press('escape')
+  await app.waitUntil(() => !app.shows('id:context-menu-item-0'))
+}

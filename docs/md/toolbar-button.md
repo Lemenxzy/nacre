@@ -34,7 +34,7 @@ export function ToolbarButtonUsage() {
 
 ### 只留图标
 
-compact 只显示图标，label 退为读屏名与悬停提示；工具栏变窄时整排一起切 compact。shortcut 在只图标时只出现在悬停提示里。
+compact 只显示图标，label 退为读屏名；工具栏变窄时整排一起切 compact。shortcut 在只图标时只出现在悬停提示里。
 
 手机：compact 只显示图标，label 退为读屏名；工具栏变窄时整排一起切 compact。
 
@@ -241,14 +241,14 @@ export function ToolbarButtonKeypad() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — | 读屏名，同时是文字与悬停提示 |
+| `label` * | `string` | — | 读屏名，同时是文字；不默认当悬停提示（ADR 0027） |
 | `icon` | `IconName \| ToolbarIconRender` | — | 图标：库图标名，或自带图标的渲染函数 |
 | `children` | `JSX.Element` | — | 文字图形（表情），代替图标居中显示；读屏名仍是 label |
-| `compact` | `boolean` | — | 只显示图标：文字退为读屏名与悬停提示（工具栏变窄、格式钮） |
+| `compact` | `boolean` | — | 只显示图标：文字退为读屏名（工具栏变窄、格式钮） |
 | `pressed` | `boolean` | — | 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 |
 | `expanded` | `boolean` | — | 弹浮层的触发器报给读屏的展开态；给了就不做按下缩放（ADR 0020） |
 | `shortcut` | `string` | — | 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示，默认同 label；null 不显示（按钮上方已有气泡） |
+| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡） |
 | `disabled` | `boolean` | — |  |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'keypad'` | `'sm'` | xs 24 / sm 28（默认）/ md 32；keypad 桌面 40、触控 44 高的拨号键：悬停时显底、children 放数字（title 字号、等宽数字）， 宽度不定，由 class 给（flex-1 均分一行） |
 | `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底 |

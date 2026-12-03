@@ -11,7 +11,7 @@ export function CheckMark(props: { checked: boolean; mixed?: boolean }) {
   return (
     <View
       class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full border-[1.5px]' : 'w-4 h-4 rounded-xs border'} shrink-0 items-center justify-center ${TRANSITION.state}`}
-      classList={{ [TOUCH ? 'bg-primary-solid border-primary-solid' : 'bg-primary border-primary']: on(), 'bg-background border-control-border': !on() }}
+      classList={{ [TOUCH ? 'bg-primary-solid border-primary-solid' : 'bg-primary border-primary']: on(), 'bg-field border-input': !on() }}
     >
       <If when={on()}>
         <Icon name={props.mixed ? 'minus' : 'check'} size={TOUCH ? 11 : 12} color={TOUCH ? 'primary-solid-foreground' : 'primary-foreground'} />

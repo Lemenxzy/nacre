@@ -2,12 +2,12 @@
 
 > Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.
 
-Status: stable · Components: TextField, TouchTextArea
+Status: stable · Components: TextField, TouchTextArea, TouchComposer
 
 ## Import
 
 ```tsx
-import { TextField, TouchTextArea } from 'nacre'
+import { TextField, TouchTextArea, TouchComposer } from 'nacre'
 ```
 
 ## Usage
@@ -36,6 +36,38 @@ export function TextFieldTouchNote() {
   const note = signal('')
   return <TouchGroup>
     <TouchTextArea testID="demo-touch-note" label="Note" maxLength={120} value={note()} onChange={(v) => note.set(v)} />
+  </TouchGroup>
+}
+```
+
+### Inline touch composer
+
+TouchComposer is the add-new entry at the top of a list page. Collapsed it is one prompt row (showing the first line of a draft when there is one); tapping expands it in place into multiline input, an accessory area such as tags, and a footer with the count, Cancel and Submit, and focuses the input. Submit sits inside the card, so the keyboard never covers it. A standalone edit page pins expanded to true and passes autoFocus.
+
+```tsx
+import { signal } from 'nsh'
+import { TouchComposer, TouchGroup } from 'nacre'
+
+export function TextFieldTouchComposer() {
+  const note = signal('')
+  const open = signal(false)
+  return <TouchGroup>
+    <TouchComposer
+      testID="demo-touch-composer"
+      label="Add a note"
+      value={note()}
+      onChange={(v) => note.set(v)}
+      maxLength={500}
+      expanded={open()}
+      onExpand={() => open.set(true)}
+      submitLabel="Save"
+      canSubmit={note().trim().length > 0}
+      onSubmit={() => {
+        note.set('')
+        open.set(false)
+      }}
+      onCancel={() => open.set(false)}
+    />
   </TouchGroup>
 }
 ```
@@ -177,6 +209,7 @@ export function TextFieldAffixes() {
 
 **Do**
 
+- Use TouchComposer for the add-new entry at the top of a list page instead of a full-width confirm button at the bottom, which the keyboard covers
 - Pair it with Field for a label and error text
 - Give accessibilityLabel when there is no visible label
 - Turn on the count for multiline input with a length limit
@@ -238,6 +271,32 @@ export function TextFieldAffixes() {
 | `maxLength` | `number` | — |  |
 | `minHeight` | `number` | — | 输入区最小高，默认 120 |
 | `onFocus` | `() => void` | — |  |
+
+\* required
+
+### TouchComposer
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` | `string` | — | 输入框的 testID；收起行、取消、提交分别是 `-collapsed` / `-cancel` / `-submit` |
+| `label` * | `string` | — | 读屏名；没给 placeholder 时也当收起行的提示文字 |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string) => void` | — |  |
+| `placeholder` | `string` | — |  |
+| `maxLength` | `number` | — |  |
+| `minHeight` | `number` | — | 展开后输入区最小高，默认 96；随内容长高 |
+| `expanded` * | `boolean` | — | 受控：是否展开。收起时是一行「✎ 提示文字」，有草稿时显示草稿首行 |
+| `onExpand` | `() => void` | — | 点收起行：调用方把 expanded 置 true，输入框随即聚焦弹出键盘 |
+| `autoFocus` | `boolean` | — | 展开时一出现就聚焦（推入的编辑页）；从收起行点开的总会聚焦 |
+| `header` | `JSX.Element` | — | 输入区上方（表单的值行） |
+| `titled` | `boolean` | — | 展开态在输入区上方单独一行显示 label（放在值行下面时给 true，名字对齐成一列；placeholder 另给「请输入」） |
+| `accessory` | `JSX.Element` | — | 输入区下方、底栏上方（标签胶囊） |
+| `submitLabel` * | `string` | — |  |
+| `canSubmit` * | `boolean` | — |  |
+| `submitting` | `boolean` | — |  |
+| `onSubmit` * | `() => void` | — |  |
+| `onCancel` | `() => void` | — | 不给就不出「取消」（必须填完的表单） |
+| `cancelLabel` | `string` | — |  |
 
 \* required
 

@@ -2,12 +2,12 @@
 
 > Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.
 
-Status: experimental · Components: Progress, RatioBar
+Status: experimental · Components: Progress, RatioBar, SegmentBar
 
 ## Import
 
 ```tsx
-import { Progress, RatioBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre'
 ```
 
 ## Usage
@@ -58,6 +58,30 @@ export function RatioReading() {
     <View class="w-50 gap-2">
       <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
       <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
+    </View>
+  )
+}
+```
+
+### 分段条 SegmentBar
+
+一个总量由哪几块组成（macOS 存储空间条、预算条）：段宽按 value 占合计的比例，段间 2pt 底色缝，下面一行图例（色点、段名、text）。value 为 0 的段不画、图例照列；合计为 0 只画空轨。单一比例用 RatioBar，任务进度用 Progress。tone 里 brand-soft 是同色相淡一档（算在内、次一级），muted 是不计入的一段。
+
+```tsx
+import { View } from 'nsh'
+import { SegmentBar } from 'nacre'
+
+export function SegmentComposition() {
+  return (
+    <View class="w-72">
+      <SegmentBar
+        label="Time today"
+        segments={[
+          { label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
+          { label: 'Break', tone: 'brand-soft', value: 22, text: '22m' },
+          { label: 'Away', tone: 'muted', value: 15, text: '15m' },
+        ]}
+      />
     </View>
   )
 }
@@ -145,6 +169,19 @@ export function ProgressIndeterminate() {
 | `tone` | `RatioTone` | `'neutral'` |  |
 | `label` * | `string` | — | 比例的名称；数值单独提供给读屏 |
 | `size` | `'sm' \| 'md'` | — | sm 6pt，md 8pt |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+### SegmentBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `segments` * | `SegmentBarItem[]` | — | 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 |
+| `label` * | `string` | — | 整条的读屏名（「今日时长构成」） |
+| `legend` | `boolean` | — | 条下列图例：色点、段名、值（默认 true） |
+| `size` | `'sm' \| 'md'` | — |  |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 

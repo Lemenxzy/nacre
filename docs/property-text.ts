@@ -1,6 +1,24 @@
 import type { DocLocale } from './locale'
 
 const english: Record<string, Record<string, string>> = {
+  TabPanel: {
+    active: 'Show this panel. An inactive panel keeps its local state and is hidden from layout and assistive technology.',
+    accessibilityLabel: 'Accessible name of the panel. Use the label of the tab that opens it.',
+    testID: 'Test identifier for the panel.',
+    class: 'Layout classes for the panel, such as padding or flex sizing.',
+    children: 'Content that remains mounted when another tab is selected.',
+  },
+  Avatar: {
+    topBadge: 'An element at the top-right corner. Use it alongside the bottom-right badge for separate status and channel indicators.',
+  },
+  ChatTimelineSkeleton: {
+    variant: 'Use initial (the default) for three alternating messages, or earlier for a single incoming message at the top of the timeline.',
+    style: 'Layout styles such as margins for floating headers and composers.',
+    testID: 'Test identifier for the placeholder.',
+  },
+  ConfirmPopover: {
+    trigger: 'Pass an icon and a localized accessible label for the built-in button. A custom trigger function receives open and ref for its expanded state and focus restoration.',
+  },
   SelectTrigger: {
     value: 'Text for the selected value. An empty value shows the placeholder.',
     placeholder: 'Text to show when the field has no value.',
@@ -28,10 +46,17 @@ const english: Record<string, Record<string, string>> = {
     onChange: 'Called when a different option is selected.',
     trigger: 'Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded.',
     minWidth: 'Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points.',
+    fitTrigger: 'Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge.',
     searchable: 'Show the search field. By default it appears for more than ten options.',
     placement: 'Open below the trigger by default. Use top for a field near the bottom of a window.',
     disabled: 'Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance.',
     block: 'Fill the row. The trigger also needs flexible width.',
+  },
+  RetryRow: {
+    message: 'What failed to load. Defaults to the localized load failure message.',
+    busy: 'Shows progress and disables the retry button while a request is in flight.',
+    onRetry: 'Called when the user activates the retry button.',
+    testID: 'Identifier for the row. The retry button adds the -retry suffix.',
   },
   Button: {
     variant: 'Visual treatment. Use primary for the main action. The default is secondary.',
@@ -66,6 +91,7 @@ const english: Record<string, Record<string, string>> = {
     disabled: 'Disables the entire group.',
     tabs: 'Use tab semantics to switch content panels and radio-group semantics to select a value. Set when the component is created.',
     focusRef: 'Provides a function that moves keyboard focus to the selected segment.',
+    fill: 'Stretch across the container, as for the filter under a list column’s search field. Segments share the extra width, and in a tight column the side padding shrinks before labels truncate.',
   },
 }
 

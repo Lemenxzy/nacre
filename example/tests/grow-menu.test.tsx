@@ -22,7 +22,7 @@ test('账号与通话的菜单末项和收起行，Tab 和方向键都能到达�
       await app.keyboard.press('end')
       const footer = app.layout('id:footer')!
       const feedback = app.layout('id:footer-feedback')!
-      const inset = variant === 'call' ? 6 : 4
+      const inset = 4
       expect(feedback.x - footer.x).toBe(inset)
       expect(footer.width - feedback.width).toBe(inset * 2)
       expect(feedback.y - footer.y).toBe(4)

@@ -1,4 +1,5 @@
-import { Text, View, computed, effect, signal, untracked } from 'nsh'
+import { Text, View, computed, effect, signal, token, untracked } from 'nsh'
+import type { Tokens } from 'nsh'
 import type { InputRef } from 'nsh'
 import { Icon } from '../Icon'
 import { SearchField } from '../SearchField'
@@ -24,6 +25,9 @@ export type KeywordSearchProps = {
 }
 
 /** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（网页版 ComplexInput） */
+/** 搜索框 sm 档的左内边距（结构 token，随风格种子变） */
+const fieldPx = () => Number.parseFloat(String(token('field-px-sm' as keyof Tokens))) || 13
+
 export function KeywordSearch(props: KeywordSearchProps) {
   let input: InputRef | null = null
   const field = computed(() => props.fields.find((f) => f.key === props.field) ?? props.fields[0])
@@ -75,7 +79,6 @@ export function KeywordSearch(props: KeywordSearchProps) {
             accessibilityLabel={uiText('ui.keyword_search.field')}
             options={props.fields.map((f) => ({ value: f.key, label: f.label }))}
             value={field()?.key ?? ''}
-            minWidth={180}
             onChange={(key) => {
               props.onField(key)
               input?.focus()
@@ -85,11 +88,14 @@ export function KeywordSearch(props: KeywordSearchProps) {
                 role="button"
                 testID="filter-search-field"
                 accessibilityLabel={field()?.label}
-                // 铺满搜索框边框以内的左段（抵消 8pt 内边距、高随内框）：分隔线和按下底色不压到边框；弹层仍对齐搜索框左缘
+                // 对齐（设计四原则）：这一段从搜索框的内缘开始（负外边距抵消搜索框的左内边距 field-px），字段名再离段左缘 field-px——
+                // 弹层贴着这一段的左缘弹出，选项文字离弹层左缘也是 13（边 1 + 行区内缩 4 + 行内边距 8），所以字段名与展开后的选项文字在同一条竖线上；
+                // 字号与选项同为正文 13。分隔线和按下底色不压到搜索框的边框
                 hitSlop={TOUCH ? { top: 5, bottom: 5 } : undefined}
-                class={`${TOUCH ? 'h-8.5' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch -ml-2 pl-2.5 pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                style={TOUCH ? undefined : { marginLeft: -fieldPx(), paddingLeft: fieldPx() }}
+                class={`${TOUCH ? 'h-8.5 -ml-2 pl-2.5' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
               >
-                <Text class={`${TOUCH ? 'max-w-20' : 'max-w-24'} truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                <Text class={`${TOUCH ? 'max-w-20' : 'max-w-24'} truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
                 <Icon name="chevron-down" size={12} color="muted-foreground" />
               </View>
             }

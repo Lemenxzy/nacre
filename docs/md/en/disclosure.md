@@ -296,7 +296,7 @@ export function DisclosureLongTitle() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — | 分组标题，单行截断、悬停看全文 |
+| `title` * | `string` | — | 分组标题，单行截断；截断了才悬停看全文 |
 | `expanded` * | `boolean` | — |  |
 | `onPress` * | `() => void` | — |  |
 | `disabled` | `boolean` | — |  |

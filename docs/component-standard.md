@@ -65,7 +65,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 
 - 指针：可操作的元素悬停是手形（`POINTER`），禁用的控件与输入框是禁止符号；I 形给输入与可选文字；拖动改尺寸 `col-resize` / `row-resize`，挪位置 `grab` / `grabbing`；遮罩与只读内容是箭头（§15 D10，ADR 0023）。
 - 每个 `role="button"` 都要有按下态与焦点环。菜单行、表格行按下不缩放，高亮瞬时切换（键盘驱动）。
-- 选中 / 当前态不加装饰性指示（行首竖条、色块）：用底色深浅、图标或文字换 `selection-indicator`、勾、凸起实底这类原生手段（2026-11-27 用户定）。开关类图标钮（`pressed`）用 `selected-tint` 底 + 图标换 `selection-indicator`。
+- 选中 / 当前态不加装饰性指示（行首竖条、色块）：用底色深浅、图标或文字换 `selection-indicator`、勾、凸起实底这类原生手段（2026-11-27 用户定）。唯一例外是主栏列表的贴边行（`ListRow flush`，会话列表栏）：淡底之外左缘一条 2pt `selection-indicator` 竖条标出正在看的那一项（2026-12-03 用户定，ADR 0032）；弹层、选人、侧栏、表格仍不加。开关类图标钮（`pressed`）用 `selected-tint` 底 + 图标换 `selection-indicator`。
 - 浮层 / 菜单的焦点：card 面的 Popover 打开时内容里没人拿焦点，就聚焦内容层（画内描焦点环，不留看不见的停靠点），下一次 Tab 进浮层第一项；只有给了名字才报 `dialog`。自绘菜单（GrowMenu、MenuContent）开着时 Tab / Shift+Tab 收起并把焦点还给触发器，GrowMenu 先停一次收起行；MenuContent 放在 Popover 里没给 `onClose` 时用 `PopoverClose`。
 - 菜单族（DropdownMenu、SelectMenu / Combobox、Cascader、MenuContent / GrowMenu、CommandPalette）共用 `MENU_CURRENT_ROW`：指针与方向键移动同一行 `menu-current` 淡品牌底，**只有底色、没有内环**（§15 D1，2026-11-27 用户定，推翻原先的 1.5pt 内环）。只挂 `focus:`，停在旧行的指针不会留下第二条高亮。
   - 正文对当前行 ≥ 4.5:1，勾对当前行、普通浮层与明暗玻璃面 ≥ 3:1。危险项的图标和文字保留语义色。
@@ -108,7 +108,8 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 | 按下 | 命令按钮 `PRESS` 0.98 + `TRANSITION.press`（100 `ease-press`，无过冲）；触发器、行、卡片、标签只变底色（ADR 0020） |
 | 换内容 | `ContentSwap`：旧 80 淡出 → 新 150 淡入，不位移；连续切换只演到最新。切 tab 后的内容 `Swap`（默认 `up`，下 6 淡入） |
 | 层级导航 | 同一面板里前进 / 返回（列表 → 详情、详情 → 二级页、PaneHeader 的 `back`）：`Swap motion="forward" / "back"`，从右 / 左 16 滑入 + 淡入，`glide` 弹簧不过冲；抽屉栈的层用 `drawerSlide`。不瞬切（§15 D8） |
-| 当前项移动 | 分段（Segmented）与侧栏（SidebarItem）的当前项：一个选中底用 `crisp` 弹簧滑到新项，不是各项各自淡入淡出；侧栏的选中底画在每一行里、跟着行滚，新项从上一项当前所在处滑过来（含打断时的位置）；首次进入与减少动态效果时直接落位 |
+| 当前项移动 | 分段（Segmented）与侧栏（SidebarItem，含图标栏）的当前项：一个选中底滑到新的一项（NSH Design Guides「One selection, sliding」），240ms ease-in-out 的定时动画、不过冲，不是各项各自淡入淡出；侧栏的选中底画在每一行里、跟着行滚，新项从上一项此刻所在处滑过来；图标栏的项按下不换底色（只缩图标），免得按下的底与滑过来的底同时出现。首次进入与减少动态效果时直接落位（2026-12-02 用户定回滑动） |
+| 窗口材质上的图标钮（顶栏 IconButton surface="chrome"、图标栏 SidebarItem） | 一套反馈：悬停浅底（chrome-hover）淡入、图标提到前景色；按下只缩图标到 0.9、底色加深，整颗钮不缩；打开弹层 / 当前项是 chrome-press 底，150ms 淡入淡出。弹层触发器打开时不播开关的「弹一下」（那只给真正的开关）。只有图标栏上面那组导航页另有身份：当前页实心图标放大 1.1、悬停 1.05、选中底在页之间滑动；下面那组（电话、通知、设置）与顶栏钮完全一致（2026-12-02 用户：工具箱与通知的点击要统一） |
 | 面板开合 | 栏宽会变的开合（侧栏、右栏、RailTabs 收起 / 打开）：改状态前 `animateLayout('spatial')`，`glide` 弹簧；改宽度的组件自己配（RailTabs 已内置），不指望调用方记得 |
 | 开关图标 | 收藏、置顶、静音这类开关：开态换实心图标（IconButton `pressedIcon`），换态 0.8 → 1 弹一下（`MOTION.toggle`，IconButton `pressed` 自带；自绘的用 `Swap motion="toggle"`） |
 | 浮层 | `popupMotion`：菜单立即出现、110 `ease-exit` 淡出（同 macOS 原生菜单，ADR 0020）；内容卡 200 `ease-out` 进，从 0.97 + 2pt、原点朝触发器，150 `ease-exit` 退（高频交互不用弹簧，2026-11-20 用户反馈下拉发卡） |
@@ -124,6 +125,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 
 ## 9. 菜单与选择（HIG）
 
+- **下拉对齐是铁规**（2026-12-02 定）：凡是「触发器 + 展开的列表」（选择框、组合框、级联、关键词搜索的字段切换、每页条数，以及以后新增的同类），展开后的选项文字必须和触发器里的值左缘相同，浮层左缘贴着触发器左缘，字段式触发器的行尾勾对着上下箭头；差一个渲染像素就是缺陷。几何只有一个来源：菜单文字离浮层左缘 13（边 1 + 行区内缩 4 + 行内边距 8），输入类控件左内边距 `field-px` 同为 13，新触发器用它，不自写 `pl-*`。新增或改动下拉类控件必须在 `packages/ui/example/tests/dropdown-alignment.test.tsx` 加一条量坐标的断言。
 - 选择框（弹出按钮，`SelectTrigger variant="field"`）用上下双箭头，和命令下拉（「导出 ▾」）的单箭头区分。
 - 菜单：不可用的项变暗；需要再输入的项文案加「…」；相关项分组、分隔；危险项标红；勾 14 `selection-indicator`，放**行尾**固定 16 宽的一列，四种菜单（DropdownMenu、SelectMenu / Combobox、Cascader、GrowMenu）一致（2026-11-24 用户定，同 Radix Select / shadcn；推翻 11-23 的「放行首」）：文字左缘与触发器里的文字对齐、左侧不留空勾列，文字起点不再随勾选列有无跳动；列表会滚动时行宽先让出 10 给覆盖式滚动条，勾不被压住。DropdownMenu 里任一项给了 `checked` 才留这一列，没勾的行也留位，快捷键竖向对齐；Cascader 有下级的行，箭头在最右、勾在箭头前。
 - 下拉列表（Combobox / Cascader）过滤后超过 8 行会滚动：行右侧让出 10 给覆盖式滚动条，不让滑块压住行尾。选项文字截断时悬停看全文。输入搜索词后第一项自动高亮，回车即选（`Command` 自带）。

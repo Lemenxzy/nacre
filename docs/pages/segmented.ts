@@ -4,13 +4,14 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'segmented',
   title: '分段 Segmented',
-  summary: '在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块弹簧滑过去。',
+  summary: '在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。',
   status: 'stable',
   components: ['Segmented'],
   usage: { fn: 'SegmentedUsage', title: '用法' },
   examples: [
     { fn: 'SegmentedCounts', title: '带计数', description: 'count 跟在名称后，等宽数字；读屏名合成「待处理 3」。' },
     { fn: 'SegmentedSizes', title: '尺寸', description: 'xs 24（区块标题行里）/ sm 28（默认）/ md 32；没有 lg。同一行的控件用同一档。', touch: '手机档 xs 28 / sm 32（默认，iOS 分段）/ md 40，铺满整行时各项等宽；每个选项的点击区上下补到 44。' },
+    { fn: 'SegmentedFill', title: '铺满', description: 'fill 让分段铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽再平分多出来的宽；空间紧时先把左右内边收到 8，不先截断文字。窄栏里不放计数。' },
     { fn: 'SegmentedDisabled', title: '禁用', description: '整组不可点、降到 40% 不透明度。' },
   ],
   keyboard: [
@@ -27,11 +28,12 @@ export const doc: ComponentDoc = {
   related: ['select', 'radio'],
   en: {
     title: 'Segmented',
-    summary: 'Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, with the selection sliding over on a spring.',
+    summary: 'Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).',
     examples: {
       SegmentedUsage: { title: 'Usage' },
       SegmentedCounts: { title: 'With counts', description: 'count follows the name in tabular digits; the screen reader name combines them (“Pending 3”).' },
       SegmentedSizes: { title: 'Sizes', description: 'xs 24 (in section title rows) / sm 28 (default) / md 32; there’s no lg. Controls in one row share one size.', touch: 'On phones: xs 28 / sm 32 (default, the iOS segmented control) / md 40, with equal-width options when it fills the row; each option’s tap area is padded to 44.' },
+      SegmentedFill: { title: 'Fill', description: 'fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.' },
       SegmentedDisabled: { title: 'Disabled', description: 'The whole group can’t be pressed and drops to 40% opacity.' },
     },
     keyboard: ['The group is one Tab stop: entering lands on the selected segment, pressing again leaves the group', 'Left and Right select adjacent segments, wrapping at the ends; in tabs mode Home and End go to the first and last. Horizontal tabs leave Up and Down to the page.', 'Select the focused segment'],

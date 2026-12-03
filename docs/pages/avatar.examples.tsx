@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Avatar, Badge, PresenceDot, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function AvatarUsage() {
@@ -45,6 +45,14 @@ export function AvatarWithPresence() {
     <View class="flex-row items-center gap-3">
       <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={36} badge={<PresenceDot ring kind="online" label={tx('在线', 'Online', 'オンライン', '在線')} />} />
       <Avatar name={tx('王思敏', 'Wang Simin', 'Wang Simin', '王思敏')} size={36} badge={<PresenceDot ring kind="offline" label={tx('离线', 'Offline', 'オフライン', '離線')} />} />
+      <Avatar
+        testID="avatar-two-badges"
+        name={tx('客户', 'Customer', '顧客', '客戶')}
+        size={40}
+        person
+        topBadge={<PresenceDot testID="avatar-top-status" ring kind="online" label={tx('在线', 'Online', 'オンライン', '在線')} />}
+        badge={<Badge testID="avatar-bottom-alert" dot ring label={tx('有新消息', 'New messages', '新着メッセージ', '有新訊息')} />}
+      />
     </View>
   )
 }

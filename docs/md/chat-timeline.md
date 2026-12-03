@@ -2,12 +2,12 @@
 
 > 消息流里的分隔与导航：日期胶囊、可换行的系统提示、未读线（打开会话时的未读分界）、回到最新胶囊（不在底部或有更新的消息时）。日期怎么划分、未读从哪条开始、点了要不要先加载最新一页，都由应用决定（参照 coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton）。
 
-状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton
+状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
 ## 引入
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## 用法
@@ -44,6 +44,29 @@ export function ChatTimelineUsage() {
 ```
 
 ## 示例
+
+### 加载占位
+
+初次加载在底部显示三条交错气泡；向上分页时用 earlier，在列表顶部只留一行，已加载的消息仍可阅读。
+
+```tsx
+import { Text, View } from 'nsh'
+import { TEXT_SIZE } from 'nacre'
+import { ChatTimelineSkeleton } from 'nacre/chat'
+
+export function ChatTimelineLoading() {
+  return (
+    <View class="w-full max-w-120 gap-3">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>初次加载</Text>
+      <View class="h-64 rounded-lg border border-border">
+        <ChatTimelineSkeleton testID="demo-timeline-loading" />
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>加载更早消息</Text>
+      <ChatTimelineSkeleton testID="demo-timeline-earlier" variant="earlier" />
+    </View>
+  )
+}
+```
 
 ### 系统记录
 
@@ -134,6 +157,7 @@ export function ChatTimelineJump() {
 |---|---|---|---|
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
+| `inset` | `number` | `16` |  |
 
 \* 必填
 
@@ -168,6 +192,16 @@ export function ChatTimelineJump() {
 | `testID` | `string` | — |  |
 | `labelTestID` | `string` | — | 胶囊文字的 testID |
 | `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
+
+\* 必填
+
+### ChatTimelineSkeleton
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `variant` | `'initial' \| 'earlier'` | — | 初次加载显示三条交错消息，加载更早记录时只占一行。 |
+| `style` | `StyleProp<ViewStyle>` | — | 给浮动的标题栏或输入框留出间距。 |
+| `testID` | `string` | — | 占位区的测试标识。 |
 
 \* 必填
 

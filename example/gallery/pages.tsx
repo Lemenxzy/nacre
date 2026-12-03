@@ -32,6 +32,7 @@ import * as badgeExamples from '../../docs/pages/badge.examples'
 import * as presenceExamples from '../../docs/pages/presence.examples'
 import * as avatarExamples from '../../docs/pages/avatar.examples'
 import * as statCardExamples from '../../docs/pages/stat-card.examples'
+import * as chartsExamples from '../../docs/pages/charts.examples'
 import * as descriptionListExamples from '../../docs/pages/description-list.examples'
 import * as timelineExamples from '../../docs/pages/timeline.examples'
 import * as highlightExamples from '../../docs/pages/highlight.examples'
@@ -45,6 +46,7 @@ import * as sidebarExamples from '../../docs/pages/sidebar.examples'
 import * as railTabsExamples from '../../docs/pages/rail-tabs.examples'
 import * as tabsExamples from '../../docs/pages/tabs.examples'
 import * as mediaButtonExamples from '../../docs/pages/media-button.examples'
+import * as mediaViewerExamples from '../../docs/pages/media-viewer.examples'
 import * as skeletonExamples from '../../docs/pages/skeleton.examples'
 import * as emptyStateExamples from '../../docs/pages/empty-state.examples'
 import * as progressExamples from '../../docs/pages/progress.examples'
@@ -131,7 +133,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 操作
   page({ key: 'button', group: '操作', icon: 'zap', label: '按钮 Button', summary: '触发一个动作。七种外观、五档尺寸；按下沉陷，键盘聚焦有环。', components: ['Button'], dos: ['每个视图 1–2 个主按钮', '需要再输入的动作文案加「…」', '提交中用 loading，不要禁用后不给反馈'], donts: ['危险操作用主按钮', '同一行混用不同尺寸档'], sections: [ButtonTokens], doc: DOCS['button'], examples: buttonExamples }),
-  page({ key: 'icon-button', group: '操作', icon: 'more', label: '图标钮 IconButton', summary: '只有图标的按钮；label 必填，兼作读屏名与悬停提示。', components: ['IconButton'], dos: ['label 写动作（「收起右侧面板」）', '切换类用 pressed 表示开着'], donts: ['用图标钮做主要操作（用 Button）'], sections: [IconButtonTokens], doc: DOCS['icon-button'], examples: iconButtonExamples }),
+  page({ key: 'icon-button', group: '操作', icon: 'more', label: '图标钮 IconButton', summary: '只有图标的按钮；label 必填，是读屏名，不默认当悬停提示。', components: ['IconButton'], dos: ['label 写动作（「收起右侧面板」）', '切换类用 pressed 表示开着'], donts: ['用图标钮做主要操作（用 Button）'], sections: [IconButtonTokens], doc: DOCS['icon-button'], examples: iconButtonExamples }),
   page({ key: 'toolbar-button', group: '操作', icon: 'toolbox', label: '工具栏按钮 ToolbarButton', summary: '工具栏里的图标 + 文字按钮：可只留图标、有切换态、带快捷键提示。', components: ['ToolbarButton'], dos: ['一条工具栏同一档尺寸、一起切 compact', '切换类用 pressed'], donts: ['当提交按钮用（用 Button）'], sections: [], doc: DOCS['toolbar-button'], examples: toolbarButtonExamples }),
 
   // 输入与选择
@@ -156,7 +158,9 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'avatar', group: '展示', icon: 'user', label: '头像 Avatar', summary: '人：按名字取色的字头像，人形兜底，右下角叠状态。', components: ['Avatar'], dos: ['自己用 self 区分'], donts: ['放 logo 或图标'], sections: [], doc: DOCS['avatar'], examples: avatarExamples }),
   page({ key: 'inline-action', group: '展示', icon: 'external-link', label: '行内动作 InlineAction', summary: DOCS['inline-action']!.summary, components: ['InlineAction', 'InlineLink'], dos: ['一句话里的一段可点（工单号、可回拨号码）', '文字样式交给调用处'], donts: ['当普通按钮用（用 Button）', '整行可点（用 ListRow）'], sections: [], doc: DOCS['inline-action'], examples: InlineActionExamples }),
   page({ key: 'media-button', group: '展示', icon: 'image', label: '媒体按钮 MediaButton', summary: '图片与视频的可点表面：按下 80% 不缩放，焦点环画在图里，选中有描边。', components: ['MediaButton'], dos: ['label 写文件名', '缩略图条给 selected'], donts: ['在 overlay 里放可点控件', '给媒体加按下缩放'], sections: [], doc: DOCS['media-button'], examples: mediaButtonExamples }),
-  page({ key: 'stat-card', group: '展示', icon: 'trending-up', label: '指标卡 StatCard', summary: '看板指标：标题、数值、环比、附加指标；可点可选中。', components: ['StatCard'], dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone）'], donts: ['在白底上直接放'], sections: [], doc: DOCS['stat-card'], examples: statCardExamples }),
+  page({ key: 'media-viewer', group: '展示', icon: 'image', label: '媒体查看器 MediaViewer', summary: DOCS['media-viewer']!.summary, components: ['MediaViewer'], dos: [], donts: [], sections: [], doc: DOCS['media-viewer'], examples: mediaViewerExamples }),
+  page({ key: 'stat-card', group: '展示', icon: 'trending-up', label: '指标卡 StatCard', summary: '看板指标：标题、数值、环比、附加指标；可点可选中。一行统计数字用 StatStrip。', components: ['StatCard', 'StatStrip'], dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone）'], donts: ['在白底上直接放'], sections: [], doc: DOCS['stat-card'], examples: statCardExamples }),
+  page({ key: 'charts', group: '展示', icon: 'trending-up', label: '图表 ColumnChart / BarList', summary: DOCS['charts'].summary, components: ['ColumnChart', 'BarList'], dos: ['图上方放一行固定高度的读数'], donts: ['柱图上叠第二根纵轴'], sections: [], doc: DOCS['charts'], examples: chartsExamples }),
   page({ key: 'description-list', group: '展示', icon: 'clipboard-list', label: '描述列表 DescriptionList', summary: '只读的 label / value 行：定宽标签、可折行的值、复制钮、空值占位。', components: ['DescriptionList', 'DescriptionItem', 'CopyButton', 'RevealableValue'], dos: ['右栏、详情、预览里的只读字段用它排'], donts: ['当表单用（可编辑的用 Field）'], sections: [], doc: DOCS['description-list'], examples: descriptionListExamples }),
   page({ key: 'timeline', group: '展示', icon: 'history', label: '时间轴 Timeline', summary: '按时间排的节点：圆点、连线、当前节点；正文由调用方给。', components: ['Timeline'], dos: ['正文首行用 text-small，和圆点对齐'], donts: ['当步骤条用'], sections: [], doc: DOCS['timeline'], examples: timelineExamples }),
   page({ key: 'highlight', group: '展示', icon: 'search', label: '高亮 Highlight', summary: '搜索结果里命中的关键字加粗。', components: ['Highlight'], dos: ['只高亮用户输入的关键字'], donts: ['用来强调普通文案'], sections: [], doc: DOCS['highlight'], examples: highlightExamples }),
@@ -177,7 +181,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'sidebar', group: '导航', icon: 'sidebar-left', label: '侧栏 Sidebar', summary: '应用主导航：分组、当前项、收起成图标栏、底部账号入口。', components: ['Sidebar', 'SidebarGroup', 'SidebarItem', 'SidebarAccount'], dos: ['当前项用实底 + 品牌字色', '收起后每项有提示'], donts: ['当前项加粗'], sections: [], doc: DOCS['sidebar'], examples: sidebarExamples }),
   page({ key: 'rail-tabs', group: '导航', icon: 'sidebar-right', label: '图标页签 RailTabs', summary: '右栏最外侧切面板的竖向图标页签：图标 + 短名，再点当前项可收起面板。', components: ['RailTabs'], dos: ['短名两三个字、全称做 label', '面板能收起时给 collapsible'], donts: ['当应用主导航（用 Sidebar）', '切同一区域里的视图（用 Segmented tabs）'], sections: [], doc: DOCS['rail-tabs'], examples: railTabsExamples }),
   page({ key: 'call-status-card', group: '展示', icon: 'phone', label: '软电话 · 热线通话卡与来电表头 CallStatusCard', summary: DOCS['call-status-card']!.summary, components: ['CallStatusCard', 'CallPanelHeader'], dos: [], donts: [], sections: [], doc: DOCS['call-status-card'], examples: callStatusExamples }),
-  page({ key: 'tabs', group: '导航', icon: 'columns', label: '下划线页签 Tabs', summary: '一块区域的一级分区导航：当前项前景色 + 2pt 指示条，放不下的收进「更多」。', components: ['Tabs'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
+  page({ key: 'tabs', group: '导航', icon: 'columns', label: '下划线页签 Tabs', summary: '一块区域的一级分区导航：当前项前景色 + 2pt 指示条，放不下的收进「更多」。', components: ['Tabs', 'TabPanel'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
   page({ key: 'sidebar-status-entry', group: '导航', icon: 'headset', label: '侧栏状态入口 SidebarStatusEntry', summary: DOCS['sidebar-status-entry']!.summary, components: ['SidebarStatusEntry'], dos: ['外观同导航项，平铺不画卡', '状态点给读屏名'], donts: ['行里嵌套可点控件（用 action）'], sections: [], doc: DOCS['sidebar-status-entry'], examples: SidebarStatusEntryExamples }),
 
   // 菜单与浮层
@@ -196,7 +200,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'alert', group: '反馈', icon: 'warning', label: '提示条 Alert', summary: '内容流里一直在的状态说明：失败、被截断、未匹配、冲突；可带操作、可关闭。', components: ['Alert'], dos: ['按严重程度选语气，失败才用 destructive', '失败给重试动作'], donts: ['几秒就该消失的结果（用 toast）', '要用户做决定（用对话框）'], sections: [], doc: DOCS['alert'], examples: alertExamples }),
   page({ key: 'skeleton', group: '反馈', icon: 'loader', label: '骨架 Skeleton', summary: '首屏加载的占位，形状和真实内容一致。', components: ['Skeleton'], dos: ['行高、列宽与真实内容相同'], donts: ['翻页时整块换成骨架'], sections: [], doc: DOCS['skeleton'], examples: skeletonExamples }),
   page({ key: 'progress', group: '反馈', icon: 'loader', label: '进度条 Progress', summary: '任务完成进度与只读数值占比。', components: ['Progress', 'RatioBar'], dos: ['旁边用文字写清做到第几项'], donts: ['一两秒就完成的请求'], sections: [], doc: DOCS['progress'], examples: progressExamples }),
-  page({ key: 'empty-state', group: '反馈', icon: 'clipboard-list', label: '空态 EmptyState', summary: '为什么空、接下来能做什么。', components: ['EmptyState'], dos: ['有筛选时给「清空筛选」'], donts: ['只写「暂无数据」'], sections: [], doc: DOCS['empty-state'], examples: emptyStateExamples }),
+  page({ key: 'empty-state', group: '反馈', icon: 'clipboard-list', label: '空态 EmptyState', summary: '为什么空、接下来能做什么。', components: ['EmptyState', 'RetryRow'], dos: ['有筛选时给「清空筛选」'], donts: ['只写「暂无数据」'], sections: [], doc: DOCS['empty-state'], examples: emptyStateExamples }),
 
   // 筛选与查询
   page({ key: 'filter', group: '筛选与查询', icon: 'filter', label: '筛选栏 FilterBar', summary: '组合模式：筛选芯片（单选 / 多选 / 树形 / 区间 / 日期）+ 关键字搜索，可服务表格、列表与卡片。在下方表格的顶栏里演示。', components: ['FilterBar', 'FilterChip', 'KeywordSearch', 'MultiEditor', 'TreeEditor', 'RangeEditor', 'DateRangeEditor'], dos: ['选中值即时生效', '长值截断并悬停看全文'], donts: ['把筛选做成表单 + 查询按钮'], sections: [], doc: DOCS['filter'], examples: filterExamples }),

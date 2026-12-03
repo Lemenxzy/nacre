@@ -2,12 +2,12 @@
 
 > The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
 
-Status: experimental · Components: PaneHeader
+Status: experimental · Components: PaneHeader, PageIntro
 
 ## Import
 
 ```tsx
-import { PaneHeader } from 'nacre'
+import { PaneHeader, PageIntro } from 'nacre'
 ```
 
 ## Usage
@@ -147,6 +147,44 @@ export function PaneHeaderBack() {
 }
 ```
 
+### Page intro (PageIntro)
+
+For glance-first pages such as a dashboard: the first thing in the content is a 21pt title with a muted detail after it, aside on the right for freshness, and at most one line below (often StatStrip variant="inline"). No header bar, no divider, no card; working pages such as lists and details keep PaneHeader.
+
+```tsx
+import { Text, View } from 'nsh'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+
+export function PageIntroUsage() {
+  return (
+    <View class="w-160 max-w-full p-6 rounded-xl bg-background">
+      <PageIntro
+        testID="intro-usage"
+        title="Good afternoon, Lin"
+        detail="Thu, Nov 5 · VIP · HK stocks"
+        aside={
+          <View class="flex-row items-center gap-1.5">
+            <View class="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Updates every 15s</Text>
+          </View>
+        }
+      >
+        <StatStrip
+          variant="inline"
+          testID="intro-usage-stats"
+          items={[
+            { label: 'First online', value: '09:02' },
+            { label: 'Working', value: '5h 12m' },
+            { label: 'On break', value: '22m' },
+          ]}
+          trailing={<Button size="sm" variant="primary">Reply to the longest wait</Button>}
+        />
+      </PageIntro>
+    </View>
+  )
+}
+```
+
 ### Custom title area
 
 Without title, children fill the title area: the search field of the conversation list, the avatar and identity of the conversation header. Height, insets and the divider still come from the header.
@@ -187,7 +225,7 @@ export function PaneHeaderCustom() {
 ## Accessibility
 
 - Back and Close are buttons with screen reader names; a compact Back reads its label.
-- The title is plain text; the heading level belongs to the surrounding panel.
+- The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3.
 
 ## Do / Don’t
 
@@ -218,8 +256,23 @@ export function PaneHeaderCustom() {
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
 | `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
+| `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
 | `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+
+\* required
+
+### PageIntro
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
+| `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
+| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
+| `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作） |
+| `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
+| `testID` | `string` | — |  |
 
 \* required
 

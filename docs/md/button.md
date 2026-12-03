@@ -33,7 +33,7 @@ export function ButtonUsage() {
 
 ### 外观
 
-primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接。
+primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接；accent 是主题色文字、没有底和内边距，区块标题行尾的「全部 ›」这类去往别处的入口（配 trailingIcon="chevron-right"）。
 
 ```tsx
 import { View } from 'nsh'
@@ -49,6 +49,7 @@ export function ButtonVariants() {
       <Button variant="subtle">次要</Button>
       <Button variant="destructive">删除</Button>
       <Button variant="link">链接</Button>
+      <Button variant="accent" trailingIcon="chevron-right">全部</Button>
     </View>
   )
 }

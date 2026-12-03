@@ -4,17 +4,17 @@
 
 > 手机：切一块区域里几个大分区的一级导航：栏高 44，当前项前景色 + 底部 3pt 品牌色指示条，其余次要色；放不下时整条横向滚动、右缘渐隐。受控 value + onChange。
 
-状态：experimental · 组件：Tabs
+状态：experimental · 组件：Tabs、TabPanel
 
 ## 引入
 
 ```tsx
-import { Tabs } from 'nacre'
+import { Tabs, TabPanel } from 'nacre'
 ```
 
 ## 用法
 
-放在区域顶部，底部分隔线撑满根节点；class 只放左右内边距，让项的文字与下面内容的左缘对齐（项自带 8 的内边距）。默认 sm（栏高 40、字 small），md 栏高 44、字 body。
+放在区域顶部，底部分隔线撑满根节点。通过 class 设置栏的左右内边距时，页签文字另有 8pt 内缩。桌面默认 sm 栏高 40pt，md 栏高 44pt，页签名称均用 body 字阶。「更多」在 sm 用 small，在 md 用 body。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -101,6 +101,72 @@ export function TabsOverflow() {
 }
 ```
 
+### 切换时保留草稿
+
+每个需要保留状态的页签配一个 TabPanel，名称与页签相同。active 只控制显隐。备注输入后切去资料、再回来，草稿还在。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
+import type { TabItem } from 'nacre'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: '客户资料' },
+  { value: 'assets', label: '资产' },
+  { value: 'trading', label: '交易流水' },
+  { value: 'access', label: '账户与权限' },
+  { value: 'marketing', label: '营销' },
+  { value: 'service', label: '服务' },
+]
+
+function NoteDraft() {
+  const draft = signal('')
+  return (
+    <TextField
+      testID="tabs-note-draft"
+      accessibilityLabel="备注草稿"
+      placeholder="写备注"
+      value={draft()}
+      onChange={(value) => draft.set(value)}
+    />
+  )
+}
+
+export function TabsWithPanels() {
+  const active = signal<'profile' | 'note'>('profile')
+  const items = () => [
+    { value: 'profile' as const, label: '客户资料' },
+    { value: 'note' as const, label: '备注' },
+  ]
+  return (
+    <View class="rounded-lg border border-border bg-card">
+      <Tabs
+        testID="tabs-panels"
+        accessibilityLabel="客户资料分区"
+        items={items()}
+        value={active()}
+        onChange={(value) => active.set(value)}
+        class="px-2"
+      />
+      <Each of={items()} key={(item) => item.value}>
+        {(item) => (
+          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+            <If
+              when={item().value === 'note'}
+              else={<Text class={`${TEXT_SIZE.body} text-foreground`}>林嘉怡</Text>}
+            >
+              <NoteDraft />
+            </If>
+          </TabPanel>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -114,6 +180,7 @@ export function TabsOverflow() {
 
 - 整组是一组页签（nsh/base Tabs，tablist），当前项读作 selected；accessibilityLabel 写这组切的是什么（「客户资料分区」）。
 - 「更多」读作按钮，带展开态；菜单里是被收起的项。
+- TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。
 - 当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。
 
 ## 该用 / 不该用
@@ -139,11 +206,23 @@ export function TabsOverflow() {
 | `items` * | `readonly TabItem<T>[]` | — |  |
 | `value` * | `T` | — | 当前项（受控） |
 | `onChange` * | `(value: T) => void` | — | 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` |
-| `size` | `'sm' \| 'md'` | `'sm'` | sm：栏高 40、项 28、字 small（默认）；md：栏高 44、项 32、字 body |
+| `size` | `'sm' \| 'md'` | `'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
 | `testID` | `string` | — |  |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
 | `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+
+\* 必填
+
+### TabPanel
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `active` * | `boolean` | — | 是否为当前页。切走时隐藏内容，保留输入、分页等局部状态。 |
+| `accessibilityLabel` * | `string` | — | 对应页签的名称 |
+| `testID` | `string` | — |  |
+| `class` | `string` | — |  |
+| `children` * | `JSX.Element` | — |  |
 
 \* 必填
 

@@ -2,12 +2,12 @@
 
 > 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
 
-状态：stable · 组件：TextField、TouchTextArea
+状态：stable · 组件：TextField、TouchTextArea、TouchComposer
 
 ## 引入
 
 ```tsx
-import { TextField, TouchTextArea } from 'nacre'
+import { TextField, TouchTextArea, TouchComposer } from 'nacre'
 ```
 
 ## 用法
@@ -36,6 +36,38 @@ export function TextFieldTouchNote() {
   const note = signal('')
   return <TouchGroup>
     <TouchTextArea testID="demo-touch-note" label="备注" maxLength={120} value={note()} onChange={(v) => note.set(v)} />
+  </TouchGroup>
+}
+```
+
+### 手机就地输入卡片
+
+TouchComposer：列表页顶部的新增入口。收起是一行提示（有草稿时显示草稿首行），点开原地展开成多行输入、附加区（如标签）和底栏（字数、取消、提交），输入框随即聚焦。提交钮在卡片里，键盘弹起也盖不到；独立编辑页把 expanded 固定为 true、传 autoFocus。
+
+```tsx
+import { signal } from 'nsh'
+import { TouchComposer, TouchGroup } from 'nacre'
+
+export function TextFieldTouchComposer() {
+  const note = signal('')
+  const open = signal(false)
+  return <TouchGroup>
+    <TouchComposer
+      testID="demo-touch-composer"
+      label="添加备注"
+      value={note()}
+      onChange={(v) => note.set(v)}
+      maxLength={500}
+      expanded={open()}
+      onExpand={() => open.set(true)}
+      submitLabel="保存"
+      canSubmit={note().trim().length > 0}
+      onSubmit={() => {
+        note.set('')
+        open.set(false)
+      }}
+      onCancel={() => open.set(false)}
+    />
   </TouchGroup>
 }
 ```
@@ -177,6 +209,7 @@ export function TextFieldAffixes() {
 
 **该用**
 
+- 列表页顶部的新增入口用 TouchComposer，不在底部放整宽确认钮（键盘会盖住）
 - 配 Field 给标签与错误文字
 - 没有可见标签时给 accessibilityLabel
 - 有长度上限的多行输入开计数
@@ -238,6 +271,32 @@ export function TextFieldAffixes() {
 | `maxLength` | `number` | — |  |
 | `minHeight` | `number` | — | 输入区最小高，默认 120 |
 | `onFocus` | `() => void` | — |  |
+
+\* 必填
+
+### TouchComposer
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | — | 输入框的 testID；收起行、取消、提交分别是 `-collapsed` / `-cancel` / `-submit` |
+| `label` * | `string` | — | 读屏名；没给 placeholder 时也当收起行的提示文字 |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string) => void` | — |  |
+| `placeholder` | `string` | — |  |
+| `maxLength` | `number` | — |  |
+| `minHeight` | `number` | — | 展开后输入区最小高，默认 96；随内容长高 |
+| `expanded` * | `boolean` | — | 受控：是否展开。收起时是一行「✎ 提示文字」，有草稿时显示草稿首行 |
+| `onExpand` | `() => void` | — | 点收起行：调用方把 expanded 置 true，输入框随即聚焦弹出键盘 |
+| `autoFocus` | `boolean` | — | 展开时一出现就聚焦（推入的编辑页）；从收起行点开的总会聚焦 |
+| `header` | `JSX.Element` | — | 输入区上方（表单的值行） |
+| `titled` | `boolean` | — | 展开态在输入区上方单独一行显示 label（放在值行下面时给 true，名字对齐成一列；placeholder 另给「请输入」） |
+| `accessory` | `JSX.Element` | — | 输入区下方、底栏上方（标签胶囊） |
+| `submitLabel` * | `string` | — |  |
+| `canSubmit` * | `boolean` | — |  |
+| `submitting` | `boolean` | — |  |
+| `onSubmit` * | `() => void` | — |  |
+| `onCancel` | `() => void` | — | 不给就不出「取消」（必须填完的表单） |
+| `cancelLabel` | `string` | — |  |
 
 \* 必填
 

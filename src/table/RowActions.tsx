@@ -36,7 +36,7 @@ export function actionsWidth(lists: readonly RowAction[][], inline?: number): nu
 export const actionMenu = (actions: readonly RowAction[]): MenuEntry[] =>
   actions.map((a) => ({ label: a.label, disabled: a.disabled === true, destructive: a.destructive === true, onSelect: () => void a.run() }))
 
-/** 行内操作：xs 链接式按钮（品牌色文字，链接属于 ADR 0016 的品牌位置；与灰底状态标签区分开），危险操作浅红底红字 */
+/** 行内操作：xs ghost 按钮（前景色文字、悬停出底色）。不用链接样式：「详情」「编辑」是应用内的命令，链接样式只给外部资源（NSH Design Guides「Button means application action; Link means external resource」，ADR 0027）；危险操作浅红底红字 */
 function ActionButton(props: { action: RowAction; testID: string }) {
   const busy = signal(false)
   const press = () => {
@@ -51,7 +51,7 @@ function ActionButton(props: { action: RowAction; testID: string }) {
       testID={props.testID}
       accessibilityLabel={props.action.label}
       size="xs"
-      variant={props.action.destructive === true ? 'destructive' : 'link'}
+      variant={props.action.destructive === true ? 'destructive' : 'ghost'}
       disabled={props.action.disabled === true || busy()}
       onPress={press}
     >
@@ -70,7 +70,6 @@ export function RowActionsCell(props: { actions: RowAction[]; inline?: number; t
       </Each>
       <If when={parts().more.length > 0}>
         <DropdownMenu
-          openOnHover
           items={() => actionMenu(parts().more)}
           trigger={(open) => <IconButton icon="more" size="xs" label={uiText('ui.common.more')} tooltip={open() ? null : undefined} pressed={open()} expanded={open()} testID={`${props.testID}-more`} />}
         />

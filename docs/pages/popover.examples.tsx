@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Combobox, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function FloatingAnchor() {
@@ -244,4 +244,20 @@ export function PopoverObscured() {
     </Popover>
     <Button testID="obscured-toggle" onPress={() => obscured.set(!obscured())}>{tx('切换遮挡', 'Toggle obscured', '表示を切替', '切換遮擋')}</Button>
   </View>
+}
+
+export function ConfirmPopoverDelete() {
+  const deleted = signal(0)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('您好，开户审核一般 1 个工作日内完成。', 'Account review usually takes one business day.', '口座審査は通常 1 営業日です。', '您好，開戶審核一般 1 個工作日內完成。')}</Text>
+      <ConfirmPopover
+        testID="demo-confirm-delete"
+        title={tx('确定要删除这条快捷语吗？', 'Delete this quick reply?', 'このクイック返信を削除しますか？', '確定要刪除這條快捷語嗎？')}
+        onConfirm={() => deleted.set(deleted() + 1)}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-delete-trigger', label: tx('删除', 'Delete', '削除', '刪除') }}
+      />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{String(deleted())}</Text>
+    </View>
+  )
 }

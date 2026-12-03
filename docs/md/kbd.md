@@ -114,6 +114,7 @@ export function KbdBare() {
 | `children` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `bare` | `boolean` | — |  |
+| `surface` | `'default' \| 'inverse' \| 'raised'` | — |  |
 
 \* 必填
 

@@ -1,6 +1,7 @@
 import { Text, View, announce, platform, screenReaderEnabled, signal } from 'nsh'
 import type { InputRef, JSX, KeyboardType } from 'nsh'
 import { Input } from 'nsh/base'
+import { noteFieldBlur, noteFieldFocus } from './focusMemory'
 import { charLength } from './format'
 import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
 import { FieldDetails } from './Field'
@@ -66,7 +67,7 @@ export function TextField(props: TextFieldProps) {
   const size = () => props.size ?? 'sm'
   const big = () => size() === 'md' || size() === 'lg'
   const dial = () => props.variant === 'dial' && !multiline()
-  const text = () => dial() ? `${TEXT_SIZE.title} tabular-nums` : TOUCH || big() ? TEXT_SIZE.body : TEXT_SIZE.small
+  const text = () => dial() ? `${TEXT_SIZE.title} tabular-nums` : TOUCH ? TEXT_SIZE.body : big() ? TEXT_SIZE.bodyLg : TEXT_SIZE.body
   const multiline = () => props.multiline === true
   const typedLength = signal(charLength(props.defaultValue ?? ''))
   const count = () => props.value === undefined ? typedLength() : charLength(props.value)
@@ -102,13 +103,17 @@ export function TextField(props: TextFieldProps) {
       }}
       onSubmit={(e) => props.onSubmit?.(e.text)}
       onFocus={() => {
+        noteFieldFocus(inputNode)
         if (multiline() && platform.os === 'macos' && screenReaderEnabled()) {
           const message = [label(), hint()].filter(Boolean).join(' · ')
           if (message) announce(message)
         }
         props.onFocus?.()
       }}
-      onBlur={() => props.onBlur?.()}
+      onBlur={() => {
+        noteFieldBlur(inputNode)
+        props.onBlur?.()
+      }}
       onContentSizeChange={(e) => props.onContentSizeChange?.(e)}
       // 占位走 token：原生占位色约 #838383（3.8:1），且和下拉、搜索的 muted-foreground 不一致
       class={`text-foreground placeholder:text-muted-foreground ${text()}`}
@@ -136,7 +141,7 @@ export function TextField(props: TextFieldProps) {
         // 出错聚焦：红边外加 2pt 65% 红环（对底 ≥ 3:1，WCAG 1.4.11；实色红环太刺眼、25% 光晕看不出，surface.ts INVALID_HALO_ALPHA）
         'border-destructive focus-within:ring-2 focus-within:ring-destructive/65': props.invalid === true,
         // 禁用的输入框：禁止指针（shadcn / reui 同）
-        'opacity-40 cursor-not-allowed': props.disabled === true,
+        'opacity-40': props.disabled === true,
         'flex-row items-center gap-1.5': !multiline(),
         // 拨号框：桌面 40；手机与其他输入框同为 44
         [TOUCH ? 'h-11 pl-3 pr-1.5' : 'h-10 pl-3 pr-1.5']: dial(),

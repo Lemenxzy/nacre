@@ -4,12 +4,12 @@
 
 > 手机：有触发按钮的表单或日历用 Popover；手机上悬停预览改为点按打开。
 
-状态：experimental · 组件：Popover、HoverPreview、FloatingLayer
+状态：experimental · 组件：Popover、ConfirmPopover、HoverPreview、FloatingLayer
 
 ## 引入
 
 ```tsx
-import { Popover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 ```
 
 ## 用法
@@ -114,6 +114,33 @@ export function HoverPreviewUsage() {
     >
       <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>附件预览</Text>
     </HoverPreview>
+  )
+}
+```
+
+### 气泡确认
+
+确认删除某一行时，trigger 传 icon 和本地化的 label 即生成图标钮。打开时焦点落在取消上，Esc 关闭并归焦到图标钮。也可传函数绑定自定义触发器。onConfirm 返回 Promise 时删除钮转圈，完成后收起。触发器在悬停才显现的行操作里时，用 onOpenChange 让行在开着时保持显现（ListRow revealActions）。
+
+手机：ConfirmPopover：贴在删除钮上的一句问话 + 取消 / 删除；手机的长按菜单里删除仍用系统确认框。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+
+export function ConfirmPopoverDelete() {
+  const deleted = signal(0)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>您好，开户审核一般 1 个工作日内完成。</Text>
+      <ConfirmPopover
+        testID="demo-confirm-delete"
+        title="确定要删除这条快捷语吗？"
+        onConfirm={() => deleted.set(deleted() + 1)}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-delete-trigger', label: '删除' }}
+      />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{String(deleted())}</Text>
+    </View>
   )
 }
 ```
@@ -367,6 +394,7 @@ export function PopoverFocusInside() {
 - 直接用 nsh/base 的 Popover 拼 FLOAT_CLASS、popupMotion
 - 浮层里再开浮层
 - 要打断当前操作的确认（用 Dialog）
+- 行尾删除钮弹系统对话框（用 ConfirmPopover）
 
 ## API
 
@@ -391,6 +419,25 @@ export function PopoverFocusInside() {
 | `testID` | `string` | — | 面的 testID |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」） |
 | `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+
+\* 必填
+
+### ConfirmPopover
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `trigger` * | `Pick<IconButtonProps, 'icon' \| 'label' \| 'size' \| 'disabled' \| 'testID'> \| ((state: PopoverTriggerState) => JSX.Element)` | — | 图标触发器传 icon、无障碍名 label；自定义触发器拿到 { open, ref }，同 Popover |
+| `title` * | `string` | — | 一句问话（「确定要删除这条快捷语吗？」） |
+| `description` | `string` | — | 补一句后果（「删除后不可恢复」），可省 |
+| `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
+| `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
+| `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
+| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
+| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 
 \* 必填
 

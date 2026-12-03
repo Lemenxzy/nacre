@@ -3,7 +3,7 @@ import { FLOAT_CLASS } from './surface'
 import type { Accessor, AnimatedValue, JSX, MotionChannel, MotionSpec } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken } from './Icon'
-import { DISTANCE, DURATION, SCALE_FROM, STAGGER_STEP, easeCss, resolveMotion } from './motionTokens'
+import { DISTANCE, DURATION, EASE, SCALE_FROM, STAGGER_STEP, easeCss, resolveMotion } from './motionTokens'
 import type { MotionPlatform, MotionRecipeName, MotionSurface, ResolvedMotion } from './motionTokens'
 
 export { BLUR, CONTENT_BLUR, DISTANCE, DRAG_CONTRACT, DURATION, EASE, SCALE_FROM, STAGGER_MAX_ITEMS, TRANSITION, easeCss, staggerDelay } from './motionTokens'
@@ -15,12 +15,12 @@ export function motionRecipe(name: MotionRecipeName, options: { surface?: Motion
 }
 
 /**
- * 「利落」手感（tokens.md §7）：快、带一点回弹。crisp 是默认弹簧（ζ 0.72，约 380ms 停稳，过冲 3.7%）；
- * crispFast 是它的 1.6 倍刚度（约 310ms），给退场、按下和小件。
+ * 弹簧只给要跟手、可打断的位移（选中块、拖放吸附）。全部是临界阻尼、没有回弹（ADR 0027 §5；Panelo 全库没有一处过冲，
+ * 落位一律软落定）：crisp 约 250ms 停稳，crispFast 约 200ms，给退场与小件。原值 ζ 0.72、过冲 3.7%。
  */
 export const SPRING = {
-  crisp: { stiffness: 620, damping: 36 },
-  crispFast: { stiffness: 992, damping: 45 },
+  crisp: { stiffness: 620, damping: 50 },
+  crispFast: { stiffness: 992, damping: 63 },
   /** 栏的开合（侧栏、右栏、列表栏）：临界阻尼 ζ 1.0，不过冲，约 300ms 停稳。大位移上 crisp 的 3.7% 过冲是 7–8pt 的回摆，读成抖（2026-11-20 逐帧实测） */
   glide: { stiffness: 380, damping: 39 },
 } as const
@@ -31,12 +31,14 @@ export type SpringName = keyof typeof SPRING
 export const STAGGER = STAGGER_STEP
 
 /**
- * 按下缩放：0.98，配 `TRANSITION.press`（100ms，无过冲）。**只给独立的命令按钮**（Button / IconButton、工具钮、拨号键、发送）。
+ * 按下缩放：0.97（图标按钮 0.95，PRESS_ICON），配 `TRANSITION.press`（100ms，无过冲）；ADR 0027 由 0.98 改。**只给独立的命令按钮**（Button / IconButton、工具钮、拨号键、发送）。
  * 下面这些按下只变底色（`active:` 底色 token），不缩放（ADR 0020，同 reui `active:not-aria-[haspopup]`、shadcn、macOS 原生控件）：
  * 弹浮层的触发器（选择框、下拉、筛选片、带 `expanded` 的按钮）、字段、行（列表 / 表格 / 侧栏 / 菜单）、卡片、标签、
  * 链接与文字按钮、媒体缩略图、分页、页签。缩放按比例作用，宽的东西缩 2% 也是好几 pt 的位移，读成整块被按进去。
  */
-export const PRESS = 'motion-safe:active:scale-[0.98]'
+export const PRESS = 'motion-safe:active:scale-[0.97]'
+/** 图标按钮按下缩得更多一点：小目标 0.97 看不出来（NSH「an icon button to 0.95」，Panelo 的 active:scale-95 同档，ADR 0027） */
+export const PRESS_ICON = 'motion-safe:active:scale-[0.95]'
 
 /** 按弹簧把各通道从起点推到终点；打断时从当前位置带着速度接着走。透明度也走弹簧：约 140ms 首次到位，超出 0..1 的部分被截掉 */
 export function springMotion(channels: { [C in MotionChannel]?: [number, number] }, name: SpringName = 'crisp', delay?: number): MotionSpec {
@@ -45,31 +47,41 @@ export function springMotion(channels: { [C in MotionChannel]?: [number, number]
 }
 
 export const MOTION = {
-  /** 新消息：透明 + 上移 8 + scale 0.94，原点在气泡所在的下角（调用方给 transformOrigin） */
-  get rise() { return springMotion({ opacity: [0, 1], translateY: [8, 0], scale: [0.94, 1] }) },
-  /** 新会话行插到最前：从上 10 落下 + scale 0.98 */
-  get rowIn() { return springMotion({ opacity: [0, 1], translateY: [-10, 0], scale: [0.98, 1] }) },
+  /** 新消息进场（Panelo 的消息进场）：上移 4 + 淡入，300ms 减速，不缩放、只做进场 */
+  get rise(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.message, 0] }, duration: 300, easing: [...EASE.enter] as [number, number, number, number] } },
+  /** 新的一行到位（Panelo 的 arrive）：从上 2 落下 + 淡入，200ms 减速，只做进场 */
+  get rowIn(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-DISTANCE.row, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 同一面板里前进（进详情、下一级）：新内容从右 16 滑入 + 淡入；临界阻尼不过冲，横移带回摆读成抖 */
   get paneForward() { return springMotion({ opacity: [0, 1], translateX: [DISTANCE.pane, 0] }, 'glide') },
   /** 返回上一层：从左 16 滑入，方向与前进相反，空间上「退回来」 */
   get paneBack() { return springMotion({ opacity: [0, 1], translateX: [-DISTANCE.pane, 0] }, 'glide') },
-  /** 开关类图标换态（收藏变实心、置顶、静音）：0.8 → 1 带一点回弹 */
-  get toggle() { return springMotion({ scale: [SCALE_FROM.toggle, 1] }, 'crisp') },
-  /** 切 tab 后的内容、菜单项：透明 + 上移 6；第 i 项延迟 i × STAGGER */
-  fadeUp(index = 0) { return springMotion({ opacity: [0, 1], translateY: [6, 0] }, 'crisp', index * STAGGER) },
-  /** 对话框卡片 */
-  get popIn() { return springMotion({ opacity: [0, 1], scale: [0.96, 1] }) },
-  get popOut() { return springMotion({ opacity: [1, 0], scale: [1, 0.97] }, 'crispFast') },
-  /** 遮罩：与它托着的卡片用同一根弹簧，同时起止 */
-  get fadeIn() { return springMotion({ opacity: [0, 1] }) },
-  get fadeOut() { return springMotion({ opacity: [1, 0] }, 'crispFast') },
-  /** 从上方进出（Toast、横幅、告警卡）：进 14 + scale 0.96，退上移 6 + scale 0.97 */
-  get dropIn() { return springMotion({ opacity: [0, 1], translateY: [-14, 0], scale: [0.96, 1] }) },
-  get dropOut() { return springMotion({ opacity: [1, 0], translateY: [0, -6], scale: [1, 0.97] }, 'crispFast') },
+  /** 开关类图标换态（收藏变实心、置顶、静音、复制成功）：新图标从 0.5 放大 + 淡入，200ms（Panelo 的图标互换，曲线 0.2,0,0,1），没有回弹 */
+  get toggle(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [SCALE_FROM.toggle, 1] }, duration: DURATION.normal, easing: [...EASE.swap] as [number, number, number, number] } },
+  /** 切 tab 后的内容、依次出现的少量条目：上移 4 + 淡入，200ms 减速；第 i 项延迟 i × STAGGER，只在进场加延迟 */
+  fadeUp(index = 0): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.content, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number], ...(index ? { delay: index * STAGGER } : {}) } },
+  /** 对话框卡片：进 200ms 软落定（0.96 → 1，无过冲），退 150ms（→ 0.98）；ADR 0027，Panelo dialog。原先是 crisp 弹簧（约 380ms、过冲 3.7%） */
+  get popIn(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [0.96, 1] }, duration: 200, easing: [...EASE.soft] as [number, number, number, number] } },
+  get popOut(): MotionSpec { return { keyframes: { opacity: [1, 0], scale: [1, 0.98] }, duration: 150, easing: [...EASE.exit] as [number, number, number, number] } },
+  /** 命令面板：0.98 → 1、下落 6 + 淡入，200ms 软落定 */
+  get paletteIn(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [0.98, 1], translateY: [-6, 0] }, duration: 200, easing: [...EASE.soft] as [number, number, number, number] } },
+  /** 遮罩：与它托着的卡片同时起止（200 / 150） */
+  get fadeIn(): MotionSpec { return { keyframes: { opacity: [0, 1] }, duration: 200, easing: [...EASE.enter] as [number, number, number, number] } },
+  get fadeOut(): MotionSpec { return { keyframes: { opacity: [1, 0] }, duration: 150, easing: [...EASE.exit] as [number, number, number, number] } },
+  /** 从上方进出（Toast、横幅、告警卡）：进 250ms 软落定、下落 12，退 150ms、上移 6；不缩放（Panelo toast） */
+  get dropIn(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-12, 0] }, duration: 250, easing: [...EASE.soft] as [number, number, number, number] } },
+  get dropOut(): MotionSpec { return { keyframes: { opacity: [1, 0], translateY: [0, -6] }, duration: 150, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 徽标出现：0.96 + 淡入 120ms（Björk / codex 2026-11-24：入场不从小于 0.9 弹出，计数是信息不是庆祝） */
   badgeIn: { keyframes: { opacity: [0, 1], scale: [0.96, 1] }, duration: 120, easing: 'easeOut' } satisfies MotionSpec,
   /** 徽标归零：80ms 淡出 + 0.96（原先借用对话框的 popOut 长弹簧，退场比进场还慢） */
   badgeOut: { keyframes: { opacity: [1, 0], scale: [1, 0.96] }, duration: 80, easing: 'easeIn' } satisfies MotionSpec,
+  /** 计数变化：新数字滑入 4pt + 淡入，150ms 软落定；增加从下往上、减少从上往下（数字像计数器那样滚一格） */
+  get countUp(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as [number, number, number, number] } },
+  get countDown(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as [number, number, number, number] } },
+  /** 筛选胶囊出现：0.95 + 淡入，200ms 软落定（ADR 0027，参照 Panelo dashboard-pages-14 的条件胶囊） */
+  get chipIn(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [0.95, 1] }, duration: DURATION.normal, easing: [...EASE.soft] as [number, number, number, number] } },
+  /** 同一浮层里进下一步（字段 → 值）：从右 8 滑入 + 淡入，150ms ease-out；返回从左（Panelo 两步筛选器） */
+  get stepForward(): MotionSpec { return { keyframes: { opacity: [0, 1], translateX: [8, 0] }, duration: DURATION.fast, easing: [...EASE.enter] as [number, number, number, number] } },
+  get stepBack(): MotionSpec { return { keyframes: { opacity: [0, 1], translateX: [-8, 0] }, duration: DURATION.fast, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 进行中的 AI、呼入中：图标缓慢呼吸，直到卸载；循环动画限 30 帧省电 */
   breathe: { keyframes: { opacity: [1, 0.35] }, duration: 900, easing: 'easeInOut', iterations: 'infinite', direction: 'alternate', frameRate: 30 } satisfies MotionSpec,
 }
@@ -122,7 +134,7 @@ export function PopLayer(props: { leave: Leave; class?: string; testID?: string;
   )
 }
 
-/** 折叠区的箭头：收起朝右，展开顺时针转 90° 朝下，用弹簧转过去 */
+/** 折叠区的箭头：收起朝右，展开顺时针转 90° 朝下；临界阻尼（glide）不回摆——crisp 的 3.7% 过冲在 90° 上是约 3° 的回摆 */
 export function Chevron(props: { open: boolean; size?: number; color?: ColorToken }) {
   const motion = createMotion({ initial: { rotate: untracked(() => props.open) ? 90 : 0 } })
   let first = true
@@ -132,7 +144,7 @@ export function Chevron(props: { open: boolean; size?: number; color?: ColorToke
       first = false
       return
     }
-    untracked(() => springTo(motion.rotate, to))
+    untracked(() => springTo(motion.rotate, to, 'glide'))
   })
   return (
     <View style={motion.style}>
@@ -142,13 +154,15 @@ export function Chevron(props: { open: boolean; size?: number; color?: ColorToke
 }
 
 /** Swap 的入场方式：up 切 tab 后从下 6 淡入（默认）；forward / back 同一面板里前进 / 返回换层，从右 / 左 16 滑入；toggle 开关图标换态弹一下 */
-export type SwapMotion = 'up' | 'forward' | 'back' | 'toggle'
+export type SwapMotion = 'up' | 'forward' | 'back' | 'toggle' | 'next' | 'prev'
 
 const SWAP_SPEC: Record<SwapMotion, () => MotionSpec> = {
   up: () => MOTION.fadeUp(),
   forward: () => MOTION.paneForward,
   back: () => MOTION.paneBack,
   toggle: () => MOTION.toggle,
+  next: () => MOTION.stepForward,
+  prev: () => MOTION.stepBack,
 }
 
 /**
@@ -276,17 +290,19 @@ export function ContentSwap<T>(props: {
 /** 键盘焦点环（tokens.md §3「焦点」：ring 不透明 1.5pt，对底色 ≥ 3:1）；只在键盘导航时出现，鼠标点击不出 */
 export const FOCUS_RING = 'focus-visible:ring-[1.5px] focus-visible:ring-ring'
 /**
- * 可操作元素的指针：悬停是手形，禁用是禁止符号（component-standard §15 D10，ADR 0023，同 Ant Design 与网页版：按钮、菜单行、页签、分段、
- * 勾选 / 单选 / 开关 / 滑条、可点的卡片与行都用手形；禁用的控件悬停明确告诉用户「点不了」，不退回箭头，2026-11-27 用户定）。
- * 不给：遮罩、输入框（I 形）、拖动条（col-resize / grab）、只读内容
+ * 控件的指针（ADR 0027 第 4 条，取代 ADR 0023）：按钮、菜单行、页签、分段、勾选 / 单选 / 开关 / 滑条、可点的卡片与行都用**默认箭头**，
+ * 禁用的控件也不换光标（禁止符号只给「正在进行的操作被禁止」）——NSH Design Guides「Pointer conventions」、macOS 原生控件同样。
+ * 常量保留为空串，作为「这是可按的元素」的标记（ui-detail 护栏据此认出可按元素），链接改用 LINK_POINTER
  */
-export const POINTER = 'cursor-pointer disabled:cursor-not-allowed'
+export const POINTER = ''
+/** 链接（URL、网页、邮箱：离开应用去外部资源）的指针：手形。只有 role="link" 的元素用它（NSH「Button means application action; Link means external resource」） */
+export const LINK_POINTER = 'cursor-pointer'
 /** 主色实底上的控件（提醒气泡）：焦点色就是底色，环改用底上的前景色 */
 export const FOCUS_RING_INVERSE = 'focus-visible:ring-[1.5px] focus-visible:ring-primary-foreground'
 /** 贴着裁切边的整行（滚动区里通栏的行、reveal 裁切区里的项）用内描：外环会被容器裁掉左右两侧 */
 export const FOCUS_RING_INSET = 'focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring'
 /** 分段、页签与文字提示的紧凑边界。底色与文字之间保留 1pt 的键盘内环。 */
-export const FOCUS_RING_COMPACT = 'focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring'
+export const FOCUS_RING_COMPACT = 'focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring'
 
 type Placement = 'top' | 'bottom' | 'left' | 'right'
 
@@ -300,10 +316,12 @@ type Placement = 'top' | 'bottom' | 'left' | 'right'
  * - card（内容卡：通知、下载中心、转接、待办便签…）：200ms，scale 0.97 + 2pt
  * transition 只动透明 / 变换；motion-safe 让「减少动态效果」时不做。
  */
-export function popupMotion(kind: 'menu' | 'card', placement: Placement = 'bottom'): { transition: string; starting: string; ending: string } {
+export function popupMotion(kind: 'menu' | 'card' | 'hint', placement: Placement = 'bottom'): { transition: string; starting: string; ending: string } {
   const origin = { bottom: 'origin-top', top: 'origin-bottom', left: 'origin-right', right: 'origin-left' }[placement]
   const slide = { bottom: '-translate-y-0.5', top: 'translate-y-0.5', left: 'translate-x-0.5', right: '-translate-x-0.5' }[placement]
   if (kind === 'menu') return { transition: `motion-safe:transition-opacity ${origin}`, starting: '', ending: 'opacity-0 duration-[110ms] ease-exit' }
+  // 提示（Panelo tooltip）：0.95 + 透明 ↔ 1，进出都是 150ms 标准缓动 (.4,0,.2,1)，从自身中心缩放（popup.hint）
+  if (kind === 'hint') return { transition: 'motion-safe:transition duration-150 ease-ui origin-center', starting: 'opacity-0 scale-95', ending: 'opacity-0 scale-95' }
   return {
     transition: `motion-safe:transition duration-200 ease-out ${origin}`,
     starting: `opacity-0 scale-[0.97] ${slide}`,
@@ -426,13 +444,13 @@ export function presenceList<T>(source: Accessor<readonly T[]>, keyOf: (item: T)
  * 侧栏收起时会被裁掉 / 盖住的文字层：赶在宽度收窄之前消失，展开时等宽度让出来再出现。
  * - 收起：80ms 减速淡出、不延迟。宽度弹簧（glide）前 100ms 就收掉大半，原先 200ms 加速淡出时文字在最窄的那段几乎还是实的，
  *   被栏的右缘裁成半个字（2026-11-27 用户审查，component-standard §15 D8「先藏会被裁的内容」）
- * - 展开：等 120ms（宽度已展开大半）再 200ms 减速淡入，不和变宽抢
+ * - 展开：150ms 减速淡入、不延迟——侧栏宽度现在一次切换到位（ADR 0028，FINDINGS 125），没有要等的宽度动画
  * 模糊 4pt 是增强项：NSH 在 macOS 上不画内容模糊（FINDINGS 74），现在实际只有淡出；减少动态效果时不模糊（component-standard.md §7）。
  */
 export function underlayFade(hidden: boolean): Record<string, string | number> {
   const blur = !reduceMotion()
   const fade = hidden
     ? { opacity: 0, transitionDuration: DURATION.micro, transitionDelay: 0, transitionTimingFunction: easeCss('enter') }
-    : { opacity: 1, transitionDuration: DURATION.normal, transitionDelay: 120, transitionTimingFunction: easeCss('enter') }
+    : { opacity: 1, transitionDuration: DURATION.fast, transitionDelay: 0, transitionTimingFunction: easeCss('enter') }
   return { ...fade, filter: `blur(${hidden && blur ? 4 : 0}px)`, transitionProperty: blur ? 'opacity, filter' : 'opacity' }
 }

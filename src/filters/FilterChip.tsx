@@ -99,7 +99,7 @@ type ChipFaceProps = {
 }
 
 /** 标签后的冒号按文字取：中日文用全角「：」，其余用半角「: 」（英文界面不出全角冒号） */
-function colonOf(label: string): string {
+export function colonOf(label: string): string {
   return /[\u3000-\u9fff\uff00-\uffef]/.test(label) ? '：' : ': '
 }
 
@@ -200,6 +200,57 @@ function SelectEditor(props: EditorProps) {
   )
 }
 
+export type FieldEditorProps = {
+  field: FilterField
+  value: string
+  onChange: (value: string | undefined) => void
+  /** 编辑完成或取消：调用方收起浮层 */
+  close: () => void
+  anchorWidth?: number
+  testID?: string
+  /** 单选再点已选项清空 */
+  clearOnReselect?: boolean
+}
+
+/** 字段的编辑器装在什么面上：单选 / 多选 / 树形（含声明了 menu 的自定义编辑器）是菜单面，日期是内容卡，其余是带内缩的小表单 */
+export function fieldEditorSurface(field: FilterField): 'menu' | 'date' | 'form' {
+  const kind = field.render ? 'custom' : field.type
+  if (kind === 'select' || kind === 'multi' || field.type === 'tree' || (kind === 'custom' && field.surface === 'menu')) return 'menu'
+  if (kind === 'dateRange' || kind === 'dateTimeRange') return 'date'
+  return 'form'
+}
+
+/** 一个字段的编辑器（芯片浮层、条件胶囊浮层、筛选选择器第二步共用）：按类型选 Combobox / 树 / 日期 / 区间 / 文本，或调用方换掉的 render；内缩由面决定 */
+export function FieldEditor(props: FieldEditorProps) {
+  const change = (next: string | undefined) => {
+    if (props.clearOnReselect && props.field.type === 'select' && next !== undefined && next === untracked(() => props.value)) props.onChange(undefined)
+    else props.onChange(next)
+  }
+  const kind = props.field.render ? 'custom' : props.field.type
+  const Editor = editorFor(props.field)
+  const surface = fieldEditorSurface(props.field)
+  const editor = () =>
+    surface === 'date' ? (
+      <DateRangeEditor
+        testID={props.testID ?? `filter-date-${props.field.key}`}
+        value={props.value}
+        withTime={kind === 'dateTimeRange'}
+        presets={datePresets(kind === 'dateTimeRange')}
+        onApply={(value) => {
+          props.onChange(value)
+          props.close()
+        }}
+      />
+    ) : Editor ? (
+      <Editor field={props.field} value={props.value} onChange={change} onDone={props.close} anchorWidth={props.anchorWidth} testID={props.testID} />
+    ) : null
+  return (
+    <If when={props.field.render} else={surface === 'form' ? <View class={FLOAT_INSET}>{editor()}</View> : editor()}>
+      {(render) => render()({ field: props.field, value: props.value, setValue: change, close: props.close })}
+    </If>
+  )
+}
+
 /** 一个筛选项：「标签：值」，点开改值；有值且非必填时，悬停或键盘焦点在芯片内右侧淡入 ×，聚焦时 Backspace / Delete 也清除。浮层用库的 Popover：锚在芯片下沿 4pt、左对齐，下方放不下翻到上方，不盖住芯片；关掉后焦点回到芯片 */
 export function FilterChip(props: FilterChipProps) {
   const id = props.field.key
@@ -227,33 +278,9 @@ export function FilterChip(props: FilterChipProps) {
     if (untracked(active)) offKeys = keymap.bind({ backspace: clear, delete: clear })
   }
   const anchorWidth = signal(0)
-  // 单选再点已选项：clearOnReselect 时清空，否则原样回传
-  const change = (next: string | undefined) => {
-    if (props.clearOnReselect && props.field.type === 'select' && next !== undefined && next === untracked(() => props.value)) props.onChange(undefined)
-    else props.onChange(next)
-  }
-  const kind = props.field.render ? 'custom' : props.field.type
-  const Editor = editorFor(props.field)
   const close = () => props.onOpenChange(false)
-  const editorID = () => (props.testID ? `${props.testID}-options` : undefined)
   // 单选 / 多选 / 树形是菜单（换了编辑器的树形也是），日期、区间等编辑器是内容卡（tokens.md §7）
-  const menu = kind === 'select' || kind === 'multi' || props.field.type === 'tree' || (kind === 'custom' && props.field.surface === 'menu')
-  const date = kind === 'dateRange' || kind === 'dateTimeRange'
-  const editor = () =>
-    date ? (
-      <DateRangeEditor
-        testID={editorID() ?? `filter-date-${id}`}
-        value={props.value}
-        withTime={kind === 'dateTimeRange'}
-        presets={datePresets(kind === 'dateTimeRange')}
-        onApply={(value) => {
-          props.onChange(value)
-          close()
-        }}
-      />
-    ) : Editor ? (
-      <Editor field={props.field} value={props.value} onChange={change} onDone={close} anchorWidth={anchorWidth()} testID={editorID()} />
-    ) : null
+  const surface = fieldEditorSurface(props.field)
   return (
     <View
       class="min-w-0 max-w-full flex-row items-center"
@@ -267,8 +294,8 @@ export function FilterChip(props: FilterChipProps) {
       <Popover
         open={props.open}
         onOpenChange={(open) => props.onOpenChange(open)}
-        surface={menu ? 'menu' : 'card'}
-        flush={!date}
+        surface={surface === 'menu' ? 'menu' : 'card'}
+        flush={surface !== 'date'}
         trigger={(state) => (
           <ChipFace
             field={props.field}
@@ -284,9 +311,15 @@ export function FilterChip(props: FilterChipProps) {
           />
         )}
       >
-        <If when={props.field.render} else={menu || date ? editor() : <View class={FLOAT_INSET}>{editor()}</View>}>
-          {(render) => render()({ field: props.field, value: props.value, setValue: change, close })}
-        </If>
+        <FieldEditor
+          field={props.field}
+          value={props.value}
+          onChange={(value) => props.onChange(value)}
+          close={close}
+          anchorWidth={anchorWidth()}
+          testID={props.testID ? `${props.testID}-options` : surface === 'date' ? `filter-date-${id}` : undefined}
+          clearOnReselect={props.clearOnReselect}
+        />
       </Popover>
       <If when={clearable()}>
         {/* 叠在芯片箭头 lane 的正中：2xs 16 见方；显隐由外层管，IconButton 的 class 只放布局 */}

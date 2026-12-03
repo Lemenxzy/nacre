@@ -441,8 +441,9 @@ export function ComboboxAsync() {
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |
 | `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
+| `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | Open below the trigger by default. Use top for a field near the bottom of a window. |
+| `placement` | `'top' \| 'bottom'` | — | Open below the trigger by default. Use top for a field near the bottom of a window. |
 | `disabled` | `boolean` | — | Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance. |
 | `block` | `boolean` | — | Fill the row. The trigger also needs flexible width. |
 

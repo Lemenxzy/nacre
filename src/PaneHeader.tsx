@@ -1,10 +1,11 @@
-import { Text, View, computed } from 'nsh'
+import { Text, View } from 'nsh'
 import { POINTER } from './motion'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { Icon } from './Icon'
 import { IconButton } from './IconButton'
 import { TEXT_SIZE } from './textSize'
+import { present, slot } from './slot'
 
 /**
  * 栏头的两档（layout.md「栏头」：高 48，左右 13，底部 1pt `border`）：
@@ -33,6 +34,8 @@ export type PaneHeaderProps = {
   close?: { label: string; onPress: () => void }
   /** 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 */
   divider?: boolean
+  /** 读屏标题层级：页面 1、栏 2、区块 3 */
+  level?: number
   /** 自定义标题区，替换 title 与 detail */
   children?: JSX.Element
   /** 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` */
@@ -61,25 +64,8 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
   )
 }
 
-/** 插槽里的取值函数（条件渲染）取到底，拿到实际内容；数组逐项取 */
-function resolveSlot(v: unknown): unknown {
-  let x = v
-  for (let k = 0; typeof x === 'function' && k < 4; k++) x = (x as () => unknown)()
-  return Array.isArray(x) ? x.map(resolveSlot) : x
-}
-
-/** 取到底之后还有可渲染的内容：false、空串、没渲染的分支、全空的数组都算没有 */
-const present = (v: unknown): boolean =>
-  v !== undefined && v !== null && v !== false && v !== '' && !(Array.isArray(v) && !v.some(present))
-
-/**
- * 插槽缓存成取到底的值：判断与渲染用同一份，子树只建一次（插槽是 getter，条件渲染给的又是取值函数，
- * 多读一次就多建一棵子树，effect、订阅跟着翻倍）。值随依赖变化重新计算，渲染时照样响应。
- */
-const slot = (read: () => unknown) => computed(() => resolveSlot(read()))
-
 /** 标题区：title + detail。detail 只在这里建，children 替换掉标题区时它不存在，不会在看不见的地方订阅数据 */
-function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; titleClass: string; id: (part: string) => string | undefined }) {
+function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; titleClass: string; level: number; id: (part: string) => string | undefined }) {
   const detail = slot(() => props.detail)
   const detailText = () => {
     const v = detail()
@@ -87,7 +73,7 @@ function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; 
   }
   return (
     <View class="flex-1 min-w-0 flex-row items-baseline gap-2">
-      <Text testID={props.id('title')} class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}>
+      <Text testID={props.id('title')} role="header" accessibilityLevel={props.level} class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}>
         {props.title ?? ''}
       </Text>
       <If when={present(detail())}>
@@ -121,7 +107,7 @@ export function PaneHeader(props: PaneHeaderProps) {
         when={!present(children())}
         else={<View class="flex-1 min-w-0 flex-row items-center gap-2">{children() as JSX.Element}</View>}
       >
-        <TitleArea title={props.title} detail={props.detail} titleClass={titleClass()} id={id} />
+        <TitleArea title={props.title} detail={props.detail} titleClass={titleClass()} level={props.level ?? 2} id={id} />
       </If>
       {/* 条件动作都没渲染、又没有关闭钮时不留空的动作区，免得多出一个 gap 让标题提前截断 */}
       <If when={present(actions()) || props.close}>

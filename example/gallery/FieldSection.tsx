@@ -60,9 +60,10 @@ export function FieldSection() {
           <Button variant="link" size="inline">展开全部</Button>
         </Row>
         {/* 尺寸矩阵要同一行并排比高度，不折行：控件收窄、间距 8，1100 宽窗口里整行放得下；更窄时整块横向滚动。
+            滚动区裁掉盒子外的绘制：凸起按钮、下拉的 0.5pt 外环是投影画在盒外，上下各留内边（pt-1 / pb-2）才不被吞。
             行标签读 control-h-* 实值：切紧凑 / 宽松种子后跟着变 */}
         <ScrollArea horizontal fade class="min-w-0" contentClass="flex-row">
-          <View class="gap-3 pb-2">
+          <View class="gap-3 pt-1 pb-2">
         {SIZES.map((size) => (
           <Row tight label={`${size} ${Number(token(`control-h-${size}` as keyof Tokens))}`}>
             <Button size={size} variant="primary">保存</Button>

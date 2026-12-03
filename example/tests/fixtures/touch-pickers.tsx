@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Cascader, ComboboxPopover, HelpTip, SelectMenu, SelectTrigger, TouchCascaderSheet, TouchGroup, TouchTextArea, TouchValueRow } from 'nacre'
+import { Cascader, ComboboxPopover, HelpTip, SelectMenu, SelectTrigger, TouchCascaderSheet, TouchGroup, TouchComposer, TouchTextArea, TouchValueRow } from 'nacre'
 import type { CascaderNode } from 'nacre'
 
 // 选择类控件的两端夹具：同一份代码，platform: 'ios' 打开走底部面板，'macos' 打开走贴边浮层
@@ -8,6 +8,9 @@ const path = signal<string[]>([])
 const tags = signal<string[]>([])
 const remark = signal('')
 const sheetOpen = signal(false)
+const draft = signal('')
+const composerOpen = signal(false)
+const sent = signal('')
 const rowPath = signal<string[]>([])
 const tree: CascaderNode[] = [
   { value: 'fund', label: '资金', children: [{ value: 'in', label: '入金', children: [] }, { value: 'out', label: '出金', children: [] }] },
@@ -51,6 +54,26 @@ mount(() => (
       <TouchValueRow testID="row-category" label="分类" value={rowPath().join('/')} placeholder="请选择" onPress={() => sheetOpen.set(true)} />
       <TouchTextArea testID="remark" label="备注" value={remark()} onChange={(v) => remark.set(v)} maxLength={10} />
     </TouchGroup>
+    <TouchGroup>
+      <TouchComposer
+        testID="composer"
+        label="添加备注"
+        value={draft()}
+        onChange={(v) => draft.set(v)}
+        maxLength={10}
+        expanded={composerOpen()}
+        onExpand={() => composerOpen.set(true)}
+        submitLabel="保存"
+        canSubmit={draft().trim().length > 0}
+        onSubmit={() => {
+          sent.set(draft())
+          draft.set('')
+          composerOpen.set(false)
+        }}
+        onCancel={() => composerOpen.set(false)}
+      />
+    </TouchGroup>
+    <Text testID="sent">{`sent:${sent()}`}</Text>
     <TouchCascaderSheet testID="row-sheet" label="分类" tree={tree} value={rowPath()} onChange={(p) => rowPath.set(p)} open={sheetOpen()} onClose={() => sheetOpen.set(false)} />
     <Text testID="state">{`${status()}|${path().join('/')}|${tags().join(',')}`}</Text>
   </View>

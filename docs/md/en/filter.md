@@ -251,7 +251,7 @@ export function KeywordSearchUsage() {
 
 ### Collapsed
 
-mode="collapsed" is for narrow areas such as cards and drawers: the tool row has a single “Filter” button (with the number of active filters); it opens a list of fields, and the chosen field appears as a chip after the button with its editor open. Active filters are removable chips on the same row as the button, wrapping when they don’t fit. It has no outer padding; the caller places it.
+Shows only the active filters (after Panelo, ADR 0027). The “Filter” button opens a two-step picker: choose a field from a searchable list (active ones are checked), and the same popover switches to that field’s editor, with “‹ Field” at the top to go back. Each active filter is a segmented capsule “field │ relation │ value │ ×” after the button, wrapping when it doesn’t fit; press the capsule to edit it in place, and × or Backspace while focused removes it. With onKeywordField, text fields join the keyword box before the button. It has no outer padding; the caller places it.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -397,6 +397,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
 | `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |

@@ -81,7 +81,7 @@ export function Drawer(props: DrawerProps) {
           surface = node
           props.surfaceRef?.(node)
         }}
-        class="flex-1 overflow-hidden bg-popover border-l border-foreground/[0.08]" style={overlayStyle()}>
+        class="flex-1 overflow-hidden bg-popover border-l border-foreground/10" style={overlayStyle()}>
         {props.children}
       </View>
       <If when={dragging()}>

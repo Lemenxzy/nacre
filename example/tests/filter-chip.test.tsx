@@ -97,7 +97,7 @@ test('状态筛选：已完结保留勾，指针和方向键只移动一行淡�
     await app.setColorScheme(mode)
     await app.hover(closed)
     await app.hover(open)
-    const tint = theme.cssVars[mode].selection + 'ff'
+    const tint = theme.cssVars[mode]['menu-current'] + 'ff'
     await app.waitUntil(() => bg(open) === tint)
     expect(bg(closed)).not.toBe(tint)
     expect(app.accessibility(closed)?.checked).toBe('true')

@@ -16,7 +16,7 @@ export type HoverPreviewProps = {
   children?: JSX.Element
 }
 
-/** 只读预览：悬停 300ms 后打开，也可通过显式按钮打开；焦点留在触发区域。 */
+/** 只读预览：悬停 450ms 后打开，也可通过显式按钮打开；焦点留在触发区域。 */
 export function HoverPreview(props: HoverPreviewProps) {
   const mode = signal<'closed' | 'hover' | 'explicit'>('closed')
   const open = () => mode() !== 'closed'
@@ -41,7 +41,9 @@ export function HoverPreview(props: HoverPreviewProps) {
         if (e.reason === 'triggerPress' || (e.reason === 'hover' && mode() === 'explicit')) return
         mode.set(e.open ? 'hover' : 'closed')
       }}
-      openDelay={300}
+      // 悬停 450ms 才开（路过不误触），离开 120ms 后关（ADR 0027，Panelo 的悬停卡）
+      openDelay={450}
+      closeDelay={120}
       placement={side()}
       align="start"
       offset={8}

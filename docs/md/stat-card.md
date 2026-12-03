@@ -2,12 +2,12 @@
 
 > 看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。
 
-状态：stable · 组件：StatCard
+状态：stable · 组件：StatCard、StatCardGroup、StatStrip
 
 ## 引入
 
 ```tsx
-import { StatCard } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre'
 ```
 
 ## 用法
@@ -85,6 +85,104 @@ export function StatCardSelectable() {
 }
 ```
 
+### 托盘式一排 StatCardGroup
+
+variant="tray"：外层 muted 托盘、里面凸起的卡放标题、数字与环比，副指标落在托盘上。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。
+
+```tsx
+import { StatCard, StatCardGroup } from 'nacre'
+
+export function StatCardTrayGroup() {
+  return (
+    <StatCardGroup>
+      <StatCard
+        variant="tray"
+        title="接待量"
+        value="128"
+        delta={{ label: '+28.0%', trend: 'up', tone: 'good' }}
+        extra={[
+          { label: '在线', value: '96' },
+          { label: '呼叫', value: '32' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="平均响应时长"
+        value="38s"
+        delta={{ label: '-6.0%', trend: 'down', tone: 'good' }}
+        extra={[
+          { label: '首响', value: '21s' },
+          { label: '最长', value: '4m' },
+          { label: '超时', value: '3' },
+        ]}
+      />
+    </StatCardGroup>
+  )
+}
+```
+
+### 拼接式指标条 StatCardGroup joined
+
+joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。
+
+```tsx
+import { StatCard, StatCardGroup } from 'nacre'
+
+export function StatCardJoinedGroup() {
+  return (
+    <StatCardGroup joined>
+      <StatCard
+        variant="tray"
+        title="接待量"
+        value="128"
+        delta={{ label: '+28.0%', trend: 'up', tone: 'good' }}
+        extra={[
+          { label: '在线', value: '96' },
+          { label: '呼叫', value: '32' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="平均响应时长"
+        value="38s"
+        delta={{ label: '-6.0%', trend: 'down', tone: 'good' }}
+        extra={[
+          { label: '首响', value: '21s' },
+          { label: '超时', value: '3' },
+        ]}
+      />
+    </StatCardGroup>
+  )
+}
+```
+
+### 统计横条 StatStrip
+
+参照 Panelo dashboard-pages-11 的「Today in numbers」：同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。
+
+```tsx
+import { View } from 'nsh'
+import { Button, StatStrip } from 'nacre'
+
+export function StatStripUsage() {
+  return (
+    <View class="w-140 max-w-full">
+      <StatStrip
+        testID="strip-usage"
+        accessibilityLabel="今天"
+        items={[
+          { label: '首次在线', value: '09:02', testID: 'strip-first' },
+          { label: '工作时长', value: '5h 12m', help: '今天在线且可接待的时长' },
+          { label: '小休', value: '22m', note: '7%' },
+          { label: '挂起', value: '0s', muted: true },
+        ]}
+        trailing={<Button size="sm" variant="secondary">去回复</Button>}
+      />
+    </View>
+  )
+}
+```
+
 ### 空值与加载
 
 muted 把值降成占位色，note 写原因；value 不给时数值处是骨架。icon 给每张卡一个视觉锚点，这时环比方向改为数字旁的小箭头。
@@ -135,6 +233,7 @@ export function StatCardStates() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
 | `title` * | `string` | — |  |
 | `value` | `string` | — | 已格式化的值；加载中不给 |
 | `help` | `string` | — |  |
@@ -146,6 +245,29 @@ export function StatCardStates() {
 | `viz` | `JSX.Element` | — | 右上的迷你图（如近期趋势的小柱），有它时不画趋势方块 |
 | `selected` | `boolean` | — | 可点的卡（留言记录的状态切换）：当前项 selected |
 | `onPress` | `() => void` | — |  |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+### StatCardGroup
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `children` * | `JSX.Element` | — |  |
+| `class` | `string` | — | 附加类（外边距） |
+| `testID` | `string` | — |  |
+| `joined` | `boolean` | — | 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+
+\* 必填
+
+### StatStrip
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `items` * | `readonly StatFigure[]` | — |  |
+| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
+| `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
+| `accessibilityLabel` | `string` | — | 整条的读屏名（「今天」） |
 | `testID` | `string` | — |  |
 
 \* 必填

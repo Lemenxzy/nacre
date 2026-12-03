@@ -33,7 +33,7 @@ export function ButtonUsage() {
 
 ### Variants
 
-primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only.
+primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right").
 
 ```tsx
 import { View } from 'nsh'
@@ -49,6 +49,7 @@ export function ButtonVariants() {
       <Button variant="subtle">Subtle</Button>
       <Button variant="destructive">Delete</Button>
       <Button variant="link">Link</Button>
+      <Button variant="accent" trailingIcon="chevron-right">All</Button>
     </View>
   )
 }

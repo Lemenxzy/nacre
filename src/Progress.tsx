@@ -1,7 +1,7 @@
-import { View, createMotion, reduceMotion } from 'nsh'
+import { Text, View, createMotion, reduceMotion } from 'nsh'
 import { MOTION } from './motion'
 import { TRANSITION } from './motionTokens'
-import { TOUCH } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
 
 export type ProgressSize = 'sm' | 'md'
 
@@ -10,6 +10,10 @@ const RATIO_FILL = {
   warning: 'bg-warning',
   destructive: 'bg-destructive',
   brand: 'bg-brand',
+  /** 同一色相淡一档：和 brand 并排表示「也算在内、但次一级」（工作时长里的小休） */
+  'brand-soft': 'bg-brand/35',
+  /** 不计入的那一段（挂起）：中性淡灰 */
+  muted: 'bg-foreground/15',
   'chart-1': 'bg-chart-1',
   'chart-2': 'bg-chart-2',
 } as const
@@ -43,6 +47,75 @@ export function RatioBar(props: RatioBarProps) {
       classList={{ 'h-1.5': props.size === 'sm', 'h-2': props.size !== 'sm' }}
     >
       <View testID={props.testID ? `${props.testID}-fill` : undefined} class={`h-full rounded-full ${RATIO_FILL[props.tone ?? 'neutral']}`} style={{ width: `${ratio() * 100}%` }} />
+    </View>
+  )
+}
+
+export type SegmentBarItem = {
+  value: number
+  tone: RatioTone
+  /** 段名（图例与读屏） */
+  label: string
+  /** 图例里跟在段名后的值（已格式化：「4h 50m」）；不给不显示 */
+  text?: string
+  /** 图例那一项的 testID；条上那一段是 `${testID}-bar` */
+  testID?: string
+}
+
+export type SegmentBarProps = {
+  /** 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 */
+  segments: SegmentBarItem[]
+  /** 整条的读屏名（「今日时长构成」） */
+  label: string
+  /** 条下列图例：色点、段名、值（默认 true） */
+  legend?: boolean
+  size?: 'sm' | 'md'
+  class?: string
+  testID?: string
+}
+
+/**
+ * 分段条（Tessel 的预算条、macOS 存储空间条）：一根条按构成分段，段与段之间留 2pt 底色缝，下面一行图例。
+ * 只读，表示「一个总量由哪几块组成」；单一比例用 RatioBar，任务进度用 Progress。合计为 0 时只画空轨
+ */
+export function SegmentBar(props: SegmentBarProps) {
+  const total = () => props.segments.reduce((sum, item) => sum + Math.max(0, Number.isFinite(item.value) ? item.value : 0), 0)
+  const drawn = () => props.segments.filter((item) => item.value > 0)
+  const summary = () => props.segments.map((item) => `${item.label} ${item.text ?? item.value}`).join('，')
+  return (
+    <View testID={props.testID} class={`gap-2.5 ${props.class ?? ''}`}>
+      <View
+        accessible
+        role="text"
+        accessibilityLabel={`${props.label}：${summary()}`}
+        class="flex-row gap-0.5 rounded-full overflow-hidden"
+        classList={{ 'h-1.5': props.size === 'sm', 'h-2': props.size !== 'sm', 'bg-fill-strong': total() === 0 }}
+      >
+        <Each of={drawn()} key={(item) => item.label}>
+          {(item) => (
+            <View
+              testID={item().testID ? `${item().testID}-bar` : undefined}
+              class={`h-full ${RATIO_FILL[item().tone]} ${TRANSITION.color}`}
+              style={{ flexGrow: item().value, flexShrink: 1, flexBasis: 0, minWidth: 2 }}
+            />
+          )}
+        </Each>
+      </View>
+      <If when={props.legend !== false}>
+        <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+          <Each of={props.segments} key={(item) => item.label}>
+            {(item) => (
+              <View testID={item().testID} class="flex-row items-center gap-1.5">
+                <View class={`w-2 h-2 rounded-full ${RATIO_FILL[item().tone]}`} />
+                <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{item().label}</Text>
+                <If when={item().text}>
+                  {(text) => <Text class={`${TEXT_SIZE.small} font-medium text-foreground tabular-nums`}>{text()}</Text>}
+                </If>
+              </View>
+            )}
+          </Each>
+        </View>
+      </If>
     </View>
   )
 }

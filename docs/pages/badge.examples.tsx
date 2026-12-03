@@ -34,13 +34,13 @@ export function BadgeRing() {
     <View class="flex-row items-center gap-4">
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="chat" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={5} label={tx('5 条未读消息', '5 unread messages', '5 件の未読メッセージ', '5 條未讀訊息')} />
         </View>
       </View>
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="bell" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={128} label={tx('128 条未读通知', '128 unread notifications', '128 件の未読通知', '128 條未讀通知')} />
         </View>
       </View>

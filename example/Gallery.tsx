@@ -2,7 +2,7 @@
 // 以组件库的视角组织：左侧按分类导航，顶栏切外观与品牌主题，每页 = 用途 + 覆盖组件 + 该用 / 不该用 + 实时示例；「总览」保留全部组件一页铺开的基线
 import { Scroll, Text, View, keymap, signal, windowSize } from 'nsh'
 import type { InputRef, ViewRef } from 'nsh'
-import { Card, FocusRegion, HelpTip, getIconStyle, setIconStyle, ScrollArea, SearchField, Segmented, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, scrollbarTheme } from 'nacre'
+import { Card, FocusRegion, HelpTip, getIconStyle, setIconStyle, ScrollArea, SearchField, Segmented, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, scrollbarTheme } from 'nacre'
 import { DOC_LOCALES, LOCALE_LABELS } from '../docs/locale'
 import { g, galleryLocale, pageLabel, setGalleryLocale } from './gallery/lang'
 import { GROUPS, PAGES } from './gallery/pages'
@@ -208,19 +208,23 @@ export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNaviga
     navigate(key)
   }
   return (
-    <View testID="ui-gallery" class="flex-1 bg-sidebar" classList={{ 'flex-row': !narrow() }} onLayout={() => {
+    <View testID="ui-gallery" class="flex-1 bg-sidebar p-1.5">
+    {/* 同应用的壳（ADR 0029）：窗口底色上一张内容卡（圆角 14、一条结构线），导航是卡里的二级导航栏，和正文用一条结构线分开 */}
+    <View class="flex-1 rounded-xl bg-background border border-border overflow-hidden" classList={{ 'flex-row': !narrow() }} onLayout={() => {
       if (firstLayout) { firstLayout = false; if (!props.embedded || props.autoFocus) focusNav() }
     }}>
       <If when={narrow()} else={
-      <Sidebar collapsed={false} width={216} testID="gallery-shell-nav">
+      <View class="h-full border-r border-border">
+      <Sidebar width={224} testID="gallery-shell-nav">
         <FocusRegion id="gallery-nav" order={1} class="flex-1 min-h-0" entry={navEntry}>
         <If when={!props.embedded}>
-          <View class="px-4 pt-3 pb-2 gap-0.5">
+          {/* 对齐：标题、搜索框、分组标题、导航图标共用侧栏卡内的两条左缘——高亮块的左沿（卡内 8）与内容左沿（卡内 16） */}
+          <View class="px-2 pt-3 pb-2 gap-0.5">
             <Text class="text-title font-semibold text-foreground">Nacre</Text>
             <Text class="text-caption text-muted-foreground">{g('NSH 组件库 · 画廊与基线')}</Text>
           </View>
         </If>
-        <View class="px-3 pb-2" classList={{ 'pt-3': !!props.embedded }}>
+        <View class="pb-2" classList={{ 'pt-3': !!props.embedded }}>
           <SearchField testID="gallery-nav-search" inputRef={(node) => (navSearch = node)} size="sm" value={query()} onChange={(value) => query.set(value)} onSubmit={() => {
             const first = PAGES.find(match)
             if (first) { navigate(first.key); navItems.get(first.key)?.focus() }
@@ -257,11 +261,12 @@ export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNaviga
           </Each>
         </ScrollArea>
         </View>
-        <Text class="px-3 pt-1 text-caption text-muted-foreground">
+        <Text class="px-2 pt-1 text-caption text-muted-foreground">
           {g(!atReadingEntry() ? '↑↓ 选组件　→ 看正文' : page().doc?.kind === 'component' ? '← / Esc 回侧栏　→ 进示例' : '← / Esc 回侧栏　Tab 走控件')}
         </Text>
         </FocusRegion>
       </Sidebar>
+      </View>
       }>
         <FocusRegion id="gallery-nav" order={1} class="shrink-0" entry={navEntry}>
           <View class="px-3 pt-2">
@@ -277,9 +282,9 @@ export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNaviga
           </View>
         </FocusRegion>
       </If>
-      <View class="flex-1 min-h-0 min-w-0 py-3 pr-3" classList={{ 'pl-3': narrow() }}>
-        <View class="flex-1 rounded-xl bg-background border border-foreground/10 shadow-sm">
-          <View class="flex-1 rounded-[13px] overflow-hidden">
+      <View class="flex-1 min-h-0 min-w-0">
+        <View class="flex-1">
+          <View class="flex-1 overflow-hidden">
             <TopBar page={page()} scheme={props.scheme} />
             <SeedBar />
             {/* 换页、换语言重建内容：每页的示例状态各自独立，滚动回顶；示例里的 tx() 初值跟着换 */}
@@ -320,7 +325,9 @@ export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNaviga
           </View>
         </View>
       </View>
+    </View>
       <ToastHost />
+      <ContextMenuHost />
     </View>
   )
 }

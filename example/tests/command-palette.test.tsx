@@ -140,9 +140,9 @@ test('CommandPalette：命令多到列表要滚时，行尾快捷键给滚动条
     const box = app.layout(`id:demo-cmdp-long >> text:${text}`)!
     return box.x + box.width
   }
-  // 会滚：快捷键右缘在面板右缘 − 行区内缩 6 − 行内边距 8 − 滚动条让位 10 附近（±2，含面板描边）
+  // 会滚：快捷键右缘在面板右缘 − 行区内缩 8 − 行内边距 10 − 滚动条让位 10 − 间距 8 − 行尾回车位 16 附近（±2，含面板描边）
   const scrolling = right('⇧⌘1')
-  expect(Math.abs(panel.x + panel.width - 24 - scrolling)).toBeLessThanOrEqual(2)
+  expect(Math.abs(panel.x + panel.width - 52 - scrolling)).toBeLessThanOrEqual(2)
   // 搜到只剩一项：不滚，快捷键回到行尾，比会滚时靠右 10
   await app.type('id:demo-cmdp-long', '18')
   await app.waitUntil(() => !app.texts().includes('命令 1'))

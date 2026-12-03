@@ -188,7 +188,7 @@ export function CommandPaletteQuery() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）：关时整块卸载 |
+| `open` * | `boolean` | — | 开着吗（受控）：面板随组件挂上后常驻、平时隐藏，开关只切换可见性 |
 | `query` | `string` | — | 搜索词（受控）；不给时面板自己管，每次打开都是空的 |
 | `onQueryChange` | `(query: string) => void` | — | 输入或 Esc 清空搜索词时回调；受控时在这里改 `query` |
 | `items` * | `readonly T[]` | — | 全部可选项，按显示顺序；面板按标签与 keywords 过滤（不分大小写），没有命中的组整组不显示 |
@@ -203,7 +203,7 @@ export function CommandPaletteQuery() {
 | `placeholder` | `string` | — | 搜索框的占位 |
 | `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
 | `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 520 |
+| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
 | `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
 
 \* 必填

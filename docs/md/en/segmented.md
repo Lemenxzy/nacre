@@ -1,6 +1,6 @@
 # Segmented
 
-> Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, with the selection sliding over on a spring.
+> Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).
 
 Status: stable · Components: Segmented
 
@@ -83,6 +83,36 @@ export function SegmentedSizes() {
 }
 ```
 
+### Fill
+
+fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Segmented } from 'nacre'
+
+export function SegmentedFill() {
+  const filter = signal('all')
+  return (
+    <View class="w-57.5 max-w-full">
+      <Segmented
+        fill
+        testID="seg-fill"
+        accessibilityLabel="Filter chats"
+        value={filter()}
+        onChange={(v) => filter.set(v)}
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'on', label: 'Active' },
+          { value: 'todo', label: 'To-do' },
+          { value: 'closed', label: 'Closed' },
+        ]}
+      />
+    </View>
+  )
+}
+```
+
 ### Disabled
 
 The whole group can’t be pressed and drops to 40% opacity.
@@ -142,11 +172,12 @@ export function SegmentedDisabled() {
 | `options` * | `readonly SegmentedOption<T>[]` | — | Segments in display order, each with a value, label and optional count. |
 | `value` * | `T` | — | Currently selected value. Update it from onChange. |
 | `onChange` * | `(value: T) => void` | — | Called when another segment is selected. Each option uses the test identifier `${testID}-${value}`. |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` | Desktop track heights are 24, 28 and 32 points for xs, sm and md. The default is sm. |
+| `size` | `'xs' \| 'sm' \| 'md'` | — | Desktop track heights are 24, 28 and 32 points for xs, sm and md. The default is sm. |
 | `accessibilityLabel` | `string` | — | Spoken name for the whole group, such as Time range. |
 | `testID` | `string` | — | Base test identifier for the group. |
 | `disabled` | `boolean` | — | Disables the entire group. |
 | `tabs` | `boolean` | — | Use tab semantics to switch content panels and radio-group semantics to select a value. Set when the component is created. |
+| `fill` | `boolean` | — | Stretch across the container, as for the filter under a list column’s search field. Segments share the extra width, and in a tight column the side padding shrinks before labels truncate. |
 | `focusRef` | `(focus: () => void) => void` | — | Provides a function that moves keyboard focus to the selected segment. |
 
 \* required

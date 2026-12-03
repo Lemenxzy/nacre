@@ -25,6 +25,16 @@ export const doc: ComponentDoc = {
       description: 'density="compact" 行高 18、行间 2（默认 comfortable 行高 20、行间 6，文字行与带标签的行一样高），放进预览块、卡片里的几行纯文字；有 Tag 的行用默认；英文长标签要么放宽 labelWidth，要么 truncateLabel（单行截断、悬停看全文）。编号、号码这类不该折行的值用 truncate。',
     },
     {
+      fn: 'DescriptionListTiles',
+      title: '关键事实小块 layout="tiles"',
+      description: '右栏头部这类「几个要扫一眼的事实」：两列浅灰小块，标签在上（11 淡灰）、值在下（13 中等字重），同一行的块等高；长值用 span={2} 占满一行。值单行截断、悬停看全文，复制与 children 同普通行。项多于六个、或要逐行对照时仍用默认的行。',
+    },
+    {
+      fn: 'DescriptionListSpread',
+      title: '属性行 layout="spread"',
+      description: '分区里的元信息（会话来源、时间、终端）：图标 + 淡灰标签靠左，值（12 中等字重）靠右端，值长时在右侧折行；标签不用定宽。icon 只在这个布局里画，每行一个，帮着扫读。',
+    },
+    {
       fn: 'CopyTextUsage',
       title: '点文字复制 CopyText',
       description: '编号、ID、单元格里的值：整段是按钮，点文字或复制图标都能复制。悬停淡底、按下深一档，复制后图标换成对勾 1.5 秒。内容里还有别的按钮（显示明文的眼睛）时放在 CopyText 外面。',
@@ -59,6 +69,14 @@ export const doc: ComponentDoc = {
       DescriptionListDensity: {
         title: 'Compact and single-line',
         description: 'density="compact" uses 18pt rows 2pt apart (the default comfortable uses 20pt rows 6pt apart, so text rows match rows with tags), for a few plain-text rows in a preview box or card; keep the default for rows with Tags; for long English labels widen labelWidth or use truncateLabel (single line, full text on hover). Use truncate for IDs and numbers that shouldn’t wrap.',
+      },
+      DescriptionListTiles: {
+        title: 'Key facts as tiles: layout="tiles"',
+        description: 'For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.',
+      },
+      DescriptionListSpread: {
+        title: 'Property rows: layout="spread"',
+        description: 'Metadata inside a section (source, times, device): an icon and a muted label on the left, the value (12pt, medium) at the right edge, wrapping on the right when long; labels need no fixed width. icon is drawn only in this layout, one per row, to help scanning.',
       },
       CopyTextUsage: {
         title: 'Click-to-copy text: CopyText',

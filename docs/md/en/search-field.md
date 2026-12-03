@@ -87,6 +87,24 @@ export function SearchFieldSizes() {
 }
 ```
 
+### Borderless (column top)
+
+variant="filled" is a borderless light well for the top of a sidebar-like list column, such as the conversation list (the sidebar search in macOS Messages and Mail); toolbars and forms keep the default outline. Both show the focus ring when focused.
+
+```tsx
+import { View, signal } from 'nsh'
+import { SearchField, TOUCH } from 'nacre'
+
+export function SearchFieldFilled() {
+  const keyword = signal('')
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
+      <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}
+```
+
 ### Search by field
 
 KeywordSearch combines several text fields into one box, with a switcher on the left for the field to search; it hands over the full filter values on Return and on clear.
@@ -160,6 +178,7 @@ export function SearchFieldKeyword() {
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
+| `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 
 \* required
 

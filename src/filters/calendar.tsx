@@ -1,3 +1,4 @@
+import { estimateTextWidth } from '../HelpTip'
 import { Text, View, announce, computed, effect, keymap, screenReaderEnabled, signal, untracked, windowSize } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { Calendar } from 'nsh/base'
@@ -27,13 +28,14 @@ const firstDayOfWeek = () => Number(uiText('ui.calendar.first_day')) || 0
 /** 弹层左右各 12 内边、离窗口边至少 16：放得下两个月才并排 */
 export const monthsThatFit = () => (windowSize().width >= 2 * MONTH_WIDTH + MONTH_GAP + 2 * 12 + 2 * 16 ? 2 : 1)
 
-// 今天用内描边 ring-inset：border 会给格子加 1pt、把那一周撑高 2pt，两个月的行错开
+// 今天的环画在日期格里面那个 28 的方块上（renderItem），不画在 itemClass 的外层格子上：外层格子比方块宽，
+// 今天又是选中的端点时，环会从实色方块两侧露出来，读成描边重影（2026-12-03 用户截图）。环用绝对定位的一层，不撑高那一周
 // Calendar 的 itemClass 对箭头、标题、星期、日期一视同仁，尺寸交给 renderItem 的内容，不在 itemClass 里写宽高
 // 日期格是方向键走的网格（同菜单行）：按下不缩放，只给键盘焦点环
-const ITEM_CLASS = `${TRANSITION.color} ${POINTER} group rounded-md items-center justify-center hover:bg-hover-tint data-today:ring-1 data-today:ring-inset data-today:ring-ring data-range-middle:bg-selected-tint data-range-start:bg-brand-strong data-range-end:bg-brand-strong disabled:opacity-40 disabled:bg-transparent ${FOCUS_RING}`
+const ITEM_CLASS = `${TRANSITION.color} ${POINTER} group rounded-md items-center justify-center hover:bg-hover-tint data-range-middle:bg-selected-tint data-range-start:bg-brand-strong data-range-end:bg-brand-strong disabled:opacity-40 disabled:bg-transparent ${FOCUS_RING}`
 const SINGLE_ITEM_CLASS = `${ITEM_CLASS} selected:bg-brand-strong`
 const DAY_TEXT =
-  `${TEXT_SIZE.small} tabular-nums text-popover-foreground group-data-outside:text-muted-foreground group-data-range-start:text-brand-foreground group-data-range-end:text-brand-foreground`
+  `${TEXT_SIZE.body} tabular-nums text-popover-foreground group-data-outside:text-text-tertiary group-data-range-start:text-brand-foreground group-data-range-end:text-brand-foreground`
 
 /** 区间由调用方自己画时，每一天是端点、区间内还是悬停预览 */
 type DayPaint = 'edge' | 'inside' | 'preview' | null
@@ -45,15 +47,15 @@ function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range:
     case 'next':
       return (
         <View class="w-7 h-7 items-center justify-center">
-          <Icon name={e.kind === 'previous' ? 'chevron-left' : 'chevron-right'} size={12} color="muted-foreground" />
+          <Icon name={e.kind === 'previous' ? 'chevron-left' : 'chevron-right'} size={16} color="muted-foreground" />
         </View>
       )
     case 'monthToggle':
-      return <Text class={`h-7 px-1.5 ${TEXT_SIZE.body} leading-7 font-medium text-popover-foreground tabular-nums`}>{props.multiMonth ? monthTitle(e.year, e.month) : listOf('ui.calendar.months')[e.month - 1]}</Text>
+      return <Text class={`h-7 px-1.5 ${TEXT_SIZE.body} leading-7 font-semibold text-popover-foreground tabular-nums`}>{props.multiMonth ? monthTitle(e.year, e.month) : listOf('ui.calendar.months')[e.month - 1]}</Text>
     case 'yearToggle':
-      return <Text class={`h-7 px-1.5 ${TEXT_SIZE.body} leading-7 font-medium text-popover-foreground tabular-nums`}>{String(e.year)}</Text>
+      return <Text class={`h-7 px-1.5 ${TEXT_SIZE.body} leading-7 font-semibold text-popover-foreground tabular-nums`}>{String(e.year)}</Text>
     case 'weekday':
-      return <Text class={`w-7 h-7 text-center leading-7 ${TEXT_SIZE.caption} text-muted-foreground`}>{listOf('ui.calendar.weekdays')[e.value] ?? ''}</Text>
+      return <Text class={`w-7 h-7 text-center leading-7 ${TEXT_SIZE.caption} font-medium text-text-tertiary`}>{listOf('ui.calendar.weekdays')[e.value] ?? ''}</Text>
     case 'month':
       return <Text class={`h-7 px-2 leading-7 ${TEXT_SIZE.small} text-popover-foreground`}>{listOf('ui.calendar.months')[e.value - 1] ?? String(e.value)}</Text>
     case 'year':
@@ -72,7 +74,14 @@ function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range:
               'group-selected:text-brand-foreground': !props.paint && !props.range,
             }}
           >{String(e.value)}</Text>
-          <View class="absolute inset-0 rounded-md border-2 border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
+          {/* 今天：1pt 环，和实色方块同一个框；已是选中端点（实色底）时不画，实色已经说明了它 */}
+          <View
+            class="absolute inset-0 rounded-md border opacity-0"
+            // 单选日历的选中底在外层格子上（selected:），那时环同样让位：换边色不换透明度，免得和 today 的透明度变体打架
+            classList={{ 'group-data-today:opacity-100': paint() !== 'edge', 'border-ring group-selected:border-transparent': !props.paint && !props.range, 'border-ring': !!props.paint || props.range }}
+            style={{ pointerEvents: 'none' }}
+          />
+          <View class="absolute inset-0 rounded-md border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
             <View class="absolute inset-0 rounded-sm border border-popover" />
           </View>
         </View>
@@ -153,6 +162,9 @@ const dayCount = (start: string, end: string) => Math.round((Date.parse(`${end}T
 
 type Side = 'start' | 'end'
 
+/** 日期框里一个完整日期（YYYY-MM-DD，12 号等宽数字）要的宽，估宽偏窄留一成 */
+const DATE_TEXT_WIDTH = Math.ceil(estimateTextWidth('2026-12-30', 12) * 1.1)
+
 function TimeControl(props: { testID: string; label: string; value: string; hourly: boolean; onChange: (time: string) => void }) {
   return (
     <If
@@ -168,6 +180,8 @@ function TimeControl(props: { testID: string; label: string; value: string; hour
         value={props.value}
         // 不用菜单最小宽 128：内容只要 6+8+16+8+「00:00」34+8+滚动条 10+6 ≈ 96，128 会在右侧空出一大截
         minWidth={100}
+        // 日期行的宽是排好的（日期框平分剩下的宽）：时间框保持 84，不按选项加宽去挤日期
+        fitTrigger={false}
         searchable={false}
         onChange={(time) => props.onChange(time)}
         trigger={(open) => <SelectTrigger testID={props.testID} expanded={open()} class="w-21" accessibilityLabel={props.label} value={props.value} />}
@@ -261,11 +275,12 @@ export function DateRangeEditor(props: DateRangeEditorProps) {
             editingStartOnly = side === 'start'
             active.set(side)
           }}
-          class={`flex-1 min-w-0 h-(--control-h-sm) px-(--field-px-sm) flex-row items-center gap-1.5 rounded-(--r-control-sm) border bg-background ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
+          class={`flex-1 min-w-0 h-(--control-h-sm) px-(--field-px-sm) flex-row items-center gap-1.5 rounded-(--r-control-sm) border bg-background ${TRANSITION.field} ${FOCUS_RING} ${POINTER}`}
           classList={{ 'border-ring ring-2 ring-ring/20': active() === side, 'border-input hover:bg-hover-tint': active() !== side }}
         >
           <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground`}>{label()}</Text>
-          <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} tabular-nums`} classList={{ 'text-foreground': !!date(), 'text-muted-foreground': !date() }}>
+          {/* 值至少留一个完整日期的宽：只选了一端时浮层按内容变窄，两个日期框平分后「2026-11-20」会被截成「2026-11-…」；留足后两种状态浮层同宽 */}
+          <Text class={`flex-1 truncate ${TEXT_SIZE.small} tabular-nums`} style={{ minWidth: DATE_TEXT_WIDTH }} classList={{ 'text-foreground': !!date(), 'text-muted-foreground': !date() }}>
             {date() ?? uiText('ui.calendar.pick_date')}
           </Text>
         </View>

@@ -276,6 +276,43 @@ export function ListFixedHeight() {
   )
 }
 
+/** 贴边行：主栏列表（会话列表栏）。整行贴满栏宽、行间一条细线，选中是淡底加左缘竖条 */
+export function ListFlush() {
+  const rows = [
+    { id: 'p1', name: tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), preview: tx('好的，我把资料补上', 'OK, I will add the documents', '了解です、資料を追加します', '好的，我把資料補上'), at: '14:32' },
+    { id: 'p2', name: 'Michael Wong', preview: tx('请问港股开户需要多久？', 'How long does opening an HK account take?', '香港株の口座開設はどのくらいかかりますか？', '請問港股開戶需要多久？'), at: tx('昨天', 'Yesterday', '昨日', '昨天') },
+    { id: 'p3', name: tx('周可欣', 'Zhou Kexin', 'Zhou Kexin', '周可欣'), preview: tx('收到，谢谢', 'Got it, thanks', '承知しました', '收到，謝謝'), at: tx('周一', 'Mon', '月曜', '週一') },
+  ]
+  const opened = signal('p1')
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border overflow-hidden'}`}>
+      {rows.map((row, i) => (
+        <View>
+          <ListRow
+            flush
+            testID={`flush-${row.id}`}
+            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            height={64}
+            selected={opened() === row.id}
+            onPress={() => opened.set(row.id)}
+            leading={<Avatar name={row.name} size={40} />}
+            content={
+              <View class="gap-0.5">
+                <View class="h-5 flex-row items-center gap-1.5">
+                  <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-semibold text-foreground`}>{row.name}</Text>
+                  <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{row.at}</Text>
+                </View>
+                <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+              </View>
+            }
+          />
+          {i < rows.length - 1 ? <View class="h-px bg-border" /> : null}
+        </View>
+      ))}
+    </View>
+  )
+}
+
 export function InlineChoices() {
   const selected = signal<string[]>([])
   const options = [

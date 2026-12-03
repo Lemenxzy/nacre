@@ -1,6 +1,6 @@
 # Avatar
 
-> Represents a person: shows the image when there is one, otherwise the first character of the name, with a person glyph as the customer fallback; a presence status can sit at the bottom-right corner.
+> Represents a person: shows the image when there is one, otherwise the first character of the name, with a person glyph as the customer fallback; the top-right and bottom-right corners can display status and badges.
 
 Status: stable · Components: Avatar
 
@@ -51,7 +51,7 @@ export function AvatarSizes() {
 
 ### Fallback
 
-With no image, while loading, or when loading fails, the fallback shows: agents show their initial; customer nicknames are often system-generated, so pass person to show a person glyph. tone sets the fill and foreground colors by role.
+With no image, while loading, or when loading fails, the fallback shows: agents show their initial; customer nicknames are often system-generated, so pass person to show a solid head-and-shoulders silhouette cropped by the circle (the macOS Contacts placeholder). tone sets the fill and foreground colors by role; the silhouette uses the foreground.
 
 ```tsx
 import { View } from 'nsh'
@@ -88,17 +88,25 @@ export function AvatarSelf() {
 
 ### With status
 
-badge sits at the bottom-right corner, usually a PresenceDot with ring.
+Use badge at the bottom right and topBadge at the top right. Both slots can be visible together, for example a ringed PresenceDot above and a channel or notification badge below.
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre'
 
 export function AvatarWithPresence() {
   return (
     <View class="flex-row items-center gap-3">
       <Avatar name="Lin Jiayi" size={36} badge={<PresenceDot ring kind="online" label="Online" />} />
       <Avatar name="Wang Simin" size={36} badge={<PresenceDot ring kind="offline" label="Offline" />} />
+      <Avatar
+        testID="avatar-two-badges"
+        name="Customer"
+        size={40}
+        person
+        topBadge={<PresenceDot testID="avatar-top-status" ring kind="online" label="Online" />}
+        badge={<Badge testID="avatar-bottom-alert" dot ring label="New messages" />}
+      />
     </View>
   )
 }
@@ -166,8 +174,9 @@ export function AvatarPressable() {
 | `size` | `number` | — |  |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | 右下角的角标（在线点、渠道） |
+| `topBadge` | `JSX.Element` | — | An element at the top-right corner. Use it alongside the bottom-right badge for separate status and channel indicators. |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | 按身份取的底色与前景色（客户头像）；不给就是中性 avatar 色 |
-| `person` | `boolean` | — | 没有图片时露出人形图标而不是首字（客户：昵称常是系统生成的，首字没有意义） |
+| `person` | `boolean` | — | 没有图片时露出实心人像剪影而不是首字（客户：昵称常是系统生成的，首字没有意义）；剪影是头 + 肩、贴底裁在圆里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名，不给读 name |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |

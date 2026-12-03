@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, DropdownMenu, IconButton, LongPressMenu, Switch, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, IconButton, LongPressMenu, Switch, TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
 import { tx } from '../i18n'
 
 export function DropdownMenuUsage() {
@@ -99,6 +99,40 @@ export function DropdownMenuLongPress() {
         </View>
       </LongPressMenu>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || '—'}`}</Text>
+    </View>
+  )
+}
+
+export function ContextMenuUsage() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <View
+        testID="demo-context-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) => {
+          const at = e.pagePosition
+          void openContextMenu(
+            [
+              { label: tx('复制会话编号', 'Copy chat ID', 'チャット ID をコピー', '複製會話編號'), icon: 'copy', shortcut: '⌘C', onSelect: () => last.set('copy') },
+              { label: tx('标记为待办', 'Mark as to-do', 'ToDo にする', '標記為待辦'), icon: 'clipboard-list', onSelect: () => last.set('todo') },
+              { type: 'separator' },
+              {
+                label: tx('删除', 'Delete', '削除', '刪除'),
+                icon: 'trash',
+                destructive: true,
+                onSelect: () => {
+                  void confirmAt(at, { title: tx('确认删除此会话吗？', 'Delete this chat?', 'このチャットを削除しますか？', '確認刪除此會話嗎？') }).then((ok) => last.set(ok ? 'deleted' : 'kept'))
+                },
+              },
+            ],
+            at,
+          )
+        }}
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('在这张卡片上右键', 'Right-click this card', 'このカードを右クリック', '在這張卡片上右鍵')}</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作', 'Last action', '前回の操作', '上次操作')}：${last() || '—'}`}</Text>
     </View>
   )
 }

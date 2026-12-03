@@ -30,7 +30,7 @@
 |---|---|---|---|---|
 | 分段选中块 | Segmented | 一块选中底，`springTo`（`crisp`）滑到新项，宽度用 scaleX | 直接落位 | 代码 |
 | 下划线页签指示线 | Tabs、touch Tabs | nsh/base `Tabs` 的 `indicatorClass`，原生滑到新项 | 平台处理 | 代码 |
-| 侧栏当前项 | Sidebar | 每项一层选中底，各自淡入淡出（改成一块滑动选中底的改动在评审中） | 直接换 | 代码 |
+| 侧栏当前项 | Sidebar | 选中底原地换色（`TRANSITION.color`，150ms），不滑动：导航行跨度大，弹簧位移和 `crisp` 过冲读成抖 | 直接换 | 代码 |
 | 菜单行高亮 | MenuContent、menuRow | 瞬时，不过渡（键盘连按不拖残影） | 同左 | `menu-content.test.tsx`「MenuContent 当前行」 |
 
 ## 4. 内容到达或离开
@@ -102,5 +102,4 @@
 
 ## 下一步
 
-- 侧栏当前项改成一块滑动选中底（评审中），合并后改第 3 节那一行。
 - ADR 0020 留下待评估的几项（`crisp` 的 3.7% 过冲、`rise` / `rowIn` / `dropIn` 的位移与缩放、`animateLayout('content')` 310ms）还没逐帧对比，本清单照现状记录。

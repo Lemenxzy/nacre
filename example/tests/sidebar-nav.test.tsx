@@ -47,12 +47,11 @@ test('侧栏 ↑↓：按住连按时焦点立刻跟着走，停下后只切一�
   expect(app.shows('id:gallery-page-field')).toBe(false)
 })
 
-test('侧栏收起：计数角标自动缩成 14 高的叠角档（BadgeOverlay），展开回 18', async () => {
+test('图标栏：计数叠在图标右上角只亮一个 8pt 点，条数在读屏名里', async () => {
   const app = await openPage('sidebar')
-  await app.waitFor('id:demo-collapse-badge')
-  expect(Math.round(app.layout('id:demo-collapse-badge')?.height ?? 0)).toBe(18)
-  await app.press('id:demo-collapse-toggle')
-  await app.waitUntil(() => Math.round(app.layout('id:demo-collapse-badge')?.height ?? 0) === 14)
-  await app.press('id:demo-collapse-toggle')
-  await app.waitUntil(() => Math.round(app.layout('id:demo-collapse-badge')?.height ?? 0) === 18)
+  await app.waitFor('id:demo-rail-badge')
+  const dot = app.layout('id:demo-rail-badge')!
+  expect(Math.round(dot.width)).toBe(8)
+  expect(Math.round(dot.height)).toBe(8)
+  expect(app.accessibility('id:demo-rail-badge')?.label).toBe('3 条未读')
 })

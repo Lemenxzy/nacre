@@ -122,3 +122,10 @@ test('PaneHeader：元素 detail 保持自身宽度不被拉伸；多个条件�
   expect(app.texts()).toContain('回退标题')
   expect(Math.round(app.layout('id:condact-title')!.width)).toBe(Math.round(app.layout('id:noact-title')!.width))
 })
+
+test('PaneHeader 标题是读屏标题（level 2）', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:example-PaneHeaderUsage')
+  expect(app.accessibility('id:demo-pane-title')?.role).toBe('header')
+  expect(app.accessibility('id:demo-pane-title')?.level).toBe(2)
+})

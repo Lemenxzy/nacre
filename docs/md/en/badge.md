@@ -57,7 +57,7 @@ export function BadgeCounts() {
 
 ### On an icon corner
 
-ring shrinks it to 14 high with 10pt text, overlaid on the top-right corner of an icon in the collapsed sidebar without sticking out of the 48-wide rail.
+With ring it sits on the top-right corner of an icon as a single 8pt brand dot (with a cutout ring) and no number; the count goes to screen readers (label, or the number when none is given). Rail items and the notification bell look the same.
 
 ```tsx
 import { View } from 'nsh'
@@ -68,13 +68,13 @@ export function BadgeRing() {
     <View class="flex-row items-center gap-4">
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="chat" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={5} label="5 unread messages" />
         </View>
       </View>
       <View class="relative w-8 h-8 items-center justify-center">
         <Icon name="bell" size={18} color="muted-foreground" />
-        <View class="absolute top-0 right-0">
+        <View class="absolute -top-0.5 -right-0.5">
           <Badge ring count={128} label="128 unread notifications" />
         </View>
       </View>
@@ -164,10 +164,11 @@ export function BadgeDot() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `count` | `number` | `0` | 计数；0 不显示。dot 时不用 |
+| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft；叠角（ring）时一律色调实底 |
+| `tone` | `BadgeTone \| BadgeDotTone` | `'brand'` | 计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand） |
 | `dot` | `boolean` | — | 圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态 |
-| `tone` | `BadgeDotTone` | `'brand'` | 圆点颜色，默认 brand |
 | `label` | `string` | — | 读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复 |
-| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出 48 宽的栏）。dot 时不用 |
+| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点） |
 | `testID` | `string` | — |  |
 
 \* required

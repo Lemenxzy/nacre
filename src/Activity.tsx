@@ -1,5 +1,5 @@
-import { View, computed, context, effect, untracked } from 'nsh'
-import type { Accessor, JSX } from 'nsh'
+import { View, cleanup, computed, context, effect, lifecycle, signal, untracked } from 'nsh'
+import type { Accessor, JSX, Signal } from 'nsh'
 
 /** 所在的页面是否激活：壳把访问过的页面留着、切走时隐藏，隐藏的页面读到 false；不在任何页面里时为激活 */
 export const ActivityContext = context<Accessor<boolean>>(() => true)
@@ -22,15 +22,69 @@ export function whenActive(fn: () => void | (() => void)): void {
 }
 
 /**
- * 保活的页面（参照 React 19 的 `<Activity>`）：失活时 `display: none` 隐藏、不参与排版，子树留着（状态、滚动位置都在），
- * 里面的 `useActive` / `whenActive` 读到失活；嵌套时外层失活，里面也失活
+ * 保活的页面（参照 React 19 的 `<Activity>`）：子树留着（状态、滚动位置都在），里面的 `useActive` / `whenActive` 读到失活；嵌套时外层失活，里面也失活。
+ * 失活时不从排版里拿掉：叠在原位（绝对定位铺满）、`visibility: hidden` 不画、不接指针、读屏跳过。原先用 `display: none`，
+ * 切回来时整页（几千个节点）要重新排版，那一帧 20–35ms，连掉 2–4 帧，图标栏底色的淡入正好起在这一帧上，读成抖动
+ * （2026-12-02 tests/perf/rail.test.tsx 实测，120fps 硬门槛）
+ *
+ * **约定：失活的页面仍在排版里。** 页面里会定时变的东西（计时、「3 分钟前」、轮询来的数字）在后台每变一次，整页都要在后台重排，
+ * 撞上前台的动画就掉帧（会话页每秒一跳的计时约 676 个操作，2026-12-02 --trace 查出）。定时刷新用 `useClock`（后台自动停）；
+ * 自己写的定时器、轮询用 `useActive()` / `whenActive` 在失活时停下
  */
 export function Activity(props: { active: boolean; class?: string; testID?: string; children?: JSX.Element }) {
   const parent = ActivityContext()
   const active = computed(() => parent() && props.active)
   return (
-    <View testID={props.testID} class={props.class} style={{ display: active() ? 'flex' : 'none' }}>
+    <View
+      testID={props.testID}
+      class={props.class}
+      classList={{ 'absolute inset-0': !active() }}
+      accessibilityElementsHidden={!active()}
+      style={{ visibility: active() ? 'visible' : 'hidden', pointerEvents: active() ? 'auto' : 'none' }}
+    >
       <ActivityContext.Provider value={active}>{props.children}</ActivityContext.Provider>
     </View>
   )
+}
+
+/** 同一间隔共用一个定时器（毫秒 → 当前时间与订阅数） */
+const clocks = new Map<number, { now: Signal<number>; subscribers: number; timer: ReturnType<typeof setInterval> | undefined }>()
+
+/**
+ * 每隔 `intervalMs`（默认 1 秒）跳一次的当前时间（毫秒），给计时、相对时间这类定时刷新用；组件体里调用，卸载时退订，没人用就停表。
+ * 所在页面失活（Activity 保活、隐藏）或窗口进了后台时停在离开前的那一刻，切回前台立刻追上当前时间：失活的页面仍在排版里，
+ * 后台每跳一次都会整页重排（见 Activity 的约定）。不在任何 Activity 里时一直走
+ */
+export function useClock(intervalMs = 1000): Accessor<number> {
+  let clock = clocks.get(intervalMs)
+  if (!clock) {
+    clock = { now: signal<number>(Date.now()), subscribers: 0, timer: undefined }
+    clocks.set(intervalMs, clock)
+  }
+  const entry = clock
+  entry.subscribers += 1
+  if (!entry.timer) {
+    entry.now.set(Date.now())
+    // 窗口看不见时也停：每跳一次都会提交界面，引擎随后做一次整堆 GC
+    entry.timer = setInterval(() => {
+      if (untracked(lifecycle) !== 'background') entry.now.set(Date.now())
+    }, intervalMs)
+  }
+  effect(() => {
+    if (lifecycle() !== 'background') untracked(() => entry.now.set(Date.now()))
+  })
+  cleanup(() => {
+    entry.subscribers -= 1
+    if (entry.subscribers === 0 && entry.timer) {
+      clearInterval(entry.timer)
+      entry.timer = undefined
+    }
+  })
+  const active = ActivityContext()
+  let shown = untracked(entry.now)
+  return computed(() => {
+    const time = entry.now()
+    if (active()) shown = time
+    return shown
+  })
 }

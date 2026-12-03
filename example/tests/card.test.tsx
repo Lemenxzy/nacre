@@ -32,3 +32,11 @@ test('Card：紧凑 outline 收小内边距；成功与反色各用自己的卡�
     expect(new Set(fills).size).toBe(3)
   }
 })
+
+test('SectionHeader 标题是读屏标题（level 3）', async () => {
+  const app = await openPage('card')
+  await app.waitFor('id:example-CardUsage')
+  const a11y = app.accessibility('text:通知方式')
+  expect(a11y?.role).toBe('header')
+  expect(a11y?.level).toBe(3)
+})

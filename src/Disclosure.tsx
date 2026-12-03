@@ -1,21 +1,23 @@
-import { Text, View } from 'nsh'
+import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { Chevron, FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 /**
  * 标题行的外观：
  * - `default`：12pt medium 前景色，内容里的小分组（质检结果、备注）
- * - `group`：12pt medium 次要色，整行悬停 hover-tint，列表的分组头（会话分组、通话分组、工具箱分类）
+ * - `group`：11pt medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，小一档、淡一档，整行不铺悬停底（Panelo sidebars-1 的 WORKSPACE 行同样）；
+ *   配 `chevron="end"` 时展开态的箭头只在悬停 / 聚焦时出现，行首放分组图标（Panelo 收件箱的「图标 ALL THREADS · 6」）
  * - `subtle`：12pt 常规次要色，正文旁的次要说明行（智能回答的推理、来源、工具、引用）
  * - `section`：13pt semibold 前景色，箭头带 20pt 悬停底，面板分区头（右栏分区、快捷语分类）
  */
 export type DisclosureVariant = 'default' | 'group' | 'subtle' | 'section'
 
 export type DisclosureProps = {
-  /** 分组标题，单行截断、悬停看全文 */
+  /** 分组标题，单行截断；截断了才悬停看全文 */
   title: string
   expanded: boolean
   onPress: () => void
@@ -43,7 +45,7 @@ export type DisclosureProps = {
 
 const TITLE: Record<DisclosureVariant, string> = {
   default: `${TEXT_SIZE.small} font-medium text-foreground`,
-  group: `${TEXT_SIZE.small} font-medium text-muted-foreground`,
+  group: `${TEXT_SIZE.caption} font-medium text-muted-foreground`,
   subtle: `${TEXT_SIZE.small} text-muted-foreground`,
   section: `${TEXT_SIZE.body} font-semibold text-foreground`,
 }
@@ -58,16 +60,32 @@ const BUTTON: Record<DisclosureVariant, string> = {
 
 /**
  * 展开收起的标题行：箭头 + 可选前置图标 + 标题 + 紧跟标题的小字 + 行尾附加，整段是一个展开按钮；`actions` 在按钮外、同一行。
- * 没有底，按下文字淡到 70%（文字按钮不缩放），焦点环 2pt，禁用 40%；`group` 变体整行悬停 hover-tint，`section` 变体箭头带 20pt 悬停底。
+ * 没有底，按下文字淡到 70%（文字按钮不缩放），焦点环 2pt，禁用 40%；`section` 变体箭头带 20pt 悬停底。
  * 箭头在行首时，箭头后的 18（12 + 间距 6）是正文的缩进：分组下的说明行写 `pl-4.5` 与标题文字对齐。
  * 只管标题这一行，内容的开合由调用方用 `Collapsible` 或 `If` 接 `expanded`。
  */
 export function Disclosure(props: DisclosureProps) {
   const variant = () => props.variant ?? 'default'
+  const leading = slot(() => props.leading)
+  const suffix = slot(() => props.suffix)
+  const trailing = slot(() => props.trailing)
+  const actions = slot(() => props.actions)
+  // 列表分组头箭头在行尾时（Panelo 收件箱的 ALL THREADS · 6）：展开着只在悬停或聚焦时露出，收起时常显，提示下面还有内容
+  const quietChevron = () => variant() === 'group' && props.chevron === 'end'
+  /** 排出来的文字（截断时只到省略号前）与标题相同就是没截断，悬停不弹和自己一样的提示（component-standard §6）；拿不到排版结果时照旧给提示 */
+  const laidOut = signal<string | null>(null)
+  const truncated = () => laidOut() !== props.title
   const chevron = () => (
     <If
       when={variant() === 'section'}
-      else={<Chevron open={props.expanded} />}
+      else={
+        <View
+          class={`shrink-0 ${TRANSITION.fade}`}
+          classList={{ 'opacity-0 group-hover:opacity-100 group-focus:opacity-100': quietChevron() && props.expanded }}
+        >
+          <Chevron open={props.expanded} />
+        </View>
+      }
     >
       <View class={`shrink-0 w-5 h-5 items-center justify-center rounded-md ${TRANSITION.color} group-hover:bg-muted`}>
         <Chevron open={props.expanded} />
@@ -77,7 +95,6 @@ export function Disclosure(props: DisclosureProps) {
   return (
     <View
       class={`shrink min-w-0 flex-row items-center gap-2 ${TRANSITION.color} ${props.class ?? ''}`}
-      classList={{ 'hover:bg-hover-tint': variant() === 'group' && props.disabled !== true }}
     >
       <View
         role="button"
@@ -90,23 +107,27 @@ export function Disclosure(props: DisclosureProps) {
         class={`group grow shrink min-w-0 self-stretch flex-row items-center gap-1.5 ${TOUCH ? 'min-h-11 py-1 rounded-md' : BUTTON[variant()]} ${TRANSITION.fade} active:opacity-70 disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
       >
         <If when={props.chevron !== 'end'}>{chevron()}</If>
-        <If when={props.leading}>
-          <View class="shrink-0">{props.leading}</View>
+        <If when={present(leading())}>
+          <View class="shrink-0">{leading() as JSX.Element}</View>
         </If>
-        <Text class={`shrink min-w-0 truncate ${TITLE[variant()]}`} tooltip={textTooltip(props.title)}>
+        <Text
+          class={`shrink min-w-0 truncate ${TITLE[variant()]}`}
+          tooltip={truncated() ? textTooltip(props.title) : undefined}
+          onTextLayout={(e) => laidOut.set(e.lines.map((line) => line.text).join(''))}
+        >
           {props.title}
         </Text>
-        <If when={props.suffix}>
-          <View class="shrink-0 flex-row items-center">{props.suffix}</View>
+        <If when={present(suffix())}>
+          <View class="shrink-0 flex-row items-center">{suffix() as JSX.Element}</View>
         </If>
         {/* 行尾附加先于标题收缩：标题只在附加缩到 0 后才截断 */}
         <View class="grow min-w-0 flex-row items-center justify-end gap-1.5" style={{ flexShrink: 1000 }}>
-          <If when={props.trailing}>{props.trailing}</If>
+          <If when={present(trailing())}>{trailing() as JSX.Element}</If>
         </View>
         <If when={props.chevron === 'end'}>{chevron()}</If>
       </View>
-      <If when={props.actions}>
-        <View class="shrink-0 flex-row items-center gap-1">{props.actions}</View>
+      <If when={present(actions())}>
+        <View class="shrink-0 flex-row items-center gap-1">{actions() as JSX.Element}</View>
       </If>
     </View>
   )

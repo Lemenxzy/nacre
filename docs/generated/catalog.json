@@ -199,7 +199,8 @@
       "en": "TextField",
       "components": [
         "TextField",
-        "TouchTextArea"
+        "TouchTextArea",
+        "TouchComposer"
       ]
     },
     {
@@ -252,7 +253,8 @@
       "title": "下划线页签 Tabs",
       "en": "Tabs",
       "components": [
-        "Tabs"
+        "Tabs",
+        "TabPanel"
       ]
     },
     {
@@ -263,6 +265,16 @@
       "en": "MediaButton",
       "components": [
         "MediaButton"
+      ]
+    },
+    {
+      "key": "media-viewer",
+      "kind": "component",
+      "group": "展示",
+      "title": "媒体查看器 MediaViewer",
+      "en": "MediaViewer",
+      "components": [
+        "MediaViewer"
       ]
     },
     {
@@ -381,7 +393,20 @@
       "title": "指标卡 StatCard",
       "en": "StatCard",
       "components": [
-        "StatCard"
+        "StatCard",
+        "StatCardGroup",
+        "StatStrip"
+      ]
+    },
+    {
+      "key": "charts",
+      "kind": "component",
+      "group": "展示",
+      "title": "图表 ColumnChart / BarList",
+      "en": "ColumnChart / BarList",
+      "components": [
+        "ColumnChart",
+        "BarList"
       ]
     },
     {
@@ -488,7 +513,8 @@
       "title": "栏头 PaneHeader",
       "en": "PaneHeader",
       "components": [
-        "PaneHeader"
+        "PaneHeader",
+        "PageIntro"
       ]
     },
     {
@@ -529,7 +555,8 @@
       "en": "DropdownMenu",
       "components": [
         "DropdownMenu",
-        "LongPressMenu"
+        "LongPressMenu",
+        "ContextMenuHost"
       ]
     },
     {
@@ -552,6 +579,7 @@
       "en": "Popover",
       "components": [
         "Popover",
+        "ConfirmPopover",
         "HoverPreview",
         "FloatingLayer"
       ]
@@ -641,7 +669,8 @@
         "ChatDatePill",
         "ChatSystemPill",
         "ChatUnreadDivider",
-        "ChatJumpToLatestButton"
+        "ChatJumpToLatestButton",
+        "ChatTimelineSkeleton"
       ]
     },
     {
@@ -681,7 +710,8 @@
       "title": "空态 EmptyState",
       "en": "EmptyState",
       "components": [
-        "EmptyState"
+        "EmptyState",
+        "RetryRow"
       ]
     },
     {
@@ -692,7 +722,8 @@
       "en": "Progress",
       "components": [
         "Progress",
-        "RatioBar"
+        "RatioBar",
+        "SegmentBar"
       ]
     },
     {

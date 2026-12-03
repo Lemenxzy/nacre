@@ -64,3 +64,13 @@ export function SearchFieldKeyword() {
     </View>
   )
 }
+
+/** 无边的淡灰井：侧栏式列表栏顶的搜索（macOS 信息、邮件的侧栏搜索框没有描边） */
+export function SearchFieldFilled() {
+  const keyword = signal('')
+  return (
+    <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
+      <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}

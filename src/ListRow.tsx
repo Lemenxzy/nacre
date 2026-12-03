@@ -1,9 +1,10 @@
 import { Text, View, signal } from 'nsh'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
-import { FOCUS_RING_INSET, POINTER } from './motion'
+import { FOCUS_RING_INSET, LINK_POINTER, POINTER } from './motion'
 import { estimateTextWidth, textTooltip } from './HelpTip'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 export type ListRowProps = {
   /** 标题模式：单行标题（与 content 二选一） */
@@ -26,10 +27,15 @@ export type ListRowProps = {
   revealActions?: 'hover' | 'always'
   /** md 默认，标题模式桌面单行 36 / 双行 52，手机至少 48 / 64。sm 紧凑行桌面 32、手机 44 */
   size?: 'md' | 'sm'
-  /** 固定行高（虚拟列表要等高的行，如会话列表 64）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 */
+  /** 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；size="sm" 时不生效 */
   height?: number
-  /** 持久选中（多选、当前打开的项）：selection 底，读屏念「已选中」 */
+  /** 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 */
   selected?: boolean
+  /**
+   * 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画；
+   * 选中仍是中性淡底，左缘多一条 2pt 的选中标记色（selection-indicator，跟主题色）竖条标出「正在看的这一项」（颜色只占一条线，文字不变色）
+   */
+  flush?: boolean
   /** 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone */
   current?: boolean
   /**
@@ -76,23 +82,40 @@ export function ListBox(props: { class?: string; testID?: string; children?: JSX
 /**
  * 列表行（选人、下拉、弹层列表、通知、搜索结果、管理列表）：标题模式上下 8，单行 36，两行 52（行间 2）；标题与副文案各自单行省略，标题悬停看全文。
  * 复合模式（content）放任意内容，leading 贴顶。actions 是行尾独立操作，压在行右端、不在主点击区里。
- * 底色由行管：悬停 hover-tint、按下 selected-tint、选中 selection、当前项 highlight（currentTone="strong" 时 menu-current 淡品牌底），不接受外部颜色；
+ * 底色由行管：悬停 hover-tint、按下与选中 selected-tint（中性，ADR 0028）、当前项 highlight（currentTone="strong" 时 menu-current 淡品牌底），不接受外部颜色；
  * 焦点用内描；按下只加深底色、不缩放（同菜单行，component-standard.md §3、ADR 0020）
  */
 export function ListRow(props: ListRowProps) {
-  const compound = () => props.content !== undefined
+  const content = slot(() => props.content)
+  const leading = slot(() => props.leading)
+  const trailing = slot(() => props.trailing)
+  const actions = slot(() => props.actions)
+  const compound = () => content() !== undefined
   const twoLine = () => !compound() && !!props.subtitle
   const sm = () => props.size === 'sm'
   const fixed = () => props.height !== undefined && !sm()
   const pressable = () => !!props.onPress
-  const interactive = () => pressable() || props.actions !== undefined || props.onContextMenu !== undefined
+  const interactive = () => pressable() || present(actions()) || props.onContextMenu !== undefined
   /** 量到的操作宽：主点击区右内边距给它让位 */
   const actionsWidth = signal(0)
   /** 行内（主点击区或某个操作）有键盘焦点：悬停才显现的操作这时也要显现 */
   const focusWithin = signal(false)
-  const hideActions = () => !TOUCH && props.revealActions !== 'always' && !focusWithin()
-  const padRight = () => (props.actions !== undefined ? actionsWidth() + 8 : undefined)
+  /** 指针在行上：悬停才显现的操作这时显现 */
+  const hovered = signal(false)
+  const hideActions = () => !TOUCH && props.revealActions !== 'always' && !focusWithin() && !hovered()
+  // 只在操作显现时让位：藏着的操作不占宽，平时行尾的时间、角标贴着行的右内边距，和没有操作的行同一条竖线（2026-12-03 用户：不悬停时没对齐）。
+  // 有行尾内容（图标、时间、角标）时它原地不动（2026-12-03 用户：悬停不该挪原来的图标）：操作浮在它左边，只有中间的文字往左收
+  const shown = () => present(actions()) && !hideActions()
+  const hasTrailing = () => present(trailing())
+  /** 行本体宽与行尾槽左缘：操作的右沿钉在行尾槽左边一个间距处 */
+  const bodyWidth = signal(0)
+  const trailingLeft = signal(0)
+  const gap = () => (sm() ? 8 : flush() ? 12 : 10)
+  const actionsRight = () => (hasTrailing() ? Math.max(4, bodyWidth() - trailingLeft() + gap()) : 4)
+  const padRight = () => (shown() && !hasTrailing() ? actionsWidth() + 8 : undefined)
+  const contentPad = () => (shown() && hasTrailing() ? actionsWidth() + 8 : undefined)
   const strong = () => props.current === true && props.currentTone === 'strong'
+  const flush = () => props.flush === true
   /** 标题栏实际宽：标题放不下（会被截断）才挂全文提示，没截断的行悬停不弹和标题一样的提示（component-standard §6） */
   const titleWidth = signal(0)
   const titleTip = () => {
@@ -103,18 +126,25 @@ export function ListRow(props: ListRowProps) {
   }
   return (
     <View
-      class={`group relative rounded-(--r-menu-item) ${TRANSITION.color}`}
+      class={`group relative ${TRANSITION.color}`}
       classList={{
+        'rounded-(--r-menu-item)': !flush(),
         'bg-menu-current': strong(),
-        'bg-selection': props.selected === true && !strong(),
+        'bg-selected-tint': props.selected === true && !strong(),
         'bg-highlight': props.selected !== true && props.current === true && !strong(),
         'hover:bg-hover-tint': props.selected !== true && props.current !== true && interactive() && props.disabled !== true,
         'opacity-40': props.disabled === true,
       }}
       onFocusIn={() => focusWithin.set(true)}
       onFocusOut={() => focusWithin.set(false)}
-      onMouseEnter={props.onHoverChange ? () => props.onHoverChange?.(true) : undefined}
-      onMouseLeave={props.onHoverChange ? () => props.onHoverChange?.(false) : undefined}
+      onMouseEnter={() => {
+        hovered.set(true)
+        props.onHoverChange?.(true)
+      }}
+      onMouseLeave={() => {
+        hovered.set(false)
+        props.onHoverChange?.(false)
+      }}
     >
       <View
         ref={(node) => props.viewRef?.(node)}
@@ -129,34 +159,39 @@ export function ListRow(props: ListRowProps) {
         onContextMenu={props.onContextMenu ? (e) => props.onContextMenu?.(e) : undefined}
         onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
         onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
-        class={`flex-row rounded-(--r-menu-item) ${TRANSITION.color} ${FOCUS_RING_INSET} ${pressable() ? POINTER : ''}`}
+        class={`flex-row ${flush() ? '' : 'rounded-(--r-menu-item)'} ${TRANSITION.color} ${FOCUS_RING_INSET} ${pressable() ? (props.role === 'link' ? LINK_POINTER : POINTER) : ''}`}
         classList={{
           'items-center': !compound() || sm() || fixed(),
           'items-start': compound() && !sm() && !fixed(),
-          'gap-2.5': !sm(),
+          'gap-2.5': !sm() && !flush(),
+          'gap-3': !sm() && flush(),
           'gap-2': sm(),
           'min-h-12': TOUCH && !sm() && !fixed() && !twoLine(),
           'min-h-16': TOUCH && !sm() && !fixed() && twoLine(),
           'px-2.5 py-2': !compound() && !sm() && !fixed(),
           'px-2.5': !compound() && fixed(),
-          'px-2 py-2.5': compound() && !sm() && !fixed(),
-          'px-2': compound() && fixed(),
+          'px-2 py-2.5': compound() && !sm() && !fixed() && !flush(),
+          'px-2': compound() && fixed() && !flush(),
+          // 贴边行：左右 --space-panel（16，Panelo 收件箱行），头像左缘和栏头标题、搜索框左缘同一条竖线
+          'px-(--space-panel) py-3': compound() && !sm() && !fixed() && flush(),
+          'px-(--space-panel)': compound() && fixed() && flush(),
           'h-(--control-h-md) px-2': !TOUCH && sm(),
           'h-11 px-2': TOUCH && sm(),
           'min-h-11': TOUCH && interactive() && !fixed(),
           'active:bg-selected-tint': pressable() && props.selected !== true,
         }}
         style={{ paddingRight: padRight(), height: fixed() ? props.height : undefined }}
+        onLayout={(e) => bodyWidth.set(e.bounds.size.width)}
       >
-        <If when={props.leading}>
+        <If when={present(leading())}>
           <View class="shrink-0 items-center justify-center">
-            {props.leading}
+            {leading() as JSX.Element}
           </View>
         </If>
         <If
           when={compound()}
           else={
-            <View class="flex-1 min-w-0 gap-0.5" onLayout={(e) => titleWidth.set(e.bounds.size.width)}>
+            <View class="flex-1 min-w-0 gap-0.5" style={{ paddingRight: contentPad() }} onLayout={(e) => titleWidth.set(e.bounds.size.width)}>
               <Text class={`truncate ${TEXT_SIZE.body}`} tooltip={titleTip()} classList={{ 'leading-5': !TOUCH && !twoLine(), 'leading-4.5': !TOUCH && twoLine(), 'text-popover-foreground': !strong(), 'text-menu-current-foreground': strong() }}>
                 {props.title ?? ''}
               </Text>
@@ -170,21 +205,31 @@ export function ListRow(props: ListRowProps) {
             </View>
           }
         >
-          <View class="flex-1 min-w-0">{props.content}</View>
+          <View class="flex-1 min-w-0" style={{ paddingRight: contentPad() }}>{content() as JSX.Element}</View>
         </If>
-        <If when={props.trailing}>
-          <View class="shrink-0 flex-row items-center justify-end" style={{ width: props.trailingWidth ?? 16 }}>
-            {props.trailing}
+        <If when={present(trailing())}>
+          <View
+            testID={props.testID ? `${props.testID}-trailing` : undefined}
+            class="shrink-0 flex-row items-center justify-end"
+            style={{ width: props.trailingWidth ?? 16 }}
+            onLayout={(e) => trailingLeft.set(e.bounds.origin.x)}
+          >
+            {trailing() as JSX.Element}
           </View>
         </If>
       </View>
-      <If when={props.actions}>
+      {/* 贴边行的选中竖条：左缘 2pt 选中标记色（同图标栏当前页），贴满行高（Panelo 收件箱的当前项） */}
+      <If when={flush() && props.selected === true}>
+        <View testID={props.testID ? `${props.testID}-indicator` : undefined} class="absolute left-0 top-0 bottom-0 w-0.5 bg-selection-indicator" />
+      </If>
+      <If when={present(actions())}>
         <View
-          class={`absolute top-0 bottom-0 right-1 flex-row items-center gap-1 ${TRANSITION.color}`}
-          classList={{ 'opacity-0 group-hover:opacity-100': hideActions() }}
+          class={`absolute top-0 bottom-0 flex-row items-center gap-1 ${TRANSITION.color}`}
+          classList={{ 'opacity-0 pointer-events-none': hideActions() }}
+          style={{ right: actionsRight() }}
           onLayout={(e) => actionsWidth.set(e.bounds.size.width)}
         >
-          {props.actions}
+          {actions() as JSX.Element}
         </View>
       </If>
     </View>
@@ -229,7 +274,7 @@ export function ListActionRow(props: ListActionRowProps) {
         // 行高随密度种子：sm = control-h-sm（默认 28）、md = control-h-lg（36）；高亮圆角同菜单项（ADR 0015）
         'h-(--control-h-sm)': !md(),
         'h-(--control-h-lg)': md(),
-        'bg-selection': props.selected === true,
+        'bg-selected-tint': props.selected === true,
         'hover:bg-hover-tint': props.selected !== true && props.disabled !== true,
         'opacity-40': props.disabled === true,
       }}

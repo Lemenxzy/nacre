@@ -62,10 +62,10 @@ export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined |
 export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkSlot?: boolean; expanded?: () => boolean }) {
   const destructive = () => props.item.destructive === true
   const check = (
-    <If when={props.checkSlot} else={<If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="menu-indicator" /></View></If>}>
+    <If when={props.checkSlot} else={<If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>}>
       <View class="w-4 h-4 items-center justify-center">
         <If when={props.item.checked === true}>
-          <View testID="menu-check"><Icon name="check" size={14} color="menu-indicator" /></View>
+          <View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View>
         </If>
       </View>
     </If>

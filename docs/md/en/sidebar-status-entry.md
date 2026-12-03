@@ -134,10 +134,10 @@ export function SidebarStatusEntryCollapsed() {
 | `viewRef` | `(node: ViewRef) => void` | — |  |
 | `testID` | `string` | — |  |
 | `title` | `string` | — | 展开时行里的可见标题（「电话」） |
-| `collapsed` | `boolean` | — | 侧栏收成图标栏：只剩 36 见方的图标 + 状态点 |
+| `collapsed` | `boolean` | — | 侧栏收成图标栏：只剩 32 见方的图标 + 状态点 |
 | `trailing` | `(inMenu: boolean) => JSX.Element` | — | 行尾状态（展开时显示、不可点）：状态文字、计时。`inMenu` 为真时画在菜单底行，不要再挂 testID |
 | `action` | `JSX.Element` | — | 行尾常驻操作（IconButton xs）：在按钮之外，不嵌套可点控件；只在展开时显示，菜单开着时被面板盖住 |
-| `leading` | `JSX.Element` | — | 收起时代替图标的内容（通话计时），居中放在 36 见方里 |
+| `leading` | `JSX.Element` | — | 收起时代替图标的内容（通话计时），居中放在 32 见方里 |
 | `onPress` | `() => void` | — |  |
 | `menu` | `SidebarStatusEntryMenu` | — | 按下原地长出的菜单（GrowMenu，同 SidebarAccount）：底行压在这一行上，同位同内容 |
 

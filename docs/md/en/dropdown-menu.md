@@ -2,12 +2,12 @@
 
 > A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
 
-Status: stable · Components: DropdownMenu, LongPressMenu
+Status: stable · Components: DropdownMenu, LongPressMenu, ContextMenuHost
 
 ## Import
 
 ```tsx
-import { DropdownMenu, LongPressMenu } from 'nacre'
+import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## Usage
@@ -139,6 +139,51 @@ export function DropdownMenuLongPress() {
 }
 ```
 
+### Context menu
+
+openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost). For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033).
+
+Phone: Phones have no right-click: use LongPressMenu for long presses.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+
+export function ContextMenuUsage() {
+  const last = signal('')
+  return (
+    <View class="gap-2">
+      <View
+        testID="demo-context-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) => {
+          const at = e.pagePosition
+          void openContextMenu(
+            [
+              { label: 'Copy chat ID', icon: 'copy', shortcut: '⌘C', onSelect: () => last.set('copy') },
+              { label: 'Mark as to-do', icon: 'clipboard-list', onSelect: () => last.set('todo') },
+              { type: 'separator' },
+              {
+                label: 'Delete',
+                icon: 'trash',
+                destructive: true,
+                onSelect: () => {
+                  void confirmAt(at, { title: 'Delete this chat?' }).then((ok) => last.set(ok ? 'deleted' : 'kept'))
+                },
+              },
+            ],
+            at,
+          )
+        }}
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>Right-click this card</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Open on hover
 
 openOnHover: the menu also opens when the pointer rests on the trigger for 150ms, for dense “More” buttons such as at the end of table rows.
@@ -191,7 +236,7 @@ export function DropdownMenuHover() {
 **Don’t**
 
 - Use it to pick a value (use Select)
-- Draw your own context menu (use the system menu)
+- Use the system Menu.popup for a context menu (use openContextMenu: the same surface and rows)
 - Tuck one or two actions into a menu (show them as buttons)
 
 ## API
@@ -220,6 +265,10 @@ export function DropdownMenuHover() {
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* required
+
+### ContextMenuHost
+
+No props.
 
 ## Related
 

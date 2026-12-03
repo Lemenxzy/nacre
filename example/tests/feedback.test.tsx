@@ -1,4 +1,4 @@
-// covers: Skeleton, EmptyState
+// covers: Skeleton, EmptyState, RetryRow
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
@@ -35,4 +35,18 @@ test('EmptyState illustration：插画代替图标徽记放在标题上方', asy
   await app.setColorScheme('dark')
   await app.wait(250)
   await shotOf(app, '/tmp/loc-sync/gaps/empty-dark.png')
+})
+
+test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成', async () => {
+  const app = await openPage('empty-state')
+  const row = 'id:demo-retry-row'
+  const button = row + '-retry'
+  await app.waitFor(row)
+  expect(app.shows(row + ' >> text:加载失败')).toBe(true)
+  const before = app.layout(row)!
+  await app.press(button)
+  expect(app.enabled(button)).toBe(false)
+  expect(app.layout(row)!.height).toBe(before.height)
+  await app.waitFor('text:列表已更新')
+  expect(app.shows(row)).toBe(false)
 })

@@ -14,6 +14,7 @@ import type { MenuStop, MenuStops } from './menuKeys'
 import type { MenuEntryType } from './menu'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 export { MenuMark } from './menuRow'
 
@@ -44,11 +45,16 @@ export type GrowMenuProps = {
   open: boolean
   onClose: () => void
   items: readonly GrowMenuEntry[]
-  /** 面板底部那一行：与触发行同一个位置、同一个内容，按下收起 */
-  footer: JSX.Element
-  /** 面板在窗口里的位置（左、下）与宽度：底边对齐触发行，向上长 */
-  left: number
-  bottom: number
+  /** 面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给） */
+  footer?: JSX.Element
+  /**
+   * 面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行；
+   * 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出
+   */
+  left?: number
+  bottom?: number
+  top?: number
+  right?: number
   width: number
   testID?: string
   /** 收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致） */
@@ -86,8 +92,8 @@ const TOP_CLEARANCE = 52
 /** 底行（触发行）48 + 它上面的分隔线 1 + 面板上下边框 2 */
 const FOOTER_HEIGHT = 51
 
-/** 行高 32、行区内缩 6（mx-1.5）；行的样式、标识与勾和 MenuContent 共用（menuRow.tsx） */
-const ROW = `${MENU_ROW} mx-1.5`
+/** 行高 32、行区内缩 4（mx-1）；行的样式、标识与勾和 MenuContent 共用（menuRow.tsx） */
+const ROW = `${MENU_ROW} mx-1`
 
 const FooterStops = context<MenuStops | undefined>(undefined)
 
@@ -112,7 +118,7 @@ function footerFocus(label: () => string, viewRef?: (node: ViewRef) => void) {
 function FooterFeedback(props: { testID?: string; account?: boolean; inMenu: boolean }) {
   return (
     <View testID={props.testID ? `${props.testID}-feedback` : undefined} accessibilityElementsHidden
-      class={`absolute inset-y-1 ${props.account ? 'inset-x-1' : 'inset-x-1.5'} rounded-(--r-menu-item) border border-transparent group-focus:bg-menu-current group-active:bg-menu-current group-focus-visible:border-menu-indicator`}
+      class={`absolute inset-y-1 inset-x-1 rounded-(--r-menu-item) border border-transparent group-focus:bg-menu-current group-active:bg-menu-current group-focus-visible:border-menu-indicator`}
       classList={{ 'group-hover:bg-menu-current': !props.inMenu }}
       style={{ pointerEvents: 'none' }} />
   )
@@ -128,7 +134,7 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
   const submenu = () => props.item.submenu
   // 组标题（状态摘要、「主题色」）：小字、次要色、不响应、键盘跳过
   if (props.item.type === 'heading') {
-    return <Text class={`${MENU_NOTE} mx-1.5 ${props.nested ? 'pl-6' : ''}`}>{props.item.label}</Text>
+    return <Text class={`${MENU_NOTE} mx-1 ${props.nested ? 'pl-6' : ''}`}>{props.item.label}</Text>
   }
   const stop: MenuStop = { ref: () => ref, reachable: () => props.shown() && props.item.disabled !== true, label: () => props.item.label ?? '' }
   props.stops.list.push(stop)
@@ -179,7 +185,7 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
     <If when={cascading() ? undefined : submenu()} else={row}>
       {(items) => (
         // 子菜单原地展开（面板跟着长高），不再弹第二层
-        <Collapsible open={expanded()} reveal revealSpring={SPRING.crisp} content={<View ref={(view: ViewRef) => (content = view)} class="pb-1">{rows(items(), props.onClose, props.stops, () => props.shown() && expanded(), props.accordion, true)}</View>}>
+        <Collapsible open={expanded()} reveal revealSpring={SPRING.glide} content={<View ref={(view: ViewRef) => (content = view)} class="pb-1">{rows(items(), props.onClose, props.stops, () => props.shown() && expanded(), props.accordion, true)}</View>}>
           {row}
         </Collapsible>
       )}
@@ -188,7 +194,13 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
 }
 
 function rows(items: readonly GrowMenuEntry[], onClose: () => void, stops: MenuStops, shown: () => boolean, accordion: Accordion, nested = false, cascade?: Cascade): JSX.Element {
-  return items.filter((item): item is GrowMenuItem => Boolean(item)).map((item) => (item.type === 'separator' ? <View class="h-px my-1 mx-3 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} cascade={cascade} nested={nested} />))
+  return items.filter((item): item is GrowMenuItem => Boolean(item)).map((item) => (item.type === 'separator' ? <View class="h-px my-1 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} cascade={cascade} nested={nested} />))
+}
+
+/** 在调用处的上下文里（收起行要的 FooterStops）把插槽缓存成一份，交给 children 同时用于判断与渲染 */
+function SlotScope(props: { read: () => unknown; children: (value: () => unknown) => JSX.Element }) {
+  const value = slot(props.read)
+  return props.children(value)
 }
 
 function Panel(props: GrowMenuProps & { leave: Leave }) {
@@ -239,7 +251,10 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
     },
   }
   // 窗口矮、项多时面板不顶出窗口：项区限高、内部滚动，底行始终留在原位
-  const maxHeight = () => Math.max(120, windowSize().height - props.bottom - TOP_CLEARANCE - FOOTER_HEIGHT)
+  const down = () => props.top !== undefined
+  const maxHeight = () => (down() ? Math.max(120, windowSize().height - (props.top ?? 0) - 8) : Math.max(120, windowSize().height - (props.bottom ?? 0) - TOP_CLEARANCE - FOOTER_HEIGHT))
+  // 子菜单贴哪一侧：向上长的面板在窗口左侧，子菜单从右缘弹出；向下展开的面板贴窗口右缘，子菜单从左缘弹出
+  const side = (): SubmenuSide => (down() ? { right: (props.right ?? 0) + props.width - 4 } : { left: (props.left ?? 0) + props.width - 4 })
   bindMenuKeys(() => (sideOpen() ? subStops : stops), props.onClose)
   if (untracked(() => props.focusFirst === true)) {
     // 推到下一拍：浮层挂载当拍同步 focus 在真窗口里落空（FINDINGS 53）
@@ -254,7 +269,10 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
     motion.play({ keyframes: { opacity: [1, 0] }, duration: exit.duration, easing: [...EASE[exit.easing]] as [number, number, number, number] }).then(props.leave.done, props.leave.done)
   })
   return (
-    <Overlay onPressOutside={props.onClose} onCancel={props.onClose} class="absolute" style={{ left: props.left, bottom: props.bottom }}>
+    <Overlay onPressOutside={props.onClose} onCancel={props.onClose} class="absolute" style={down() ? { top: props.top, right: props.right } : { left: props.left, bottom: props.bottom }}>
+      {/* 收起行在 Provider 里建（footerFocus 要读到 stops），且只建一份 */}
+      <FooterStops.Provider value={stops}>
+      <SlotScope read={() => props.footer}>{(footer) => (
       <View
         testID={props.testID}
         role="menu"
@@ -263,15 +281,19 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
       >
         <View testID={props.testID ? `${props.testID}-content` : undefined}>
           <ScrollArea fade testID={props.testID ? `${props.testID}-scroll` : undefined} style={{ maxHeight: maxHeight() }}>
-            <View class="py-1.5">{rows(props.items, props.onClose, stops, () => true, accordion, false, TOUCH ? undefined : cascade)}</View>
+            <View class="py-1">{rows(props.items, props.onClose, stops, () => true, accordion, false, TOUCH ? undefined : cascade)}</View>
           </ScrollArea>
-          <View class="h-px bg-border" />
+          <If when={present(footer())}>
+            <View class="h-px bg-border" />
+          </If>
         </View>
-        <FooterStops.Provider value={stops}>{props.footer}</FooterStops.Provider>
+        <If when={present(footer())}>{footer() as JSX.Element}</If>
       </View>
+      )}</SlotScope>
+      </FooterStops.Provider>
       <If when={sideOpen()}>
-        {(side) => (
-          <SidePanel testID={props.testID ? `${props.testID}-submenu` : undefined} item={side().item} anchor={side().anchor} panelRight={props.left + props.width}
+        {(sub) => (
+          <SidePanel testID={props.testID ? `${props.testID}-submenu` : undefined} item={sub().item} anchor={sub().anchor} side={side()}
             stops={subStops} focusFirst={focusSubFirst} onClose={props.onClose} cascade={cascade} />
         )}
       </If>
@@ -280,11 +302,13 @@ function Panel(props: GrowMenuProps & { leave: Leave }) {
 }
 
 /** 侧边子菜单：贴着主面板右缘弹出，第一项与父行同高；放不下就往上收，不出窗口 */
-function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef; panelRight: number; stops: MenuStops; focusFirst: boolean; onClose: () => void; cascade: Cascade }) {
+type SubmenuSide = { left: number } | { right: number }
+
+function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef; side: SubmenuSide; stops: MenuStops; focusFirst: boolean; onClose: () => void; cascade: Cascade }) {
   const top = signal<number | null>(null)
   const height = signal(0)
   void props.anchor.measure().then((m) => {
-    // 子菜单自己的上内边距（py-1.5）让第一项与父行对齐
+    // 子菜单自己的上内边距（py-1）让第一项与父行对齐
     if (m) top.set(m.pagePosition.y - 6)
   })
   if (props.focusFirst) {
@@ -300,11 +324,11 @@ function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef
     return Math.max(TOP_CLEARANCE, Math.min(y, windowSize().height - height() - 8))
   }
   return (
-    <Overlay onPressOutside={() => props.cascade.dismiss(props.item)} onCancel={() => props.cascade.close(true)} class="absolute" style={{ left: props.panelRight - 4, top: clampedTop(), opacity: top() === null ? 0 : 1 }}>
+    <Overlay onPressOutside={() => props.cascade.dismiss(props.item)} onCancel={() => props.cascade.close(true)} class="absolute" style={{ ...props.side, top: clampedTop(), opacity: top() === null ? 0 : 1 }}>
       <View testID={props.testID} role="menu" accessibilityLabel={props.item.label} class={`${FLOAT_CLASS} min-w-48`} style={floatStyle()}
         onLayout={(e) => height.set(e.bounds.size.height)}
         onMouseMove={() => props.cascade.hoverOver(props.item, props.anchor)}>
-        <View class="py-1.5">{rows(props.item.submenu ?? [], props.onClose, props.stops, () => true, { open: () => null, toggle: () => {} })}</View>
+        <View class="py-1">{rows(props.item.submenu ?? [], props.onClose, props.stops, () => true, { open: () => null, toggle: () => {} })}</View>
       </View>
     </Overlay>
   )
@@ -326,7 +350,7 @@ export function GrowMenu(props: GrowMenuProps) {
   }
   return (
     <Presence when={props.open}>
-      {(_, leave) => <Panel open onClose={close} items={props.items} footer={props.footer} left={props.left} bottom={props.bottom} width={props.width} testID={props.testID} focusFirst={props.focusFirst} leave={leave} />}
+      {(_, leave) => <Panel open onClose={close} items={props.items} footer={props.footer} left={props.left} bottom={props.bottom} top={props.top} right={props.right} width={props.width} testID={props.testID} focusFirst={props.focusFirst} leave={leave} />}
     </Presence>
   )
 }
@@ -380,9 +404,9 @@ export function GrowMenuFooter(props: GrowMenuFooterProps) {
 export type GrowMenuTriggerProps = {
   label: string
   expanded?: boolean
-  /** 菜单内的收起行，焦点提示左右各内缩 6pt、上下各 4pt。 */
+  /** 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 */
   footer?: boolean
-  /** 内容左内缩，触发行默认 4pt，菜单底行默认 14pt。原地展开时可传触发内容的实际偏移。 */
+  /** 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 */
   inset?: number
   /** 28pt 紧凑入口或 36pt 侧栏行。 */
   size?: 'sm' | 'md'
@@ -398,8 +422,8 @@ export function GrowMenuTrigger(props: GrowMenuTriggerProps) {
   const focus = footerFocus(() => props.label, (node) => props.viewRef?.(node))
   return <View role="button" testID={props.testID} ref={focus.ref} onFocus={focus.onFocus} onMouseMove={focus.onMouseMove}
     accessibilityLabel={props.label} accessibilityState={{ expanded: props.expanded }} onPress={(e) => props.onPress(e)}
-    class={`group relative shrink min-w-0 ${TOUCH ? 'h-11' : props.size === 'md' ? 'h-9' : 'h-7'} flex-row items-center ${props.size === 'md' ? 'gap-2' : 'gap-1.5'} ${props.footer ? 'pr-3.5' : `pr-1 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_RING}`} ${POINTER}`}
-    style={{ paddingLeft: props.inset ?? (props.footer ? 14 : 4) }}>
+    class={`group relative shrink min-w-0 ${TOUCH ? 'h-11' : props.size === 'md' ? 'h-8' : 'h-7'} flex-row items-center ${props.size === 'md' ? 'gap-2' : 'gap-1.5'} ${props.footer ? 'pr-3.5' : `pr-1 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_RING}`} ${POINTER}`}
+    style={{ paddingLeft: props.inset ?? (props.footer ? 12 : 4) }}>
     <If when={props.footer}><FooterFeedback testID={props.testID} inMenu={focus.inMenu} /></If>
     {props.children}
   </View>
