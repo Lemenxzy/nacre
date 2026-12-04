@@ -292,7 +292,7 @@ export function SelectDemo() {
             value={lang()}
             onChange={(x) => lang.set(x)}
             searchable={false}
-            trigger={(open) => <SelectTrigger class="w-40" expanded={open()} value={labels[lang()]} accessibilityLabel="语言" />}
+            trigger={<SelectTrigger class="w-40" value={labels[lang()]} accessibilityLabel="语言" />}
           />
         </Row>
         <Row label="状态">
@@ -602,7 +602,7 @@ export function ComboboxDemo() {
           value={one()}
           onChange={(v) => one.set(v)}
           searchable
-          trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={AGENTS.find((a) => a.value === one())?.label} accessibilityLabel="坐席" />}
+          trigger={<SelectTrigger class="w-48" value={AGENTS.find((a) => a.value === one())?.label} accessibilityLabel="坐席" />}
         />
         <Text class="text-small text-muted-foreground">多选见「筛选」页的芯片</Text>
       </Row>

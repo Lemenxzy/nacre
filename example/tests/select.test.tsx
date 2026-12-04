@@ -1,5 +1,5 @@
 // covers: SelectTrigger, SelectMenu, Combobox
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
 test('SelectMenu + SelectTrigger：触发器是 combobox，名称是字段名、值是当前项；点开选一项写回值并收起，expanded 跟着变', async () => {
@@ -12,11 +12,30 @@ test('SelectMenu + SelectTrigger：触发器是 combobox，名称是字段名、
   expect(node()?.name).toBe('语言')
   expect(node()?.value).toBe('简体中文')
   expect(node()?.expanded).toBe(false)
+  const fill = () => app.viewStyle('id:demo-select-lang-trigger')?.backgroundColor
+  const closed = fill()
+  expect(typeof closed).toBe('string')
   await app.press(trigger)
   await app.waitUntil(() => node()?.expanded === true)
+  await app.waitUntil(() => fill() !== closed)
   await app.press('id:demo-select-lang-list-option-en')
   await app.waitUntil(() => node()?.value === 'English')
   expect(node()?.expanded).toBe(false)
+  await app.waitUntil(() => fill() === closed)
+})
+
+test('SelectMenu：自定义触发器仍收到开合状态，显式 expanded 可覆盖默认外观', async () => {
+  const app = await open('./fixtures/select-triggers.tsx', { platform: 'macos', width: 420, height: 320 })
+  await app.press('id:custom-list')
+  await app.waitFor('id:custom-state >> text:open')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:custom-state >> text:closed')
+
+  const field = 'id:override-field'
+  const closed = app.viewStyle(field)?.backgroundColor
+  await app.press('id:override-list')
+  await app.waitFor('id:override-list-option-a')
+  expect(app.viewStyle(field)?.backgroundColor).toBe(closed)
 })
 
 test('SelectTrigger：占位、出错、禁用；尺寸档高度跟 control-h-*', async () => {

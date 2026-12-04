@@ -32,7 +32,7 @@ export function ComboboxUsage() {
       value={agent()}
       onChange={(value) => agent.set(value)}
       searchable
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel={tx('坐席', 'Agent', 'オペレーター', '坐席')} />}
+      trigger={<SelectTrigger class="w-48" value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel={tx('坐席', 'Agent', 'オペレーター', '坐席')} />}
     />
   )
 }
@@ -84,7 +84,7 @@ export function ComboboxNoSearch() {
       value={size()}
       onChange={(value) => size.set(value)}
       searchable={false}
-      trigger={(open) => <SelectTrigger class="w-32" expanded={open()} value={pageSize(size())} accessibilityLabel={tx('每页条数', 'Items per page', '1 ページの件数', '每頁條數')} />}
+      trigger={<SelectTrigger class="w-32" value={pageSize(size())} accessibilityLabel={tx('每页条数', 'Items per page', '1 ページの件数', '每頁條數')} />}
     />
   )
 }

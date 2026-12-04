@@ -1,6 +1,7 @@
 import { createDropdownFit } from './dropdownFit'
 import { MenuEmpty } from './MenuEmpty'
 import { withTriggerAnchor } from './selectAnchor'
+import type { TriggerAnchor } from './selectAnchor'
 import { Text, View, effect, keymap, signal } from 'nsh'
 import { useActive } from './Activity'
 import { floatStyle } from './surface'
@@ -32,7 +33,7 @@ export type SelectMenuProps = {
   value: string
   /** 选中其他选项时返回新值。 */
   onChange: (value: string) => void
-  /** 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） */
+  /** SelectTrigger 自动跟随菜单开合。自定义触发器可用函数接收开合状态。 */
   trigger: JSX.Element | ((open: () => boolean) => JSX.Element)
   /** 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320 */
   minWidth?: number
@@ -49,6 +50,13 @@ export type SelectMenuProps = {
   disabled?: boolean
   /** 触发器撑满所在行（表单里的整行选择框）；触发器自己要写 flex-1 */
   block?: boolean
+}
+
+function renderTrigger(props: SelectMenuProps, anchor: TriggerAnchor): JSX.Element {
+  return withTriggerAnchor(anchor, () => {
+    const trigger = props.trigger
+    return typeof trigger === 'function' ? trigger(anchor.open) : trigger
+  })
 }
 
 /**
@@ -77,7 +85,11 @@ export function SelectMenu(props: SelectMenuProps) {
   // 触发器自己量到的宽（SelectTrigger 报上来）；触发器不是 SelectTrigger 时退回外层容器的宽
   const triggerWidth = signal(0)
   // 触发器按内容留宽到 200 为止：选项特别长时不把工具条上的触发器撑成一长条，浮层再按内容加宽（那时浮层比触发器宽，左沿仍对齐）
-  const trigger = withTriggerAnchor({ minWidth: () => (props.fitTrigger === false ? 0 : Math.min(TRIGGER_FLOOR_MAX, contentWidth())), onWidth: (w) => triggerWidth.set(w) }, () => (typeof props.trigger === 'function' ? props.trigger(open) : props.trigger))
+  const trigger = renderTrigger(props, {
+    open,
+    minWidth: () => props.fitTrigger === false ? 0 : Math.min(TRIGGER_FLOOR_MAX, contentWidth()),
+    onWidth: (width) => triggerWidth.set(width),
+  })
   // 选中或 Esc 收起后焦点回到触发器（Select 自己不交还，原 Popover + Combobox 版也是这样补的）；Tab 收起时焦点照常移走
   const returnFocus = () => {
     if (trigger && typeof trigger === 'object' && 'focus' in trigger) (trigger as { focus: () => void }).focus()
@@ -174,7 +186,7 @@ function TouchSelectMenu(props: SelectMenuProps) {
     <View class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'}>
       <TouchTrigger viewRef={(node) => { trigger = node }} block={props.block} disabled={props.disabled} expanded={open()} onPress={() => open.set(true)}
         label={`${props.accessibilityLabel}${colonOf(props.accessibilityLabel)}${props.options.find((o) => o.value === props.value)?.label ?? ''}`}>
-        {typeof props.trigger === 'function' ? props.trigger(open) : props.trigger}
+        {renderTrigger(props, { open })}
       </TouchTrigger>
       <TouchComboboxSheet
         testID={`${props.testID}-list`}

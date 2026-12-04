@@ -1184,6 +1184,8 @@ import { SelectTrigger, SelectMenu } from 'nacre'
 
 ## 用法
 
+把 SelectTrigger 传给 trigger，打开态和关闭态由菜单同步。自定义按钮需要根据开合切换外观时，使用 trigger 的函数写法。
+
 ```tsx
 import { signal } from 'nsh'
 import { SelectMenu, SelectTrigger } from 'nacre'
@@ -1206,7 +1208,7 @@ export function SelectUsage() {
       value={lang()}
       onChange={(value) => lang.set(value)}
       searchable={false}
-      trigger={(open) => <SelectTrigger class="w-40" expanded={open()} value={labelOf(lang())} accessibilityLabel="语言" />}
+      trigger={<SelectTrigger testID="demo-select-lang-trigger" class="w-40" value={labelOf(lang())} accessibilityLabel="语言" />}
     />
   )
 }
@@ -1262,7 +1264,7 @@ export function SelectSizes() {
             value={lang()}
             onChange={(value) => lang.set(value)}
             searchable={false}
-            trigger={(open) => <SelectTrigger class="w-40" size={size} expanded={open()} value={labelOf(lang())} accessibilityLabel={'语言' + ` ${size}`} />}
+            trigger={<SelectTrigger class="w-40" size={size} value={labelOf(lang())} accessibilityLabel={'语言' + ` ${size}`} />}
           />
         )
       })}
@@ -1276,7 +1278,7 @@ export function SelectSizes() {
             value={lang()}
             onChange={(value) => lang.set(value)}
             searchable={false}
-            trigger={(open) => <SelectTrigger variant={variant} size="sm" expanded={open()} value={labelOf(lang())} accessibilityLabel={'语言' + ` ${variant}`} />}
+            trigger={<SelectTrigger variant={variant} size="sm" value={labelOf(lang())} accessibilityLabel={'语言' + ` ${variant}`} />}
           />
         )
       })}
@@ -1330,7 +1332,7 @@ export function SelectSizes() {
 | `disabled` | `boolean` | — | 禁用触发器。 |
 | `block` | `boolean` | — | 撑满所在行（配 SelectMenu 的 block） |
 | `class` | `string` | — | 宽度等附加类 |
-| `expanded` | `boolean` | — | 反映菜单的开合状态，同时更新外观与读屏状态。 |
+| `expanded` | `boolean` | — | 在 SelectMenu 内自动跟随菜单开合。显式传值可覆盖，也可用于独立触发器。 |
 | `testID` | `string` | — | 触发器的测试标识。 |
 | `valueTestID` | `string` | — | 值文字自己的 testID（测试读当前值） |
 | `accessibilityLabel` | `string` | — | 字段名；没有可见标签时必须给。单独配 Popover 时读屏念「字段名：当前值」；放进 SelectMenu 时由 Select 接管：读作组合框，名称是字段名、值是当前项 |
@@ -1348,7 +1350,7 @@ export function SelectSizes() {
 | `options` * | `readonly SelectOption[]` | — | 按显示顺序排列的备选项。 |
 | `value` * | `string` | — | 当前选中项的值。 |
 | `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
-| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | SelectTrigger 自动跟随菜单开合。自定义触发器可用函数接收开合状态。 |
 | `minWidth` | `number` | — | 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320 |
 | `fitTrigger` | `boolean` | — | 触发器按最长选项留宽（默认 true）。触发器的宽已经由版面定死时（日期行里固定 84 宽的时间框）传 false： 触发器保持自己的宽，浮层比它宽出去的部分仍左沿对齐，放不下时照 dropdownFit 收窄或改右沿对齐 |
 | `searchable` | `boolean` | — | 控制搜索行是否可见，默认在选项多于十个时显示。 |
@@ -4293,7 +4295,7 @@ export function ComboboxUsage() {
       value={agent()}
       onChange={(value) => agent.set(value)}
       searchable
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel="坐席" />}
+      trigger={<SelectTrigger class="w-48" value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel="坐席" />}
     />
   )
 }
@@ -4469,7 +4471,7 @@ export function ComboboxNoSearch() {
       value={size()}
       onChange={(value) => size.set(value)}
       searchable={false}
-      trigger={(open) => <SelectTrigger class="w-32" expanded={open()} value={pageSize(size())} accessibilityLabel="每页条数" />}
+      trigger={<SelectTrigger class="w-32" value={pageSize(size())} accessibilityLabel="每页条数" />}
     />
   )
 }
@@ -4686,7 +4688,7 @@ export function ComboboxAsync() {
 | `options` * | `readonly SelectOption[]` | — | 按显示顺序排列的备选项。 |
 | `value` * | `string` | — | 当前选中项的值。 |
 | `onChange` * | `(value: string) => void` | — | 选中其他选项时返回新值。 |
-| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观） |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | SelectTrigger 自动跟随菜单开合。自定义触发器可用函数接收开合状态。 |
 | `minWidth` | `number` | — | 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320 |
 | `fitTrigger` | `boolean` | — | 触发器按最长选项留宽（默认 true）。触发器的宽已经由版面定死时（日期行里固定 84 宽的时间框）传 false： 触发器保持自己的宽，浮层比它宽出去的部分仍左沿对齐，放不下时照 dropdownFit 收窄或改右沿对齐 |
 | `searchable` | `boolean` | — | 控制搜索行是否可见，默认在选项多于十个时显示。 |

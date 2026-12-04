@@ -5,8 +5,13 @@ const openAs = (platform: 'ios' | 'macos') => open('./fixtures/touch-pickers.tsx
 
 test('触控端：单选下拉从底部面板选，点一行即选中并收起', async () => {
   const app = await openAs('ios')
+  const fill = () => app.viewStyle('id:status-trigger')?.backgroundColor
+  const closed = fill()
+  expect(typeof closed).toBe('string')
   await app.press('id:status-trigger')
   await app.waitFor('id:status-list')
+  expect(app.shows('id:status-list-cancel')).toBe(true)
+  await app.waitUntil(() => fill() !== closed)
   expect(app.viewStyle('id:status-list-option-done')?.backgroundColor ?? null).toBeNull()
   const cancel = app.layout('id:status-list-cancel')!
   const panel = app.layout('id:status-list')!
@@ -17,6 +22,7 @@ test('触控端：单选下拉从底部面板选，点一行即选中并收起',
   await app.press('id:status-list-option-done')
   await app.waitFor('id:status-list', { state: 'gone' })
   await app.waitUntil(() => app.texts().includes('done||'))
+  await app.waitUntil(() => fill() === closed)
 })
 
 test('触控端：级联逐级下钻，返回回上一级，选叶子写回路径；可清空', async () => {

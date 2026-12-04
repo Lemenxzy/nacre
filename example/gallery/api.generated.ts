@@ -5568,7 +5568,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trigger",
       "type": "JSX.Element | ((open: () => boolean) => JSX.Element)",
       "required": true,
-      "doc": "触发器的外观；点它开合。写成函数时拿到开合状态，交给 `SelectTrigger expanded`（打开期间保持打开外观）"
+      "doc": "SelectTrigger 自动跟随菜单开合。自定义触发器可用函数接收开合状态。"
     },
     {
       "name": "minWidth",
@@ -5680,7 +5680,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "expanded",
       "type": "boolean",
       "required": false,
-      "doc": "反映菜单的开合状态，同时更新外观与读屏状态。"
+      "doc": "在 SelectMenu 内自动跟随菜单开合。显式传值可覆盖，也可用于独立触发器。"
     },
     {
       "name": "testID",

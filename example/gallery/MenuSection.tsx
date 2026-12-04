@@ -60,7 +60,7 @@ export function MenuSection() {
             value={lang()}
             onChange={(v) => lang.set(v)}
             searchable={false}
-            trigger={(open) => <SelectTrigger class="w-40" expanded={open()} value={{ zh: '简体中文', hk: '繁體中文', en: 'English' }[lang()]} accessibilityLabel="语言" />}
+            trigger={<SelectTrigger class="w-40" value={{ zh: '简体中文', hk: '繁體中文', en: 'English' }[lang()]} accessibilityLabel="语言" />}
           />
           <IconButton icon="more" label="行操作" />
           <Text class="text-caption text-muted-foreground">账号菜单（从底部一行向上长出，开在窗口左下）</Text>
@@ -107,7 +107,7 @@ export function MenuSection() {
             value={one()[0] ?? ''}
             onChange={(v) => one.set([v])}
             searchable
-            trigger={(open) => <SelectTrigger testID="combo-one-trigger" class="w-44" expanded={open()} value={AGENTS.find((a) => a.value === one()[0])?.label} accessibilityLabel="坐席" />}
+            trigger={<SelectTrigger testID="combo-one-trigger" class="w-44" value={AGENTS.find((a) => a.value === one()[0])?.label} accessibilityLabel="坐席" />}
           />
         </View>
         <View class="w-[220px] gap-2">

@@ -184,7 +184,7 @@ function TimeControl(props: { testID: string; label: string; value: string; hour
         fitTrigger={false}
         searchable={false}
         onChange={(time) => props.onChange(time)}
-        trigger={(open) => <SelectTrigger testID={props.testID} expanded={open()} class="w-21" accessibilityLabel={props.label} value={props.value} />}
+        trigger={<SelectTrigger testID={props.testID} class="w-21" accessibilityLabel={props.label} value={props.value} />}
       />
     </If>
   )

@@ -92,7 +92,7 @@ export function Pager(props: PagerProps) {
           minWidth={120}
           searchable={false}
           onChange={(value) => props.onPageSize?.(Number(value))}
-          trigger={(open) =><SelectTrigger expanded={open()} testID={`${id()}-page-size`} variant="ghost" size="sm" value={uiText('ui.table.page_size', [props.pageSize])} />}
+          trigger={<SelectTrigger testID={`${id()}-page-size`} variant="ghost" size="sm" value={uiText('ui.table.page_size', [props.pageSize])} />}
         />
       </If>
       <If when={!compact() && known() && (props.total ?? 0) > 0}>

@@ -379,7 +379,7 @@ export function ComponentDocPage(props: {
           <View class="px-5 py-1.5 border-b border-border">
             <SelectMenu testID="doc-compact-toc" accessibilityLabel={c().onThisPage} searchable={false}
               options={anchors.map((a) => ({ value: a.id, label: a.title }))} value={active()} onChange={jump}
-              trigger={(open) => <SelectTrigger testID="doc-compact-toc" viewRef={(node) => { tocTrigger = node }} expanded={open()} prefix={c().onThisPage} value={anchors.find((a) => a.id === active())?.title} accessibilityLabel={c().onThisPage} />}
+              trigger={<SelectTrigger testID="doc-compact-toc" viewRef={(node) => { tocTrigger = node }} prefix={c().onThisPage} value={anchors.find((a) => a.id === active())?.title} accessibilityLabel={c().onThisPage} />}
             />
           </View>
         </FocusRegion>

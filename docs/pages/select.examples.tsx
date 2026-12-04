@@ -19,7 +19,7 @@ export function SelectUsage() {
       value={lang()}
       onChange={(value) => lang.set(value)}
       searchable={false}
-      trigger={(open) => <SelectTrigger class="w-40" expanded={open()} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言')} />}
+      trigger={<SelectTrigger testID="demo-select-lang-trigger" class="w-40" value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言')} />}
     />
   )
 }
@@ -47,7 +47,7 @@ export function SelectSizes() {
             value={lang()}
             onChange={(value) => lang.set(value)}
             searchable={false}
-            trigger={(open) => <SelectTrigger class="w-40" size={size} expanded={open()} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${size}`} />}
+            trigger={<SelectTrigger class="w-40" size={size} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${size}`} />}
           />
         )
       })}
@@ -61,7 +61,7 @@ export function SelectSizes() {
             value={lang()}
             onChange={(value) => lang.set(value)}
             searchable={false}
-            trigger={(open) => <SelectTrigger variant={variant} size="sm" expanded={open()} value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${variant}`} />}
+            trigger={<SelectTrigger variant={variant} size="sm" value={labelOf(lang())} accessibilityLabel={tx('语言', 'Language', '言語', '語言') + ` ${variant}`} />}
           />
         )
       })}

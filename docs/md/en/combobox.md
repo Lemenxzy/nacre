@@ -46,7 +46,7 @@ export function ComboboxUsage() {
       value={agent()}
       onChange={(value) => agent.set(value)}
       searchable
-      trigger={(open) => <SelectTrigger class="w-48" expanded={open()} value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel="Agent" />}
+      trigger={<SelectTrigger class="w-48" value={AGENTS.find((a) => a.value === agent())?.label} accessibilityLabel="Agent" />}
     />
   )
 }
@@ -222,7 +222,7 @@ export function ComboboxNoSearch() {
       value={size()}
       onChange={(value) => size.set(value)}
       searchable={false}
-      trigger={(open) => <SelectTrigger class="w-32" expanded={open()} value={pageSize(size())} accessibilityLabel="Items per page" />}
+      trigger={<SelectTrigger class="w-32" value={pageSize(size())} accessibilityLabel="Items per page" />}
     />
   )
 }
@@ -439,7 +439,7 @@ export function ComboboxAsync() {
 | `options` * | `readonly SelectOption[]` | — | Choices in display order. |
 | `value` * | `string` | — | The currently selected option value. |
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
-| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Element that opens the menu. The function form receives its open state to pass to SelectTrigger.expanded. |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | SelectTrigger follows the menu automatically. A custom trigger function receives the open state. |
 | `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
 | `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |

@@ -38,7 +38,7 @@ export type SelectTriggerProps = {
   block?: boolean
   /** 宽度等附加类 */
   class?: string
-  /** 反映菜单的开合状态，同时更新外观与读屏状态。 */
+  /** 在 SelectMenu 内自动跟随菜单开合。显式传值可覆盖，也可用于独立触发器。 */
   expanded?: boolean
   /** 触发器的测试标识。 */
   testID?: string
@@ -87,7 +87,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   const touchField = () => look() === 'field' && TOUCH
   const size = () => props.size ?? 'sm'
   const text = () => (TOUCH ? TEXT_SIZE.body : size() === 'md' || size() === 'lg' ? TEXT_SIZE.bodyLg : size() === 'xs' ? TEXT_SIZE.small : TEXT_SIZE.body)
-  const open = () => props.expanded === true
+  const open = () => props.expanded ?? anchor?.open()
   const shown = () => props.value || props.placeholder || ''
   const name = () => (props.accessibilityLabel ? `${props.accessibilityLabel}：${shown()}` : shown())
   return (
@@ -97,10 +97,10 @@ export function SelectTrigger(props: SelectTriggerProps) {
       testID={props.testID}
       accessibilityLabel={name()}
       // 出错同时报给读屏（红边之外），与 TextField 一致（component-standard §1 invalid）
-      accessibilityState={{ ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.invalid ? { invalid: true } : {}) }}
+      accessibilityState={{ ...(open() === undefined ? {} : { expanded: open() }), ...(props.invalid ? { invalid: true } : {}) }}
       disabled={props.disabled}
       onLayout={(e) => {
-        anchor?.onWidth(e.bounds.size.width)
+        anchor?.onWidth?.(e.bounds.size.width)
         props.onLayout?.(e)
       }}
       style={

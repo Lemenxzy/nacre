@@ -26,10 +26,14 @@ test('SelectMenu（字段式）：选项文字对齐触发器的值，勾对着�
   const app = await openPage('select')
   const trigger = 'id:demo-select-lang-list'
   await reveal(app, trigger)
+  const closed = app.layout('id:demo-select-lang-trigger')!
   await app.press(trigger)
   await app.waitFor('id:demo-select-lang-list-option-zh')
   expectTextAligned(app, `${trigger} >> text:简体中文`, 'id:demo-select-lang-list-option-zh >> text:简体中文')
   const box = app.layout(trigger)!
+  expect(box.x).toBe(closed.x)
+  expect(box.width).toBe(closed.width)
+  expect(app.layout('id:demo-select-lang-list-option-zh')!.x).toBe(closed.x + 13)
   const mark = app.layout('id:demo-select-lang-list-check-zh')!
   expect(mark.x + mark.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
 })

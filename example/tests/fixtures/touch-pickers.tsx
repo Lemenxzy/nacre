@@ -28,7 +28,7 @@ mount(() => (
       value={status()}
       onChange={(v) => status.set(v)}
       block
-      trigger={(open) => <SelectTrigger testID="status-trigger" expanded={open()} accessibilityLabel="问题状态" value={status() ? (status() === 'done' ? '已解决' : '解决中') : null} placeholder="问题状态" block />}
+      trigger={<SelectTrigger testID="status-trigger" accessibilityLabel="问题状态" value={status() ? (status() === 'done' ? '已解决' : '解决中') : null} placeholder="问题状态" block />}
     />
     <Cascader testID="category" label="问题分类" tree={tree} value={path()} onChange={(p) => path.set(p)} clearable />
     <ComboboxPopover
