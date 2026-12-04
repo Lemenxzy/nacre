@@ -1,6 +1,7 @@
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
+import { Button, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { Input } from 'nsh/base'
+import { ChatComposerFrame, ChatReplyReference, ComposerFrame } from 'nacre/chat'
 import type { ComposerChip } from 'nacre/chat'
 import { tx } from '../i18n'
 
@@ -57,14 +58,25 @@ export function ComposerStreaming() {
 
 export function ComposerDisabled() {
   const started = signal(false)
+  const text = signal('')
+  const canSend = () => started() && text().trim().length > 0
+  const send = () => { if (canSend()) text.set('') }
   return (
-    <View class="w-105 max-w-full h-30">
+    <View class="w-105 max-w-full" classList={{ 'h-30': !started() }}>
       <ComposerFrame
         testID="demo-composer-disabled"
         class="flex-1"
         disabled={!started()}
-        stacked
-        placeholder={tx('会话已结束', 'This conversation has ended', 'この会話は終了しました', '會話已結束')}
+        stacked={!started()}
+        value={text()}
+        onChange={(value) => text.set(value)}
+        onSubmit={send}
+        onSend={send}
+        canSend={canSend()}
+        accessibilityLabel={tx('消息内容', 'Message', 'メッセージ本文', '訊息內容')}
+        placeholder={started()
+          ? tx('输入消息…', 'Write a message…', 'メッセージを入力…', '輸入訊息…')
+          : tx('会话已结束', 'This conversation has ended', 'この会話は終了しました', '會話已結束')}
         footer={
           <>
             <View class="flex-1" />
@@ -74,6 +86,93 @@ export function ComposerDisabled() {
           </>
         }
       />
+    </View>
+  )
+}
+
+export function ChatComposerUsage() {
+  const focused = signal(false)
+  const text = signal('')
+  const quoting = signal(true)
+  const send = () => {
+    if (!text().trim()) return
+    text.set('')
+    quoting.set(false)
+  }
+  return (
+    <View class="w-130 max-w-full h-40">
+      <ChatComposerFrame
+        testID="demo-composer"
+        class="flex-1"
+        focused={focused()}
+        header={
+          <If when={quoting()}>
+            <ChatReplyReference
+              variant="composer"
+              class="mx-3 mt-2"
+              prefix={tx('回复', 'Reply to', '返信先', '回覆')}
+              author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}
+              preview={tx('那中签率大概多少？', 'What’s the allotment rate, roughly?', '当選率はどのくらいですか？', '那中籤率大概多少？')}
+              onDismiss={() => quoting.set(false)}
+              dismissLabel={tx('取消引用', 'Cancel quote', '引用を取り消す', '取消引用')}
+            />
+          </If>
+        }
+        footer={
+          <>
+            <IconButton icon="reply" label={tx('引用上一条消息', 'Quote last message', '直前のメッセージを引用', '引用上一則訊息')} disabled={quoting()} onPress={() => quoting.set(true)} />
+            <View class="flex-1" />
+            <If when={!TOUCH}><Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground mr-2`}>{tx('⏎ 发送', '⏎ to send', '⏎ で送信', '⏎ 發送')}</Text></If>
+            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label={tx('发送', 'Send', '送信', '發送')} disabled={!text().trim()} onPress={send} />
+          </>
+        }
+      >
+        <Input
+          testID="demo-composer-input"
+          accessibilityLabel={tx('消息内容', 'Message', 'メッセージ本文', '訊息內容')}
+          multiline
+          submitBehavior="submit"
+          onSubmit={send}
+          value={text()}
+          onChange={(e) => text.set(e.value)}
+          onFocus={() => focused.set(true)}
+          onBlur={() => focused.set(false)}
+          placeholder={tx('输入消息…', 'Write a message…', 'メッセージを入力…', '輸入訊息…')}
+          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        />
+      </ChatComposerFrame>
+    </View>
+  )
+}
+
+export function ChatComposerCollapsed() {
+  const collapsed = signal(true)
+  const focused = signal(false)
+  const draft = signal('')
+  return (
+    <View class="w-130 max-w-full" classList={{ 'h-12': collapsed(), 'h-40': !collapsed() }}>
+      <ChatComposerFrame
+        testID="demo-composer-collapsed"
+        class="flex-1"
+        focused={focused()}
+        collapsed={collapsed()}
+        trailing={<Button testID="demo-composer-expand" size="sm" variant="ghost" onPress={() => collapsed.set(false)}>
+          {tx('展开', 'Expand', '展開', '展開')}
+        </Button>}
+        footer={<Button testID="demo-composer-collapse" size="sm" variant="ghost" onPress={() => collapsed.set(true)}>
+          {tx('收起', 'Collapse', '折りたたむ', '收合')}
+        </Button>}
+      >
+        <Input
+          testID="demo-composer-compact-input"
+          accessibilityLabel={tx('草稿', 'Draft', '下書き', '草稿')}
+          value={draft()} onChange={(e) => draft.set(e.value)}
+          onFocus={() => focused.set(true)} onBlur={() => focused.set(false)}
+          multiline={!collapsed()}
+          placeholder={tx('输入消息…', 'Write a message…', 'メッセージを入力…', '輸入訊息…')}
+          class={`flex-1 px-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        />
+      </ChatComposerFrame>
     </View>
   )
 }

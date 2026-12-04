@@ -1,6 +1,6 @@
-# 表格 QueryTable
+# 查询表格 QueryTable
 
-> 记录页底座：查询结果表格，带翻页、列设置、行操作、批量条；加载与空结果时表头不跳。
+> 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 
 状态：stable · 组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar
 
@@ -19,12 +19,13 @@ import { View, token } from 'nsh'
 import { QueryTable } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
   }))
@@ -47,21 +48,22 @@ export function TableUsage() {
 
 ## 示例
 
-### 行操作
+### 行操作与批量操作
 
-rowActions 给每行的操作；inlineActions 决定前几个直接露出，其余收进行尾「更多」。
+rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。
 
 ```tsx
-import { View, signal, token } from 'nsh'
-import { QueryTable, createTableState } from 'nacre'
+import { Text, View, signal, token } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
   }))
@@ -75,41 +77,45 @@ const columns = (): QueryColumn<Ticket>[] => [
 
 export function TableRowActions() {
   const last = signal('')
-  const data = rows()
+  const data = rows().slice(0, 5)
+  const assign = '分配'
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable
-        columns={columns()}
-        rows={data.slice(0, 5)}
-        state={createTableState()}
-        rowActions={(row) => [
-          { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
-          { key: 'assign', label: '分配', run: () => last.set(`$分配 ${row.id}`) },
-          { key: 'close', label: '完结', run: () => last.set(`$完结 ${row.id}`) },
-        ]}
-        inlineActions={1}
-        testID="doc-table-actions"
-      />
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
     </View>
   )
 }
 ```
 
-### 翻页与空结果
+### 筛选、翻页与空结果
 
-pager 放在底部；空结果给「清空筛选」（onClearFilters）。
+先翻到第 2 页，再从「筛选」选状态。选「已完结」回到第 1 页，选「已撤回」会得到零条结果。只有清空条件能恢复数据时才传 onClearFilters；点「清空筛选」回到全部 23 条。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable } from 'nacre'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
   }))
@@ -125,14 +131,76 @@ export function TablePaged() {
   const page = signal(1)
   const pageSize = 10
   const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: '状态',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+      { value: 'withdrawn', label: '已撤回' },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
   return (
     <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
       <QueryTable
         columns={columns()}
-        rows={data.slice((page() - 1) * pageSize, page() * pageSize)}
-        pager={{ page: page(), pageSize, total: data.length, onPage: (next) => page.set(next) }}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
         testID="doc-table-paged"
       />
+    </View>
+  )
+}
+```
+
+### 列设置与卡片内的表格
+
+在列设置中切换列和行高，编号列始终保留。卡片内使用 sizing="content" 让外层统一滚动，keyboard={false} 把页面方向键留给外层。列设置和行高由调用方保存。
+
+```tsx
+import { View, signal } from 'nsh'
+import { ColumnSettingsButton, QueryTable } from 'nacre'
+import type { ColumnSettings, QueryColumn, TableDensity } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensity>('dense')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
     </View>
   )
 }
@@ -258,5 +326,6 @@ export function TablePaged() {
 
 ## 相关
 
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
 - 列表 List（list）
+- 空态 EmptyState（empty-state）

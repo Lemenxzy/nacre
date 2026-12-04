@@ -2,6 +2,51 @@ import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
+async function scrollToExample(app: Awaited<ReturnType<typeof openPage>>, name: string) {
+  const selector = 'id:example-' + name
+  await app.waitFor(selector)
+  await app.scroll('id:gallery-scroll', app.layout(selector)!.y - 120)
+}
+
+test('记录筛选回到首页，无匹配项可以从表格清空并恢复分页', async () => {
+  const app = await open('./fixtures/table-paged.tsx', { platform: 'macos', width: 760, height: 430, colorScheme: 'light' })
+  await app.press('id:doc-table-paged-next')
+  await app.waitUntil(() => app.accessibility('id:doc-table-paged-page')?.name === '第 2 页')
+  await app.press('id:filter-menu')
+  await app.press('id:filter-field-status')
+  await app.press('id:filter-editor-status >> text:已完结')
+  await app.waitUntil(() => app.accessibility('id:doc-table-paged-data-table')?.name.includes('本页 8 条记录') === true)
+  expect(app.shows('id:doc-table-paged-next')).toBe(false)
+  await app.press('id:filter-chip-status')
+  await app.press('id:filter-editor-status >> text:已撤回')
+  await app.waitFor('id:doc-table-paged-empty-clear')
+  for (const scheme of ['light', 'dark'] as const) {
+    await app.setColorScheme(scheme)
+    await shotOf(app, `.nsh/shots/table-filter-empty-${scheme}.png`)
+  }
+  await app.press('id:doc-table-paged-empty-clear')
+  expect(app.shows('id:filter-chip-status')).toBe(false)
+  await app.waitUntil(() => app.accessibility('id:doc-table-paged-page')?.name === '第 1 页')
+  expect(app.enabled('id:doc-table-paged-next')).toBe(true)
+}, 120000)
+
+test('记录表格的行操作与批量操作反馈目标，卡片内表格可调显示列', async () => {
+  const app = await openPage('table')
+  const actions = 'id:example-TableRowActions >> '
+  await scrollToExample(app, 'TableRowActions')
+  await app.press('id:doc-table-actions-action-0-detail')
+  expect(app.shows(actions + 'text:详情 T001')).toBe(true)
+  await app.press('id:doc-table-actions-select-0')
+  await app.press('id:doc-table-actions-select-1')
+  await app.press(actions + 'id:record-batch-assign')
+  expect(app.shows(actions + 'text:分配 T001, T002')).toBe(true)
+  await scrollToExample(app, 'TableColumnSettings')
+  await app.press('id:example-TableColumnSettings >> id:column-settings')
+  expect(app.enabled('id:column-toggle-id')).toBe(false)
+  await app.press('id:column-toggle-minutes')
+  expect(app.accessibility('id:doc-table-card-data-table')?.name).toContain('3 个数据列')
+})
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`表格正文可见焦点，Tab 可正向和反向离开（${colorScheme}）`, async () => {
     const app = await openPage('table', { width: 1100, height: 900, colorScheme })

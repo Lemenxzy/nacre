@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
   ],
   dos: ['ListRow 放在 ListBox 里（贴边行 flush 除外）', '长标题截断并悬停看全文', '行尾状态用固定的 trailingWidth', '行内的编辑、删除放 actions，不塞进 content'],
   donts: ['行内放多个主按钮', '悬停改高度', '在行上自己写 p-1 / mx-1 内缩', '在 content 里放按钮（按钮套按钮）', '给行传底色类：状态外观由 selected / current / disabled 决定'],
-  related: ['table', 'disclosure', 'scroll-area'],
+  related: ['filter', 'table', 'disclosure', 'scroll-area'],
   en: {
     title: 'List',
     summary: 'Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox.',

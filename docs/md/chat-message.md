@@ -1,6 +1,6 @@
-# 消息 ChatMessage
+# 聊天消息
 
-> 消息流里的一行：ChatMessage 管左右排布、头像列、作者、组间距与行状态，ChatBubble 是气泡表面，ChatDeliveryIndicator 是我方消息的送达状态。只管外观，谁在哪一侧、是否成组、能不能重发由应用决定（参照 coss Chat UI）。
+> 用 ChatMessage 排列双方的消息行，用 ChatBubble 包裹正文。ChatDeliveryIndicator 显示我方消息的送达或重试状态，ChatCollapsibleMessage 按排版后的高度折叠长正文。
 
 状态：experimental · 组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
 
@@ -10,41 +10,53 @@
 import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
 ```
 
-## 用法
+## 成组的消息与操作
 
-对方在左、留一列头像宽；我方在右。一组的第一条（first）带头像或作者、上方 24 的组间距，组内只留 8。送达状态放在 leading，发送中显示进度标记，pending 向读屏报告忙碌。
+桌面组首在气泡上方显示作者和时刻，对方头像占左侧一列。把指针移到第二条问题或用键盘聚焦它，时刻和回复按钮会出现在气泡外侧。actionsVisible 由应用控制。送达状态放在 leading，pending 向读屏报告忙碌。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre/chat'
-
-const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums leading-6`}>{props.text}</Text>
+import { Text, View, signal } from 'nsh'
+import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => '陈智源'
+  const question = () => '结果什么时候公布？'
+  const reply = () => '回复'
+  const hovered = signal(false)
+  const focused = signal(false)
+  const quoting = signal(false)
   return (
     <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>那中签率大概多少？</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" footer={<Time text="10:42" />}>
-        <ChatBubble side="incoming">
-          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>结果什么时候公布？</Text>
-        </ChatBubble>
-      </ChatMessage>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="林嘉怡" leading={<ChatDeliveryIndicator status="read" label="已读" />} footer={<Time text="10:43" />}>
+      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
+          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+          <ChatBubble side="incoming">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+          </ChatBubble>
+        </ChatMessage>
+      </View>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="林嘉怡" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="已读" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>中签结果一般在上市前一个交易日晚上公布</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />} footer={<Time text="10:43" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>稍后我把链接发给您</Text>
         </ChatBubble>
       </ChatMessage>
+      <If when={quoting()}>
+        <ChatReplyReference testID="demo-chat-quoting" variant="composer" class="mx-3 mt-2" prefix={reply()}
+          author={customer()} preview={question()} onDismiss={() => quoting.set(false)} />
+      </If>
     </View>
   )
 }
@@ -54,9 +66,9 @@ export function ChatMessageUsage() {
 
 ### 可跳转的当前句
 
-compact 保持 1pt 描边；按下、Return 或 Space 可选择当前句。播放位置由调用方控制。
+在通话转写中，用 compact 和 current 标示正在播放的一句。气泡可用指针、Return 或 Space 激活，切换句子会保留描边宽度。
 
-手机：compact 保持 1pt 描边；点按可选择当前句。
+手机：点按可选择当前句，compact 保留 1pt 描边。
 
 ```tsx
 import { Text, signal } from 'nsh'
@@ -75,9 +87,11 @@ export function ChatCurrentBubble() {
 }
 ```
 
-### 气泡
+### 气泡表面
 
-组首的气泡在发送方一侧的上角收小（尖角）；我方实底带浅品牌描边。borderClass 替换描边颜色（质检命中这类业务描边由应用给），media 变体给单张图片用。
+组首气泡收小发送方一侧的上角。桌面我方气泡默认用专属底色和浅品牌描边，可用 borderClass 标示质检命中。单张图片使用 media，让图片铺满气泡。
+
+手机：手机我方普通气泡默认用品牌实底，正文颜色用 chatTextClass(side)。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -98,9 +112,9 @@ export function ChatMessageBubbles() {
 }
 ```
 
-### 长消息折叠
+### 折叠长正文
 
-ChatCollapsibleMessage：正文排完超过 maxHeight（默认 240，约 12 行；示例 60）才收起并出「展开全文」，按渲染高度判断、不截断 Markdown 源。展开状态是受控的，应用按消息 key 记住（列表复用格子不丢）。
+排版超过 maxHeight 才出现展开按钮。默认上限为 240pt，本例桌面用 60pt、手机用 72pt。应用按消息标识保存 open，复用列表行后仍能恢复展开状态。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -130,9 +144,9 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### 送达状态
+### 送达与重试
 
-发送中转圈、已发送单勾、已送达灰双勾、已读成功色双勾、失败红色感叹号（可点重发）。不可重发时感叹号仍是实色，不跟着淡掉。
+发送中显示加载图标，已发送为单勾，已送达为灰色双勾，已读为成功色双勾。失败显示红色警告图标；提供 onRetry 且允许重试时可以激活。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,29 +189,29 @@ export function ChatMessageDelivery() {
 
 | 键 | 行为 |
 |---|---|
-| Space / Return | 在「展开全文」上：展开 / 收起长消息 |
-| Tab | focusable 的消息行可聚焦，显示内描焦点环；应用在 onFocus 里绑 ⏎ 打开消息菜单 |
-| Space / Return | 在失败的送达状态上：重发 |
+| Tab | 聚焦消息行，再移到工具条中的操作；焦点位于行内时保持工具条可见 |
+| Return / Shift+F10 | 桌面工作台在行聚焦时绑定这两个快捷键，打开该消息的操作菜单 |
+| Space / Return | 激活已聚焦的折叠、重试或可选择的气泡 |
 
 ## 无障碍
 
-- 整行可聚焦时给 accessibilityLabel（「陈智源 的消息」）。
-- 送达状态读 label（「已读」）；失败时读 retryLabel，悬停看失败原因。
-- 新到消息才传 animate，历史与补页不播入场；系统「减少动态效果」时不播。
+- 给可聚焦的消息行提供能辨认该条消息的 accessibilityLabel。
+- 成功和发送中的状态读 label，失败优先读 retryLabel。
+- 只有新消息挂载时传 animate，减少动态效果的系统设置会关闭入场动效。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 分组由应用算（同一发送者连续消息），传 first
-- 日期胶囊、未读线之后的第一条传 afterSeparator
-- 状态从业务映射到五种之一，不凭空推「已送达」
+- 由应用判断发送方、分组和送达状态
+- 分隔后第一条同时传 first 和 afterSeparator
+- 用 below 装译文或失败说明，用 footer 装质检标签
 
 **不该用**
 
-- 把业务等级（质检）做成气泡的属性
-- 给历史消息播入场
-- 只靠悬停露出消息操作（键盘也要能打开）
+- 在每条消息的 footer 重复发送时刻
+- 给历史补页重新播放入场动效
+- 把消息操作限制在鼠标悬停时
 
 ## API
 
@@ -249,7 +263,7 @@ export function ChatMessageDelivery() {
 | `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
-| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边 |
+| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底 |
 | `testID` | `string` | — |  |
 | `children` * | `JSX.Element` | — |  |
 
@@ -284,6 +298,6 @@ export function ChatMessageDelivery() {
 
 ## 相关
 
-- 引用 ChatReplyReference（chat-reply）
-- 时间线 ChatDatePill（chat-timeline）
+- 回复引用（chat-reply）
+- 消息时间线（chat-timeline）
 - 头像 Avatar（avatar）

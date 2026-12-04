@@ -1,6 +1,6 @@
-# ChatReplyReference
+# Reply references
 
-> A quoted message: the quote block inside a bubble (press to go back to the original) and the “Reply to someone: …” bar above the composer (with cancel). It only draws and reports presses; finding, scrolling to and flashing the original are the app’s job (after coss ChatReplyReference).
+> ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.
 
 Status: experimental · Components: ChatReplyReference
 
@@ -10,29 +10,42 @@ Status: experimental · Components: ChatReplyReference
 import { ChatReplyReference } from 'nacre/chat'
 ```
 
-## Usage
+## A reference inside a bubble
 
-Goes after the text inside a bubble: the author and a two-line preview; on press the app scrolls to the original and flashes it.
+Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. This example displays both messages beside the reference.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { Card, IconButton, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
-  const located = signal(0)
+  const context = signal(false)
+  const original = () => 'Change the settlement currency in “Assets › Cash › Settlement currency”'
+  const reply = () => 'After the change, new trades settle in HKD'
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
+    <View class="flex-row flex-wrap items-start gap-4">
       <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>After the change, new trades settle in HKD</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         <ChatReplyReference
           testID="demo-reply"
           author="Lin Jiayi"
-          preview="Change the settlement currency in “Assets › Cash › Settlement currency”"
-          onPress={() => located.update((n) => n + 1)}
+          preview={original()}
+          accessibilityLabel="View reply context"
+          onPress={() => context.set(true)}
         />
       </ChatBubble>
-      <Text testID="demo-reply-located" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Located ${located()}`}</Text>
+      <If when={context()}>
+        <Card testID="demo-reply-context" size="sm">
+          <View class="flex-row items-center justify-between gap-2">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>Reply context</Text>
+            <IconButton testID="demo-reply-context-close" icon="close" label="Close" onPress={() => context.set(false)} />
+          </View>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{original()}</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reply</Text>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{reply()}</Text>
+        </Card>
+      </If>
     </View>
   )
 }
@@ -40,11 +53,9 @@ export function ChatReplyUsage() {
 
 ## Examples
 
-### Images, files, recalled
+### Media, files and recalled messages
 
-Images and videos put a thumbnail in leading with no preview; files give an icon and the file name; when the original was recalled it is disabled, and hovering says why.
-
-Phone: Images and videos put a thumbnail in leading with no excerpt; files show an icon and file name; a recalled original is dimmed and not tappable.
+Use leading for an image or video thumbnail or type icon, a speaker icon for audio, and an icon with the filename for a file. Omit onPress for a read-only preview. Pass disabled when the original has been recalled and use disabledHint to explain the reason on desktop.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -69,6 +80,11 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>Did you get the file?</Text>
         <ChatReplyReference leading={<Icon name="file" size={16} color="muted-foreground" />} preview="statement.pdf" />
       </ChatBubble>
+      <ChatBubble side="incoming" first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>I got your voice message</Text>
+        <ChatReplyReference testID="demo-reply-audio" author="Chen Zhiyuan"
+          leading={<Icon name="volume" size={16} color="muted-foreground" />} />
+      </ChatBubble>
       <ChatBubble side="outgoing" first>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>The original was recalled</Text>
         <ChatReplyReference
@@ -77,7 +93,6 @@ export function ChatReplyKinds() {
           preview="Add me on WeChat"
           disabled
           disabledHint="The original was recalled"
-          onPress={() => {}}
         />
       </ChatBubble>
     </View>
@@ -85,27 +100,43 @@ export function ChatReplyKinds() {
 }
 ```
 
-### The composer bar
+### The composer reference
 
-variant="composer": a 28pt bar with “Reply to author:” and a one-line preview; pressing the preview goes to the original, × cancels the quote.
+variant="composer" shows the author and a single-line excerpt. Pressing the preview locates and briefly highlights the original while keeping the quote. The dismiss button clears it.
+
+Phone: On touch devices the author and excerpt have their own lines and the press target is at least 44pt tall. Tap the preview to locate the original, or dismiss to clear the quote.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ChatReplyReference } from 'nacre/chat'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyComposer() {
   const quoting = signal(true)
+  const highlighted = signal(false)
+  const original = () => 'What’s the allotment rate, roughly?'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
   return (
     <View class="w-105 max-w-full gap-2">
+      <ChatMessage testID="demo-reply-original" side="incoming" first highlighted={highlighted() ? 'flash' : null}>
+        <ChatBubble side="incoming" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{original()}</Text>
+        </ChatBubble>
+      </ChatMessage>
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>Quote again</Button>}>
         <ChatReplyReference
           variant="composer"
           testID="demo-reply-bar"
           prefix="Reply to"
           author="Chen Zhiyuan"
-          preview="What’s the allotment rate, roughly?"
-          onPress={() => {}}
+          preview={original()}
+          onPress={locate}
           onDismiss={() => quoting.set(false)}
           dismissLabel="Cancel quote"
         />
@@ -119,25 +150,26 @@ export function ChatReplyComposer() {
 
 | Key | Action |
 |---|---|
-| Tab | Focus the quote block or the bar’s preview |
-| Space / Return | Go to the original message |
+| Tab | Move to an interactive reference, composer preview or dismiss button |
+| Space / Return | View the reference or activate the focused dismiss button |
 
 ## Accessibility
 
-- The quote block reads as a button; in the composer variant the pressable area reads “Reply to author” and the cancel button reads dismissLabel.
-- A recalled quote cannot be pressed; hovering says why.
+- A reference with onPress is announced as a button. Supply accessibilityLabel to describe its action.
+- The composer preview defaults to prefix and author for its name. The dismiss button uses dismissLabel.
 
 ## Do / Don’t
 
 **Do**
 
-- Use plain text for the preview (strip Markdown)
-- On press, scroll first and flash the original once it settles
+- Use a readable plain-text excerpt for a text quote
+- Keep the pending quote until it is sent or dismissed
+- Disable a reference when the original cannot be viewed
 
 **Don’t**
 
-- Put interactive content inside the quote block
-- Keep it pressable when the original cannot be viewed
+- Nest interactive controls inside a reference
+- Pass an empty onPress to read-only content
 
 ## API
 
@@ -145,12 +177,12 @@ export function ChatReplyComposer() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'message' \| 'composer'` | — | message：气泡里被引用的原消息（点了回到原文）； composer：输入区上方「回复 某人：…」条，带取消 |
+| `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
-| `disabled` | `boolean` | — | 原消息不可回看（已撤回）：不可点，悬停说明原因 |
+| `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
@@ -163,5 +195,6 @@ export function ChatReplyComposer() {
 
 ## Related
 
-- ChatMessage (chat-message)
-- ChatDatePill (chat-timeline)
+- Chat messages (chat-message)
+- Message composer (composer)
+- Message timeline (chat-timeline)

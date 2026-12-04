@@ -525,4 +525,4 @@ export function ComboboxAsync() {
 
 - Select (select)
 - Cascader (cascader)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)

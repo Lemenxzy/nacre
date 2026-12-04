@@ -376,7 +376,7 @@ test('画廊导航：按分类列出组件家族，搜索按页名与组件名�
   const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos' })
   await app.setViewport(1280, 860)
   await app.waitFor('id:gallery-page-overview')
-  for (const group of ['基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单', '浮层', '反馈', '筛选与查询']) expect(app.texts()).toContain(group)
+  for (const group of ['基础', '操作', '输入与选择', '展示', '布局与容器', '列表与查询', '导航', '菜单', '浮层', '反馈']) expect(app.texts()).toContain(group)
   await app.press('id:gallery-go-checkbox')
   await app.waitFor('id:example-CheckboxStates')
   await app.type('id:gallery-nav-search', 'cascader')
@@ -384,6 +384,7 @@ test('画廊导航：按分类列出组件家族，搜索按页名与组件名�
   expect(app.shows('id:gallery-go-cascader')).toBe(true)
   for (const [component, family, oldKey] of [
     ['MenuContent', 'dropdown-menu', 'menu-content'],
+    ['KeywordSearch', 'filter', 'search-field'],
     ['GrowMenuTrigger', 'grow-menu', 'grow-menu-trigger'],
   ]) {
     await app.press('id:gallery-nav-search-clear')

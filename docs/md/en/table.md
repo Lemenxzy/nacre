@@ -1,6 +1,6 @@
 # QueryTable
 
-> The foundation of records pages: a query results table with paging, column settings, row actions and a selection bar; the header stays put while loading and on empty results.
+> QueryTable displays results on desktop records pages. FilterBar edits the conditions, the caller updates the rows, total and page, and QueryTable renders the results, row actions and pager. Tables in customer profile cards can size to content.
 
 Status: stable · Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar
 
@@ -19,12 +19,13 @@ import { View, token } from 'nsh'
 import { QueryTable } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
   }))
@@ -47,21 +48,22 @@ export function TableUsage() {
 
 ## Examples
 
-### Row actions
+### Row and batch actions
 
-rowActions gives each row’s actions; inlineActions decides how many show directly, and the rest go into the “More” menu at the end of the row.
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More. Pass selection to enable checkboxes. Batch actions receive only the checked records.
 
 ```tsx
-import { View, signal, token } from 'nsh'
-import { QueryTable, createTableState } from 'nacre'
+import { Text, View, signal, token } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
   }))
@@ -75,41 +77,45 @@ const columns = (): QueryColumn<Ticket>[] => [
 
 export function TableRowActions() {
   const last = signal('')
-  const data = rows()
+  const data = rows().slice(0, 5)
+  const assign = 'Assign'
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable
-        columns={columns()}
-        rows={data.slice(0, 5)}
-        state={createTableState()}
-        rowActions={(row) => [
-          { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
-          { key: 'assign', label: 'Assign', run: () => last.set(`$Assign ${row.id}`) },
-          { key: 'close', label: 'Finish', run: () => last.set(`$Finish ${row.id}`) },
-        ]}
-        inlineActions={1}
-        testID="doc-table-actions"
-      />
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
     </View>
   )
 }
 ```
 
-### Paging and empty results
+### Filtering, paging and empty results
 
-pager sits at the bottom; empty results offer “Clear filters” (onClearFilters).
+Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdrawn returns no rows. Supply onClearFilters when clearing a condition can restore results. Clear filters brings back all 23 tickets.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable } from 'nacre'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre'
 
-type Ticket = { id: string; customer: string; status: string; minutes: number }
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
     customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
   }))
@@ -125,14 +131,76 @@ export function TablePaged() {
   const page = signal(1)
   const pageSize = 10
   const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: 'Status',
+    options: [
+      { value: 'open', label: 'In progress' },
+      { value: 'closed', label: 'Closed' },
+      { value: 'withdrawn', label: 'Withdrawn' },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
   return (
     <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
       <QueryTable
         columns={columns()}
-        rows={data.slice((page() - 1) * pageSize, page() * pageSize)}
-        pager={{ page: page(), pageSize, total: data.length, onPage: (next) => page.set(next) }}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
         testID="doc-table-paged"
       />
+    </View>
+  )
+}
+```
+
+### Column settings and tables in cards
+
+Toggle columns and row density in settings. The ID column stays visible. Use sizing="content" for a card that scrolls with its container and keyboard={false} to leave page-level arrow keys to the surrounding view. The caller owns column settings and density.
+
+```tsx
+import { View, signal } from 'nsh'
+import { ColumnSettingsButton, QueryTable } from 'nacre'
+import type { ColumnSettings, QueryColumn, TableDensity } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensity>('dense')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
     </View>
   )
 }
@@ -258,5 +326,6 @@ export function TablePaged() {
 
 ## Related
 
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)
 - List (list)
+- EmptyState (empty-state)

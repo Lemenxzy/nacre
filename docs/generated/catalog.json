@@ -245,39 +245,6 @@
       ]
     },
     {
-      "key": "table",
-      "kind": "component",
-      "group": "集合",
-      "title": "表格 QueryTable",
-      "en": "QueryTable",
-      "components": [
-        "QueryTable",
-        "Pager",
-        "ColumnSettingsButton",
-        "RowActionsCell",
-        "SelectionBar"
-      ],
-      "status": "stable",
-      "device": "desktop",
-      "examples": [
-        {
-          "fn": "TableUsage",
-          "title": "用法",
-          "en": "Usage"
-        },
-        {
-          "fn": "TableRowActions",
-          "title": "行操作",
-          "en": "Row actions"
-        },
-        {
-          "fn": "TablePaged",
-          "title": "翻页与空结果",
-          "en": "Paging and empty results"
-        }
-      ]
-    },
-    {
       "key": "icon",
       "kind": "component",
       "group": "基础",
@@ -564,8 +531,7 @@
       "title": "搜索框 SearchField",
       "en": "SearchField",
       "components": [
-        "SearchField",
-        "KeywordSearch"
+        "SearchField"
       ],
       "status": "stable",
       "examples": [
@@ -1589,7 +1555,7 @@
     {
       "key": "list",
       "kind": "component",
-      "group": "集合",
+      "group": "列表与查询",
       "title": "列表 List",
       "en": "List",
       "components": [
@@ -1669,6 +1635,100 @@
           "fn": "ListFixedHeight",
           "title": "固定行高",
           "en": "Fixed height"
+        }
+      ]
+    },
+    {
+      "key": "filter",
+      "kind": "component",
+      "group": "列表与查询",
+      "title": "筛选栏与条件 FilterBar / FilterChip",
+      "en": "FilterBar / FilterChip",
+      "components": [
+        "FilterBar",
+        "FilterChip",
+        "KeywordSearch",
+        "MultiEditor",
+        "TreeEditor",
+        "RangeEditor",
+        "DateRangeEditor",
+        "TextEditor",
+        "SkinnedCalendar"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "FilterBarCollapsed",
+          "title": "记录页筛选",
+          "en": "Filter a records page"
+        },
+        {
+          "fn": "FilterBarUsage",
+          "title": "平铺字段",
+          "en": "Inline fields"
+        },
+        {
+          "fn": "FilterChipEditors",
+          "title": "芯片与编辑器",
+          "en": "Chips and editors"
+        },
+        {
+          "fn": "FilterChipStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "FilterChipCompact",
+          "title": "独立使用 FilterChip",
+          "en": "Use FilterChip on its own"
+        },
+        {
+          "fn": "KeywordSearchUsage",
+          "title": "关键字搜索 KeywordSearch",
+          "en": "KeywordSearch"
+        },
+        {
+          "fn": "FilterBarOverflow",
+          "title": "放不下时",
+          "en": "When chips don’t fit"
+        }
+      ]
+    },
+    {
+      "key": "table",
+      "kind": "component",
+      "group": "列表与查询",
+      "title": "查询表格 QueryTable",
+      "en": "QueryTable",
+      "components": [
+        "QueryTable",
+        "Pager",
+        "ColumnSettingsButton",
+        "RowActionsCell",
+        "SelectionBar"
+      ],
+      "status": "stable",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "TableUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TableRowActions",
+          "title": "行操作与批量操作",
+          "en": "Row and batch actions"
+        },
+        {
+          "fn": "TablePaged",
+          "title": "筛选、翻页与空结果",
+          "en": "Filtering, paging and empty results"
+        },
+        {
+          "fn": "TableColumnSettings",
+          "title": "列设置与卡片内的表格",
+          "en": "Column settings and tables in cards"
         }
       ]
     },
@@ -2079,8 +2139,8 @@
       "key": "chat-message",
       "kind": "component",
       "group": "聊天",
-      "title": "消息 ChatMessage",
-      "en": "ChatMessage",
+      "title": "聊天消息",
+      "en": "Chat messages",
       "components": [
         "ChatMessage",
         "ChatBubble",
@@ -2091,8 +2151,8 @@
       "examples": [
         {
           "fn": "ChatMessageUsage",
-          "title": "用法",
-          "en": "Usage"
+          "title": "成组的消息与操作",
+          "en": "Grouped messages and actions"
         },
         {
           "fn": "ChatCurrentBubble",
@@ -2101,18 +2161,18 @@
         },
         {
           "fn": "ChatMessageBubbles",
-          "title": "气泡",
-          "en": "Bubbles"
+          "title": "气泡表面",
+          "en": "Bubble surfaces"
         },
         {
           "fn": "ChatMessageCollapsible",
-          "title": "长消息折叠",
-          "en": "Long messages"
+          "title": "折叠长正文",
+          "en": "Folding long text"
         },
         {
           "fn": "ChatMessageDelivery",
-          "title": "送达状态",
-          "en": "Delivery states"
+          "title": "送达与重试",
+          "en": "Delivery and retry"
         }
       ]
     },
@@ -2120,8 +2180,8 @@
       "key": "chat-reply",
       "kind": "component",
       "group": "聊天",
-      "title": "引用 ChatReplyReference",
-      "en": "ChatReplyReference",
+      "title": "回复引用",
+      "en": "Reply references",
       "components": [
         "ChatReplyReference"
       ],
@@ -2129,18 +2189,18 @@
       "examples": [
         {
           "fn": "ChatReplyUsage",
-          "title": "用法",
-          "en": "Usage"
+          "title": "气泡内的引用",
+          "en": "A reference inside a bubble"
         },
         {
           "fn": "ChatReplyKinds",
-          "title": "图片、文件、已撤回",
-          "en": "Images, files, recalled"
+          "title": "媒体、文件与已撤回引用",
+          "en": "Media, files and recalled messages"
         },
         {
           "fn": "ChatReplyComposer",
           "title": "输入区的引用条",
-          "en": "The composer bar"
+          "en": "The composer reference"
         }
       ]
     },
@@ -2148,8 +2208,8 @@
       "key": "chat-timeline",
       "kind": "component",
       "group": "聊天",
-      "title": "时间线 ChatDatePill",
-      "en": "ChatDatePill",
+      "title": "消息时间线",
+      "en": "Message timeline",
       "components": [
         "ChatDatePill",
         "ChatSystemPill",
@@ -2161,13 +2221,13 @@
       "examples": [
         {
           "fn": "ChatTimelineUsage",
-          "title": "用法",
-          "en": "Usage"
+          "title": "日期与未读分界",
+          "en": "Dates and unread boundaries"
         },
         {
           "fn": "ChatTimelineLoading",
-          "title": "加载占位",
-          "en": "Loading placeholders"
+          "title": "首屏与历史分页",
+          "en": "Initial and earlier pages"
         },
         {
           "fn": "ChatTimelineNotice",
@@ -2182,53 +2242,41 @@
       ]
     },
     {
-      "key": "chat-composer",
-      "kind": "component",
-      "group": "聊天",
-      "title": "输入区 ChatComposerFrame",
-      "en": "ChatComposerFrame",
-      "components": [
-        "ChatComposerFrame"
-      ],
-      "status": "experimental",
-      "examples": [
-        {
-          "fn": "ChatComposerUsage",
-          "title": "用法",
-          "en": "Usage"
-        },
-        {
-          "fn": "ChatComposerCollapsed",
-          "title": "收起态",
-          "en": "Collapsed"
-        }
-      ]
-    },
-    {
       "key": "composer",
       "kind": "component",
       "group": "聊天",
-      "title": "输入外框 ComposerFrame",
-      "en": "ComposerFrame",
+      "title": "消息输入区",
+      "en": "Message composer",
       "components": [
+        "ChatComposerFrame",
         "ComposerFrame"
       ],
       "status": "experimental",
       "examples": [
         {
+          "fn": "ChatComposerUsage",
+          "title": "自带编辑器 · ChatComposerFrame",
+          "en": "Custom editor · ChatComposerFrame"
+        },
+        {
+          "fn": "ChatComposerCollapsed",
+          "title": "切换单行与展开布局",
+          "en": "Switch between one row and an expanded editor"
+        },
+        {
           "fn": "ComposerUsage",
-          "title": "用法",
-          "en": "Usage"
+          "title": "内置输入与引用标签 · ComposerFrame",
+          "en": "Built-in input and reference chips · ComposerFrame"
         },
         {
           "fn": "ComposerStreaming",
-          "title": "停止",
-          "en": "Stop"
+          "title": "停止生成",
+          "en": "Stop generation"
         },
         {
           "fn": "ComposerDisabled",
-          "title": "禁用",
-          "en": "Disabled"
+          "title": "会话结束后重新发起",
+          "en": "Restart an ended conversation"
         }
       ]
     },
@@ -2348,66 +2396,11 @@
           "en": "Illustration"
         }
       ]
-    },
-    {
-      "key": "filter",
-      "kind": "component",
-      "group": "筛选与查询",
-      "title": "筛选栏 FilterBar",
-      "en": "FilterBar",
-      "components": [
-        "FilterBar",
-        "FilterChip",
-        "KeywordSearch",
-        "MultiEditor",
-        "TreeEditor",
-        "RangeEditor",
-        "DateRangeEditor",
-        "TextEditor",
-        "SkinnedCalendar"
-      ],
-      "status": "stable",
-      "examples": [
-        {
-          "fn": "FilterBarUsage",
-          "title": "用法",
-          "en": "Usage"
-        },
-        {
-          "fn": "FilterChipEditors",
-          "title": "芯片与编辑器",
-          "en": "Chips and editors"
-        },
-        {
-          "fn": "FilterChipStates",
-          "title": "状态",
-          "en": "States"
-        },
-        {
-          "fn": "FilterChipCompact",
-          "title": "紧凑尺寸与再点清空",
-          "en": "Compact size and clear on reselect"
-        },
-        {
-          "fn": "KeywordSearchUsage",
-          "title": "关键字搜索 KeywordSearch",
-          "en": "KeywordSearch"
-        },
-        {
-          "fn": "FilterBarCollapsed",
-          "title": "收起档",
-          "en": "Collapsed"
-        },
-        {
-          "fn": "FilterBarOverflow",
-          "title": "放不下时",
-          "en": "When chips don’t fit"
-        }
-      ]
     }
   ],
   "api": [],
   "aliases": {
+    "chat-composer": "composer",
     "rail-tabs": "tabs",
     "grow-menu-trigger": "grow-menu",
     "menu-content": "dropdown-menu"

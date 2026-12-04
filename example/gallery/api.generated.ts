@@ -641,7 +641,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "borderClass",
       "type": "string",
       "required": false,
-      "doc": "描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边"
+      "doc": "描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底"
     },
     {
       "name": "testID",
@@ -703,7 +703,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "focused",
       "type": "boolean",
       "required": true,
-      "doc": "编辑器或框里的按钮有焦点：描边换 ring 60% + 15% 光晕（常驻输入区比普通输入框轻一档）"
+      "doc": "编辑器或框里的按钮有焦点：描边换 ring 50% + 15% 光晕（常驻输入区比普通输入框轻一档）"
     },
     {
       "name": "collapsed",
@@ -1049,7 +1049,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'message' | 'composer'",
       "required": false,
-      "doc": "message：气泡里被引用的原消息（点了回到原文）； composer：输入区上方「回复 某人：…」条，带取消"
+      "doc": "message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消"
     },
     {
       "name": "author",
@@ -1079,7 +1079,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "doc": "原消息不可回看（已撤回）：不可点，悬停说明原因"
+      "doc": "message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因"
     },
     {
       "name": "disabledHint",
@@ -3054,7 +3054,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "mode",
       "type": "'inline' | 'collapsed'",
       "required": false,
-      "doc": "inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次"
+      "doc": "inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。"
     },
     {
       "name": "inset",
@@ -3066,7 +3066,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "keywordField",
       "type": "string",
       "required": false,
-      "doc": "关键词框选中的字段，由调用方持久化（inline）"
+      "doc": "关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。"
     },
     {
       "name": "onKeywordField",

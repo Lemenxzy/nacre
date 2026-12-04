@@ -1,9 +1,19 @@
 // covers: FilterBar
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shot } from 'nacre/testing'
 
 const SCOPE = 'id:filter-collapsed'
+
+test('手机「列表与数据」提供筛选栏和独立条件，桌面查询表格只在桌面目录出现', async () => {
+  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  await app.press('id:touch-category-data')
+  expect(app.shows('id:touch-go-list')).toBe(true)
+  expect(app.shows('id:touch-go-table')).toBe(false)
+  await app.press('id:touch-go-filter')
+  await app.waitFor(`${SCOPE} >> id:filter-search`)
+  expect(app.shows('id:example-FilterChipCompact')).toBe(true)
+})
 
 test('FilterBar 平铺档：单行高 48，与栏头同高', async () => {
   const app = await openPage('filter')

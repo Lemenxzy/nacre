@@ -14,11 +14,11 @@ const half = Math.ceil(names.length / 2)
 const rows = [names.slice(0, half), names.slice(half)]
 const screens = [
   { key: 'chat', label: en ? 'Conversations' : '会话', alt: en ? 'Workbench conversation screen: conversation list, message thread and customer profile' : '工作台会话页：会话列表、消息流与客户资料',
-    components: [['sidebar', 'Sidebar'], ['list', 'ListRow'], ['chat-message', 'ChatMessage'], ['chat-timeline', 'ChatSystemPill'], ['chat-composer', 'ChatComposerFrame'], ['avatar', 'Avatar'], ['badge', 'Badge'], ['disclosure', 'Disclosure'], ['search-field', 'SearchField']] },
+    components: [['sidebar', 'Sidebar'], ['list', 'ListRow'], ['chat-message', 'ChatMessage'], ['chat-timeline', 'ChatDatePill'], ['composer', 'ChatComposerFrame'], ['avatar', 'Avatar'], ['badge', 'Badge'], ['disclosure', 'Disclosure'], ['search-field', 'SearchField']] },
   { key: 'dashboard', label: en ? 'Dashboard' : '工作看板', alt: en ? 'Workbench dashboard: agent summary, KPI cards and satisfaction charts' : '工作台看板：坐席概况、指标卡与满意度图表',
     components: [['stat-card', 'StatCard'], ['segmented', 'Segmented'], ['tag', 'Tag'], ['card', 'Card'], ['tooltip', 'HelpTip'], ['avatar', 'Avatar']] },
   { key: 'records-list', label: en ? 'Records' : '会话记录', alt: en ? 'Workbench conversation records: filter bar, data table and pagination' : '工作台会话记录：筛选栏、数据表与分页',
-    components: [['filter', 'FilterBar'], ['table', 'QueryTable'], ['table', 'Pager'], ['select', 'SelectTrigger'], ['search-field', 'KeywordSearch']] },
+    components: [['filter', 'FilterBar'], ['table', 'QueryTable'], ['table', 'Pager'], ['select', 'SelectTrigger'], ['filter', 'KeywordSearch']] },
 ]
 const heights: Record<string, number> = { chat: 888, dashboard: 856, 'records-list': 900 }
 const stats = [

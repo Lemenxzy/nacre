@@ -20,8 +20,14 @@ test('ChatJumpToLatestButton：带计数，点了收起；再离开底部又出�
   expect(app.accessibility('id:demo-jump')?.label).toBe('回到底部')
   await app.press('id:demo-jump')
   await app.waitFor('id:demo-jump', { state: 'gone' })
+  expect(app.texts()).toContain('已到最新消息')
+  await app.press('id:demo-jump-arrival')
+  expect(app.shows('id:demo-jump')).toBe(false)
   await app.press('id:demo-jump-away')
   await app.waitFor('id:demo-jump')
+  expect(app.shows('id:demo-jump-label')).toBe(false)
+  await app.press('id:demo-jump-arrival')
+  await app.waitUntil(() => app.texts().includes('1 条新消息'))
 })
 
 test('ChatTimelineSkeleton：初次加载左右交错，加载更早记录只占一行', async () => {

@@ -1,35 +1,47 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatCollapsibleMessage, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 import type { ChatDeliveryStatus } from 'nacre/chat'
 import { tx } from '../i18n'
 
-const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums leading-6`}>{props.text}</Text>
-
 export function ChatMessageUsage() {
   const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const question = () => tx('结果什么时候公布？', 'When are the results out?', '結果はいつ発表されますか？', '結果甚麼時候公佈？')
+  const reply = () => tx('回复', 'Reply', '返信', '回覆')
+  const hovered = signal(false)
+  const focused = signal(false)
+  const quoting = signal(false)
   return (
     <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('那中签率大概多少？', 'What’s the allotment rate, roughly?', '当選率はどのくらいですか？', '那中籤率大概多少？')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" footer={<Time text="10:42" />}>
-        <ChatBubble side="incoming">
-          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('结果什么时候公布？', 'When are the results out?', '結果はいつ発表されますか？', '結果甚麼時候公佈？')}</Text>
-        </ChatBubble>
-      </ChatMessage>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} leading={<ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} />} footer={<Time text="10:43" />}>
+      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
+          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+          <ChatBubble side="incoming">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+          </ChatBubble>
+        </ChatMessage>
+      </View>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} meta="10:43" leading={<ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('中签结果一般在上市前一个交易日晚上公布', 'Results usually come out the evening before listing', '当選結果は通常、上場前営業日の夜に発表されます', '中籤結果一般在上市前一個交易日晚上公佈')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />} footer={<Time text="10:43" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('稍后我把链接发给您', 'I’ll send you the link shortly', '後ほどリンクをお送りします', '稍後我把連結發給您')}</Text>
         </ChatBubble>
       </ChatMessage>
+      <If when={quoting()}>
+        <ChatReplyReference testID="demo-chat-quoting" variant="composer" class="mx-3 mt-2" prefix={reply()}
+          author={customer()} preview={question()} onDismiss={() => quoting.set(false)} />
+      </If>
     </View>
   )
 }

@@ -1,6 +1,6 @@
-# FilterBar
+# FilterBar / FilterChip
 
-> Filters for query pages: a keyword search (KeywordSearch) plus a row of filter chips (FilterChip), with the ones that don’t fit tucked into “More N”. A choice takes effect immediately; there is no “Search” button. Each chip gets an editor from its field type: select for single choice, multi for multiple choice (MultiEditor), tree for a tree (TreeEditor), intRange for a range (RangeEditor), dateRange / dateTimeRange for dates (DateRangeEditor). Works with tables, lists and cards.
+> Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single choices apply immediately, while multi-select, tree and numeric range editors commit on Apply.
 
 Status: stable · Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
 
@@ -10,9 +10,55 @@ Status: stable · Components: FilterBar, FilterChip, KeywordSearch, MultiEditor,
 import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
 ```
 
-## Usage
+## Filter a records page
 
-fields describes the fields, and values maps “field key → string value”; text / int fields merge into the search box on the left (keywordField remembers which one is searched), and each of the rest becomes a chip.
+Place mode="collapsed" with inset above the results. Open Filter, pick a field and edit it. Active filters appear after the button. Press a filter to edit it or × to remove it. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+export function FilterBarCollapsed() {
+  const fields: FilterField[] = [
+    { key: 'ticket', label: 'Ticket number', type: 'text' },
+    { key: 'account', label: 'Account number', type: 'int' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'open', label: 'In progress' },
+        { value: 'closed', label: 'Closed' },
+      ],
+    },
+    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({ status: 'open' })
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Inline fields
+
+The default inline mode puts text and integer fields into KeywordSearch and shows other fields as individual chips. fields describes the fields and values maps field keys to string values.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -54,7 +100,6 @@ export function FilterBarUsage() {
           onChange={(next) => values.set(next)}
           keywordField={keywordField()}
           onKeywordField={(key) => keywordField.set(key)}
-          onRefresh={() => {}}
           onClear={() => values.set({})}
         />
       </View>
@@ -63,8 +108,6 @@ export function FilterBarUsage() {
   )
 }
 ```
-
-## Examples
 
 ### Chips and editors
 
@@ -164,7 +207,7 @@ export function FilterChipStates() {
 }
 ```
 
-### Compact size and clear on reselect
+### Use FilterChip on its own
 
 size="xs" is 20 high with caption text, for a row of small text inside a panel or card (the record filters in the right panel); filter bars keep the default sm. clearOnReselect clears a single choice when its selected option is picked again. A disabled chip takes disabledReason, shown on hover to explain why it can’t be used. The value model is unchanged: multi is still a comma-joined string, and converting to and from arrays stays with the caller.
 
@@ -244,46 +287,6 @@ export function KeywordSearchUsage() {
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(', ') || '—'}`}</Text>
-    </View>
-  )
-}
-```
-
-### Collapsed
-
-Shows only the active filters (after Panelo, ADR 0027). The “Filter” button opens a two-step picker: choose a field from a searchable list (active ones are checked), and the same popover switches to that field’s editor, with “‹ Field” at the top to go back. Each active filter is a segmented capsule “field │ relation │ value │ ×” after the button, wrapping when it doesn’t fit; press the capsule to edit it in place, and × or Backspace while focused removes it. With onKeywordField, text fields join the keyword box before the button. It has no outer padding; the caller places it.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: 'Account opening' },
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'withdraw', label: 'Withdrawal' },
-  { value: 'trade', label: 'Trading' },
-  { value: 'security', label: 'Account security' },
-]
-
-export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    {
-      key: 'status',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { value: 'open', label: 'In progress' },
-        { value: 'closed', label: 'Closed' },
-      ],
-    },
-    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({ status: 'open' })
-  return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
-      <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
     </View>
   )
 }
@@ -376,9 +379,9 @@ export function FilterBarOverflow() {
 
 **Do**
 
-- Apply a value as soon as it’s chosen
+- Update results when the field editor commits its value
 - Truncate long values and show the full text on hover
-- Pin common filters so they stay in the first row
+- In inline mode, pin common fields to prioritize them in the first row
 - Offer “Clear filters” in the table when there are no results
 
 **Don’t**
@@ -393,21 +396,21 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fields` * | `FilterField[]` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
-| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
-| `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
-| `onKeywordField` | `(key: string) => void` | — |  |
-| `keywordRef` | `(node: InputRef) => void` | — |  |
-| `memoryKey` | `string` | — | 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage |
-| `onRefresh` | `() => void` | — |  |
-| `refreshing` | `boolean` | — |  |
-| `onClear` | `() => void` | — |  |
-| `leading` | `JSX.Element` | — |  |
-| `tools` | `JSX.Element` | — | 刷新与清空之间的工具位（常用筛选） |
-| `trailing` | `JSX.Element` | — | 右侧：表格设置、导出等 |
+| `fields` * | `FilterField[]` | — | Definitions for keyword fields and filter conditions. |
+| `values` * | `FilterValues` | — | Applied conditions as a map of field keys to string values. |
+| `onChange` * | `(values: FilterValues) => void` | — | Receives the full set of committed conditions. |
+| `mode` | `'inline' \| 'collapsed'` | — | Inline (default) shows the fields as chips, with overflow under More. Collapsed uses a field picker and shows only applied conditions. Set the mode when creating the bar. |
+| `inset` | `boolean` | — | Add page padding to a collapsed toolbar. Omit inside a card or drawer that provides its own padding. |
+| `keywordField` | `string` | — | Key of the selected keyword field. In collapsed mode, supply onKeywordField to show keyword search. |
+| `onKeywordField` | `(key: string) => void` | — | Receives the key when the user switches keyword fields. |
+| `keywordRef` | `(node: InputRef) => void` | — | Provides the keyword input, for example to focus it with a shortcut. |
+| `memoryKey` | `string` | — | Remembers whether More is expanded in inline mode for the current run. |
+| `onRefresh` | `() => void` | — | Refresh the results using the current conditions. |
+| `refreshing` | `boolean` | — | Marks the refresh control as busy. |
+| `onClear` | `() => void` | — | Reset filters to the values chosen by the caller. |
+| `leading` | `JSX.Element` | — | Content before the keyword box and filters. |
+| `tools` | `JSX.Element` | — | Actions between refresh and reset, such as saved filters. |
+| `trailing` | `JSX.Element` | — | Actions at the end of the toolbar, such as column settings and export. |
 
 \* required
 
@@ -527,6 +530,6 @@ export function FilterBarOverflow() {
 ## Related
 
 - QueryTable (table)
+- List (list)
 - SearchField (search-field)
-- Combobox (combobox)
-- Select (select)
+- ChoiceChip (choice-chip)

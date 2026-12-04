@@ -55,7 +55,6 @@ import * as alertExamples from '../../docs/pages/alert.examples'
 import * as chatMessageExamples from '../../docs/pages/chat-message.examples'
 import * as chatReplyExamples from '../../docs/pages/chat-reply.examples'
 import * as chatTimelineExamples from '../../docs/pages/chat-timeline.examples'
-import * as chatComposerExamples from '../../docs/pages/chat-composer.examples'
 import * as composerExamples from '../../docs/pages/composer.examples'
 import * as dropdownMenuExamples from '../../docs/pages/dropdown-menu.examples'
 import * as growMenuExamples from '../../docs/pages/grow-menu.examples'
@@ -104,10 +103,10 @@ export type GalleryPage = {
 
 /**
  * 分类（2026-11-23，与 codex 评审对齐）：分类是查找入口，不反过来决定源码怎么拆。
- * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 集合 · 导航 · 菜单 · 浮层 · 反馈 · 筛选与查询。
+ * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 列表与查询 · 导航 · 菜单 · 浮层 · 反馈。
  * 「总览」把旧的整页 section 全铺开，是库测试、截图与 UI 评分的基线，保留。
  */
-export const GROUPS = ['开始', '基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单', '浮层', '反馈', '筛选与查询', '聊天'] as const
+export const GROUPS = ['开始', '基础', '操作', '输入与选择', '展示', '布局与容器', '列表与查询', '导航', '菜单', '浮层', '反馈', '聊天'] as const
 
 const OVERVIEW = [ControlsSection, NavSection, ListSection, SurfaceSection, FieldSection, KitSection, TagSection, MenuSection, CardSection, StatSection, TableSection, TextSection]
 
@@ -138,7 +137,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 输入与选择
   page({ key: 'text-field', group: '输入与选择', icon: 'pencil', label: '输入框 TextField', summary: '单行与多行文本；出错红边 + 聚焦红环，禁用不进 Tab 序列。', components: ['TextField'], dos: ['配 Field 给标签与错误文字', '没有可见标签时给 accessibilityLabel'], donts: ['占位符代替标签', '只用颜色表示出错'], sections: [TextFieldTokens], doc: DOCS['text-field'], examples: textFieldExamples }),
-  page({ key: 'search-field', group: '输入与选择', icon: 'search', label: '搜索框 SearchField', summary: '放大镜 + 输入 + 清除；回车提交。', components: ['SearchField', 'KeywordSearch'], dos: ['列表顶部的即时过滤', '服务端搜索用回车提交（onCommit）'], donts: ['在搜索框里放筛选条件（用筛选芯片）'], sections: [SearchFieldTokens], doc: DOCS['search-field'], examples: searchFieldExamples }),
+  page({ key: 'search-field', group: '输入与选择', icon: 'search', label: '搜索框 SearchField', summary: '放大镜 + 输入 + 清除；回车提交。', components: ['SearchField'], dos: ['列表顶部的即时过滤', '服务端搜索用回车提交（onCommit）'], donts: ['在搜索框里放筛选条件（用筛选芯片）'], sections: [SearchFieldTokens], doc: DOCS['search-field'], examples: searchFieldExamples }),
   page({ key: 'field', group: '输入与选择', icon: 'clipboard-list', label: '表单字段 Field', summary: '标签、必填星号、说明、错误文字的统一容器；竖排与横排。', components: ['Field'], dos: ['错误文字写怎么改', '必填用星号，不写「（必填）」'], donts: ['把说明写进占位符'], sections: [], doc: DOCS['field'], examples: fieldExamples }),
   page({ key: 'segmented', group: '输入与选择', icon: 'columns', label: '分段 Segmented', summary: '在 2–5 个互斥值里选一个；受控 value + onChange。', components: ['Segmented'], dos: ['项数少且都要一眼看到', '可带计数（「待处理 3」）'], donts: ['超过 5 项（用选择框）', '当导航用'], sections: [SegmentedTokens], doc: DOCS['segmented'], examples: segmentedExamples }),
   page({ key: 'select', group: '输入与选择', icon: 'chevrons-up-down', label: '选择 Select', summary: '选择框 + 下拉列表，从固定选项里选一个值；上下双箭头表示选值。', components: ['SelectTrigger', 'SelectMenu'], dos: ['选项少于 10 个', '打开期间触发器保持打开外观'], donts: ['用下拉菜单（DropdownMenu）选值'], sections: [SelectTokens], doc: DOCS['select'], examples: selectExamples }),
@@ -173,9 +172,10 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: '库的覆盖式滚动条；fade 时还能滚的一侧淡出。', components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),
   page({ key: 'disclosure', group: '布局与容器', icon: 'chevron-down', label: '展开收起 Disclosure', summary: '可收起的分组标题与整行。', components: ['Disclosure', 'DisclosureRow'], dos: ['默认展开最常用的一组'], donts: ['把唯一的内容收起来'], sections: [], doc: DOCS['disclosure'], examples: disclosureExamples }),
 
-  // 集合
-  page({ key: 'list', group: '集合', icon: 'sidebar-left', label: '列表 List', summary: '列表行、行尾操作行、内缩容器。', components: ['ListRow', 'ListBox', 'ListActionRow', 'ChoiceList'], dos: ['长标题截断并悬停看全文'], donts: ['行内放多个主按钮', '悬停改高度'], sections: [], doc: DOCS['list'], examples: listExamples }),
-  page({ key: 'table', group: '集合', icon: 'columns', label: '表格 QueryTable', summary: '记录页底座：查询表格、翻页、列设置、行操作、批量条。', components: ['QueryTable', 'Pager', 'ColumnSettingsButton', 'RowActionsCell', 'SelectionBar'], dos: ['数字列右对齐、等宽', '「操作」列常驻，加载与空结果时表头不跳', '空结果给「清空筛选」'], donts: ['加载时整表闪白'], sections: [TableSection], doc: DOCS['table'], examples: tableExamples }),
+  // 列表与查询
+  page({ key: 'list', group: '列表与查询', icon: 'sidebar-left', label: '列表 List', summary: '列表行、行尾操作行、内缩容器。', components: ['ListRow', 'ListBox', 'ListActionRow', 'ChoiceList'], dos: ['长标题截断并悬停看全文'], donts: ['行内放多个主按钮', '悬停改高度'], sections: [], doc: DOCS['list'], examples: listExamples }),
+  page({ key: 'filter', group: '列表与查询', icon: 'filter', label: '筛选栏与条件 FilterBar / FilterChip', summary: DOCS.filter!.summary, components: ['FilterBar', 'FilterChip', 'KeywordSearch', 'MultiEditor', 'TreeEditor', 'RangeEditor', 'DateRangeEditor'], dos: ['按编辑器的提交时机更新结果', '长值截断并悬停看全文'], donts: ['把筛选做成表单 + 查询按钮'], sections: [], doc: DOCS['filter'], examples: filterExamples }),
+  page({ key: 'table', group: '列表与查询', icon: 'columns', label: '查询表格 QueryTable', summary: DOCS.table!.summary, components: ['QueryTable', 'Pager', 'ColumnSettingsButton', 'RowActionsCell', 'SelectionBar'], dos: ['数字列右对齐、等宽', '「操作」列常驻，加载与空结果时表头不跳', '空结果给「清空筛选」'], donts: ['加载时整表闪白'], sections: [TableSection], doc: DOCS['table'], examples: tableExamples }),
 
   // 导航
   page({ key: 'sidebar', group: '导航', icon: 'sidebar-left', label: '侧栏 Sidebar', summary: '应用主导航：分组、当前项、收起成图标栏、底部账号入口。', components: ['Sidebar', 'SidebarGroup', 'SidebarItem', 'SidebarAccount'], dos: ['当前项用实底 + 品牌字色', '收起后每项有提示'], donts: ['当前项加粗'], sections: [], doc: DOCS['sidebar'], examples: sidebarExamples }),
@@ -202,13 +202,10 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'progress', group: '反馈', icon: 'loader', label: '进度条 Progress', summary: '任务完成进度与只读数值占比。', components: ['Progress', 'RatioBar'], dos: ['旁边用文字写清做到第几项'], donts: ['一两秒就完成的请求'], sections: [], doc: DOCS['progress'], examples: progressExamples }),
   page({ key: 'empty-state', group: '反馈', icon: 'clipboard-list', label: '空态 EmptyState', summary: '为什么空、接下来能做什么。', components: ['EmptyState', 'RetryRow'], dos: ['有筛选时给「清空筛选」'], donts: ['只写「暂无数据」'], sections: [], doc: DOCS['empty-state'], examples: emptyStateExamples }),
 
-  // 筛选与查询
-  page({ key: 'filter', group: '筛选与查询', icon: 'filter', label: '筛选栏 FilterBar', summary: '组合模式：筛选芯片（单选 / 多选 / 树形 / 区间 / 日期）+ 关键字搜索，可服务表格、列表与卡片。在下方表格的顶栏里演示。', components: ['FilterBar', 'FilterChip', 'KeywordSearch', 'MultiEditor', 'TreeEditor', 'RangeEditor', 'DateRangeEditor'], dos: ['选中值即时生效', '长值截断并悬停看全文'], donts: ['把筛选做成表单 + 查询按钮'], sections: [], doc: DOCS['filter'], examples: filterExamples }),
-  page({ key: 'chat-message', group: '聊天', icon: 'chat', label: '消息 ChatMessage', summary: '消息行、气泡与送达状态。', components: ['ChatMessage', 'ChatBubble', 'ChatDeliveryIndicator'], dos: ['分组由应用算，传 first'], donts: ['给历史消息播入场'], sections: [], doc: DOCS['chat-message'], examples: chatMessageExamples }),
-  page({ key: 'chat-reply', group: '聊天', icon: 'reply', label: '引用 ChatReplyReference', summary: '气泡里的引用块与输入区的引用条。', components: ['ChatReplyReference'], dos: ['摘要用纯文本'], donts: ['原消息不可回看时仍可点'], sections: [], doc: DOCS['chat-reply'], examples: chatReplyExamples }),
-  page({ key: 'chat-timeline', group: '聊天', icon: 'history', label: '时间线 ChatDatePill', summary: '日期胶囊、未读线、回到最新。', components: ['ChatDatePill', 'ChatUnreadDivider', 'ChatJumpToLatestButton'], dos: ['未读分界在打开时拍快照'], donts: ['读者在看历史时自动滚到底'], sections: [], doc: DOCS['chat-timeline'], examples: chatTimelineExamples }),
-  page({ key: 'chat-composer', group: '聊天', icon: 'pencil', label: '输入区 ChatComposerFrame', summary: '输入区外壳：收起与展开两种排布。', components: ['ChatComposerFrame'], dos: ['草稿与发送留在应用'], donts: ['只靠 disabled 外观拦住发送'], sections: [], doc: DOCS['chat-composer'], examples: chatComposerExamples }),
-  page({ key: 'composer', group: '聊天', icon: 'sparkles', label: '输入外框 ComposerFrame', summary: '通用输入外框：引用 chip、长高的输入、行内发送 / 停止、禁用态。', components: ['ComposerFrame'], dos: ['能不能发由应用传 canSend'], donts: ['只靠 disabled 外观拦住发送'], sections: [], doc: DOCS['composer'], examples: composerExamples }),
+  page({ key: 'chat-message', group: '聊天', icon: 'chat', label: '聊天消息', summary: DOCS['chat-message']!.summary, components: ['ChatMessage', 'ChatBubble', 'ChatDeliveryIndicator', 'ChatCollapsibleMessage'], dos: ['分组由应用算，传 first'], donts: ['给历史消息播入场'], sections: [], doc: DOCS['chat-message'], examples: chatMessageExamples }),
+  page({ key: 'chat-reply', group: '聊天', icon: 'reply', label: '回复引用', summary: DOCS['chat-reply']!.summary, components: ['ChatReplyReference'], dos: ['摘要用纯文本'], donts: ['原消息不可回看时仍可点'], sections: [], doc: DOCS['chat-reply'], examples: chatReplyExamples }),
+  page({ key: 'chat-timeline', group: '聊天', icon: 'history', label: '消息时间线', summary: DOCS['chat-timeline']!.summary, components: ['ChatDatePill', 'ChatSystemPill', 'ChatUnreadDivider', 'ChatJumpToLatestButton', 'ChatTimelineSkeleton'], dos: ['未读分界在打开时拍快照'], donts: ['读者在看历史时自动滚到底'], sections: [], doc: DOCS['chat-timeline'], examples: chatTimelineExamples }),
+  page({ key: 'composer', group: '聊天', icon: 'pencil', label: '消息输入区', summary: DOCS['composer']!.summary, components: ['ChatComposerFrame', 'ComposerFrame'], dos: ['保留草稿并校验发送条件'], donts: ['只靠禁用外观拦住发送'], sections: [], doc: DOCS['composer'], examples: composerExamples }),
 ]
 
 export const DESKTOP_PAGES = PAGES.filter((page) => !(page.doc?.kind === 'component' && page.doc.device === 'touch'))

@@ -4,9 +4,9 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'search-field',
   title: '搜索框 SearchField',
-  summary: '放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。记录页按字段搜用 KeywordSearch。',
+  summary: '放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。',
   status: 'stable',
-  components: ['SearchField', 'KeywordSearch'],
+  components: ['SearchField'],
   usage: { fn: 'SearchFieldUsage', title: '用法' },
   examples: [
     { fn: 'SearchFieldCommit', title: '提交式', description: 'onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；适合请求服务端的搜索。', touch: 'onCommit 在键盘上点搜索、点清除、删空时触发，值已去掉首尾空格；适合请求服务端的搜索。' },
@@ -27,7 +27,7 @@ export const doc: ComponentDoc = {
   related: ['text-field', 'filter'],
   en: {
     title: 'SearchField',
-    summary: 'A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). Records pages search by field with KeywordSearch.',
+    summary: 'A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). For a search across a choice of fields, see KeywordSearch in the FilterBar family.',
     examples: {
       SearchFieldUsage: { title: 'Usage' },
       SearchFieldCommit: { title: 'Submit on commit', description: 'onCommit fires on Return, on pressing clear and on deleting all text, with the value trimmed; suited to searches that hit the server.', touch: 'onCommit fires when you tap the keyboard’s search key, tap clear or delete everything, with surrounding spaces trimmed; suited to server-side search.' },

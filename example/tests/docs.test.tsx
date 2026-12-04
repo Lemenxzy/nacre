@@ -1,5 +1,6 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
+import { doc as tableDoc } from '../../docs/pages/table'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { PAGE_MARKDOWN } from '../../docs/generated/markdown'
 
@@ -62,7 +63,7 @@ test('多语言：顶栏切到 English，文档正文、示例数据、展示代
   expect(app.texts().some((t) => t.includes('>Primary</Button>'))).toBe(true)
   // 表格页：正文与库内文案（每页条数）都是英文，没有「未翻译」提示
   await app.press('id:gallery-go-table')
-  await app.waitFor('text:The foundation of records pages: a query results table with paging, column settings, row actions and a selection bar; the header stays put while loading and on empty results.')
+  await app.waitFor('text:' + tableDoc.en!.summary)
   await app.waitUntil(() => app.texts().some((t) => t.endsWith('/ page')))
   expect(app.shows('id:doc-untranslated')).toBe(false)
   // 切回简中

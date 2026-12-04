@@ -1166,7 +1166,7 @@ export function ChoiceChipStates() {
 
 - Checkbox (checkbox)
 - Tag (tag)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)
 
 ---
 
@@ -1363,271 +1363,6 @@ export function SelectSizes() {
 - Combobox (combobox)
 - Segmented (segmented)
 - Field (field)
-
----
-
-# QueryTable
-
-> The foundation of records pages: a query results table with paging, column settings, row actions and a selection bar; the header stays put while loading and on empty results.
-
-Status: stable · Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar
-
-## Import
-
-```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar } from 'nacre'
-```
-
-## Usage
-
-Minimal usage: column definitions plus row data. Numeric columns are right-aligned and tabular.
-
-```tsx
-import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
-    status: i % 3 === 0 ? 'Closed' : 'In progress',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: 'Ticket no.', width: 96 },
-  { key: 'customer', title: 'Customer', width: 140 },
-  { key: 'status', title: 'Status', width: 96 },
-  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
-]
-
-export function TableUsage() {
-  return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
-    </View>
-  )
-}
-```
-
-## Examples
-
-### Row actions
-
-rowActions gives each row’s actions; inlineActions decides how many show directly, and the rest go into the “More” menu at the end of the row.
-
-```tsx
-import { View, signal, token } from 'nsh'
-import { QueryTable, createTableState } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
-    status: i % 3 === 0 ? 'Closed' : 'In progress',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: 'Ticket no.', width: 96 },
-  { key: 'customer', title: 'Customer', width: 140 },
-  { key: 'status', title: 'Status', width: 96 },
-  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
-]
-
-export function TableRowActions() {
-  const last = signal('')
-  const data = rows()
-  return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable
-        columns={columns()}
-        rows={data.slice(0, 5)}
-        state={createTableState()}
-        rowActions={(row) => [
-          { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
-          { key: 'assign', label: 'Assign', run: () => last.set(`$Assign ${row.id}`) },
-          { key: 'close', label: 'Finish', run: () => last.set(`$Finish ${row.id}`) },
-        ]}
-        inlineActions={1}
-        testID="doc-table-actions"
-      />
-    </View>
-  )
-}
-```
-
-### Paging and empty results
-
-pager sits at the bottom; empty results offer “Clear filters” (onClearFilters).
-
-```tsx
-import { View, signal } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
-    status: i % 3 === 0 ? 'Closed' : 'In progress',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: 'Ticket no.', width: 96 },
-  { key: 'customer', title: 'Customer', width: 140 },
-  { key: 'status', title: 'Status', width: 96 },
-  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
-]
-
-export function TablePaged() {
-  const page = signal(1)
-  const pageSize = 10
-  const data = rows()
-  return (
-    <View class="h-105 rounded-xl border border-border overflow-hidden">
-      <QueryTable
-        columns={columns()}
-        rows={data.slice((page() - 1) * pageSize, page() * pageSize)}
-        pager={{ page: page(), pageSize, total: data.length, onPage: (next) => page.set(next) }}
-        testID="doc-table-paged"
-      />
-    </View>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab / Shift+Tab | Move forward or backward through header controls, the table body and row controls. Tabbing into the body makes the first row current (or returns to the row you left). |
-| ↑ ↓ | Move the current row. While the table has focus the current row has a soft brand fill, turning neutral gray once focus leaves; no outlines or focus frame. |
-| Return | Open the current row (onOpen) |
-| Space | Toggle the focused checkbox or activate a sort or paging button |
-
-## Accessibility
-
-- The table name includes the number of records on this page and the number of data columns.
-- Sort buttons announce their column and sort direction and retain focus after activation.
-- Pagination identifies the current page. The row menu button is named “More actions”.
-
-## Do / Don’t
-
-**Do**
-
-- Mark numeric columns numeric (right-aligned, tabular)
-- Keep the “Actions” column always visible
-- Offer “Clear filters” on empty results
-
-**Don’t**
-
-- Flash the whole table white while loading (show loading; keep the header still)
-- Put long text in cells (lines is at most 3)
-
-## API
-
-### QueryTable
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `columns` * | `QueryColumn<Row>[]` | — |  |
-| `rows` * | `Row[]` | — |  |
-| `state` | `QueryTableState` | — |  |
-| `loading` | `boolean` | — |  |
-| `density` | `'default' \| 'dense'` | — | default 表头 40 / 行 36；dense 32 / 32 |
-| `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
-| `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
-| `sort` | `QuerySort \| null` | — |  |
-| `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
-| `onColumnMove` | `(order: string[]) => void` | — |  |
-| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
-| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
-| `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
-| `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
-| `inlineActions` | `number` | — |  |
-| `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
-| `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
-| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
-| `pager` | `PagerProps` | — |  |
-| `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
-| `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
-| `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |
-| `onClearFilters` | `() => void` | — | 有筛选条件时给：空结果换成「当前筛选无结果」+ 说明 +「清空筛选」按钮，和本来没有数据分开 |
-| `sizing` | `'fill' \| 'content'` | — | fill（默认）：撑满父级，行多了表内竖向滚动（查询页）。 content：高度跟内容走（表头 + 各行，空表是紧凑的空态，加分页条），嵌在卡片、抽屉里由外层滚动；横向溢出时底部再让出滚动条的高度， 覆盖式滚动条不压最后一行 |
-| `borderTop` | `boolean` | — | 顶部 1pt 分隔线，默认有（接在筛选栏下面）；放在自带描边的卡片里时关掉 |
-| `keyboard` | `boolean` | — | 收不收全局的 ↑↓⏎（默认收）：页面被保活隐藏、或表格嵌在别的面板里时关掉，免得抢走前台的按键 |
-| `testID` | `string` | `'record'` | testID 前缀，默认 record |
-
-\* required
-
-### Pager
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `page` * | `number` | — |  |
-| `pageSize` * | `number` | — |  |
-| `pageSizes` | `readonly number[]` | — |  |
-| `total` | `number` | `0` | 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 |
-| `hasNext` | `boolean` | — |  |
-| `onPage` * | `(page: number) => void` | — |  |
-| `onPageSize` | `(size: number) => void` | — |  |
-| `compact` | `boolean` | — | 只有上一页 / 下一页（右栏这类窄处） |
-| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
-| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
-| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
-| `testID` | `string` | `'record'` |  |
-
-\* required
-
-### ColumnSettingsButton
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `columns` * | `readonly ColumnInfo[]` | — |  |
-| `value` * | `ColumnSettings` | — |  |
-| `locked` | `readonly string[]` | — |  |
-| `onChange` * | `(next: ColumnSettings) => void` | — |  |
-| `onReset` * | `() => void` | — |  |
-| `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（dense），持久化由调用方做 |
-| `onDensity` | `(next: TableDensity) => void` | — |  |
-
-\* required
-
-### RowActionsCell
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `actions` * | `RowAction[]` | — |  |
-| `inline` | `number` | — |  |
-| `testID` * | `string` | — |  |
-
-\* required
-
-### SelectionBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `actions` * | `RowAction[]` | — |  |
-| `count` * | `number` | — |  |
-| `onClear` * | `() => void` | — |  |
-| `testID` | `string` | `'record-batch'` |  |
-
-\* required
-
-## Related
-
-- FilterBar (filter)
-- List (list)
 
 ---
 
@@ -3208,14 +2943,14 @@ export function TextFieldAffixes() {
 
 # SearchField
 
-> A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). Records pages search by field with KeywordSearch.
+> A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). For a search across a choice of fields, see KeywordSearch in the FilterBar family.
 
-Status: stable · Components: SearchField, KeywordSearch
+Status: stable · Components: SearchField
 
 ## Import
 
 ```tsx
-import { SearchField, KeywordSearch } from 'nacre'
+import { SearchField } from 'nacre'
 ```
 
 ## Usage
@@ -3390,23 +3125,10 @@ export function SearchFieldKeyword() {
 
 \* required
 
-### KeywordSearch
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* required
-
 ## Related
 
 - TextField (text-field)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)
 
 ---
 
@@ -5050,7 +4772,7 @@ export function ComboboxAsync() {
 
 - Select (select)
 - Cascader (cascader)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)
 
 ---
 
@@ -5863,7 +5585,7 @@ export function TimeFieldDisabled() {
 ## Related
 
 - Select (select)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)
 
 ---
 
@@ -7599,7 +7321,7 @@ export function TimelineRich() {
 ## Related
 
 - DescriptionList (description-list)
-- ChatDatePill (chat-timeline)
+- Message timeline (chat-timeline)
 
 ---
 
@@ -9724,9 +9446,882 @@ export function ListFixedHeight() {
 
 ## Related
 
+- FilterBar / FilterChip (filter)
 - QueryTable (table)
 - Disclosure (disclosure)
 - ScrollArea (scroll-area)
+
+---
+
+# FilterBar / FilterChip
+
+> Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single choices apply immediately, while multi-select, tree and numeric range editors commit on Apply.
+
+Status: stable · Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
+
+## Import
+
+```tsx
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+```
+
+## Filter a records page
+
+Place mode="collapsed" with inset above the results. Open Filter, pick a field and edit it. Active filters appear after the button. Press a filter to edit it or × to remove it. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+export function FilterBarCollapsed() {
+  const fields: FilterField[] = [
+    { key: 'ticket', label: 'Ticket number', type: 'text' },
+    { key: 'account', label: 'Account number', type: 'int' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'open', label: 'In progress' },
+        { value: 'closed', label: 'Closed' },
+      ],
+    },
+    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({ status: 'open' })
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Inline fields
+
+The default inline mode puts text and integer fields into KeywordSearch and shows other fields as individual chips. fields describes the fields and values maps field keys to string values.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+export function FilterBarUsage() {
+  const fields: FilterField[] = [
+    { key: 'customer', label: 'Customer', type: 'text' },
+    { key: 'ticketNo', label: 'Ticket number', type: 'text' },
+    {
+      key: 'state',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'open', label: 'In progress' },
+        { value: 'closed', label: 'Closed' },
+      ],
+    },
+    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({})
+  const keywordField = signal('customer')
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border">
+        <FilterBar
+          fields={fields}
+          values={values()}
+          onChange={(next) => values.set(next)}
+          keywordField={keywordField()}
+          onKeywordField={(key) => keywordField.set(key)}
+          onClear={() => values.set({})}
+        />
+      </View>
+      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$Applied ${Object.keys(values()).length}$ filters`}</Text>
+    </View>
+  )
+}
+```
+
+### Chips and editors
+
+With a value, a chip reads “Label: value”: long values are truncated with the full text on hover, and multi / tree read “first item +N”. Multi, tree and range take effect only after “Apply”; dates offer presets or a range picked on the calendar. A text field with chip: true uses TextEditor and commits on Return. DateRangeEditor uses SkinnedCalendar for the localized calendar.
+
+Phone: On phones chips are 32 pills with a 44 tap area; long values truncate (open the editor to see them in full). Multi, tree and range editors apply only after “Apply”.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+import type { FilterField } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+const teams = () => [
+  { value: 'cs', label: 'Customer Service Center' },
+  { value: 'cs-hk', label: 'Hong Kong team', parent: 'cs' },
+  { value: 'cs-sg', label: 'Singapore team', parent: 'cs' },
+  { value: 'compliance', label: 'Compliance' },
+  { value: 'aml', label: 'AML team', parent: 'compliance' },
+]
+
+function Chip(props: { field: FilterField; initial: string }) {
+  const value = signal(props.initial)
+  const open = signal(false)
+  return (
+    <FilterChip
+      field={props.field}
+      value={value()}
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      onChange={(next) => value.set(next ?? '')}
+      onRemove={() => value.set('')}
+    />
+  )
+}
+
+export function FilterChipEditors() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <Chip
+        field={{ key: 'customerName', label: 'Customer name', type: 'text', chip: true }}
+        initial="Longbridge Securities (Hong Kong) Limited Institutional Client Services High-Net-Worth Dedicated Line"
+      />
+      <Chip field={{ key: 'issueType', label: 'Issue type', type: 'multi', options: issueTypes() }} initial="deposit,withdraw,trade" />
+      <Chip field={{ key: 'ownerTeam', label: 'Team', type: 'tree', options: teams() }} initial="cs-hk" />
+      <Chip field={{ key: 'waitMinutes', label: 'Queue time', type: 'intRange' }} initial="5," />
+      <Chip field={{ key: 'createdRange', label: 'Created on', type: 'dateRange' }} initial="2026-11-01,2026-11-20" />
+    </View>
+  )
+}
+```
+
+### States
+
+An empty chip has only an outline; with a value it gets a fill, and a clear button appears on the right on hover or focus. required chips have no clear button; disabled chips can be neither opened nor cleared.
+
+Phone: Empty chips are outlined; with a value they fill and always show a clear button; required chips have no clear; disabled chips can’t be opened or cleared.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+import type { FilterField } from 'nacre'
+
+function Chip(props: { field: FilterField; initial: string }) {
+  const value = signal(props.initial)
+  const open = signal(false)
+  return (
+    <FilterChip
+      field={props.field}
+      value={value()}
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      onChange={(next) => value.set(next ?? '')}
+      onRemove={() => value.set('')}
+    />
+  )
+}
+
+export function FilterChipStates() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <Chip
+        field={{ key: 'channelType', label: 'Channel', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }] }}
+        initial=""
+      />
+      <Chip field={{ key: 'period', label: 'Period', type: 'dateRange', required: true }} initial="2026-11-01,2026-11-24" />
+      <Chip field={{ key: 'market', label: 'Market', type: 'select', disabled: true, options: [{ value: 'hk', label: 'HK stocks' }] }} initial="hk" />
+    </View>
+  )
+}
+```
+
+### Use FilterChip on its own
+
+size="xs" is 20 high with caption text, for a row of small text inside a panel or card (the record filters in the right panel); filter bars keep the default sm. clearOnReselect clears a single choice when its selected option is picked again. A disabled chip takes disabledReason, shown on hover to explain why it can’t be used. The value model is unchanged: multi is still a comma-joined string, and converting to and from arrays stays with the caller.
+
+Phone: On phones xs is a 28 pill with 12 pt text; clearOnReselect and the value model work as on desktop.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+
+export function FilterChipCompact() {
+  const channel = signal('app')
+  const channelOpen = signal(false)
+  const status = signal('')
+  const statusOpen = signal(false)
+  const statuses = () => [
+    { value: 'resolved', label: 'Resolved' },
+    { value: 'unresolved', label: 'Unresolved' },
+  ]
+  return (
+    <View class="flex-row flex-wrap items-center gap-1">
+      <FilterChip
+        testID="filter-compact-channel"
+        size="xs"
+        clearOnReselect
+        field={{ key: 'compactChannel', label: 'Channel', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }] }}
+        value={channel()}
+        open={channelOpen()}
+        onOpenChange={(next) => channelOpen.set(next)}
+        onChange={(next) => channel.set(next ?? '')}
+        onRemove={() => channel.set('')}
+      />
+      <FilterChip
+        testID="filter-compact-status"
+        size="xs"
+        field={{ key: 'compactStatus', label: 'Status', type: 'multi', options: statuses() }}
+        value={status()}
+        open={statusOpen()}
+        onOpenChange={(next) => statusOpen.set(next)}
+        onChange={(next) => status.set(next ?? '')}
+        onRemove={() => status.set('')}
+      />
+      <FilterChip
+        testID="filter-compact-locked"
+        size="xs"
+        field={{ key: 'compactLocked', label: 'End reason', type: 'multi', disabled: true, options: statuses() }}
+        disabledReason="Only AI chats have an end reason"
+        value=""
+        open={false}
+        onOpenChange={() => {}}
+        onChange={() => {}}
+        onRemove={() => {}}
+      />
+    </View>
+  )
+}
+```
+
+### KeywordSearch
+
+Merges several text fields into one search box, with a switch on the left for which one to search; it queries on Return and on clear, and int fields accept digits only. FilterBar has it built in; use it directly only on its own.
+
+Phone: Several text fields share one search box, with a switcher on the left; it searches when you tap the keyboard’s search key or clear it, and int fields accept digits only.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+export function KeywordSearchUsage() {
+  const fields: FilterField[] = [
+    { key: 'nickname', label: 'Customer nickname', type: 'text' },
+    { key: 'accountNo', label: 'Account number', type: 'int' },
+  ]
+  const values = signal<FilterValues>({})
+  const field = signal('nickname')
+  return (
+    <View class="gap-2">
+      <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(', ') || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
+### When chips don’t fit
+
+Chips stay on one row by default, and the ones that don’t fit go into “More N”, which expands on click and collapses on a second click; chips with a value always stay in the visible row, and pinned ones are kept first. memoryKey remembers the expanded state per page for the current run.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+export function FilterBarOverflow() {
+  const option = (value: string, label = value) => ({ value, label })
+  const fields: FilterField[] = [
+    { key: 'sessionId', label: 'Chat ID', type: 'text' },
+    {
+      key: 'agentName',
+      label: 'Agent',
+      type: 'select',
+      options: [option('林嘉怡', 'Lin Jiayi'), option('陈智源', 'Chen Zhiyuan')],
+      pinned: true,
+    },
+    { key: 'source', label: 'Source', type: 'select', options: [option('App'), option('网页', 'Web'), option('WhatsApp')] },
+    {
+      key: 'priority',
+      label: 'Priority',
+      type: 'select',
+      options: [option('高', 'High'), option('中', 'Medium'), option('低', 'Low')],
+    },
+    {
+      key: 'region',
+      label: 'Region',
+      type: 'select',
+      options: [option('香港', 'Hong Kong'), option('新加坡', 'Singapore'), option('美国', 'United States')],
+    },
+    { key: 'language', label: 'Language', type: 'select', options: [option('中文', 'Chinese'), option('English')] },
+    {
+      key: 'satisfaction',
+      label: 'Satisfaction',
+      type: 'select',
+      options: [option('满意', 'Satisfied'), option('一般', 'Neutral'), option('不满意', 'Dissatisfied')],
+    },
+    {
+      key: 'tagName',
+      label: 'Tags',
+      type: 'multi',
+      options: [option('开户', 'Account opening'), option('入金', 'Deposit'), option('投诉', 'Complaint')],
+    },
+    { key: 'duration', label: 'Duration (min)', type: 'intRange', required: true },
+    { key: 'closedAt', label: 'Closed at', type: 'dateTimeRange' },
+  ]
+  const values = signal<FilterValues>({})
+  const keywordField = signal('sessionId')
+  return (
+    <View class="rounded-xl border border-border">
+      <FilterBar
+        fields={fields}
+        values={values()}
+        onChange={(next) => values.set(next)}
+        keywordField={keywordField()}
+        onKeywordField={(key) => keywordField.set(key)}
+        memoryKey="docs-filter-overflow"
+        onClear={() => values.set({})}
+      />
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Move between the search box, chips, “More” and Refresh / Clear |
+| Return | In the search box, text editor or range editor: submit |
+| Backspace / Delete | Clear the focused chip’s value (except required and disabled chips) |
+| Esc | Close the editor and return focus to the chip |
+
+## Accessibility
+
+- A chip’s screen reader name is “Label: value” (“Issue type: Deposit +2”); an empty chip reads only its label.
+- The clear button reads “Clear”; the field switch on the left of the keyword search reads as a button named after the current field.
+- While an editor is open, the table’s global ↑↓ ⏎ go to the editor.
+- A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip.
+
+## Do / Don’t
+
+**Do**
+
+- Update results when the field editor commits its value
+- Truncate long values and show the full text on hover
+- In inline mode, pin common fields to prioritize them in the first row
+- Offer “Clear filters” in the table when there are no results
+
+**Don’t**
+
+- Build filters as a form with a Search button
+- Make required filters clearable
+- Put two filter bars on one page
+
+## API
+
+### FilterBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `fields` * | `FilterField[]` | — | Definitions for keyword fields and filter conditions. |
+| `values` * | `FilterValues` | — | Applied conditions as a map of field keys to string values. |
+| `onChange` * | `(values: FilterValues) => void` | — | Receives the full set of committed conditions. |
+| `mode` | `'inline' \| 'collapsed'` | — | Inline (default) shows the fields as chips, with overflow under More. Collapsed uses a field picker and shows only applied conditions. Set the mode when creating the bar. |
+| `inset` | `boolean` | — | Add page padding to a collapsed toolbar. Omit inside a card or drawer that provides its own padding. |
+| `keywordField` | `string` | — | Key of the selected keyword field. In collapsed mode, supply onKeywordField to show keyword search. |
+| `onKeywordField` | `(key: string) => void` | — | Receives the key when the user switches keyword fields. |
+| `keywordRef` | `(node: InputRef) => void` | — | Provides the keyword input, for example to focus it with a shortcut. |
+| `memoryKey` | `string` | — | Remembers whether More is expanded in inline mode for the current run. |
+| `onRefresh` | `() => void` | — | Refresh the results using the current conditions. |
+| `refreshing` | `boolean` | — | Marks the refresh control as busy. |
+| `onClear` | `() => void` | — | Reset filters to the values chosen by the caller. |
+| `leading` | `JSX.Element` | — | Content before the keyword box and filters. |
+| `tools` | `JSX.Element` | — | Actions between refresh and reset, such as saved filters. |
+| `trailing` | `JSX.Element` | — | Actions at the end of the toolbar, such as column settings and export. |
+
+\* required
+
+### FilterChip
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — | 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` |
+| `open` * | `boolean` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onRemove` * | `() => void` | — |  |
+| `size` | `'xs' \| 'sm'` | `'sm'` | sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token |
+| `clearOnReselect` | `boolean` | — | 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 |
+| `disabledReason` | `string` | — | 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 |
+| `testID` | `string` | — | 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` |
+
+\* required
+
+### KeywordSearch
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
+| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
+| `onField` * | `(key: string) => void` | — |  |
+| `values` * | `FilterValues` | — |  |
+| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
+| `inputRef` | `(node: InputRef) => void` | — |  |
+
+\* required
+
+### MultiEditor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* required
+
+### TreeEditor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* required
+
+### RangeEditor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* required
+
+### DateRangeEditor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` * | `string` | — |  |
+| `value` * | `string` | — | `start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm` |
+| `withTime` | `boolean` | — |  |
+| `granularity` | `'minute' \| 'hour'` | — | 带时间时的粒度：`hour` 只取整点（`HH:00`），结束默认 23:00 |
+| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰 |
+| `isValid` | `(draft: string) => boolean` | — | 草稿（同 `value` 的格式）不合法时「应用」置灰 |
+| `presets` * | `readonly DatePreset[]` | — | 空数组时不渲染快捷区间一行 |
+| `onApply` * | `(value: string \| undefined) => void` | — |  |
+| `footnote` | `JSX.Element` | — |  |
+
+\* required
+
+### TextEditor
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* required
+
+### SkinnedCalendar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `range` | `boolean` | — |  |
+| `value` * | `CalendarValue` | — |  |
+| `numberOfMonths` | `number` | `1` |  |
+| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰、不可点 |
+| `paint` | `(date: string) => DayPaint` | — | 区间自己画（DateRangeEditor）：给了就不用 Calendar 的选中样式 |
+| `onHoverDate` | `(date: string \| null) => void` | — |  |
+| `onChange` * | `(value: CalendarValue) => void` | — |  |
+
+\* required
+
+## Related
+
+- QueryTable (table)
+- List (list)
+- SearchField (search-field)
+- ChoiceChip (choice-chip)
+
+---
+
+# QueryTable
+
+> QueryTable displays results on desktop records pages. FilterBar edits the conditions, the caller updates the rows, total and page, and QueryTable renders the results, row actions and pager. Tables in customer profile cards can size to content.
+
+Status: stable · Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar
+
+## Import
+
+```tsx
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar } from 'nacre'
+```
+
+## Usage
+
+Minimal usage: column definitions plus row data. Numeric columns are right-aligned and tabular.
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableUsage() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Row and batch actions
+
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More. Pass selection to enable checkboxes. Batch actions receive only the checked records.
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableRowActions() {
+  const last = signal('')
+  const data = rows().slice(0, 5)
+  const assign = 'Assign'
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### Filtering, paging and empty results
+
+Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdrawn returns no rows. Supply onClearFilters when clearing a condition can restore results. Clear filters brings back all 23 tickets.
+
+```tsx
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable } from 'nacre'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TablePaged() {
+  const page = signal(1)
+  const pageSize = 10
+  const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: 'Status',
+    options: [
+      { value: 'open', label: 'In progress' },
+      { value: 'closed', label: 'Closed' },
+      { value: 'withdrawn', label: 'Withdrawn' },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
+  return (
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
+      <QueryTable
+        columns={columns()}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
+        testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+```
+
+### Column settings and tables in cards
+
+Toggle columns and row density in settings. The ID column stays visible. Use sizing="content" for a card that scrolls with its container and keyboard={false} to leave page-level arrow keys to the surrounding view. The caller owns column settings and density.
+
+```tsx
+import { View, signal } from 'nsh'
+import { ColumnSettingsButton, QueryTable } from 'nacre'
+import type { ColumnSettings, QueryColumn, TableDensity } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensity>('dense')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move forward or backward through header controls, the table body and row controls. Tabbing into the body makes the first row current (or returns to the row you left). |
+| ↑ ↓ | Move the current row. While the table has focus the current row has a soft brand fill, turning neutral gray once focus leaves; no outlines or focus frame. |
+| Return | Open the current row (onOpen) |
+| Space | Toggle the focused checkbox or activate a sort or paging button |
+
+## Accessibility
+
+- The table name includes the number of records on this page and the number of data columns.
+- Sort buttons announce their column and sort direction and retain focus after activation.
+- Pagination identifies the current page. The row menu button is named “More actions”.
+
+## Do / Don’t
+
+**Do**
+
+- Mark numeric columns numeric (right-aligned, tabular)
+- Keep the “Actions” column always visible
+- Offer “Clear filters” on empty results
+
+**Don’t**
+
+- Flash the whole table white while loading (show loading; keep the header still)
+- Put long text in cells (lines is at most 3)
+
+## API
+
+### QueryTable
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` * | `QueryColumn<Row>[]` | — |  |
+| `rows` * | `Row[]` | — |  |
+| `state` | `QueryTableState` | — |  |
+| `loading` | `boolean` | — |  |
+| `density` | `'default' \| 'dense'` | — | default 表头 40 / 行 36；dense 32 / 32 |
+| `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
+| `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
+| `sort` | `QuerySort \| null` | — |  |
+| `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
+| `onColumnMove` | `(order: string[]) => void` | — |  |
+| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
+| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
+| `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
+| `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
+| `inlineActions` | `number` | — |  |
+| `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
+| `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
+| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
+| `pager` | `PagerProps` | — |  |
+| `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
+| `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
+| `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |
+| `onClearFilters` | `() => void` | — | 有筛选条件时给：空结果换成「当前筛选无结果」+ 说明 +「清空筛选」按钮，和本来没有数据分开 |
+| `sizing` | `'fill' \| 'content'` | — | fill（默认）：撑满父级，行多了表内竖向滚动（查询页）。 content：高度跟内容走（表头 + 各行，空表是紧凑的空态，加分页条），嵌在卡片、抽屉里由外层滚动；横向溢出时底部再让出滚动条的高度， 覆盖式滚动条不压最后一行 |
+| `borderTop` | `boolean` | — | 顶部 1pt 分隔线，默认有（接在筛选栏下面）；放在自带描边的卡片里时关掉 |
+| `keyboard` | `boolean` | — | 收不收全局的 ↑↓⏎（默认收）：页面被保活隐藏、或表格嵌在别的面板里时关掉，免得抢走前台的按键 |
+| `testID` | `string` | `'record'` | testID 前缀，默认 record |
+
+\* required
+
+### Pager
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `page` * | `number` | — |  |
+| `pageSize` * | `number` | — |  |
+| `pageSizes` | `readonly number[]` | — |  |
+| `total` | `number` | `0` | 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 |
+| `hasNext` | `boolean` | — |  |
+| `onPage` * | `(page: number) => void` | — |  |
+| `onPageSize` | `(size: number) => void` | — |  |
+| `compact` | `boolean` | — | 只有上一页 / 下一页（右栏这类窄处） |
+| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
+| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
+| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
+| `testID` | `string` | `'record'` |  |
+
+\* required
+
+### ColumnSettingsButton
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` * | `readonly ColumnInfo[]` | — |  |
+| `value` * | `ColumnSettings` | — |  |
+| `locked` | `readonly string[]` | — |  |
+| `onChange` * | `(next: ColumnSettings) => void` | — |  |
+| `onReset` * | `() => void` | — |  |
+| `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（dense），持久化由调用方做 |
+| `onDensity` | `(next: TableDensity) => void` | — |  |
+
+\* required
+
+### RowActionsCell
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `inline` | `number` | — |  |
+| `testID` * | `string` | — |  |
+
+\* required
+
+### SelectionBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `count` * | `number` | — |  |
+| `onClear` * | `() => void` | — |  |
+| `testID` | `string` | `'record-batch'` |  |
+
+\* required
+
+## Related
+
+- FilterBar / FilterChip (filter)
+- List (list)
+- EmptyState (empty-state)
 
 ---
 
@@ -12540,9 +13135,9 @@ export function TooltipPlacement() {
 
 ---
 
-# ChatMessage
+# Chat messages
 
-> A row in a conversation: ChatMessage lays out the side, avatar column, author, group spacing and row state; ChatBubble is the bubble surface; ChatDeliveryIndicator is the delivery state of your own messages. They only draw: which side a message is on, whether it groups and whether it can be resent are the app’s call (after coss Chat UI).
+> Lay out incoming and outgoing rows with ChatMessage and wrap their contents in ChatBubble. ChatDeliveryIndicator shows delivery and retry states. ChatCollapsibleMessage folds long text based on its rendered height.
 
 Status: experimental · Components: ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage
 
@@ -12552,41 +13147,53 @@ Status: experimental · Components: ChatMessage, ChatBubble, ChatDeliveryIndicat
 import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
 ```
 
-## Usage
+## Grouped messages and actions
 
-Incoming messages sit on the left with a column for the avatar; outgoing ones on the right. The first of a group (first) carries the avatar or author and a 24pt group gap above; grouped ones keep 8. Show the delivery indicator in leading. While sending, pending marks the row as busy for assistive technology.
+The first desktop row puts the author and time above the bubble. Incoming messages reserve an avatar column. Hover or focus the second question to reveal its time and reply button beside the bubble. The app controls actionsVisible. Put delivery in leading and set pending while sending to announce the row as busy.
 
 ```tsx
-import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre/chat'
-
-const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums leading-6`}>{props.text}</Text>
+import { Text, View, signal } from 'nsh'
+import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
+  const question = () => 'When are the results out?'
+  const reply = () => 'Reply'
+  const hovered = signal(false)
+  const focused = signal(false)
+  const quoting = signal(false)
   return (
     <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>What’s the allotment rate, roughly?</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" footer={<Time text="10:42" />}>
-        <ChatBubble side="incoming">
-          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>When are the results out?</Text>
-        </ChatBubble>
-      </ChatMessage>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="Lin Jiayi" leading={<ChatDeliveryIndicator status="read" label="Read" />} footer={<Time text="10:43" />}>
+      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
+          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+          <ChatBubble side="incoming">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+          </ChatBubble>
+        </ChatMessage>
+      </View>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="Lin Jiayi" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="Read" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Results usually come out the evening before listing</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />} footer={<Time text="10:43" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I’ll send you the link shortly</Text>
         </ChatBubble>
       </ChatMessage>
+      <If when={quoting()}>
+        <ChatReplyReference testID="demo-chat-quoting" variant="composer" class="mx-3 mt-2" prefix={reply()}
+          author={customer()} preview={question()} onDismiss={() => quoting.set(false)} />
+      </If>
     </View>
   )
 }
@@ -12596,9 +13203,9 @@ export function ChatMessageUsage() {
 
 ### Seekable current line
 
-Compact bubbles reserve their border when the active line changes. Activate by pointer, Return or Space; the caller owns playback position.
+In a call transcript, use compact and current to identify the playing line. Activate a bubble with a pointer, Return or Space. Switching lines preserves the border width.
 
-Phone: compact keeps the 1 pt outline; tap to select the current sentence.
+Phone: Tap to select the current line. The compact bubble keeps a 1pt border.
 
 ```tsx
 import { Text, signal } from 'nsh'
@@ -12617,9 +13224,11 @@ export function ChatCurrentBubble() {
 }
 ```
 
-### Bubbles
+### Bubble surfaces
 
-A group’s first bubble tightens the top corner on the sender’s side (the tail); outgoing bubbles are filled with a light brand border. borderClass replaces the border color (business borders such as QC hits come from the app); the media variant is for a single image.
+The first bubble tightens the top corner on the sender’s side. Desktop outgoing bubbles use a distinct fill and a subtle brand border. Override borderClass for cases such as a quality review flag. Use media for a single image that fills the bubble.
+
+Phone: Filled outgoing bubbles use the solid brand color by default. Apply chatTextClass(side) to the text.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -12640,9 +13249,9 @@ export function ChatMessageBubbles() {
 }
 ```
 
-### Long messages
+### Folding long text
 
-ChatCollapsibleMessage: only text that lays out taller than maxHeight (240 by default, about 12 lines; 60 here) collapses and gets “Show more”, judged by rendered height without cutting the Markdown source. Open state is controlled: the app remembers it by message key (so recycled list cells keep it).
+The expand button appears when the laid-out content exceeds maxHeight. The default is 240pt. This example uses 60pt on desktop and 72pt on touch devices. Store open by message ID so recycled list rows can restore their state.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -12672,9 +13281,9 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### Delivery states
+### Delivery and retry
 
-Sending spins, sent is one check, delivered is a gray double check, read is a success-colored double check, failed is a red exclamation mark (press to resend). When it cannot be resent, the mark stays solid instead of fading.
+Sending shows a loader, sent a single check, delivered two gray checks and read two success-colored checks. A red warning marks a failed send. It can be activated when onRetry is provided and retry is enabled.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -12717,29 +13326,29 @@ export function ChatMessageDelivery() {
 
 | Key | Action |
 |---|---|
-| Space / Return | On “Show more”: expand / collapse a long message |
-| Tab | A focusable message row takes focus with an inset ring; the app binds ⏎ in onFocus to open the message menu |
-| Space / Return | On a failed delivery state: resend |
+| Tab | Focus a message row, then move to its actions. Keep the toolbar visible while focus is inside the row |
+| Return / Shift+F10 | The desktop workbench binds these keys on a focused row to open its message menu |
+| Space / Return | Activate the focused expand, retry or selectable bubble control |
 
 ## Accessibility
 
-- Give a focusable row an accessibilityLabel (“Message from Chen Zhiyuan”).
-- The delivery state reads its label (“Read”); when failed it reads retryLabel, and hovering shows the reason.
-- Pass animate only for newly arrived messages, never for history or older pages; nothing plays with Reduce Motion.
+- Give a focusable row an accessibilityLabel that identifies the message.
+- Delivery states announce label. A failed send uses retryLabel when provided.
+- Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance.
 
 ## Do / Don’t
 
 **Do**
 
-- Let the app compute groups (consecutive messages from one sender) and pass first
-- Pass afterSeparator to the first message after a date pill or unread divider
-- Map business state to one of the five; don’t invent “delivered”
+- Let the app determine the sender, grouping and delivery state
+- Pass first and afterSeparator immediately after a divider
+- Use below for translations or failure details and footer for quality review labels
 
 **Don’t**
 
-- Make business levels (QC) a bubble property
-- Play the entrance for history
-- Reveal message actions on hover only (the keyboard must reach them too)
+- Repeat the timestamp in every footer
+- Animate paged-in history as new messages
+- Make message actions reachable only on hover
 
 ## API
 
@@ -12791,7 +13400,7 @@ export function ChatMessageDelivery() {
 | `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
-| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边 |
+| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底 |
 | `testID` | `string` | — |  |
 | `children` * | `JSX.Element` | — |  |
 
@@ -12826,15 +13435,15 @@ export function ChatMessageDelivery() {
 
 ## Related
 
-- ChatReplyReference (chat-reply)
-- ChatDatePill (chat-timeline)
+- Reply references (chat-reply)
+- Message timeline (chat-timeline)
 - Avatar (avatar)
 
 ---
 
-# ChatReplyReference
+# Reply references
 
-> A quoted message: the quote block inside a bubble (press to go back to the original) and the “Reply to someone: …” bar above the composer (with cancel). It only draws and reports presses; finding, scrolling to and flashing the original are the app’s job (after coss ChatReplyReference).
+> ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.
 
 Status: experimental · Components: ChatReplyReference
 
@@ -12844,29 +13453,42 @@ Status: experimental · Components: ChatReplyReference
 import { ChatReplyReference } from 'nacre/chat'
 ```
 
-## Usage
+## A reference inside a bubble
 
-Goes after the text inside a bubble: the author and a two-line preview; on press the app scrolls to the original and flashes it.
+Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. This example displays both messages beside the reference.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { Card, IconButton, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
-  const located = signal(0)
+  const context = signal(false)
+  const original = () => 'Change the settlement currency in “Assets › Cash › Settlement currency”'
+  const reply = () => 'After the change, new trades settle in HKD'
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
+    <View class="flex-row flex-wrap items-start gap-4">
       <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>After the change, new trades settle in HKD</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         <ChatReplyReference
           testID="demo-reply"
           author="Lin Jiayi"
-          preview="Change the settlement currency in “Assets › Cash › Settlement currency”"
-          onPress={() => located.update((n) => n + 1)}
+          preview={original()}
+          accessibilityLabel="View reply context"
+          onPress={() => context.set(true)}
         />
       </ChatBubble>
-      <Text testID="demo-reply-located" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Located ${located()}`}</Text>
+      <If when={context()}>
+        <Card testID="demo-reply-context" size="sm">
+          <View class="flex-row items-center justify-between gap-2">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>Reply context</Text>
+            <IconButton testID="demo-reply-context-close" icon="close" label="Close" onPress={() => context.set(false)} />
+          </View>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{original()}</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reply</Text>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{reply()}</Text>
+        </Card>
+      </If>
     </View>
   )
 }
@@ -12874,11 +13496,9 @@ export function ChatReplyUsage() {
 
 ## Examples
 
-### Images, files, recalled
+### Media, files and recalled messages
 
-Images and videos put a thumbnail in leading with no preview; files give an icon and the file name; when the original was recalled it is disabled, and hovering says why.
-
-Phone: Images and videos put a thumbnail in leading with no excerpt; files show an icon and file name; a recalled original is dimmed and not tappable.
+Use leading for an image or video thumbnail or type icon, a speaker icon for audio, and an icon with the filename for a file. Omit onPress for a read-only preview. Pass disabled when the original has been recalled and use disabledHint to explain the reason on desktop.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -12903,6 +13523,11 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>Did you get the file?</Text>
         <ChatReplyReference leading={<Icon name="file" size={16} color="muted-foreground" />} preview="statement.pdf" />
       </ChatBubble>
+      <ChatBubble side="incoming" first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>I got your voice message</Text>
+        <ChatReplyReference testID="demo-reply-audio" author="Chen Zhiyuan"
+          leading={<Icon name="volume" size={16} color="muted-foreground" />} />
+      </ChatBubble>
       <ChatBubble side="outgoing" first>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>The original was recalled</Text>
         <ChatReplyReference
@@ -12911,7 +13536,6 @@ export function ChatReplyKinds() {
           preview="Add me on WeChat"
           disabled
           disabledHint="The original was recalled"
-          onPress={() => {}}
         />
       </ChatBubble>
     </View>
@@ -12919,27 +13543,43 @@ export function ChatReplyKinds() {
 }
 ```
 
-### The composer bar
+### The composer reference
 
-variant="composer": a 28pt bar with “Reply to author:” and a one-line preview; pressing the preview goes to the original, × cancels the quote.
+variant="composer" shows the author and a single-line excerpt. Pressing the preview locates and briefly highlights the original while keeping the quote. The dismiss button clears it.
+
+Phone: On touch devices the author and excerpt have their own lines and the press target is at least 44pt tall. Tap the preview to locate the original, or dismiss to clear the quote.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ChatReplyReference } from 'nacre/chat'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyComposer() {
   const quoting = signal(true)
+  const highlighted = signal(false)
+  const original = () => 'What’s the allotment rate, roughly?'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
   return (
     <View class="w-105 max-w-full gap-2">
+      <ChatMessage testID="demo-reply-original" side="incoming" first highlighted={highlighted() ? 'flash' : null}>
+        <ChatBubble side="incoming" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{original()}</Text>
+        </ChatBubble>
+      </ChatMessage>
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>Quote again</Button>}>
         <ChatReplyReference
           variant="composer"
           testID="demo-reply-bar"
           prefix="Reply to"
           author="Chen Zhiyuan"
-          preview="What’s the allotment rate, roughly?"
-          onPress={() => {}}
+          preview={original()}
+          onPress={locate}
           onDismiss={() => quoting.set(false)}
           dismissLabel="Cancel quote"
         />
@@ -12953,25 +13593,26 @@ export function ChatReplyComposer() {
 
 | Key | Action |
 |---|---|
-| Tab | Focus the quote block or the bar’s preview |
-| Space / Return | Go to the original message |
+| Tab | Move to an interactive reference, composer preview or dismiss button |
+| Space / Return | View the reference or activate the focused dismiss button |
 
 ## Accessibility
 
-- The quote block reads as a button; in the composer variant the pressable area reads “Reply to author” and the cancel button reads dismissLabel.
-- A recalled quote cannot be pressed; hovering says why.
+- A reference with onPress is announced as a button. Supply accessibilityLabel to describe its action.
+- The composer preview defaults to prefix and author for its name. The dismiss button uses dismissLabel.
 
 ## Do / Don’t
 
 **Do**
 
-- Use plain text for the preview (strip Markdown)
-- On press, scroll first and flash the original once it settles
+- Use a readable plain-text excerpt for a text quote
+- Keep the pending quote until it is sent or dismissed
+- Disable a reference when the original cannot be viewed
 
 **Don’t**
 
-- Put interactive content inside the quote block
-- Keep it pressable when the original cannot be viewed
+- Nest interactive controls inside a reference
+- Pass an empty onPress to read-only content
 
 ## API
 
@@ -12979,12 +13620,12 @@ export function ChatReplyComposer() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'message' \| 'composer'` | — | message：气泡里被引用的原消息（点了回到原文）； composer：输入区上方「回复 某人：…」条，带取消 |
+| `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
-| `disabled` | `boolean` | — | 原消息不可回看（已撤回）：不可点，悬停说明原因 |
+| `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
@@ -12997,14 +13638,15 @@ export function ChatReplyComposer() {
 
 ## Related
 
-- ChatMessage (chat-message)
-- ChatDatePill (chat-timeline)
+- Chat messages (chat-message)
+- Message composer (composer)
+- Message timeline (chat-timeline)
 
 ---
 
-# ChatDatePill
+# Message timeline
 
-> Separators and navigation in a conversation: the date pill, a wrapping system notice, the unread divider (the unread boundary when the chat was opened) and the jump-to-latest pill (when away from the bottom or newer messages exist). How days split, where unread starts and whether pressing loads the latest page first are the app’s call (after coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton).
+> Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.
 
 Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
@@ -13014,9 +13656,9 @@ Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivi
 import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
-## Usage
+## Dates and unread boundaries
 
-ChatSystemPill wraps system notices. Place a date pill where the day changes; the unread divider sits above the first unread message, placed from a snapshot taken when the chat opened, and stays after reading. The first message after a separator starts a group without the group gap (afterSeparator).
+On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header with separator spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -13049,9 +13691,9 @@ export function ChatTimelineUsage() {
 
 ## Examples
 
-### Loading placeholders
+### Initial and earlier pages
 
-On first load, three alternating bubbles sit at the bottom. When fetching earlier messages, use earlier to reserve one row at the top while the conversation stays visible.
+Show the three alternating placeholders from ChatTimelineSkeleton while the empty conversation first loads. Use variant="earlier" for a single row above the loaded messages when paging back. If the initial load finishes with no messages, show an empty state.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -13074,7 +13716,7 @@ export function ChatTimelineLoading() {
 
 ### System notices
 
-System events such as ticket creation wrap within the width of the timeline.
+ChatSystemPill wraps text such as a ticket notice in a call transcript. The workbench renders conversation events separately when they need timestamps, expansion or links to tickets.
 
 ```tsx
 import { View } from 'nsh'
@@ -13092,7 +13734,7 @@ export function ChatTimelineNotice() {
 
 ### Jump to latest
 
-Shows while the reader scrolls back through history, floating at the bottom center of the conversation; with new messages it carries a count. It only fades in and out, and new arrivals never pull the reader back to the bottom.
+ChatJumpToLatestButton counts incoming messages while the reader is in history. Returning to the bottom clears the count. Scrolling up again shows just the arrow. If only the messages around an anchor are loaded, the workbench reloads the latest page before scrolling.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -13105,21 +13747,26 @@ export function ChatTimelineJump() {
   return (
     <View class="gap-2">
       <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>(Reading history)</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
+          ? 'Reading history'
+          : 'At the latest message'}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
           label="Back to latest"
           text={fresh() > 0 ? `${fresh()} $new messages` : undefined}
-          onPress={() => away.set(false)}
+          onPress={() => {
+            away.set(false)
+            fresh.set(0)
+          }}
         />
       </View>
       <View class="flex-row gap-2">
         <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
           Scroll up
         </Button>
-        <Button size="xs" variant="ghost" onPress={() => fresh.update((n) => n + 1)}>
+        <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           A new message
         </Button>
       </View>
@@ -13132,26 +13779,26 @@ export function ChatTimelineJump() {
 
 | Key | Action |
 |---|---|
-| Space / Return | On jump to latest: go to the newest message |
+| Space / Return | Activate the focused jump-to-latest button |
 
 ## Accessibility
 
-- Dates and the unread divider are text and are read as is.
-- Jump to latest reads its label (“Back to latest”), followed by the count.
+- Dates, unread boundaries and system notices have readable text.
+- label supplies the button’s accessible name and tooltip. text supplies the visible count.
 
 ## Do / Don’t
 
 **Do**
 
-- Let the app format the date (Today, Yesterday, 11-23)
-- Snapshot the unread boundary when the chat opens
-- While the reader is in history, only update the count for new messages
+- Format dates for the conversation’s locale and time zone
+- Snapshot unread messages when opening the conversation and keep the boundary after reading
+- Count incoming messages while the reader is in history
 
 **Don’t**
 
-- Draw a date on every message
-- Remove the divider once read (the content jumps)
-- Scroll to the bottom while the reader is in history
+- Repeat the date on every message
+- Cover existing messages with the earlier-page placeholder
+- Pull a reader out of history when another person sends a message
 
 ## API
 
@@ -13211,37 +13858,44 @@ export function ChatTimelineJump() {
 
 ## Related
 
-- ChatMessage (chat-message)
-- ChatReplyReference (chat-reply)
+- Chat messages (chat-message)
+- Reply references (chat-reply)
+- Skeleton (skeleton)
+- EmptyState (empty-state)
 
 ---
 
-# ChatComposerFrame
+# Message composer
 
-> The shell of a conversation’s composer: a rounded card with a focus border, in two layouts, collapsed (one row) and expanded (quote / attachments, editor, toolbar). It owns no draft, sending, uploads or quick replies; the app puts those in its slots (after the frame of coss Composer).
+> Use ChatComposerFrame for a conversation with its own editor. Pass the editor as children, quotes and attachments in header, and tools and Send in footer. It uses ComposerFrame for the surface and layout. Use ComposerFrame directly for a controlled multiline input with reference chips, Send and Stop.
 
-Status: experimental · Components: ChatComposerFrame
+Status: experimental · Components: ChatComposerFrame, ComposerFrame
 
 ## Import
 
 ```tsx
-import { ChatComposerFrame } from 'nacre/chat'
+import { ChatComposerFrame, ComposerFrame } from 'nacre/chat'
 ```
 
-## Usage
+## Custom editor · ChatComposerFrame
 
-Expanded: header holds the quote bar and pending attachments, children is the editor, footer holds the toolbar, send hint and send button. Pass focused while the editor has focus: the border turns ring at 60% with a 15% halo (lighter than an ordinary field, since the composer is always there).
+A desktop conversation can stay expanded. The example passes the editor’s focus state to focused and puts Quote and Send in the footer. Dismiss the reference to cancel the quote. Press Return or Send to submit.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 import { Input } from 'nsh/base'
 import { ChatComposerFrame, ChatReplyReference } from 'nacre/chat'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ChatComposerUsage() {
   const focused = signal(false)
   const text = signal('')
   const quoting = signal(true)
+  const send = () => {
+    if (!text().trim()) return
+    text.set('')
+    quoting.set(false)
+  }
   return (
     <View class="w-130 max-w-full h-40">
       <ChatComposerFrame
@@ -13263,17 +13917,19 @@ export function ChatComposerUsage() {
         }
         footer={
           <>
-            <IconButton icon="image" label="Image" />
-            <IconButton icon="sparkles" label="Writing assistant" />
+            <IconButton icon="reply" label="Quote last message" disabled={quoting()} onPress={() => quoting.set(true)} />
             <View class="flex-1" />
             <If when={!TOUCH}><Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground mr-2`}>⏎ to send</Text></If>
-            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label="Send" disabled={!text().trim()} onPress={() => text.set('')} />
+            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label="Send" disabled={!text().trim()} onPress={send} />
           </>
         }
       >
         <Input
           testID="demo-composer-input"
           accessibilityLabel="Message"
+          multiline
+          submitBehavior="submit"
+          onSubmit={send}
           value={text()}
           onChange={(e) => text.set(e.value)}
           onFocus={() => focused.set(true)}
@@ -13289,109 +13945,54 @@ export function ChatComposerUsage() {
 
 ## Examples
 
-### Collapsed
+### Switch between one row and an expanded editor
 
-collapsed: one row with leading (the image +), the editor and trailing (shortcut hint, send); header and footer are hidden. When to collapse (300ms after it blurs while empty) is the app’s call.
-
-Phone: collapsed: one row with the attach (+) button, the editor and send; header and footer are hidden.
+Type a draft, expand the editor, then collapse it again. The caller controls collapsed. One row shows leading, the editor and trailing. Expanding shows header, the same editor and footer, preserving the draft.
 
 ```tsx
-import { Text, View } from 'nsh'
+import { View, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { Input } from 'nsh/base'
 import { ChatComposerFrame } from 'nacre/chat'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ChatComposerCollapsed() {
+  const collapsed = signal(true)
+  const focused = signal(false)
+  const draft = signal('')
   return (
-    <View class="w-130 max-w-full h-12">
+    <View class="w-130 max-w-full" classList={{ 'h-12': collapsed(), 'h-40': !collapsed() }}>
       <ChatComposerFrame
         testID="demo-composer-collapsed"
         class="flex-1"
-        focused={false}
-        collapsed
-        leading={<IconButton icon="plus" variant="secondary" round label="Image" />}
-        trailing={
-          <View class="flex-row items-center gap-2">
-            <If when={!TOUCH}><Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>⌘/ Quick replies</Text></If>
-            <IconButton icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} disabled label="Send" />
-          </View>
-        }
+        focused={focused()}
+        collapsed={collapsed()}
+        trailing={<Button testID="demo-composer-expand" size="sm" variant="ghost" onPress={() => collapsed.set(false)}>
+          Expand
+        </Button>}
+        footer={<Button testID="demo-composer-collapse" size="sm" variant="ghost" onPress={() => collapsed.set(true)}>
+          Collapse
+        </Button>}
       >
-        <Text class={`flex-1 min-w-0 truncate px-2 ${TEXT_SIZE.body} text-muted-foreground`}>Reply to Chen Zhiyuan…</Text>
+        <Input
+          testID="demo-composer-compact-input"
+          accessibilityLabel="Draft"
+          value={draft()} onChange={(e) => draft.set(e.value)}
+          onFocus={() => focused.set(true)} onBlur={() => focused.set(false)}
+          multiline={!collapsed()}
+          placeholder="Write a message…"
+          class={`flex-1 px-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        />
       </ChatComposerFrame>
     </View>
   )
 }
 ```
 
-## Keyboard
+### Built-in input and reference chips · ComposerFrame
 
-| Key | Action |
-|---|---|
-| Tab | Move between the editor and the buttons in the frame; Return to send and other shortcuts belong to the app’s editor |
+Pass value and onChange to control the input, and chips and onRemoveChip to manage references. The input grows to 108 pt by default, then scrolls. Keyboard submission calls onSubmit and the Send button calls onSend. The example uses the same handler for both.
 
-## Accessibility
-
-- The shell itself is not in the accessibility tree; the editor and the send button carry their own names.
-- disabled only looks disabled: the app must disable the editor and sending too.
-
-## Do / Don’t
-
-**Do**
-
-- Hand focus to the editor when the empty part of the frame is pressed (onPress)
-- Use ChatReplyReference variant="composer" for the quote bar
-- Hide the send hint when narrow with onFooterWidth
-
-**Don’t**
-
-- Put the draft or sending logic in the shell
-- Rely on the disabled look alone to block sending
-
-## API
-
-### ChatComposerFrame
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `focused` * | `boolean` | — | 编辑器或框里的按钮有焦点：描边换 ring 60% + 15% 光晕（常驻输入区比普通输入框轻一档） |
-| `collapsed` | `boolean` | — | 收起态：一行（leading、编辑器、trailing 横排），没有 header 与 footer； 展开态：header、编辑器、footer 竖排 |
-| `disabled` | `boolean` | — | 输入区禁用外观（secondary 底、无描边），见 ComposerFrame；编辑器与发送要由应用自己禁用 |
-| `overlay` | `JSX.Element` | — | 叠在框上的浮层锚点（写作助手、快捷回复联想）；放在最前，不占排版 |
-| `header` | `JSX.Element` | — | 展开态编辑器上方：引用条（ChatReplyReference variant="composer"）、待发附件 |
-| `leading` | `JSX.Element` | — | 收起态编辑器前（选图 +） |
-| `trailing` | `JSX.Element` | — | 收起态编辑器后（快捷键提示、发送） |
-| `footer` | `JSX.Element` | — | 展开态底部一行（工具栏、发送提示、发送） |
-| `onFooterWidth` | `(width: number) => void` | — | 底部一行的宽（窄时应用可以藏掉发送提示） |
-| `onPress` | `() => void` | — | 点框里的空白处：应用把焦点交给编辑器 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` * | `JSX.Element` | — | 编辑器 |
-
-\* required
-
-## Related
-
-- ComposerFrame (composer)
-- ChatMessage (chat-message)
-- ChatReplyReference (chat-reply)
-
----
-
-# ComposerFrame
-
-> A general composer frame: a rounded card with a focus border, removable quote chips, a multiline input that grows with its content, an inline send / stop button and a disabled state. For places where you type a passage and send it, such as Copilot questions and notes; the conversation composer adds collapsed / expanded layouts on top of it (ChatComposerFrame). It owns no draft or sending logic.
-
-Status: experimental · Components: ComposerFrame
-
-## Import
-
-```tsx
-import { ComposerFrame } from 'nacre/chat'
-```
-
-## Usage
-
-Controlled value / onChange; Return goes to onSubmit, Shift+Return inserts a line. The input grows from one line up to maxHeight (108 by default), then scrolls. The inline send button appears only with onSend and is disabled when canSend is false; chips sit above the input and each can be removed.
+Phone: Tap a chip’s remove button to dismiss the reference. Tap Send to submit. canSend controls the Send button.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -13432,11 +14033,9 @@ export function ComposerUsage() {
 }
 ```
 
-## Examples
+### Stop generation
 
-### Stop
-
-While generating (streaming) with onStop given, the send button at the end of the row becomes a stop button; it turns back into send once stopped.
+With streaming set to true and onStop supplied, a Stop button appears at the end of the row. Stopping restores Send.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13462,9 +14061,9 @@ export function ComposerStreaming() {
 }
 ```
 
-### Disabled
+### Restart an ended conversation
 
-disabled only applies to the input area: the fill turns secondary and the border goes away, the built-in input is read-only, chips cannot be removed and the built-in send is disabled; app buttons placed in trailing / footer stay pressable (“Start conversation” after a chat ends).
+The disabled state disables the built-in input, chip removal and Send. The Start conversation button supplied in footer stays available and restores editing.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13473,14 +14072,25 @@ import { ComposerFrame } from 'nacre/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)
+  const text = signal('')
+  const canSend = () => started() && text().trim().length > 0
+  const send = () => { if (canSend()) text.set('') }
   return (
-    <View class="w-105 max-w-full h-30">
+    <View class="w-105 max-w-full" classList={{ 'h-30': !started() }}>
       <ComposerFrame
         testID="demo-composer-disabled"
         class="flex-1"
         disabled={!started()}
-        stacked
-        placeholder="This conversation has ended"
+        stacked={!started()}
+        value={text()}
+        onChange={(value) => text.set(value)}
+        onSubmit={send}
+        onSend={send}
+        canSend={canSend()}
+        accessibilityLabel="Message"
+        placeholder={started()
+          ? 'Write a message…'
+          : 'This conversation has ended'}
         footer={
           <>
             <View class="flex-1" />
@@ -13499,73 +14109,92 @@ export function ComposerDisabled() {
 
 | Key | Action |
 |---|---|
-| Return | In the input: submit (onSubmit) |
-| Shift+Return | In the input: new line |
-| Tab | Move between chip remove buttons, the input and the send button |
+| Return | Call onSubmit in the built-in editor. Custom editors handle their own submit key. |
+| Shift+Return | Insert a line break in the built-in multiline input. |
+| Tab | Move between available reference actions, the editor and its buttons. |
 
 ## Accessibility
 
-- The input reads accessibilityLabel (the placeholder by default).
-- Send, stop and chip remove buttons each have a name, defaulting to the library’s text (Send, Stop, Remove).
-- When disabled, the built-in input and send are reported unavailable; the frame itself is not in the accessibility tree.
+- The built-in input reads accessibilityLabel, falling back to placeholder. Send, Stop and chip removal each have a localized accessible name.
+- With ChatComposerFrame, provide names for the custom editor and toolbar controls, and set their availability according to conversation state.
 
 ## Do / Don’t
 
 **Do**
 
-- Let the app decide whether sending is allowed and pass canSend
-- Truncated chip text shows in full on hover (built in)
-- When disabled, offer the next step in trailing / footer (start a conversation)
+- Keep drafts, submission rules and sending in the caller.
+- Use ChatReplyReference in the header to display a quoted message.
+- Use onFooterWidth to decide when to hide a keyboard hint in a narrow window.
 
 **Don’t**
 
-- Rely on the disabled look alone to block sending (the app’s send logic must check too)
-- Put draft or queue logic in the frame
-- Use it directly for the conversation composer (use ChatComposerFrame, which collapses / expands)
+- Automatically collapse every desktop conversation on blur.
+- Rely on the disabled appearance to block a custom editor or button from sending.
 
 ## API
+
+### ChatComposerFrame
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `focused` * | `boolean` | — | Pass the custom editor’s focus state for a 50% focus border and a 15% halo. |
+| `collapsed` | `boolean` | — | Show leading, the editor and trailing in one row. The expanded layout shows header, the editor and footer. |
+| `disabled` | `boolean` | — | Use the disabled surface. Set the disabled state on your editor and actions separately. |
+| `overlay` | `JSX.Element` | — | Overlay anchor for suggestions or writing tools. |
+| `header` | `JSX.Element` | — | Content above the expanded editor, such as a quote or pending attachments. |
+| `leading` | `JSX.Element` | — | Content before the collapsed editor. |
+| `trailing` | `JSX.Element` | — | Content after the collapsed editor. |
+| `footer` | `JSX.Element` | — | Toolbar below the expanded editor. |
+| `onFooterWidth` | `(width: number) => void` | — | Receives the width of the expanded toolbar in points. |
+| `onPress` | `() => void` | — | Called when the frame is pressed. Use it to focus your editor. |
+| `class` | `string` | — | Layout classes for the frame. |
+| `testID` | `string` | — | Test identifier for the frame. |
+| `children` * | `JSX.Element` | — | The custom editor. The same editor is used in both layouts. |
+
+\* required
 
 ### ComposerFrame
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `focused` | `boolean` | — | 编辑器或框里的按钮有焦点：描边换 ring 50% + 15% 光晕。不给时跟内置输入框的焦点走 |
-| `disabled` | `boolean` | — | 输入区禁用：底换 secondary、去掉描边，内置输入框不可编辑、chip 不能删、内置发送不可点； leading / trailing / footer 里应用自己的按钮不受影响（会话已结束时的「发起会话」） |
-| `align` | `'end' \| 'center'` | — | 一行里各件的纵向对齐：end（默认，输入长高时按钮留在末行）/ center（固定一行高的收起态） |
-| `overlay` | `JSX.Element` | — | 叠在框上的浮层锚点（联想、写作助手）；放在最前，不占排版 |
-| `chips` | `readonly ComposerChip[]` | — | 可删的引用 chip，排在输入上方 |
-| `onRemoveChip` | `(id: string) => void` | — |  |
-| `removeChipLabel` | `string` | — | chip 删除钮的读屏名，默认「移除」 |
-| `header` | `JSX.Element` | — | chip 区下方、输入上方的自由内容（引用条、待发附件） |
-| `leading` | `JSX.Element` | — | 横排时输入前（选图 +） |
-| `trailing` | `JSX.Element` | — | 横排时输入后、内置发送钮前（快捷键提示、应用自己的发送） |
-| `stacked` | `boolean` | — | 竖排：chip 与 header、输入、footer 上下排，leading / trailing / 内置发送不显示；默认横排一行 |
-| `footer` | `JSX.Element` | — | 竖排时的底部一行（工具栏、发送提示、发送） |
-| `onFooterWidth` | `(width: number) => void` | — | 底部一行的宽（窄时应用可以藏掉发送提示） |
-| `onPress` | `() => void` | — | 点框里的空白处：应用把焦点交给编辑器 |
-| `value` | `string` | — | 内置输入框的值（受控）；给了 children 时不用 |
-| `onChange` | `(value: string) => void` | — |  |
-| `onSubmit` | `() => void` | — | Return 提交（Shift+Return 换行）；能不能发由应用判断 |
-| `placeholder` | `string` | — |  |
-| `accessibilityLabel` | `string` | — | 内置输入框的读屏名，默认同 placeholder |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `maxHeight` | `number` | `108` | 内置输入框随内容长高的上限（pt），超过后内部滚动 |
-| `onSend` | `() => void` | — | 给了就在行尾放内置发送钮（主色圆钮） |
-| `sendLabel` | `string` | — | 发送钮读屏名，默认「发送」 |
-| `sendIcon` | `IconName` | `'send'` | 发送钮图标，默认 send |
-| `canSend` | `boolean` | — | 能不能发（有内容、身份就绪）；false 时发送钮禁用 |
-| `streaming` | `boolean` | — | 生成中：有 onStop 时行尾换成停止钮 |
-| `onStop` | `() => void` | — |  |
-| `stopLabel` | `string` | — | 停止钮读屏名，默认「停止」 |
-| `class` | `string` | — | 根节点的布局类（外边距、flex），不改颜色 |
-| `testID` | `string` | — | 根节点；输入 `${testID}-input`、发送 `${testID}-send`、停止 `${testID}-stop`、chip 区 `${testID}-chips`、chip `${testID}-chip`、删除 `${testID}-chip-remove` |
-| `children` | `JSX.Element` | — | 自带的编辑器（富文本）；不给时用内置的多行输入框 |
+| `focused` | `boolean` | — | Override the focus state of the built-in input. Focus draws a 50% border and a 15% halo. |
+| `disabled` | `boolean` | — | Disable the built-in input, chip removal and Send. Custom actions keep their own enabled state. |
+| `align` | `'end' \| 'center'` | — | Align inline controls to the last line (end) or center them in a fixed-height row (center). |
+| `overlay` | `JSX.Element` | — | Overlay anchor for suggestions or writing tools. |
+| `chips` | `readonly ComposerChip[]` | — | Reference chips displayed above the editor. |
+| `onRemoveChip` | `(id: string) => void` | — | Receives the ID of the chip to remove. |
+| `removeChipLabel` | `string` | — | Accessible name of each chip’s remove button. |
+| `header` | `JSX.Element` | — | Content between the reference chips and the editor. |
+| `leading` | `JSX.Element` | — | Content before the inline editor. |
+| `trailing` | `JSX.Element` | — | Content after the inline editor, before the built-in action. |
+| `stacked` | `boolean` | — | Stack the editor and footer below the header and chips. |
+| `footer` | `JSX.Element` | — | Toolbar below the editor in a stacked frame. |
+| `onFooterWidth` | `(width: number) => void` | — | Receives the toolbar width in points. |
+| `onPress` | `() => void` | — | Called when the frame is pressed. Use it to focus your editor. |
+| `value` | `string` | — | Controlled value of the built-in multiline input. |
+| `onChange` | `(value: string) => void` | — | Receives the updated text of the built-in input. |
+| `onSubmit` | `() => void` | — | Called on keyboard submission. Check whether sending is allowed in this handler. |
+| `placeholder` | `string` | — | Hint shown when the built-in input is empty. |
+| `accessibilityLabel` | `string` | — | Accessible name of the built-in input. Defaults to the placeholder. |
+| `inputRef` | `(node: InputRef) => void` | — | Receives the built-in native input reference. |
+| `maxHeight` | `number` | `108` | Maximum height in points for the built-in input before it scrolls. Defaults to 108. |
+| `onSend` | `() => void` | — | Show an inline Send button that calls this handler. |
+| `sendLabel` | `string` | — | Accessible name of the Send button. |
+| `sendIcon` | `IconName` | `'send'` | Icon for the Send button. Defaults to send. |
+| `canSend` | `boolean` | — | Set to false to disable the built-in Send button. |
+| `streaming` | `boolean` | — | Display Stop in place of the inline Send button when onStop is supplied. |
+| `onStop` | `() => void` | — | Called when the user presses Stop. |
+| `stopLabel` | `string` | — | Accessible name of the Stop button. |
+| `class` | `string` | — | Layout classes for the frame. |
+| `testID` | `string` | — | Test identifier for the frame. The input, send, stop, chips, chip and chip-remove parts append their names to this value. |
+| `children` | `JSX.Element` | — | A custom editor supplied in place of the built-in multiline input. |
 
 \* required
 
 ## Related
 
-- ChatComposerFrame (chat-composer)
+- Chat messages (chat-message)
+- Reply references (chat-reply)
 - TextField (text-field)
 
 ---
@@ -14182,538 +14811,3 @@ export function EmptyStateIllustration() {
 - Skeleton (skeleton)
 - QueryTable (table)
 - List (list)
-
----
-
-# FilterBar
-
-> Filters for query pages: a keyword search (KeywordSearch) plus a row of filter chips (FilterChip), with the ones that don’t fit tucked into “More N”. A choice takes effect immediately; there is no “Search” button. Each chip gets an editor from its field type: select for single choice, multi for multiple choice (MultiEditor), tree for a tree (TreeEditor), intRange for a range (RangeEditor), dateRange / dateTimeRange for dates (DateRangeEditor). Works with tables, lists and cards.
-
-Status: stable · Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
-
-## Import
-
-```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
-```
-
-## Usage
-
-fields describes the fields, and values maps “field key → string value”; text / int fields merge into the search box on the left (keywordField remembers which one is searched), and each of the rest becomes a chip.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: 'Account opening' },
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'withdraw', label: 'Withdrawal' },
-  { value: 'trade', label: 'Trading' },
-  { value: 'security', label: 'Account security' },
-]
-
-export function FilterBarUsage() {
-  const fields: FilterField[] = [
-    { key: 'customer', label: 'Customer', type: 'text' },
-    { key: 'ticketNo', label: 'Ticket number', type: 'text' },
-    {
-      key: 'state',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { value: 'open', label: 'In progress' },
-        { value: 'closed', label: 'Closed' },
-      ],
-    },
-    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('customer')
-  return (
-    <View class="gap-2">
-      <View class="rounded-xl border border-border">
-        <FilterBar
-          fields={fields}
-          values={values()}
-          onChange={(next) => values.set(next)}
-          keywordField={keywordField()}
-          onKeywordField={(key) => keywordField.set(key)}
-          onRefresh={() => {}}
-          onClear={() => values.set({})}
-        />
-      </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$Applied ${Object.keys(values()).length}$ filters`}</Text>
-    </View>
-  )
-}
-```
-
-## Examples
-
-### Chips and editors
-
-With a value, a chip reads “Label: value”: long values are truncated with the full text on hover, and multi / tree read “first item +N”. Multi, tree and range take effect only after “Apply”; dates offer presets or a range picked on the calendar. A text field with chip: true uses TextEditor and commits on Return. DateRangeEditor uses SkinnedCalendar for the localized calendar.
-
-Phone: On phones chips are 32 pills with a 44 tap area; long values truncate (open the editor to see them in full). Multi, tree and range editors apply only after “Apply”.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: 'Account opening' },
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'withdraw', label: 'Withdrawal' },
-  { value: 'trade', label: 'Trading' },
-  { value: 'security', label: 'Account security' },
-]
-
-const teams = () => [
-  { value: 'cs', label: 'Customer Service Center' },
-  { value: 'cs-hk', label: 'Hong Kong team', parent: 'cs' },
-  { value: 'cs-sg', label: 'Singapore team', parent: 'cs' },
-  { value: 'compliance', label: 'Compliance' },
-  { value: 'aml', label: 'AML team', parent: 'compliance' },
-]
-
-function Chip(props: { field: FilterField; initial: string }) {
-  const value = signal(props.initial)
-  const open = signal(false)
-  return (
-    <FilterChip
-      field={props.field}
-      value={value()}
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      onChange={(next) => value.set(next ?? '')}
-      onRemove={() => value.set('')}
-    />
-  )
-}
-
-export function FilterChipEditors() {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Chip
-        field={{ key: 'customerName', label: 'Customer name', type: 'text', chip: true }}
-        initial="Longbridge Securities (Hong Kong) Limited Institutional Client Services High-Net-Worth Dedicated Line"
-      />
-      <Chip field={{ key: 'issueType', label: 'Issue type', type: 'multi', options: issueTypes() }} initial="deposit,withdraw,trade" />
-      <Chip field={{ key: 'ownerTeam', label: 'Team', type: 'tree', options: teams() }} initial="cs-hk" />
-      <Chip field={{ key: 'waitMinutes', label: 'Queue time', type: 'intRange' }} initial="5," />
-      <Chip field={{ key: 'createdRange', label: 'Created on', type: 'dateRange' }} initial="2026-11-01,2026-11-20" />
-    </View>
-  )
-}
-```
-
-### States
-
-An empty chip has only an outline; with a value it gets a fill, and a clear button appears on the right on hover or focus. required chips have no clear button; disabled chips can be neither opened nor cleared.
-
-Phone: Empty chips are outlined; with a value they fill and always show a clear button; required chips have no clear; disabled chips can’t be opened or cleared.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
-
-function Chip(props: { field: FilterField; initial: string }) {
-  const value = signal(props.initial)
-  const open = signal(false)
-  return (
-    <FilterChip
-      field={props.field}
-      value={value()}
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      onChange={(next) => value.set(next ?? '')}
-      onRemove={() => value.set('')}
-    />
-  )
-}
-
-export function FilterChipStates() {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Chip
-        field={{ key: 'channelType', label: 'Channel', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }] }}
-        initial=""
-      />
-      <Chip field={{ key: 'period', label: 'Period', type: 'dateRange', required: true }} initial="2026-11-01,2026-11-24" />
-      <Chip field={{ key: 'market', label: 'Market', type: 'select', disabled: true, options: [{ value: 'hk', label: 'HK stocks' }] }} initial="hk" />
-    </View>
-  )
-}
-```
-
-### Compact size and clear on reselect
-
-size="xs" is 20 high with caption text, for a row of small text inside a panel or card (the record filters in the right panel); filter bars keep the default sm. clearOnReselect clears a single choice when its selected option is picked again. A disabled chip takes disabledReason, shown on hover to explain why it can’t be used. The value model is unchanged: multi is still a comma-joined string, and converting to and from arrays stays with the caller.
-
-Phone: On phones xs is a 28 pill with 12 pt text; clearOnReselect and the value model work as on desktop.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-
-export function FilterChipCompact() {
-  const channel = signal('app')
-  const channelOpen = signal(false)
-  const status = signal('')
-  const statusOpen = signal(false)
-  const statuses = () => [
-    { value: 'resolved', label: 'Resolved' },
-    { value: 'unresolved', label: 'Unresolved' },
-  ]
-  return (
-    <View class="flex-row flex-wrap items-center gap-1">
-      <FilterChip
-        testID="filter-compact-channel"
-        size="xs"
-        clearOnReselect
-        field={{ key: 'compactChannel', label: 'Channel', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }] }}
-        value={channel()}
-        open={channelOpen()}
-        onOpenChange={(next) => channelOpen.set(next)}
-        onChange={(next) => channel.set(next ?? '')}
-        onRemove={() => channel.set('')}
-      />
-      <FilterChip
-        testID="filter-compact-status"
-        size="xs"
-        field={{ key: 'compactStatus', label: 'Status', type: 'multi', options: statuses() }}
-        value={status()}
-        open={statusOpen()}
-        onOpenChange={(next) => statusOpen.set(next)}
-        onChange={(next) => status.set(next ?? '')}
-        onRemove={() => status.set('')}
-      />
-      <FilterChip
-        testID="filter-compact-locked"
-        size="xs"
-        field={{ key: 'compactLocked', label: 'End reason', type: 'multi', disabled: true, options: statuses() }}
-        disabledReason="Only AI chats have an end reason"
-        value=""
-        open={false}
-        onOpenChange={() => {}}
-        onChange={() => {}}
-        onRemove={() => {}}
-      />
-    </View>
-  )
-}
-```
-
-### KeywordSearch
-
-Merges several text fields into one search box, with a switch on the left for which one to search; it queries on Return and on clear, and int fields accept digits only. FilterBar has it built in; use it directly only on its own.
-
-Phone: Several text fields share one search box, with a switcher on the left; it searches when you tap the keyboard’s search key or clear it, and int fields accept digits only.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-export function KeywordSearchUsage() {
-  const fields: FilterField[] = [
-    { key: 'nickname', label: 'Customer nickname', type: 'text' },
-    { key: 'accountNo', label: 'Account number', type: 'int' },
-  ]
-  const values = signal<FilterValues>({})
-  const field = signal('nickname')
-  return (
-    <View class="gap-2">
-      <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(', ') || '—'}`}</Text>
-    </View>
-  )
-}
-```
-
-### Collapsed
-
-Shows only the active filters (after Panelo, ADR 0027). The “Filter” button opens a two-step picker: choose a field from a searchable list (active ones are checked), and the same popover switches to that field’s editor, with “‹ Field” at the top to go back. Each active filter is a segmented capsule “field │ relation │ value │ ×” after the button, wrapping when it doesn’t fit; press the capsule to edit it in place, and × or Backspace while focused removes it. With onKeywordField, text fields join the keyword box before the button. It has no outer padding; the caller places it.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: 'Account opening' },
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'withdraw', label: 'Withdrawal' },
-  { value: 'trade', label: 'Trading' },
-  { value: 'security', label: 'Account security' },
-]
-
-export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    {
-      key: 'status',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { value: 'open', label: 'In progress' },
-        { value: 'closed', label: 'Closed' },
-      ],
-    },
-    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: 'Created on', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({ status: 'open' })
-  return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
-      <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
-    </View>
-  )
-}
-```
-
-### When chips don’t fit
-
-Chips stay on one row by default, and the ones that don’t fit go into “More N”, which expands on click and collapses on a second click; chips with a value always stay in the visible row, and pinned ones are kept first. memoryKey remembers the expanded state per page for the current run.
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-export function FilterBarOverflow() {
-  const option = (value: string, label = value) => ({ value, label })
-  const fields: FilterField[] = [
-    { key: 'sessionId', label: 'Chat ID', type: 'text' },
-    {
-      key: 'agentName',
-      label: 'Agent',
-      type: 'select',
-      options: [option('林嘉怡', 'Lin Jiayi'), option('陈智源', 'Chen Zhiyuan')],
-      pinned: true,
-    },
-    { key: 'source', label: 'Source', type: 'select', options: [option('App'), option('网页', 'Web'), option('WhatsApp')] },
-    {
-      key: 'priority',
-      label: 'Priority',
-      type: 'select',
-      options: [option('高', 'High'), option('中', 'Medium'), option('低', 'Low')],
-    },
-    {
-      key: 'region',
-      label: 'Region',
-      type: 'select',
-      options: [option('香港', 'Hong Kong'), option('新加坡', 'Singapore'), option('美国', 'United States')],
-    },
-    { key: 'language', label: 'Language', type: 'select', options: [option('中文', 'Chinese'), option('English')] },
-    {
-      key: 'satisfaction',
-      label: 'Satisfaction',
-      type: 'select',
-      options: [option('满意', 'Satisfied'), option('一般', 'Neutral'), option('不满意', 'Dissatisfied')],
-    },
-    {
-      key: 'tagName',
-      label: 'Tags',
-      type: 'multi',
-      options: [option('开户', 'Account opening'), option('入金', 'Deposit'), option('投诉', 'Complaint')],
-    },
-    { key: 'duration', label: 'Duration (min)', type: 'intRange', required: true },
-    { key: 'closedAt', label: 'Closed at', type: 'dateTimeRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('sessionId')
-  return (
-    <View class="rounded-xl border border-border">
-      <FilterBar
-        fields={fields}
-        values={values()}
-        onChange={(next) => values.set(next)}
-        keywordField={keywordField()}
-        onKeywordField={(key) => keywordField.set(key)}
-        memoryKey="docs-filter-overflow"
-        onClear={() => values.set({})}
-      />
-    </View>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab | Move between the search box, chips, “More” and Refresh / Clear |
-| Return | In the search box, text editor or range editor: submit |
-| Backspace / Delete | Clear the focused chip’s value (except required and disabled chips) |
-| Esc | Close the editor and return focus to the chip |
-
-## Accessibility
-
-- A chip’s screen reader name is “Label: value” (“Issue type: Deposit +2”); an empty chip reads only its label.
-- The clear button reads “Clear”; the field switch on the left of the keyword search reads as a button named after the current field.
-- While an editor is open, the table’s global ↑↓ ⏎ go to the editor.
-- A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip.
-
-## Do / Don’t
-
-**Do**
-
-- Apply a value as soon as it’s chosen
-- Truncate long values and show the full text on hover
-- Pin common filters so they stay in the first row
-- Offer “Clear filters” in the table when there are no results
-
-**Don’t**
-
-- Build filters as a form with a Search button
-- Make required filters clearable
-- Put two filter bars on one page
-
-## API
-
-### FilterBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
-| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
-| `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
-| `onKeywordField` | `(key: string) => void` | — |  |
-| `keywordRef` | `(node: InputRef) => void` | — |  |
-| `memoryKey` | `string` | — | 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage |
-| `onRefresh` | `() => void` | — |  |
-| `refreshing` | `boolean` | — |  |
-| `onClear` | `() => void` | — |  |
-| `leading` | `JSX.Element` | — |  |
-| `tools` | `JSX.Element` | — | 刷新与清空之间的工具位（常用筛选） |
-| `trailing` | `JSX.Element` | — | 右侧：表格设置、导出等 |
-
-\* required
-
-### FilterChip
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — | 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` |
-| `open` * | `boolean` | — |  |
-| `onOpenChange` * | `(open: boolean) => void` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onRemove` * | `() => void` | — |  |
-| `size` | `'xs' \| 'sm'` | `'sm'` | sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token |
-| `clearOnReselect` | `boolean` | — | 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 |
-| `disabledReason` | `string` | — | 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 |
-| `testID` | `string` | — | 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` |
-
-\* required
-
-### KeywordSearch
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* required
-
-### MultiEditor
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* required
-
-### TreeEditor
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* required
-
-### RangeEditor
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* required
-
-### DateRangeEditor
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `testID` * | `string` | — |  |
-| `value` * | `string` | — | `start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm` |
-| `withTime` | `boolean` | — |  |
-| `granularity` | `'minute' \| 'hour'` | — | 带时间时的粒度：`hour` 只取整点（`HH:00`），结束默认 23:00 |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰 |
-| `isValid` | `(draft: string) => boolean` | — | 草稿（同 `value` 的格式）不合法时「应用」置灰 |
-| `presets` * | `readonly DatePreset[]` | — | 空数组时不渲染快捷区间一行 |
-| `onApply` * | `(value: string \| undefined) => void` | — |  |
-| `footnote` | `JSX.Element` | — |  |
-
-\* required
-
-### TextEditor
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* required
-
-### SkinnedCalendar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `testID` | `string` | — |  |
-| `range` | `boolean` | — |  |
-| `value` * | `CalendarValue` | — |  |
-| `numberOfMonths` | `number` | `1` |  |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰、不可点 |
-| `paint` | `(date: string) => DayPaint` | — | 区间自己画（DateRangeEditor）：给了就不用 Calendar 的选中样式 |
-| `onHoverDate` | `(date: string \| null) => void` | — |  |
-| `onChange` * | `(value: CalendarValue) => void` | — |  |
-
-\* required
-
-## Related
-
-- QueryTable (table)
-- SearchField (search-field)
-- Combobox (combobox)
-- Select (select)

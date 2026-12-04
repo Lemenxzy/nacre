@@ -160,5 +160,5 @@ export function SkeletonLoading() {
 ## 相关
 
 - 空态 EmptyState（empty-state）
-- 表格 QueryTable（table）
+- 查询表格 QueryTable（table）
 - 指标卡 StatCard（stat-card）

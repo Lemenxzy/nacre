@@ -151,4 +151,4 @@ export function TimelineRich() {
 ## Related
 
 - DescriptionList (description-list)
-- ChatDatePill (chat-timeline)
+- Message timeline (chat-timeline)

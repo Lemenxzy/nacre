@@ -128,4 +128,4 @@ export function ChoiceChipStates() {
 
 - Checkbox (checkbox)
 - Tag (tag)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)

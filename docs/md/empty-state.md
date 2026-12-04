@@ -244,5 +244,5 @@ export function EmptyStateIllustration() {
 ## 相关
 
 - 骨架 Skeleton（skeleton）
-- 表格 QueryTable（table）
+- 查询表格 QueryTable（table）
 - 列表 List（list）

@@ -19,7 +19,7 @@ export type ChatBubbleProps = {
   tooltip?: string
   /**
    * 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边；
-   * 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边
+   * 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底
    */
   borderClass?: string
   testID?: string

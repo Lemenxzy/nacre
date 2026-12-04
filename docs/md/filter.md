@@ -1,6 +1,6 @@
-# 筛选栏 FilterBar
+# 筛选栏与条件 FilterBar / FilterChip
 
-> 查询页的筛选：关键字搜索（KeywordSearch）+ 一行筛选芯片（FilterChip），放不下的收进「更多 N」；选中即生效，没有「查询」按钮。芯片按字段 type 自动配编辑器：select 单选、multi 多选（MultiEditor）、tree 树形（TreeEditor）、intRange 区间（RangeEditor）、dateRange / dateTimeRange 日期（DateRangeEditor）。可服务表格、列表与卡片。
+> 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选立即生效，多选、树形和数值区间在应用后生效。
 
 状态：stable · 组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
 
@@ -10,9 +10,55 @@
 import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
 ```
 
-## 用法
+## 记录页筛选
 
-fields 描述字段，values 是「字段 key → 字符串值」；text / int 字段并进左侧搜索框（keywordField 记住搜哪个），其余各成一枚芯片。
+用 mode="collapsed" 和 inset 放在结果上方。先点「筛选」挑字段，再编辑值；已生效的条件显示在按钮后，点条件可以改值，点 × 可以移除。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: '开户' },
+  { value: 'deposit', label: '入金' },
+  { value: 'withdraw', label: '出金' },
+  { value: 'trade', label: '交易' },
+  { value: 'security', label: '账户安全' },
+]
+
+export function FilterBarCollapsed() {
+  const fields: FilterField[] = [
+    { key: 'ticket', label: '工单号', type: 'text' },
+    { key: 'account', label: '账户号', type: 'int' },
+    {
+      key: 'status',
+      label: '状态',
+      type: 'select',
+      options: [
+        { value: 'open', label: '处理中' },
+        { value: 'closed', label: '已完结' },
+      ],
+    },
+    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({ status: 'open' })
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 平铺字段
+
+默认的 inline 模式把文本和整数字段并入关键词框，其他字段各显示一枚芯片。fields 定义字段，values 保存字段 key 到字符串的映射。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -54,7 +100,6 @@ export function FilterBarUsage() {
           onChange={(next) => values.set(next)}
           keywordField={keywordField()}
           onKeywordField={(key) => keywordField.set(key)}
-          onRefresh={() => {}}
           onClear={() => values.set({})}
         />
       </View>
@@ -63,8 +108,6 @@ export function FilterBarUsage() {
   )
 }
 ```
-
-## 示例
 
 ### 芯片与编辑器
 
@@ -164,7 +207,7 @@ export function FilterChipStates() {
 }
 ```
 
-### 紧凑尺寸与再点清空
+### 独立使用 FilterChip
 
 size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右栏的记录筛选）；筛选栏里用默认的 sm。clearOnReselect 让单选再点已选项清空。禁用时给 disabledReason，悬停芯片说明为什么不能选。值模型不变：多选仍是逗号拼接的字符串，数组与它的转换留在调用方。
 
@@ -244,46 +287,6 @@ export function KeywordSearchUsage() {
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || '—'}`}</Text>
-    </View>
-  )
-}
-```
-
-### 收起档
-
-只摆生效的条件（参照 Panelo，ADR 0027）。「筛选」按钮打开两步选择器：先在可搜索的字段列表里挑字段（已生效的打勾），同一个浮层里换成该字段的编辑器，顶部「‹ 字段名」回到上一步。生效的条件是分段胶囊「字段 │ 关系 │ 值 │ ×」，接在按钮后面、放不下再折行，点胶囊就地改值，× 或聚焦时 Backspace 移除。给了 onKeywordField 时文本字段并进按钮前的关键词框。不带外边距，放在哪由调用方定。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: '开户' },
-  { value: 'deposit', label: '入金' },
-  { value: 'withdraw', label: '出金' },
-  { value: 'trade', label: '交易' },
-  { value: 'security', label: '账户安全' },
-]
-
-export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    {
-      key: 'status',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({ status: 'open' })
-  return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
-      <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
     </View>
   )
 }
@@ -376,9 +379,9 @@ export function FilterBarOverflow() {
 
 **该用**
 
-- 选中值即时生效
+- 按字段编辑器的提交时机更新结果
 - 长值截断并悬停看全文
-- 常用的条件给 pinned，留在第一行
+- 平铺模式下给常用字段设置 pinned，优先留在第一行
 - 空结果时在表格里给「清空筛选」
 
 **不该用**
@@ -396,9 +399,9 @@ export function FilterBarOverflow() {
 | `fields` * | `FilterField[]` | — |  |
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
+| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。 |
 | `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
-| `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
+| `keywordField` | `string` | — | 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 |
 | `onKeywordField` | `(key: string) => void` | — |  |
 | `keywordRef` | `(node: InputRef) => void` | — |  |
 | `memoryKey` | `string` | — | 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage |
@@ -526,7 +529,7 @@ export function FilterBarOverflow() {
 
 ## 相关
 
-- 表格 QueryTable（table）
+- 查询表格 QueryTable（table）
+- 列表 List（list）
 - 搜索框 SearchField（search-field）
-- 组合框 Combobox（combobox）
-- 选择 Select（select）
+- 选择芯片 ChoiceChip（choice-chip）

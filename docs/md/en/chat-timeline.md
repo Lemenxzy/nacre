@@ -1,6 +1,6 @@
-# ChatDatePill
+# Message timeline
 
-> Separators and navigation in a conversation: the date pill, a wrapping system notice, the unread divider (the unread boundary when the chat was opened) and the jump-to-latest pill (when away from the bottom or newer messages exist). How days split, where unread starts and whether pressing loads the latest page first are the app’s call (after coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton).
+> Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.
 
 Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
@@ -10,9 +10,9 @@ Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivi
 import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
-## Usage
+## Dates and unread boundaries
 
-ChatSystemPill wraps system notices. Place a date pill where the day changes; the unread divider sits above the first unread message, placed from a snapshot taken when the chat opened, and stays after reading. The first message after a separator starts a group without the group gap (afterSeparator).
+On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header with separator spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -45,9 +45,9 @@ export function ChatTimelineUsage() {
 
 ## Examples
 
-### Loading placeholders
+### Initial and earlier pages
 
-On first load, three alternating bubbles sit at the bottom. When fetching earlier messages, use earlier to reserve one row at the top while the conversation stays visible.
+Show the three alternating placeholders from ChatTimelineSkeleton while the empty conversation first loads. Use variant="earlier" for a single row above the loaded messages when paging back. If the initial load finishes with no messages, show an empty state.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -70,7 +70,7 @@ export function ChatTimelineLoading() {
 
 ### System notices
 
-System events such as ticket creation wrap within the width of the timeline.
+ChatSystemPill wraps text such as a ticket notice in a call transcript. The workbench renders conversation events separately when they need timestamps, expansion or links to tickets.
 
 ```tsx
 import { View } from 'nsh'
@@ -88,7 +88,7 @@ export function ChatTimelineNotice() {
 
 ### Jump to latest
 
-Shows while the reader scrolls back through history, floating at the bottom center of the conversation; with new messages it carries a count. It only fades in and out, and new arrivals never pull the reader back to the bottom.
+ChatJumpToLatestButton counts incoming messages while the reader is in history. Returning to the bottom clears the count. Scrolling up again shows just the arrow. If only the messages around an anchor are loaded, the workbench reloads the latest page before scrolling.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -101,21 +101,26 @@ export function ChatTimelineJump() {
   return (
     <View class="gap-2">
       <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>(Reading history)</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
+          ? 'Reading history'
+          : 'At the latest message'}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
           label="Back to latest"
           text={fresh() > 0 ? `${fresh()} $new messages` : undefined}
-          onPress={() => away.set(false)}
+          onPress={() => {
+            away.set(false)
+            fresh.set(0)
+          }}
         />
       </View>
       <View class="flex-row gap-2">
         <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
           Scroll up
         </Button>
-        <Button size="xs" variant="ghost" onPress={() => fresh.update((n) => n + 1)}>
+        <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           A new message
         </Button>
       </View>
@@ -128,26 +133,26 @@ export function ChatTimelineJump() {
 
 | Key | Action |
 |---|---|
-| Space / Return | On jump to latest: go to the newest message |
+| Space / Return | Activate the focused jump-to-latest button |
 
 ## Accessibility
 
-- Dates and the unread divider are text and are read as is.
-- Jump to latest reads its label (“Back to latest”), followed by the count.
+- Dates, unread boundaries and system notices have readable text.
+- label supplies the button’s accessible name and tooltip. text supplies the visible count.
 
 ## Do / Don’t
 
 **Do**
 
-- Let the app format the date (Today, Yesterday, 11-23)
-- Snapshot the unread boundary when the chat opens
-- While the reader is in history, only update the count for new messages
+- Format dates for the conversation’s locale and time zone
+- Snapshot unread messages when opening the conversation and keep the boundary after reading
+- Count incoming messages while the reader is in history
 
 **Don’t**
 
-- Draw a date on every message
-- Remove the divider once read (the content jumps)
-- Scroll to the bottom while the reader is in history
+- Repeat the date on every message
+- Cover existing messages with the earlier-page placeholder
+- Pull a reader out of history when another person sends a message
 
 ## API
 
@@ -207,5 +212,7 @@ export function ChatTimelineJump() {
 
 ## Related
 
-- ChatMessage (chat-message)
-- ChatReplyReference (chat-reply)
+- Chat messages (chat-message)
+- Reply references (chat-reply)
+- Skeleton (skeleton)
+- EmptyState (empty-state)

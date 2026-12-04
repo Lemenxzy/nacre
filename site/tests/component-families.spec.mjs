@@ -21,3 +21,28 @@ test('old rail playground link opens the Tabs gallery and can switch panels', as
   await gallery.getByTestId('rail-tabs-usage-copilot').click()
   await expect(gallery.getByTestId('rail-tabs-usage-current')).toHaveText('智能回答')
 })
+
+test('the query and chat indexes lead to the current workbench examples', async ({ page }) => {
+  await page.goto('/components/filter/')
+  const sidebar = page.locator('nav.sidebar')
+  const links = (group) => sidebar.locator('details').filter({ has: page.getByText(group, { exact: true }) }).locator('a')
+  const paths = (group) => links(group).evaluateAll((items) => items.map((item) => new URL(item.href).pathname).sort())
+  expect(await paths('列表与查询')).toEqual(['/components/filter/', '/components/list/', '/components/table/'])
+  expect(await paths('聊天')).toEqual(['/components/chat-message/', '/components/chat-reply/', '/components/chat-timeline/', '/components/composer/'])
+
+  const sample = page.frameLocator('nacre-preview iframe')
+  await expect(sample.getByTestId('filter-collapsed')).toBeVisible()
+  await page.goto('/components/composer/')
+  await expect(sample.getByTestId('demo-composer')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: 'ChatComposerFrame', exact: true })).toBeAttached()
+  await expect(page.getByRole('heading', { level: 3, name: 'ComposerFrame', exact: true })).toBeAttached()
+
+  for (const prefix of ['', '/en']) {
+    await page.goto(prefix + '/components/chat-timeline/')
+    const title = await page.locator('h1').innerText()
+    expect(title).not.toContain('ChatDatePill')
+    await expect(page.locator('[data-preview-name]')).toHaveText(title)
+    await expect(page.getByRole('heading', { level: 3, name: 'ChatDatePill', exact: true })).toBeAttached()
+    await expect(sample.getByTestId('demo-timeline')).toBeVisible()
+  }
+})

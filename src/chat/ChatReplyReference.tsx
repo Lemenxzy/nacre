@@ -10,7 +10,7 @@ import { uiText } from '../../text'
 
 export type ChatReplyReferenceProps = {
   /**
-   * message：气泡里被引用的原消息（点了回到原文）；
+   * message：气泡里的原消息摘要，激活时调用 onPress；
    * composer：输入区上方「回复 某人：…」条，带取消
    */
   variant?: 'message' | 'composer'
@@ -22,7 +22,7 @@ export type ChatReplyReferenceProps = {
   leading?: JSX.Element
   /** composer 变体作者前的动词，如「回复」 */
   prefix?: string
-  /** 原消息不可回看（已撤回）：不可点，悬停说明原因 */
+  /** message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 */
   disabled?: boolean
   disabledHint?: string
   onPress?: () => void
@@ -35,7 +35,7 @@ export type ChatReplyReferenceProps = {
   class?: string
 }
 
-/** 引用（coss ChatReplyReference）：只管外观与点击，找原消息、定位、闪烁由应用做 */
+/** 气泡引用与输入区引用条；查看上下文、定位原消息和取消引用由应用处理。 */
 export function ChatReplyReference(props: ChatReplyReferenceProps) {
   const sub = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined)
   return (

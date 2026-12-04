@@ -1,7 +1,7 @@
 ---
 import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro'
 import Preview from './Preview.astro'
-import { localized, pages, pagePath } from '../catalog.mjs'
+import { localized, pages, pagePath, titleOf } from '../catalog.mjs'
 const { entry, lang } = Astro.locals.starlightRoute
 const en = lang === 'en'
 const path = entry.id.replace(/^en\//, '')
@@ -12,4 +12,4 @@ const examples = doc ? doc.examples.map((example) => ({ ...example, title: en ? 
 {entry.data.template !== 'splash' && <><DefaultTitle />{doc &&
   <div class="doc-entry"><span class:list={['doc-status', doc.status]} lang="en">{doc.status}</span><span data-pagefind-weight="10">{doc.components.join(' · ')}</span>
   <a class="try-component" href={localized(en, 'playground') + '?component=' + doc.key + (doc.device ? '&mode=' + doc.device : '')}>{en ? 'Open in playground' : '在画廊运行'} <span aria-hidden="true">↗</span></a></div>
-  <Preview en={en} scene="doc" component={doc.key} title={doc.components[0]} device={doc.device} examples={examples} />}</>}
+  <Preview en={en} scene="doc" component={doc.key} title={titleOf(doc, en)} device={doc.device} examples={examples} />}</>}

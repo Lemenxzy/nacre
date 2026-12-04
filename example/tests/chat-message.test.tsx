@@ -18,11 +18,41 @@ test('ChatMessage：对方在左、我方在右；组首带作者、发送中向
   expect(app.viewStyle('id:demo-chat-out-2 >> text:稍后我把链接发给您')?.effectiveOpacity).toBe(1)
 })
 
-test('ChatDeliveryIndicator：四种状态读 label；失败可点重发', async () => {
+test('ChatMessage：桌面组首常显时刻，组内悬停显示时刻与回复操作，气泡位置稳定', async () => {
+  const app = await openPage('chat-message')
+  await app.waitFor('id:demo-chat-header-time')
+  expect(app.shows('id:demo-chat-in-1 >> text:陈智源')).toBe(true)
+  expect(app.shows('id:demo-chat-group-time')).toBe(false)
+  const text = 'id:demo-chat-in-2 >> text:结果什么时候公布？'
+  const before = app.layout(text)!
+  await app.hover(text)
+  await app.waitFor('id:demo-chat-group-time')
+  expect(app.shows('id:demo-chat-actions >> text:10:42')).toBe(true)
+  expect(app.layout(text)).toEqual(before)
+  await app.press('id:demo-chat-reply')
+  await app.waitFor('id:demo-chat-quoting')
+  expect(app.shows('id:demo-chat-quoting >> text:结果什么时候公布？')).toBe(true)
+  await app.press('id:demo-chat-quoting-dismiss')
+  await app.waitFor('id:demo-chat-quoting', { state: 'gone' })
+})
+
+test('ChatMessage：用键盘从组内消息行进入工具条并回复', async () => {
+  const app = await open('./fixtures/chat-message-usage.tsx', { platform: 'macos', width: 600, height: 600 })
+  await app.waitFor('id:demo-chat-in-2')
+  await app.keyboard.press('tab')
+  await app.waitFor('id:demo-chat-actions')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.waitFor('id:demo-chat-quoting')
+})
+
+test('ChatDeliveryIndicator：五种送达状态均有读屏名，失败可点重发', async () => {
   const app = await openPage('chat-message')
   await app.waitFor('id:demo-delivery-read')
   expect(app.accessibility('id:demo-delivery-read')?.label).toBe('已读')
   expect(app.accessibility('id:demo-delivery-sending')?.label).toBe('发送中')
+  expect(app.accessibility('id:demo-delivery-sent')?.label).toBe('已发送')
+  expect(app.accessibility('id:demo-delivery-delivered')?.label).toBe('已送达')
   expect(app.accessibility('id:demo-delivery-failed')?.label).toBe('重试')
   await app.press('id:demo-delivery-failed')
   await app.waitUntil(() => app.texts().includes('重试 1'))

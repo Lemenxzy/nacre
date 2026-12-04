@@ -1,6 +1,6 @@
-# 时间线 ChatDatePill
+# 消息时间线
 
-> 消息流里的分隔与导航：日期胶囊、可换行的系统提示、未读线（打开会话时的未读分界）、回到最新胶囊（不在底部或有更新的消息时）。日期怎么划分、未读从哪条开始、点了要不要先加载最新一页，都由应用决定（参照 coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton）。
+> 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
 状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
@@ -10,9 +10,9 @@
 import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
-## 用法
+## 日期与未读分界
 
-ChatSystemPill 放可换行的系统记录，换天处用日期胶囊；未读线画在第一条未读消息之上，分界按打开会话时的快照，读完也不消失。分隔之后的第一条消息新起一组、不叠组间距（afterSeparator）。
+桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 放在打开会话时第一条未读客户消息之前。分隔后的消息传 first 和 afterSeparator，显示组首信息并沿用分隔后的间距。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -45,9 +45,9 @@ export function ChatTimelineUsage() {
 
 ## 示例
 
-### 加载占位
+### 首屏与历史分页
 
-初次加载在底部显示三条交错气泡；向上分页时用 earlier，在列表顶部只留一行，已加载的消息仍可阅读。
+空列表等待首次加载时显示 ChatTimelineSkeleton 的三条交错气泡。已有消息时，向上加载让 variant="earlier" 只在列表顶部占一行。首次加载结束且列表仍空时，应用显示空状态。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -70,7 +70,7 @@ export function ChatTimelineLoading() {
 
 ### 系统记录
 
-客服创建工单等系统记录可以换行，卡片宽度随时间线调整。
+ChatSystemPill 随文字换行，适合通话转写中的工单记录。需要折叠、显示时刻或打开工单的会话事件由应用另行渲染。
 
 ```tsx
 import { View } from 'nsh'
@@ -88,7 +88,7 @@ export function ChatTimelineNotice() {
 
 ### 回到最新
 
-读者往上翻看历史时出现，叠在消息流底部居中；有新消息时带计数。出没只淡入淡出，新消息到达时不自动把读者拉回底部。
+在历史位置收到对方消息时，ChatJumpToLatestButton 累加计数。回到底部会清零，再次离开时只有箭头。如果当前仅加载了某条消息附近的记录，工作台先重新加载最新一页再滚到底部。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -101,21 +101,26 @@ export function ChatTimelineJump() {
   return (
     <View class="gap-2">
       <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>（正在看历史消息）</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
+          ? '正在看历史消息'
+          : '已到最新消息'}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
           label="回到底部"
           text={fresh() > 0 ? `${fresh()} $条新消息` : undefined}
-          onPress={() => away.set(false)}
+          onPress={() => {
+            away.set(false)
+            fresh.set(0)
+          }}
         />
       </View>
       <View class="flex-row gap-2">
         <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
           往上翻
         </Button>
-        <Button size="xs" variant="ghost" onPress={() => fresh.update((n) => n + 1)}>
+        <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           来一条新消息
         </Button>
       </View>
@@ -128,26 +133,26 @@ export function ChatTimelineJump() {
 
 | 键 | 行为 |
 |---|---|
-| Space / Return | 在回到最新上：回到最新消息 |
+| Space / Return | 激活已聚焦的回到最新按钮 |
 
 ## 无障碍
 
-- 日期与未读线是文字，读屏照读。
-- 回到最新读 label（「回到底部」），计数文字跟在后面。
+- 日期、未读分界和系统记录均保留可读取的文字。
+- label 提供按钮的读屏名与悬停提示；text 仅控制可见的计数文案。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 日期文字由应用格式化（今天、昨天、11-23）
-- 未读分界在打开时拍快照
-- 读者在看历史时新消息只更新计数
+- 按会话所在时区和语言格式化日期
+- 打开会话时记录未读分界，读完后保留位置
+- 读者停在历史记录时，通过计数提示对方的新消息
 
 **不该用**
 
-- 每条消息都画日期
-- 未读读完就让分界线消失（内容会跳）
-- 读者在看历史时自动滚到底
+- 为每条消息重复日期
+- 把先前记录的加载占位盖在已显示的消息上
+- 把查看历史的读者强制拉回最新的对方消息
 
 ## API
 
@@ -207,5 +212,7 @@ export function ChatTimelineJump() {
 
 ## 相关
 
-- 消息 ChatMessage（chat-message）
-- 引用 ChatReplyReference（chat-reply）
+- 聊天消息（chat-message）
+- 回复引用（chat-reply）
+- 骨架 Skeleton（skeleton）
+- 空态 EmptyState（empty-state）

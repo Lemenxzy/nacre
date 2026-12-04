@@ -128,4 +128,4 @@ export function ChoiceChipStates() {
 
 - 勾选 Checkbox（checkbox）
 - 标签 Tag（tag）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）

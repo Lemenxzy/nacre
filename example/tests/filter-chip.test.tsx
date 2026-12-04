@@ -8,8 +8,8 @@ const label = (app: Awaited<ReturnType<typeof openPage>>, id: string) => app.acc
 
 test('FilterChip：Tab 从芯片进清空按钮时仍可见，Enter 清除客户名', async () => {
   const app = await openPage('filter', { width: 1100 })
-  for (let i = 0; i < 3; i++) await app.keyboard.press('f6')
-  for (let i = 0; i < 10; i++) await app.keyboard.press('tab')
+  await app.press('id:example-FilterChipEditors-tab-preview')
+  await app.keyboard.press('tab')
   await app.keyboard.press('tab')
   await app.wait(180)
   expect(app.viewStyle('id:filter-clear-customerName')?.effectiveOpacity).toBe(1)

@@ -46,7 +46,6 @@ export function FilterBarUsage() {
           onChange={(next) => values.set(next)}
           keywordField={keywordField()}
           onKeywordField={(key) => keywordField.set(key)}
-          onRefresh={() => {}}
           onClear={() => values.set({})}
         />
       </View>
@@ -225,6 +224,8 @@ export function FilterBarOverflow() {
 
 export function FilterBarCollapsed() {
   const fields: FilterField[] = [
+    { key: 'ticket', label: tx('工单号', 'Ticket number', 'チケット番号', '工單號'), type: 'text' },
+    { key: 'account', label: tx('账户号', 'Account number', '口座番号', '賬戶號'), type: 'int' },
     {
       key: 'status',
       label: tx('状态', 'Status', 'ステータス', '狀態'),
@@ -238,9 +239,11 @@ export function FilterBarCollapsed() {
     { key: 'createdOn', label: tx('创建日期', 'Created on', '作成日', '建立日期'), type: 'dateRange' },
   ]
   const values = signal<FilterValues>({ status: 'open' })
+  const keyword = signal('ticket')
   return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
-      <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )
 }

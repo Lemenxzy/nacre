@@ -17,14 +17,13 @@ export type FilterBarProps = {
   values: FilterValues
   onChange: (values: FilterValues) => void
   /**
-   * inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。
-   * collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行；
-   * 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次
+   * inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。
+   * 两种模式都可提供关键词搜索。模式在创建时读取。
    */
   mode?: 'inline' | 'collapsed'
   /** 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 */
   inset?: boolean
-  /** 关键词框选中的字段，由调用方持久化（inline） */
+  /** 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 */
   keywordField?: string
   onKeywordField?: (key: string) => void
   keywordRef?: (node: InputRef) => void

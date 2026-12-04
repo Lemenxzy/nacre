@@ -76,4 +76,4 @@ export function TimeFieldDisabled() {
 ## Related
 
 - Select (select)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)

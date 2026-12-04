@@ -18,7 +18,7 @@ test('画廊冷启动：方向键选页，→ 进正文，← 归还侧栏；示
   await app.keyboard.press('right')
   await app.keyboard.press('left')
   await app.keyboard.press('up')
-  await app.waitFor('id:gallery-page-chat-composer')
+  await app.waitFor('id:gallery-page-chat-timeline')
   await app.type('id:gallery-nav-search', 'IconButtonx')
   await app.keyboard.press('left')
   await app.keyboard.press('right')

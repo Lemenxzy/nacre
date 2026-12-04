@@ -1,13 +1,13 @@
 # 搜索框 SearchField
 
-> 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。记录页按字段搜用 KeywordSearch。
+> 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 
-状态：stable · 组件：SearchField、KeywordSearch
+状态：stable · 组件：SearchField
 
 ## 引入
 
 ```tsx
-import { SearchField, KeywordSearch } from 'nacre'
+import { SearchField } from 'nacre'
 ```
 
 ## 用法
@@ -182,20 +182,7 @@ export function SearchFieldKeyword() {
 
 \* 必填
 
-### KeywordSearch
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* 必填
-
 ## 相关
 
 - 输入框 TextField（text-field）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）

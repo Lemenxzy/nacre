@@ -683,6 +683,7 @@ export function ListFixedHeight() {
 
 ## Related
 
+- FilterBar / FilterChip (filter)
 - QueryTable (table)
 - Disclosure (disclosure)
 - ScrollArea (scroll-area)

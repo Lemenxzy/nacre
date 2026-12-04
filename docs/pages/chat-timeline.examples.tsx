@@ -32,21 +32,26 @@ export function ChatTimelineJump() {
   return (
     <View class="gap-2">
       <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('（正在看历史消息）', '(Reading history)', '（履歴を表示中）', '（正在看歷史訊息）')}</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
+          ? tx('正在看历史消息', 'Reading history', '履歴を表示中', '正在看歷史訊息')
+          : tx('已到最新消息', 'At the latest message', '最新のメッセージを表示中', '已到最新訊息')}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
           label={tx('回到底部', 'Back to latest', '最新へ', '回到底部')}
           text={fresh() > 0 ? `${fresh()} ${tx('条新消息', 'new messages', '件の新着', '條新訊息')}` : undefined}
-          onPress={() => away.set(false)}
+          onPress={() => {
+            away.set(false)
+            fresh.set(0)
+          }}
         />
       </View>
       <View class="flex-row gap-2">
         <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
           {tx('往上翻', 'Scroll up', '上へスクロール', '往上翻')}
         </Button>
-        <Button size="xs" variant="ghost" onPress={() => fresh.update((n) => n + 1)}>
+        <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           {tx('来一条新消息', 'A new message', '新着を追加', '來一條新訊息')}
         </Button>
       </View>

@@ -2,7 +2,7 @@ import type { JSX } from 'nsh'
 import { ComposerFrame } from '../ComposerFrame'
 
 export type ChatComposerFrameProps = {
-  /** 编辑器或框里的按钮有焦点：描边换 ring 60% + 15% 光晕（常驻输入区比普通输入框轻一档） */
+  /** 编辑器或框里的按钮有焦点：描边换 ring 50% + 15% 光晕（常驻输入区比普通输入框轻一档） */
   focused: boolean
   /**
    * 收起态：一行（leading、编辑器、trailing 横排），没有 header 与 footer；

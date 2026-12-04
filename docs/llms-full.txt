@@ -1166,7 +1166,7 @@ export function ChoiceChipStates() {
 
 - 勾选 Checkbox（checkbox）
 - 标签 Tag（tag）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
 
 ---
 
@@ -1363,271 +1363,6 @@ export function SelectSizes() {
 - 组合框 Combobox（combobox）
 - 分段 Segmented（segmented）
 - 表单字段 Field（field）
-
----
-
-# 表格 QueryTable
-
-> 记录页底座：查询结果表格，带翻页、列设置、行操作、批量条；加载与空结果时表头不跳。
-
-状态：stable · 组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar
-
-## 引入
-
-```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar } from 'nacre'
-```
-
-## 用法
-
-最小用法：列定义 + 行数据。数字列右对齐、等宽。
-
-```tsx
-import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
-    status: i % 3 === 0 ? '已完结' : '处理中',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: '工单号', width: 96 },
-  { key: 'customer', title: '客户', width: 140 },
-  { key: 'status', title: '状态', width: 96 },
-  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
-]
-
-export function TableUsage() {
-  return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
-    </View>
-  )
-}
-```
-
-## 示例
-
-### 行操作
-
-rowActions 给每行的操作；inlineActions 决定前几个直接露出，其余收进行尾「更多」。
-
-```tsx
-import { View, signal, token } from 'nsh'
-import { QueryTable, createTableState } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
-    status: i % 3 === 0 ? '已完结' : '处理中',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: '工单号', width: 96 },
-  { key: 'customer', title: '客户', width: 140 },
-  { key: 'status', title: '状态', width: 96 },
-  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
-]
-
-export function TableRowActions() {
-  const last = signal('')
-  const data = rows()
-  return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable
-        columns={columns()}
-        rows={data.slice(0, 5)}
-        state={createTableState()}
-        rowActions={(row) => [
-          { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
-          { key: 'assign', label: '分配', run: () => last.set(`$分配 ${row.id}`) },
-          { key: 'close', label: '完结', run: () => last.set(`$完结 ${row.id}`) },
-        ]}
-        inlineActions={1}
-        testID="doc-table-actions"
-      />
-    </View>
-  )
-}
-```
-
-### 翻页与空结果
-
-pager 放在底部；空结果给「清空筛选」（onClearFilters）。
-
-```tsx
-import { View, signal } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
-
-type Ticket = { id: string; customer: string; status: string; minutes: number }
-
-const rows = (): Ticket[] =>
-  Array.from({ length: 23 }, (_, i) => ({
-    id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
-    status: i % 3 === 0 ? '已完结' : '处理中',
-    minutes: (i * 7) % 60,
-  }))
-
-const columns = (): QueryColumn<Ticket>[] => [
-  { key: 'id', title: '工单号', width: 96 },
-  { key: 'customer', title: '客户', width: 140 },
-  { key: 'status', title: '状态', width: 96 },
-  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
-]
-
-export function TablePaged() {
-  const page = signal(1)
-  const pageSize = 10
-  const data = rows()
-  return (
-    <View class="h-105 rounded-xl border border-border overflow-hidden">
-      <QueryTable
-        columns={columns()}
-        rows={data.slice((page() - 1) * pageSize, page() * pageSize)}
-        pager={{ page: page(), pageSize, total: data.length, onPage: (next) => page.set(next) }}
-        testID="doc-table-paged"
-      />
-    </View>
-  )
-}
-```
-
-## 键盘
-
-| 键 | 行为 |
-|---|---|
-| Tab / Shift+Tab | 向前或向后经过表头、表格正文及行内控件。Tab 进正文时第一行成为当前行（停在过的行就回到那一行）。 |
-| ↑ ↓ | 移动当前行。当前行有焦点时是淡品牌底，焦点离开后退成中性灰；不画描边或焦点框。 |
-| Return | 打开当前行（onOpen） |
-| Space | 切换当前聚焦的勾选框，或激活排序、分页按钮 |
-
-## 无障碍
-
-- 表格的读屏名包含本页记录数与数据列数。
-- 排序按钮读出列名与排序方向，激活后保留焦点。
-- 分页器读出当前页，行尾菜单按钮读作「更多操作」。
-
-## 该用 / 不该用
-
-**该用**
-
-- 数字列 numeric（右对齐、等宽）
-- 「操作」列常驻
-- 空结果给「清空筛选」
-
-**不该用**
-
-- 加载时整表闪白（给 loading，表头不动）
-- 在单元格里放大段文字（lines 最多 3 行）
-
-## API
-
-### QueryTable
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `columns` * | `QueryColumn<Row>[]` | — |  |
-| `rows` * | `Row[]` | — |  |
-| `state` | `QueryTableState` | — |  |
-| `loading` | `boolean` | — |  |
-| `density` | `'default' \| 'dense'` | — | default 表头 40 / 行 36；dense 32 / 32 |
-| `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
-| `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
-| `sort` | `QuerySort \| null` | — |  |
-| `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
-| `onColumnMove` | `(order: string[]) => void` | — |  |
-| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
-| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
-| `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
-| `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
-| `inlineActions` | `number` | — |  |
-| `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
-| `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
-| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
-| `pager` | `PagerProps` | — |  |
-| `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
-| `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
-| `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |
-| `onClearFilters` | `() => void` | — | 有筛选条件时给：空结果换成「当前筛选无结果」+ 说明 +「清空筛选」按钮，和本来没有数据分开 |
-| `sizing` | `'fill' \| 'content'` | — | fill（默认）：撑满父级，行多了表内竖向滚动（查询页）。 content：高度跟内容走（表头 + 各行，空表是紧凑的空态，加分页条），嵌在卡片、抽屉里由外层滚动；横向溢出时底部再让出滚动条的高度， 覆盖式滚动条不压最后一行 |
-| `borderTop` | `boolean` | — | 顶部 1pt 分隔线，默认有（接在筛选栏下面）；放在自带描边的卡片里时关掉 |
-| `keyboard` | `boolean` | — | 收不收全局的 ↑↓⏎（默认收）：页面被保活隐藏、或表格嵌在别的面板里时关掉，免得抢走前台的按键 |
-| `testID` | `string` | `'record'` | testID 前缀，默认 record |
-
-\* 必填
-
-### Pager
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `page` * | `number` | — |  |
-| `pageSize` * | `number` | — |  |
-| `pageSizes` | `readonly number[]` | — |  |
-| `total` | `number` | `0` | 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 |
-| `hasNext` | `boolean` | — |  |
-| `onPage` * | `(page: number) => void` | — |  |
-| `onPageSize` | `(size: number) => void` | — |  |
-| `compact` | `boolean` | — | 只有上一页 / 下一页（右栏这类窄处） |
-| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
-| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
-| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
-| `testID` | `string` | `'record'` |  |
-
-\* 必填
-
-### ColumnSettingsButton
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `columns` * | `readonly ColumnInfo[]` | — |  |
-| `value` * | `ColumnSettings` | — |  |
-| `locked` | `readonly string[]` | — |  |
-| `onChange` * | `(next: ColumnSettings) => void` | — |  |
-| `onReset` * | `() => void` | — |  |
-| `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（dense），持久化由调用方做 |
-| `onDensity` | `(next: TableDensity) => void` | — |  |
-
-\* 必填
-
-### RowActionsCell
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `actions` * | `RowAction[]` | — |  |
-| `inline` | `number` | — |  |
-| `testID` * | `string` | — |  |
-
-\* 必填
-
-### SelectionBar
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `actions` * | `RowAction[]` | — |  |
-| `count` * | `number` | — |  |
-| `onClear` * | `() => void` | — |  |
-| `testID` | `string` | `'record-batch'` |  |
-
-\* 必填
-
-## 相关
-
-- 筛选栏 FilterBar（filter）
-- 列表 List（list）
 
 ---
 
@@ -3208,14 +2943,14 @@ export function TextFieldAffixes() {
 
 # 搜索框 SearchField
 
-> 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。记录页按字段搜用 KeywordSearch。
+> 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 
-状态：stable · 组件：SearchField、KeywordSearch
+状态：stable · 组件：SearchField
 
 ## 引入
 
 ```tsx
-import { SearchField, KeywordSearch } from 'nacre'
+import { SearchField } from 'nacre'
 ```
 
 ## 用法
@@ -3390,23 +3125,10 @@ export function SearchFieldKeyword() {
 
 \* 必填
 
-### KeywordSearch
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* 必填
-
 ## 相关
 
 - 输入框 TextField（text-field）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
 
 ---
 
@@ -5050,7 +4772,7 @@ export function ComboboxAsync() {
 
 - 选择 Select（select）
 - 级联 Cascader（cascader）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
 
 ---
 
@@ -5863,7 +5585,7 @@ export function TimeFieldDisabled() {
 ## 相关
 
 - 选择 Select（select）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
 
 ---
 
@@ -7599,7 +7321,7 @@ export function TimelineRich() {
 ## 相关
 
 - 描述列表 DescriptionList（description-list）
-- 时间线 ChatDatePill（chat-timeline）
+- 消息时间线（chat-timeline）
 
 ---
 
@@ -9724,9 +9446,882 @@ export function ListFixedHeight() {
 
 ## 相关
 
-- 表格 QueryTable（table）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
+- 查询表格 QueryTable（table）
 - 展开收起 Disclosure（disclosure）
 - 滚动区 ScrollArea（scroll-area）
+
+---
+
+# 筛选栏与条件 FilterBar / FilterChip
+
+> 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选立即生效，多选、树形和数值区间在应用后生效。
+
+状态：stable · 组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
+
+## 引入
+
+```tsx
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+```
+
+## 记录页筛选
+
+用 mode="collapsed" 和 inset 放在结果上方。先点「筛选」挑字段，再编辑值；已生效的条件显示在按钮后，点条件可以改值，点 × 可以移除。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: '开户' },
+  { value: 'deposit', label: '入金' },
+  { value: 'withdraw', label: '出金' },
+  { value: 'trade', label: '交易' },
+  { value: 'security', label: '账户安全' },
+]
+
+export function FilterBarCollapsed() {
+  const fields: FilterField[] = [
+    { key: 'ticket', label: '工单号', type: 'text' },
+    { key: 'account', label: '账户号', type: 'int' },
+    {
+      key: 'status',
+      label: '状态',
+      type: 'select',
+      options: [
+        { value: 'open', label: '处理中' },
+        { value: 'closed', label: '已完结' },
+      ],
+    },
+    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({ status: 'open' })
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 平铺字段
+
+默认的 inline 模式把文本和整数字段并入关键词框，其他字段各显示一枚芯片。fields 定义字段，values 保存字段 key 到字符串的映射。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: '开户' },
+  { value: 'deposit', label: '入金' },
+  { value: 'withdraw', label: '出金' },
+  { value: 'trade', label: '交易' },
+  { value: 'security', label: '账户安全' },
+]
+
+export function FilterBarUsage() {
+  const fields: FilterField[] = [
+    { key: 'customer', label: '客户', type: 'text' },
+    { key: 'ticketNo', label: '工单号', type: 'text' },
+    {
+      key: 'state',
+      label: '状态',
+      type: 'select',
+      options: [
+        { value: 'open', label: '处理中' },
+        { value: 'closed', label: '已完结' },
+      ],
+    },
+    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+  ]
+  const values = signal<FilterValues>({})
+  const keywordField = signal('customer')
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border">
+        <FilterBar
+          fields={fields}
+          values={values()}
+          onChange={(next) => values.set(next)}
+          keywordField={keywordField()}
+          onKeywordField={(key) => keywordField.set(key)}
+          onClear={() => values.set({})}
+        />
+      </View>
+      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$已生效 ${Object.keys(values()).length}$ 个条件`}</Text>
+    </View>
+  )
+}
+```
+
+### 芯片与编辑器
+
+有值时芯片写「标签：值」：长值截断并悬停看全文，多选 / 树形写「首项 +N」。多选、树形、区间勾完点「应用」才生效，日期可选预设或在日历上选区间；text 字段给 chip: true 会使用 TextEditor，回车提交；DateRangeEditor 使用 SkinnedCalendar 提供本地化日历。
+
+手机：手机上芯片是 32 高的胶囊、长值截断（点开编辑器看全文），点击区补到 44；多选、树形、区间勾完点「应用」才生效。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+import type { FilterField } from 'nacre'
+
+const issueTypes = () => [
+  { value: 'open', label: '开户' },
+  { value: 'deposit', label: '入金' },
+  { value: 'withdraw', label: '出金' },
+  { value: 'trade', label: '交易' },
+  { value: 'security', label: '账户安全' },
+]
+
+const teams = () => [
+  { value: 'cs', label: '客服中心' },
+  { value: 'cs-hk', label: '香港团队', parent: 'cs' },
+  { value: 'cs-sg', label: '新加坡团队', parent: 'cs' },
+  { value: 'compliance', label: '合规部' },
+  { value: 'aml', label: '反洗钱组', parent: 'compliance' },
+]
+
+function Chip(props: { field: FilterField; initial: string }) {
+  const value = signal(props.initial)
+  const open = signal(false)
+  return (
+    <FilterChip
+      field={props.field}
+      value={value()}
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      onChange={(next) => value.set(next ?? '')}
+      onRemove={() => value.set('')}
+    />
+  )
+}
+
+export function FilterChipEditors() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <Chip
+        field={{ key: 'customerName', label: '客户名', type: 'text', chip: true }}
+        initial="长桥证券（香港）有限公司机构客户服务部高净值客户专属通道"
+      />
+      <Chip field={{ key: 'issueType', label: '问题类型', type: 'multi', options: issueTypes() }} initial="deposit,withdraw,trade" />
+      <Chip field={{ key: 'ownerTeam', label: '所属团队', type: 'tree', options: teams() }} initial="cs-hk" />
+      <Chip field={{ key: 'waitMinutes', label: '排队时长', type: 'intRange' }} initial="5," />
+      <Chip field={{ key: 'createdRange', label: '创建日期', type: 'dateRange' }} initial="2026-11-01,2026-11-20" />
+    </View>
+  )
+}
+```
+
+### 状态
+
+空值只有描边；有值换填充，悬停或聚焦时右侧出清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。
+
+手机：空值只有描边；有值换填充，右侧常显清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+import type { FilterField } from 'nacre'
+
+function Chip(props: { field: FilterField; initial: string }) {
+  const value = signal(props.initial)
+  const open = signal(false)
+  return (
+    <FilterChip
+      field={props.field}
+      value={value()}
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      onChange={(next) => value.set(next ?? '')}
+      onRemove={() => value.set('')}
+    />
+  )
+}
+
+export function FilterChipStates() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <Chip
+        field={{ key: 'channelType', label: '渠道', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: '网页' }] }}
+        initial=""
+      />
+      <Chip field={{ key: 'period', label: '统计周期', type: 'dateRange', required: true }} initial="2026-11-01,2026-11-24" />
+      <Chip field={{ key: 'market', label: '市场', type: 'select', disabled: true, options: [{ value: 'hk', label: '港股' }] }} initial="hk" />
+    </View>
+  )
+}
+```
+
+### 独立使用 FilterChip
+
+size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右栏的记录筛选）；筛选栏里用默认的 sm。clearOnReselect 让单选再点已选项清空。禁用时给 disabledReason，悬停芯片说明为什么不能选。值模型不变：多选仍是逗号拼接的字符串，数组与它的转换留在调用方。
+
+手机：手机上 xs 是 28 高的胶囊、字 12；clearOnReselect 与值模型同桌面。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterChip } from 'nacre'
+
+export function FilterChipCompact() {
+  const channel = signal('app')
+  const channelOpen = signal(false)
+  const status = signal('')
+  const statusOpen = signal(false)
+  const statuses = () => [
+    { value: 'resolved', label: '已解决' },
+    { value: 'unresolved', label: '未解决' },
+  ]
+  return (
+    <View class="flex-row flex-wrap items-center gap-1">
+      <FilterChip
+        testID="filter-compact-channel"
+        size="xs"
+        clearOnReselect
+        field={{ key: 'compactChannel', label: '渠道', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: '网页' }] }}
+        value={channel()}
+        open={channelOpen()}
+        onOpenChange={(next) => channelOpen.set(next)}
+        onChange={(next) => channel.set(next ?? '')}
+        onRemove={() => channel.set('')}
+      />
+      <FilterChip
+        testID="filter-compact-status"
+        size="xs"
+        field={{ key: 'compactStatus', label: '状态', type: 'multi', options: statuses() }}
+        value={status()}
+        open={statusOpen()}
+        onOpenChange={(next) => statusOpen.set(next)}
+        onChange={(next) => status.set(next ?? '')}
+        onRemove={() => status.set('')}
+      />
+      <FilterChip
+        testID="filter-compact-locked"
+        size="xs"
+        field={{ key: 'compactLocked', label: '结束原因', type: 'multi', disabled: true, options: statuses() }}
+        disabledReason="只有 AI 会话有结束原因"
+        value=""
+        open={false}
+        onOpenChange={() => {}}
+        onChange={() => {}}
+        onRemove={() => {}}
+      />
+    </View>
+  )
+}
+```
+
+### 关键字搜索 KeywordSearch
+
+多个文本字段合成一个搜索框，左侧切换搜哪个；回车、清空时查询，int 字段只收数字。FilterBar 已内置，单独用时才直接写它。
+
+手机：多个文本字段合成一个搜索框，左侧切换搜哪个；键盘上点搜索或清空时查询，int 字段只收数字。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+export function KeywordSearchUsage() {
+  const fields: FilterField[] = [
+    { key: 'nickname', label: '客户昵称', type: 'text' },
+    { key: 'accountNo', label: '账户号', type: 'int' },
+  ]
+  const values = signal<FilterValues>({})
+  const field = signal('nickname')
+  return (
+    <View class="gap-2">
+      <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
+### 放不下时
+
+芯片默认一行，放不下的收进「更多 N」，点开展开、再点收起；有值的芯片一定留在可见行，pinned 的优先留下。memoryKey 让展开态在本次运行内按页记住。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre'
+
+export function FilterBarOverflow() {
+  const option = (value: string, label = value) => ({ value, label })
+  const fields: FilterField[] = [
+    { key: 'sessionId', label: '会话 ID', type: 'text' },
+    {
+      key: 'agentName',
+      label: '坐席',
+      type: 'select',
+      options: [option('林嘉怡', '林嘉怡'), option('陈智源', '陈智源')],
+      pinned: true,
+    },
+    { key: 'source', label: '来源', type: 'select', options: [option('App'), option('网页', '网页'), option('WhatsApp')] },
+    {
+      key: 'priority',
+      label: '优先级',
+      type: 'select',
+      options: [option('高', '高'), option('中', '中'), option('低', '低')],
+    },
+    {
+      key: 'region',
+      label: '地区',
+      type: 'select',
+      options: [option('香港', '香港'), option('新加坡', '新加坡'), option('美国', '美国')],
+    },
+    { key: 'language', label: '语言', type: 'select', options: [option('中文', '中文'), option('English')] },
+    {
+      key: 'satisfaction',
+      label: '满意度',
+      type: 'select',
+      options: [option('满意', '满意'), option('一般', '一般'), option('不满意', '不满意')],
+    },
+    {
+      key: 'tagName',
+      label: '标签',
+      type: 'multi',
+      options: [option('开户', '开户'), option('入金', '入金'), option('投诉', '投诉')],
+    },
+    { key: 'duration', label: '时长（分）', type: 'intRange', required: true },
+    { key: 'closedAt', label: '完结时间', type: 'dateTimeRange' },
+  ]
+  const values = signal<FilterValues>({})
+  const keywordField = signal('sessionId')
+  return (
+    <View class="rounded-xl border border-border">
+      <FilterBar
+        fields={fields}
+        values={values()}
+        onChange={(next) => values.set(next)}
+        keywordField={keywordField()}
+        onKeywordField={(key) => keywordField.set(key)}
+        memoryKey="docs-filter-overflow"
+        onClear={() => values.set({})}
+      />
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab | 在搜索框、芯片、「更多」与刷新 / 清空之间移动 |
+| Return | 在搜索框、文本编辑器、区间编辑器里：提交 |
+| Backspace / Delete | 清除当前聚焦芯片的值（required、disabled 除外） |
+| Esc | 收起编辑器，焦点回到芯片 |
+
+## 无障碍
+
+- 芯片的读屏名是「标签：值」（「问题类型：入金 +2」），空值时只读标签。
+- 清除钮的读屏名是「清除」；关键字搜索左侧的字段切换读作按钮，名字是当前字段。
+- 编辑器开着时，表格的全局 ↑↓ ⏎ 让给编辑器。
+- 芯片读作按钮，读屏带「已展开」；禁用时读 disabled，disabledReason 作为悬停提示。
+
+## 该用 / 不该用
+
+**该用**
+
+- 按字段编辑器的提交时机更新结果
+- 长值截断并悬停看全文
+- 平铺模式下给常用字段设置 pinned，优先留在第一行
+- 空结果时在表格里给「清空筛选」
+
+**不该用**
+
+- 把筛选做成表单 + 查询按钮
+- 把必填条件做成可清除
+- 一页放两个筛选栏
+
+## API
+
+### FilterBar
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `fields` * | `FilterField[]` | — |  |
+| `values` * | `FilterValues` | — |  |
+| `onChange` * | `(values: FilterValues) => void` | — |  |
+| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。 |
+| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
+| `keywordField` | `string` | — | 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 |
+| `onKeywordField` | `(key: string) => void` | — |  |
+| `keywordRef` | `(node: InputRef) => void` | — |  |
+| `memoryKey` | `string` | — | 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage |
+| `onRefresh` | `() => void` | — |  |
+| `refreshing` | `boolean` | — |  |
+| `onClear` | `() => void` | — |  |
+| `leading` | `JSX.Element` | — |  |
+| `tools` | `JSX.Element` | — | 刷新与清空之间的工具位（常用筛选） |
+| `trailing` | `JSX.Element` | — | 右侧：表格设置、导出等 |
+
+\* 必填
+
+### FilterChip
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — | 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` |
+| `open` * | `boolean` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onRemove` * | `() => void` | — |  |
+| `size` | `'xs' \| 'sm'` | `'sm'` | sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token |
+| `clearOnReselect` | `boolean` | — | 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 |
+| `disabledReason` | `string` | — | 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 |
+| `testID` | `string` | — | 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` |
+
+\* 必填
+
+### KeywordSearch
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
+| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
+| `onField` * | `(key: string) => void` | — |  |
+| `values` * | `FilterValues` | — |  |
+| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
+| `inputRef` | `(node: InputRef) => void` | — |  |
+
+\* 必填
+
+### MultiEditor
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* 必填
+
+### TreeEditor
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* 必填
+
+### RangeEditor
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* 必填
+
+### DateRangeEditor
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` * | `string` | — |  |
+| `value` * | `string` | — | `start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm` |
+| `withTime` | `boolean` | — |  |
+| `granularity` | `'minute' \| 'hour'` | — | 带时间时的粒度：`hour` 只取整点（`HH:00`），结束默认 23:00 |
+| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰 |
+| `isValid` | `(draft: string) => boolean` | — | 草稿（同 `value` 的格式）不合法时「应用」置灰 |
+| `presets` * | `readonly DatePreset[]` | — | 空数组时不渲染快捷区间一行 |
+| `onApply` * | `(value: string \| undefined) => void` | — |  |
+| `footnote` | `JSX.Element` | — |  |
+
+\* 必填
+
+### TextEditor
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `field` * | `FilterField` | — |  |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string \| undefined) => void` | — |  |
+| `onDone` * | `() => void` | — |  |
+| `anchorWidth` | `number` | — |  |
+| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+
+\* 必填
+
+### SkinnedCalendar
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `range` | `boolean` | — |  |
+| `value` * | `CalendarValue` | — |  |
+| `numberOfMonths` | `number` | `1` |  |
+| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰、不可点 |
+| `paint` | `(date: string) => DayPaint` | — | 区间自己画（DateRangeEditor）：给了就不用 Calendar 的选中样式 |
+| `onHoverDate` | `(date: string \| null) => void` | — |  |
+| `onChange` * | `(value: CalendarValue) => void` | — |  |
+
+\* 必填
+
+## 相关
+
+- 查询表格 QueryTable（table）
+- 列表 List（list）
+- 搜索框 SearchField（search-field）
+- 选择芯片 ChoiceChip（choice-chip）
+
+---
+
+# 查询表格 QueryTable
+
+> 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
+
+状态：stable · 组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar
+
+## 引入
+
+```tsx
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar } from 'nacre'
+```
+
+## 用法
+
+最小用法：列定义 + 行数据。数字列右对齐、等宽。
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableUsage() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 行操作与批量操作
+
+rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableRowActions() {
+  const last = signal('')
+  const data = rows().slice(0, 5)
+  const assign = '分配'
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### 筛选、翻页与空结果
+
+先翻到第 2 页，再从「筛选」选状态。选「已完结」回到第 1 页，选「已撤回」会得到零条结果。只有清空条件能恢复数据时才传 onClearFilters；点「清空筛选」回到全部 23 条。
+
+```tsx
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable } from 'nacre'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TablePaged() {
+  const page = signal(1)
+  const pageSize = 10
+  const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: '状态',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+      { value: 'withdrawn', label: '已撤回' },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
+  return (
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
+      <QueryTable
+        columns={columns()}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
+        testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+```
+
+### 列设置与卡片内的表格
+
+在列设置中切换列和行高，编号列始终保留。卡片内使用 sizing="content" 让外层统一滚动，keyboard={false} 把页面方向键留给外层。列设置和行高由调用方保存。
+
+```tsx
+import { View, signal } from 'nsh'
+import { ColumnSettingsButton, QueryTable } from 'nacre'
+import type { ColumnSettings, QueryColumn, TableDensity } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensity>('dense')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab / Shift+Tab | 向前或向后经过表头、表格正文及行内控件。Tab 进正文时第一行成为当前行（停在过的行就回到那一行）。 |
+| ↑ ↓ | 移动当前行。当前行有焦点时是淡品牌底，焦点离开后退成中性灰；不画描边或焦点框。 |
+| Return | 打开当前行（onOpen） |
+| Space | 切换当前聚焦的勾选框，或激活排序、分页按钮 |
+
+## 无障碍
+
+- 表格的读屏名包含本页记录数与数据列数。
+- 排序按钮读出列名与排序方向，激活后保留焦点。
+- 分页器读出当前页，行尾菜单按钮读作「更多操作」。
+
+## 该用 / 不该用
+
+**该用**
+
+- 数字列 numeric（右对齐、等宽）
+- 「操作」列常驻
+- 空结果给「清空筛选」
+
+**不该用**
+
+- 加载时整表闪白（给 loading，表头不动）
+- 在单元格里放大段文字（lines 最多 3 行）
+
+## API
+
+### QueryTable
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `columns` * | `QueryColumn<Row>[]` | — |  |
+| `rows` * | `Row[]` | — |  |
+| `state` | `QueryTableState` | — |  |
+| `loading` | `boolean` | — |  |
+| `density` | `'default' \| 'dense'` | — | default 表头 40 / 行 36；dense 32 / 32 |
+| `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
+| `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
+| `sort` | `QuerySort \| null` | — |  |
+| `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
+| `onColumnMove` | `(order: string[]) => void` | — |  |
+| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
+| `onOpen` | `(row: Row, index: number) => void` | — | 双击或回车打开一行（单击只选中） |
+| `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
+| `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
+| `inlineActions` | `number` | — |  |
+| `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
+| `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
+| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
+| `pager` | `PagerProps` | — |  |
+| `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
+| `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
+| `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |
+| `onClearFilters` | `() => void` | — | 有筛选条件时给：空结果换成「当前筛选无结果」+ 说明 +「清空筛选」按钮，和本来没有数据分开 |
+| `sizing` | `'fill' \| 'content'` | — | fill（默认）：撑满父级，行多了表内竖向滚动（查询页）。 content：高度跟内容走（表头 + 各行，空表是紧凑的空态，加分页条），嵌在卡片、抽屉里由外层滚动；横向溢出时底部再让出滚动条的高度， 覆盖式滚动条不压最后一行 |
+| `borderTop` | `boolean` | — | 顶部 1pt 分隔线，默认有（接在筛选栏下面）；放在自带描边的卡片里时关掉 |
+| `keyboard` | `boolean` | — | 收不收全局的 ↑↓⏎（默认收）：页面被保活隐藏、或表格嵌在别的面板里时关掉，免得抢走前台的按键 |
+| `testID` | `string` | `'record'` | testID 前缀，默认 record |
+
+\* 必填
+
+### Pager
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `page` * | `number` | — |  |
+| `pageSize` * | `number` | — |  |
+| `pageSizes` | `readonly number[]` | — |  |
+| `total` | `number` | `0` | 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 |
+| `hasNext` | `boolean` | — |  |
+| `onPage` * | `(page: number) => void` | — |  |
+| `onPageSize` | `(size: number) => void` | — |  |
+| `compact` | `boolean` | — | 只有上一页 / 下一页（右栏这类窄处） |
+| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
+| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
+| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
+| `testID` | `string` | `'record'` |  |
+
+\* 必填
+
+### ColumnSettingsButton
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `columns` * | `readonly ColumnInfo[]` | — |  |
+| `value` * | `ColumnSettings` | — |  |
+| `locked` | `readonly string[]` | — |  |
+| `onChange` * | `(next: ColumnSettings) => void` | — |  |
+| `onReset` * | `() => void` | — |  |
+| `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（dense），持久化由调用方做 |
+| `onDensity` | `(next: TableDensity) => void` | — |  |
+
+\* 必填
+
+### RowActionsCell
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `inline` | `number` | — |  |
+| `testID` * | `string` | — |  |
+
+\* 必填
+
+### SelectionBar
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `count` * | `number` | — |  |
+| `onClear` * | `() => void` | — |  |
+| `testID` | `string` | `'record-batch'` |  |
+
+\* 必填
+
+## 相关
+
+- 筛选栏与条件 FilterBar / FilterChip（filter）
+- 列表 List（list）
+- 空态 EmptyState（empty-state）
 
 ---
 
@@ -12539,9 +13134,9 @@ export function TooltipPlacement() {
 
 ---
 
-# 消息 ChatMessage
+# 聊天消息
 
-> 消息流里的一行：ChatMessage 管左右排布、头像列、作者、组间距与行状态，ChatBubble 是气泡表面，ChatDeliveryIndicator 是我方消息的送达状态。只管外观，谁在哪一侧、是否成组、能不能重发由应用决定（参照 coss Chat UI）。
+> 用 ChatMessage 排列双方的消息行，用 ChatBubble 包裹正文。ChatDeliveryIndicator 显示我方消息的送达或重试状态，ChatCollapsibleMessage 按排版后的高度折叠长正文。
 
 状态：experimental · 组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
 
@@ -12551,41 +13146,53 @@ export function TooltipPlacement() {
 import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
 ```
 
-## 用法
+## 成组的消息与操作
 
-对方在左、留一列头像宽；我方在右。一组的第一条（first）带头像或作者、上方 24 的组间距，组内只留 8。送达状态放在 leading，发送中显示进度标记，pending 向读屏报告忙碌。
+桌面组首在气泡上方显示作者和时刻，对方头像占左侧一列。把指针移到第二条问题或用键盘聚焦它，时刻和回复按钮会出现在气泡外侧。actionsVisible 由应用控制。送达状态放在 leading，pending 向读屏报告忙碌。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre/chat'
-
-const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums leading-6`}>{props.text}</Text>
+import { Text, View, signal } from 'nsh'
+import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => '陈智源'
+  const question = () => '结果什么时候公布？'
+  const reply = () => '回复'
+  const hovered = signal(false)
+  const focused = signal(false)
+  const quoting = signal(false)
   return (
     <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>那中签率大概多少？</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" footer={<Time text="10:42" />}>
-        <ChatBubble side="incoming">
-          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>结果什么时候公布？</Text>
-        </ChatBubble>
-      </ChatMessage>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="林嘉怡" leading={<ChatDeliveryIndicator status="read" label="已读" />} footer={<Time text="10:43" />}>
+      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
+          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+          <ChatBubble side="incoming">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+          </ChatBubble>
+        </ChatMessage>
+      </View>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="林嘉怡" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="已读" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>中签结果一般在上市前一个交易日晚上公布</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />} footer={<Time text="10:43" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>稍后我把链接发给您</Text>
         </ChatBubble>
       </ChatMessage>
+      <If when={quoting()}>
+        <ChatReplyReference testID="demo-chat-quoting" variant="composer" class="mx-3 mt-2" prefix={reply()}
+          author={customer()} preview={question()} onDismiss={() => quoting.set(false)} />
+      </If>
     </View>
   )
 }
@@ -12595,9 +13202,9 @@ export function ChatMessageUsage() {
 
 ### 可跳转的当前句
 
-compact 保持 1pt 描边；按下、Return 或 Space 可选择当前句。播放位置由调用方控制。
+在通话转写中，用 compact 和 current 标示正在播放的一句。气泡可用指针、Return 或 Space 激活，切换句子会保留描边宽度。
 
-手机：compact 保持 1pt 描边；点按可选择当前句。
+手机：点按可选择当前句，compact 保留 1pt 描边。
 
 ```tsx
 import { Text, signal } from 'nsh'
@@ -12616,9 +13223,11 @@ export function ChatCurrentBubble() {
 }
 ```
 
-### 气泡
+### 气泡表面
 
-组首的气泡在发送方一侧的上角收小（尖角）；我方实底带浅品牌描边。borderClass 替换描边颜色（质检命中这类业务描边由应用给），media 变体给单张图片用。
+组首气泡收小发送方一侧的上角。桌面我方气泡默认用专属底色和浅品牌描边，可用 borderClass 标示质检命中。单张图片使用 media，让图片铺满气泡。
+
+手机：手机我方普通气泡默认用品牌实底，正文颜色用 chatTextClass(side)。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -12639,9 +13248,9 @@ export function ChatMessageBubbles() {
 }
 ```
 
-### 长消息折叠
+### 折叠长正文
 
-ChatCollapsibleMessage：正文排完超过 maxHeight（默认 240，约 12 行；示例 60）才收起并出「展开全文」，按渲染高度判断、不截断 Markdown 源。展开状态是受控的，应用按消息 key 记住（列表复用格子不丢）。
+排版超过 maxHeight 才出现展开按钮。默认上限为 240pt，本例桌面用 60pt、手机用 72pt。应用按消息标识保存 open，复用列表行后仍能恢复展开状态。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -12671,9 +13280,9 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### 送达状态
+### 送达与重试
 
-发送中转圈、已发送单勾、已送达灰双勾、已读成功色双勾、失败红色感叹号（可点重发）。不可重发时感叹号仍是实色，不跟着淡掉。
+发送中显示加载图标，已发送为单勾，已送达为灰色双勾，已读为成功色双勾。失败显示红色警告图标；提供 onRetry 且允许重试时可以激活。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -12716,29 +13325,29 @@ export function ChatMessageDelivery() {
 
 | 键 | 行为 |
 |---|---|
-| Space / Return | 在「展开全文」上：展开 / 收起长消息 |
-| Tab | focusable 的消息行可聚焦，显示内描焦点环；应用在 onFocus 里绑 ⏎ 打开消息菜单 |
-| Space / Return | 在失败的送达状态上：重发 |
+| Tab | 聚焦消息行，再移到工具条中的操作；焦点位于行内时保持工具条可见 |
+| Return / Shift+F10 | 桌面工作台在行聚焦时绑定这两个快捷键，打开该消息的操作菜单 |
+| Space / Return | 激活已聚焦的折叠、重试或可选择的气泡 |
 
 ## 无障碍
 
-- 整行可聚焦时给 accessibilityLabel（「陈智源 的消息」）。
-- 送达状态读 label（「已读」）；失败时读 retryLabel，悬停看失败原因。
-- 新到消息才传 animate，历史与补页不播入场；系统「减少动态效果」时不播。
+- 给可聚焦的消息行提供能辨认该条消息的 accessibilityLabel。
+- 成功和发送中的状态读 label，失败优先读 retryLabel。
+- 只有新消息挂载时传 animate，减少动态效果的系统设置会关闭入场动效。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 分组由应用算（同一发送者连续消息），传 first
-- 日期胶囊、未读线之后的第一条传 afterSeparator
-- 状态从业务映射到五种之一，不凭空推「已送达」
+- 由应用判断发送方、分组和送达状态
+- 分隔后第一条同时传 first 和 afterSeparator
+- 用 below 装译文或失败说明，用 footer 装质检标签
 
 **不该用**
 
-- 把业务等级（质检）做成气泡的属性
-- 给历史消息播入场
-- 只靠悬停露出消息操作（键盘也要能打开）
+- 在每条消息的 footer 重复发送时刻
+- 给历史补页重新播放入场动效
+- 把消息操作限制在鼠标悬停时
 
 ## API
 
@@ -12790,7 +13399,7 @@ export function ChatMessageDelivery() {
 | `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
-| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边 |
+| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底 |
 | `testID` | `string` | — |  |
 | `children` * | `JSX.Element` | — |  |
 
@@ -12825,15 +13434,15 @@ export function ChatMessageDelivery() {
 
 ## 相关
 
-- 引用 ChatReplyReference（chat-reply）
-- 时间线 ChatDatePill（chat-timeline）
+- 回复引用（chat-reply）
+- 消息时间线（chat-timeline）
 - 头像 Avatar（avatar）
 
 ---
 
-# 引用 ChatReplyReference
+# 回复引用
 
-> 被引用的原消息：气泡里的引用块（点了回到原文）与输入区上方的「回复 某人：…」条（带取消）。只管外观与点击，找原消息、定位、闪烁由应用做（参照 coss ChatReplyReference）。
+> ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。
 
 状态：experimental · 组件：ChatReplyReference
 
@@ -12843,29 +13452,42 @@ export function ChatMessageDelivery() {
 import { ChatReplyReference } from 'nacre/chat'
 ```
 
-## 用法
+## 气泡内的引用
 
-放在气泡里正文之后：作者、两行截断的摘要；点了由应用滚到原消息并闪烁。
+把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在引用旁展示这两条消息。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { Card, IconButton, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
-  const located = signal(0)
+  const context = signal(false)
+  const original = () => '结算币种在「资产 › 现金 › 结算币种」里改'
+  const reply = () => '改完之后新成交按港币结算'
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
+    <View class="flex-row flex-wrap items-start gap-4">
       <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>改完之后新成交按港币结算</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         <ChatReplyReference
           testID="demo-reply"
           author="林嘉怡"
-          preview="结算币种在「资产 › 现金 › 结算币种」里改"
-          onPress={() => located.update((n) => n + 1)}
+          preview={original()}
+          accessibilityLabel="查看回复上下文"
+          onPress={() => context.set(true)}
         />
       </ChatBubble>
-      <Text testID="demo-reply-located" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已定位 ${located()}`}</Text>
+      <If when={context()}>
+        <Card testID="demo-reply-context" size="sm">
+          <View class="flex-row items-center justify-between gap-2">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>回复上下文</Text>
+            <IconButton testID="demo-reply-context-close" icon="close" label="关闭" onPress={() => context.set(false)} />
+          </View>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{original()}</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>回复</Text>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{reply()}</Text>
+        </Card>
+      </If>
     </View>
   )
 }
@@ -12873,11 +13495,9 @@ export function ChatReplyUsage() {
 
 ## 示例
 
-### 图片、文件、已撤回
+### 媒体、文件与已撤回引用
 
-图片与视频在 leading 放缩略图、不给摘要；文件给图标与文件名；原消息已撤回时 disabled，悬停说明原因。
-
-手机：图片与视频在 leading 放缩略图、不给摘要；文件给图标与文件名；原消息已撤回时置灰不可点。
+图片和视频用 leading 放缩略图或类型图标，音频用音量图标，文件显示图标与文件名。不提供 onPress 可作只读预览。原消息撤回时传 disabled，桌面可用 disabledHint 解释原因。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -12902,6 +13522,11 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>文件收到了吗？</Text>
         <ChatReplyReference leading={<Icon name="file" size={16} color="muted-foreground" />} preview="statement.pdf" />
       </ChatBubble>
+      <ChatBubble side="incoming" first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>语音收到了</Text>
+        <ChatReplyReference testID="demo-reply-audio" author="陈智源"
+          leading={<Icon name="volume" size={16} color="muted-foreground" />} />
+      </ChatBubble>
       <ChatBubble side="outgoing" first>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>原消息已撤回</Text>
         <ChatReplyReference
@@ -12910,7 +13535,6 @@ export function ChatReplyKinds() {
           preview="加我微信私聊"
           disabled
           disabledHint="原消息已撤回"
-          onPress={() => {}}
         />
       </ChatBubble>
     </View>
@@ -12920,25 +13544,41 @@ export function ChatReplyKinds() {
 
 ### 输入区的引用条
 
-variant="composer"：28 高的条，「回复 作者：」后跟单行摘要，点摘要回看原文，× 取消引用。
+variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂高亮原消息，同时保留引用。只有取消按钮才清除引用。
+
+手机：手机引用条分行显示作者与摘要，可点区域至少 44pt。点摘要定位原消息，点取消清除引用。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ChatReplyReference } from 'nacre/chat'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyComposer() {
   const quoting = signal(true)
+  const highlighted = signal(false)
+  const original = () => '那中签率大概多少？'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
   return (
     <View class="w-105 max-w-full gap-2">
+      <ChatMessage testID="demo-reply-original" side="incoming" first highlighted={highlighted() ? 'flash' : null}>
+        <ChatBubble side="incoming" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{original()}</Text>
+        </ChatBubble>
+      </ChatMessage>
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>再引用一次</Button>}>
         <ChatReplyReference
           variant="composer"
           testID="demo-reply-bar"
           prefix="回复"
           author="陈智源"
-          preview="那中签率大概多少？"
-          onPress={() => {}}
+          preview={original()}
+          onPress={locate}
           onDismiss={() => quoting.set(false)}
           dismissLabel="取消引用"
         />
@@ -12952,25 +13592,26 @@ export function ChatReplyComposer() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 聚焦到引用块或引用条的摘要 |
-| Space / Return | 回到原消息 |
+| Tab | 移到可交互的引用、输入区摘要或取消按钮 |
+| Space / Return | 查看引用，或执行当前聚焦的取消操作 |
 
 ## 无障碍
 
-- 引用块读作按钮；composer 变体的可点区读「回复 作者」，取消钮读 dismissLabel。
-- 已撤回的引用不可点，悬停提示原因。
+- 有 onPress 的引用才报告为按钮，可用 accessibilityLabel 说明动作。
+- 输入区摘要默认朗读 prefix 和 author。取消按钮使用 dismissLabel。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 摘要用纯文本（去掉 Markdown 标记）
-- 点了先定位、定位完再闪烁原消息
+- 文本引用提供可读的纯文本摘要
+- 保留引用直到发送或明确取消
+- 在原消息不可查看时禁用引用
 
 **不该用**
 
-- 在引用块里放可交互的内容
-- 原消息不可回看时仍可点
+- 在引用块里嵌套可点控件
+- 只读内容传空的 onPress
 
 ## API
 
@@ -12978,12 +13619,12 @@ export function ChatReplyComposer() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'message' \| 'composer'` | — | message：气泡里被引用的原消息（点了回到原文）； composer：输入区上方「回复 某人：…」条，带取消 |
+| `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
-| `disabled` | `boolean` | — | 原消息不可回看（已撤回）：不可点，悬停说明原因 |
+| `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
@@ -12996,14 +13637,15 @@ export function ChatReplyComposer() {
 
 ## 相关
 
-- 消息 ChatMessage（chat-message）
-- 时间线 ChatDatePill（chat-timeline）
+- 聊天消息（chat-message）
+- 消息输入区（composer）
+- 消息时间线（chat-timeline）
 
 ---
 
-# 时间线 ChatDatePill
+# 消息时间线
 
-> 消息流里的分隔与导航：日期胶囊、可换行的系统提示、未读线（打开会话时的未读分界）、回到最新胶囊（不在底部或有更新的消息时）。日期怎么划分、未读从哪条开始、点了要不要先加载最新一页，都由应用决定（参照 coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton）。
+> 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
 状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
@@ -13013,9 +13655,9 @@ export function ChatReplyComposer() {
 import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
-## 用法
+## 日期与未读分界
 
-ChatSystemPill 放可换行的系统记录，换天处用日期胶囊；未读线画在第一条未读消息之上，分界按打开会话时的快照，读完也不消失。分隔之后的第一条消息新起一组、不叠组间距（afterSeparator）。
+桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 放在打开会话时第一条未读客户消息之前。分隔后的消息传 first 和 afterSeparator，显示组首信息并沿用分隔后的间距。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -13048,9 +13690,9 @@ export function ChatTimelineUsage() {
 
 ## 示例
 
-### 加载占位
+### 首屏与历史分页
 
-初次加载在底部显示三条交错气泡；向上分页时用 earlier，在列表顶部只留一行，已加载的消息仍可阅读。
+空列表等待首次加载时显示 ChatTimelineSkeleton 的三条交错气泡。已有消息时，向上加载让 variant="earlier" 只在列表顶部占一行。首次加载结束且列表仍空时，应用显示空状态。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -13073,7 +13715,7 @@ export function ChatTimelineLoading() {
 
 ### 系统记录
 
-客服创建工单等系统记录可以换行，卡片宽度随时间线调整。
+ChatSystemPill 随文字换行，适合通话转写中的工单记录。需要折叠、显示时刻或打开工单的会话事件由应用另行渲染。
 
 ```tsx
 import { View } from 'nsh'
@@ -13091,7 +13733,7 @@ export function ChatTimelineNotice() {
 
 ### 回到最新
 
-读者往上翻看历史时出现，叠在消息流底部居中；有新消息时带计数。出没只淡入淡出，新消息到达时不自动把读者拉回底部。
+在历史位置收到对方消息时，ChatJumpToLatestButton 累加计数。回到底部会清零，再次离开时只有箭头。如果当前仅加载了某条消息附近的记录，工作台先重新加载最新一页再滚到底部。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -13104,21 +13746,26 @@ export function ChatTimelineJump() {
   return (
     <View class="gap-2">
       <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>（正在看历史消息）</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
+          ? '正在看历史消息'
+          : '已到最新消息'}</Text>
         <ChatJumpToLatestButton
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
           label="回到底部"
           text={fresh() > 0 ? `${fresh()} $条新消息` : undefined}
-          onPress={() => away.set(false)}
+          onPress={() => {
+            away.set(false)
+            fresh.set(0)
+          }}
         />
       </View>
       <View class="flex-row gap-2">
         <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
           往上翻
         </Button>
-        <Button size="xs" variant="ghost" onPress={() => fresh.update((n) => n + 1)}>
+        <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           来一条新消息
         </Button>
       </View>
@@ -13131,26 +13778,26 @@ export function ChatTimelineJump() {
 
 | 键 | 行为 |
 |---|---|
-| Space / Return | 在回到最新上：回到最新消息 |
+| Space / Return | 激活已聚焦的回到最新按钮 |
 
 ## 无障碍
 
-- 日期与未读线是文字，读屏照读。
-- 回到最新读 label（「回到底部」），计数文字跟在后面。
+- 日期、未读分界和系统记录均保留可读取的文字。
+- label 提供按钮的读屏名与悬停提示；text 仅控制可见的计数文案。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 日期文字由应用格式化（今天、昨天、11-23）
-- 未读分界在打开时拍快照
-- 读者在看历史时新消息只更新计数
+- 按会话所在时区和语言格式化日期
+- 打开会话时记录未读分界，读完后保留位置
+- 读者停在历史记录时，通过计数提示对方的新消息
 
 **不该用**
 
-- 每条消息都画日期
-- 未读读完就让分界线消失（内容会跳）
-- 读者在看历史时自动滚到底
+- 为每条消息重复日期
+- 把先前记录的加载占位盖在已显示的消息上
+- 把查看历史的读者强制拉回最新的对方消息
 
 ## API
 
@@ -13210,37 +13857,44 @@ export function ChatTimelineJump() {
 
 ## 相关
 
-- 消息 ChatMessage（chat-message）
-- 引用 ChatReplyReference（chat-reply）
+- 聊天消息（chat-message）
+- 回复引用（chat-reply）
+- 骨架 Skeleton（skeleton）
+- 空态 EmptyState（empty-state）
 
 ---
 
-# 输入区 ChatComposerFrame
+# 消息输入区
 
-> 会话输入区的外壳：圆角卡片、焦点描边，收起（一行）与展开（引用 / 附件、编辑器、工具栏）两种排布。不拥有草稿、发送、上传、快捷回复，这些由应用放进各个位置（参照 coss Composer 的框体）。
+> ChatComposerFrame 用于已有编辑器的会话输入区。编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer。它复用 ComposerFrame 的外框。直接使用 ComposerFrame 可以得到受控多行输入、引用标签、发送和停止按钮。
 
-状态：experimental · 组件：ChatComposerFrame
+状态：experimental · 组件：ChatComposerFrame、ComposerFrame
 
 ## 引入
 
 ```tsx
-import { ChatComposerFrame } from 'nacre/chat'
+import { ChatComposerFrame, ComposerFrame } from 'nacre/chat'
 ```
 
-## 用法
+## 自带编辑器 · ChatComposerFrame
 
-展开态：header 放引用条与待发附件，children 是编辑器，footer 是工具栏、发送提示与发送。编辑器聚焦时传 focused，描边换 ring 60% + 15% 光晕（常驻输入区比普通输入框轻一档）。
+桌面会话可以一直保持展开。示例把编辑器焦点传给 focused，在工具栏上提供引用、发送两个操作。点引用条的关闭按钮取消引用，按 Return 或点发送提交。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 import { Input } from 'nsh/base'
 import { ChatComposerFrame, ChatReplyReference } from 'nacre/chat'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ChatComposerUsage() {
   const focused = signal(false)
   const text = signal('')
   const quoting = signal(true)
+  const send = () => {
+    if (!text().trim()) return
+    text.set('')
+    quoting.set(false)
+  }
   return (
     <View class="w-130 max-w-full h-40">
       <ChatComposerFrame
@@ -13262,17 +13916,19 @@ export function ChatComposerUsage() {
         }
         footer={
           <>
-            <IconButton icon="image" label="图片" />
-            <IconButton icon="sparkles" label="写作助手" />
+            <IconButton icon="reply" label="引用上一条消息" disabled={quoting()} onPress={() => quoting.set(true)} />
             <View class="flex-1" />
             <If when={!TOUCH}><Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground mr-2`}>⏎ 发送</Text></If>
-            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label="发送" disabled={!text().trim()} onPress={() => text.set('')} />
+            <IconButton testID="demo-composer-send" icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} label="发送" disabled={!text().trim()} onPress={send} />
           </>
         }
       >
         <Input
           testID="demo-composer-input"
           accessibilityLabel="消息内容"
+          multiline
+          submitBehavior="submit"
+          onSubmit={send}
           value={text()}
           onChange={(e) => text.set(e.value)}
           onFocus={() => focused.set(true)}
@@ -13288,109 +13944,54 @@ export function ChatComposerUsage() {
 
 ## 示例
 
-### 收起态
+### 切换单行与展开布局
 
-collapsed：一行，leading（选图 +）、编辑器、trailing（快捷键提示、发送）横排；header 与 footer 不显示。什么时候收起（失焦且为空 300ms 后）由应用决定。
-
-手机：collapsed：一行，左侧选图（+）、编辑器、右侧发送横排；header 与 footer 不显示。
+输入草稿后点展开，再点收起。collapsed 由调用方控制。单行布局显示 leading、编辑器和 trailing，展开后显示 header、同一个编辑器和 footer，草稿保留。
 
 ```tsx
-import { Text, View } from 'nsh'
+import { View, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { Input } from 'nsh/base'
 import { ChatComposerFrame } from 'nacre/chat'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
 
 export function ChatComposerCollapsed() {
+  const collapsed = signal(true)
+  const focused = signal(false)
+  const draft = signal('')
   return (
-    <View class="w-130 max-w-full h-12">
+    <View class="w-130 max-w-full" classList={{ 'h-12': collapsed(), 'h-40': !collapsed() }}>
       <ChatComposerFrame
         testID="demo-composer-collapsed"
         class="flex-1"
-        focused={false}
-        collapsed
-        leading={<IconButton icon="plus" variant="secondary" round label="图片" />}
-        trailing={
-          <View class="flex-row items-center gap-2">
-            <If when={!TOUCH}><Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>⌘/ 快捷语</Text></If>
-            <IconButton icon="send" variant="primary" size={TOUCH ? 'xs' : 'md'} round={TOUCH} disabled label="发送" />
-          </View>
-        }
+        focused={focused()}
+        collapsed={collapsed()}
+        trailing={<Button testID="demo-composer-expand" size="sm" variant="ghost" onPress={() => collapsed.set(false)}>
+          展开
+        </Button>}
+        footer={<Button testID="demo-composer-collapse" size="sm" variant="ghost" onPress={() => collapsed.set(true)}>
+          收起
+        </Button>}
       >
-        <Text class={`flex-1 min-w-0 truncate px-2 ${TEXT_SIZE.body} text-muted-foreground`}>回复 陈智源…</Text>
+        <Input
+          testID="demo-composer-compact-input"
+          accessibilityLabel="草稿"
+          value={draft()} onChange={(e) => draft.set(e.value)}
+          onFocus={() => focused.set(true)} onBlur={() => focused.set(false)}
+          multiline={!collapsed()}
+          placeholder="输入消息…"
+          class={`flex-1 px-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        />
       </ChatComposerFrame>
     </View>
   )
 }
 ```
 
-## 键盘
+### 内置输入与引用标签 · ComposerFrame
 
-| 键 | 行为 |
-|---|---|
-| Tab | 在编辑器与框里的按钮之间移动；回车发送等快捷键由应用的编辑器处理 |
+传 value 和 onChange 控制输入，chips 和 onRemoveChip 控制引用。多行输入最高默认 108pt，超过后可以滚动。键盘提交走 onSubmit，发送按钮走 onSend，示例共用一个发送函数。
 
-## 无障碍
-
-- 外壳本身不进读屏树；编辑器、发送钮各自有读屏名。
-- disabled 只表现禁用外观，应用要同时禁用编辑器与发送。
-
-## 该用 / 不该用
-
-**该用**
-
-- 点框里的空白处把焦点交给编辑器（onPress）
-- 引用条用 ChatReplyReference variant="composer"
-- 窄时用 onFooterWidth 藏掉发送提示
-
-**不该用**
-
-- 把草稿、发送逻辑放进外壳
-- 只靠 disabled 外观拦住发送
-
-## API
-
-### ChatComposerFrame
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `focused` * | `boolean` | — | 编辑器或框里的按钮有焦点：描边换 ring 60% + 15% 光晕（常驻输入区比普通输入框轻一档） |
-| `collapsed` | `boolean` | — | 收起态：一行（leading、编辑器、trailing 横排），没有 header 与 footer； 展开态：header、编辑器、footer 竖排 |
-| `disabled` | `boolean` | — | 输入区禁用外观（secondary 底、无描边），见 ComposerFrame；编辑器与发送要由应用自己禁用 |
-| `overlay` | `JSX.Element` | — | 叠在框上的浮层锚点（写作助手、快捷回复联想）；放在最前，不占排版 |
-| `header` | `JSX.Element` | — | 展开态编辑器上方：引用条（ChatReplyReference variant="composer"）、待发附件 |
-| `leading` | `JSX.Element` | — | 收起态编辑器前（选图 +） |
-| `trailing` | `JSX.Element` | — | 收起态编辑器后（快捷键提示、发送） |
-| `footer` | `JSX.Element` | — | 展开态底部一行（工具栏、发送提示、发送） |
-| `onFooterWidth` | `(width: number) => void` | — | 底部一行的宽（窄时应用可以藏掉发送提示） |
-| `onPress` | `() => void` | — | 点框里的空白处：应用把焦点交给编辑器 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` * | `JSX.Element` | — | 编辑器 |
-
-\* 必填
-
-## 相关
-
-- 输入外框 ComposerFrame（composer）
-- 消息 ChatMessage（chat-message）
-- 引用 ChatReplyReference（chat-reply）
-
----
-
-# 输入外框 ComposerFrame
-
-> 通用的输入外框：圆角卡片、焦点描边、可删的引用 chip、随内容长高的多行输入、行内发送 / 停止钮与禁用态。用于 Copilot 提问、备注这类「打一段字发出去」的地方；会话输入区在它上面加了收起 / 展开（ChatComposerFrame）。不拥有草稿与发送逻辑。
-
-状态：experimental · 组件：ComposerFrame
-
-## 引入
-
-```tsx
-import { ComposerFrame } from 'nacre/chat'
-```
-
-## 用法
-
-受控的 value / onChange；Return 走 onSubmit，Shift+Return 换行。输入从一行长到 maxHeight（默认 108）后内部滚动。给 onSend 才有行内发送钮，canSend 为 false 时禁用；chips 排在输入上方，每枚可删。
+手机：点引用标签的关闭按钮移除引用，点发送提交。canSend 控制发送按钮。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -13431,11 +14032,9 @@ export function ComposerUsage() {
 }
 ```
 
-## 示例
+### 停止生成
 
-### 停止
-
-生成中（streaming）且给了 onStop 时，行尾的发送钮换成停止钮；停下后换回发送。
+streaming 为 true 且提供 onStop 时，行尾显示停止按钮。点停止后恢复发送按钮。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13461,9 +14060,9 @@ export function ComposerStreaming() {
 }
 ```
 
-### 禁用
+### 会话结束后重新发起
 
-disabled 只作用于输入区：底换 secondary、去掉描边，内置输入不可编辑、chip 不能删、内置发送不可点；放在 trailing / footer 里的应用按钮照常可点（会话结束时的「发起会话」）。
+disabled 禁用内置输入、引用删除与发送。应用放在 footer 里的「发起会话」仍可点，操作后恢复输入。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -13472,14 +14071,25 @@ import { ComposerFrame } from 'nacre/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)
+  const text = signal('')
+  const canSend = () => started() && text().trim().length > 0
+  const send = () => { if (canSend()) text.set('') }
   return (
-    <View class="w-105 max-w-full h-30">
+    <View class="w-105 max-w-full" classList={{ 'h-30': !started() }}>
       <ComposerFrame
         testID="demo-composer-disabled"
         class="flex-1"
         disabled={!started()}
-        stacked
-        placeholder="会话已结束"
+        stacked={!started()}
+        value={text()}
+        onChange={(value) => text.set(value)}
+        onSubmit={send}
+        onSend={send}
+        canSend={canSend()}
+        accessibilityLabel="消息内容"
+        placeholder={started()
+          ? '输入消息…'
+          : '会话已结束'}
         footer={
           <>
             <View class="flex-1" />
@@ -13498,31 +14108,49 @@ export function ComposerDisabled() {
 
 | 键 | 行为 |
 |---|---|
-| Return | 在输入框里：提交（onSubmit） |
-| Shift+Return | 在输入框里：换行 |
-| Tab | 在 chip 的删除钮、输入框与发送钮之间移动 |
+| Return | 在内置输入中触发 onSubmit。自带的编辑器负责处理自己的提交键。 |
+| Shift+Return | 在内置多行输入中换行。 |
+| Tab | 依次访问可用的引用操作、编辑器和按钮。 |
 
 ## 无障碍
 
-- 输入框读 accessibilityLabel（默认同 placeholder）。
-- 发送、停止、chip 删除钮各有读屏名，默认取库内文案（发送、停止、移除）。
-- 禁用时内置输入与发送报为不可用；外框本身不进读屏树。
+- 内置输入读取 accessibilityLabel，省略时读取 placeholder。内置发送、停止和引用删除按钮各有可本地化的名称。
+- 使用 ChatComposerFrame 时，给编辑器和工具栏按钮提供名称，按会话状态控制它们是否可用。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 能不能发由应用判断，传 canSend
-- chip 文字截断时悬停看全文（库已做）
-- 禁用后在 trailing / footer 里给出下一步（发起会话）
+- 将草稿、发送条件和提交逻辑放在调用方。
+- 在 ChatComposerFrame 的 header 中使用 ChatReplyReference 显示引用。
+- 需要为窄窗口腾出空间时，用 onFooterWidth 决定是否显示发送提示。
 
 **不该用**
 
-- 只靠 disabled 外观拦住发送（应用的发送逻辑也要拦）
-- 把草稿、队列逻辑放进外框
-- 会话输入区直接用它（用 ChatComposerFrame，带收起 / 展开）
+- 对桌面会话强制设置失焦自动收起。
+- 仅凭 disabled 的外观阻止自带编辑器或按钮发送。
 
 ## API
+
+### ChatComposerFrame
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `focused` * | `boolean` | — | 编辑器或框里的按钮有焦点：描边换 ring 50% + 15% 光晕（常驻输入区比普通输入框轻一档） |
+| `collapsed` | `boolean` | — | 收起态：一行（leading、编辑器、trailing 横排），没有 header 与 footer； 展开态：header、编辑器、footer 竖排 |
+| `disabled` | `boolean` | — | 输入区禁用外观（secondary 底、无描边），见 ComposerFrame；编辑器与发送要由应用自己禁用 |
+| `overlay` | `JSX.Element` | — | 叠在框上的浮层锚点（写作助手、快捷回复联想）；放在最前，不占排版 |
+| `header` | `JSX.Element` | — | 展开态编辑器上方：引用条（ChatReplyReference variant="composer"）、待发附件 |
+| `leading` | `JSX.Element` | — | 收起态编辑器前（选图 +） |
+| `trailing` | `JSX.Element` | — | 收起态编辑器后（快捷键提示、发送） |
+| `footer` | `JSX.Element` | — | 展开态底部一行（工具栏、发送提示、发送） |
+| `onFooterWidth` | `(width: number) => void` | — | 底部一行的宽（窄时应用可以藏掉发送提示） |
+| `onPress` | `() => void` | — | 点框里的空白处：应用把焦点交给编辑器 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+| `children` * | `JSX.Element` | — | 编辑器 |
+
+\* 必填
 
 ### ComposerFrame
 
@@ -13564,7 +14192,8 @@ export function ComposerDisabled() {
 
 ## 相关
 
-- 输入区 ChatComposerFrame（chat-composer）
+- 聊天消息（chat-message）
+- 回复引用（chat-reply）
 - 输入框 TextField（text-field）
 
 ---
@@ -13731,7 +14360,7 @@ export function SkeletonLoading() {
 ## 相关
 
 - 空态 EmptyState（empty-state）
-- 表格 QueryTable（table）
+- 查询表格 QueryTable（table）
 - 指标卡 StatCard（stat-card）
 
 ---
@@ -14179,540 +14808,5 @@ export function EmptyStateIllustration() {
 ## 相关
 
 - 骨架 Skeleton（skeleton）
-- 表格 QueryTable（table）
+- 查询表格 QueryTable（table）
 - 列表 List（list）
-
----
-
-# 筛选栏 FilterBar
-
-> 查询页的筛选：关键字搜索（KeywordSearch）+ 一行筛选芯片（FilterChip），放不下的收进「更多 N」；选中即生效，没有「查询」按钮。芯片按字段 type 自动配编辑器：select 单选、multi 多选（MultiEditor）、tree 树形（TreeEditor）、intRange 区间（RangeEditor）、dateRange / dateTimeRange 日期（DateRangeEditor）。可服务表格、列表与卡片。
-
-状态：stable · 组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
-
-## 引入
-
-```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
-```
-
-## 用法
-
-fields 描述字段，values 是「字段 key → 字符串值」；text / int 字段并进左侧搜索框（keywordField 记住搜哪个），其余各成一枚芯片。
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: '开户' },
-  { value: 'deposit', label: '入金' },
-  { value: 'withdraw', label: '出金' },
-  { value: 'trade', label: '交易' },
-  { value: 'security', label: '账户安全' },
-]
-
-export function FilterBarUsage() {
-  const fields: FilterField[] = [
-    { key: 'customer', label: '客户', type: 'text' },
-    { key: 'ticketNo', label: '工单号', type: 'text' },
-    {
-      key: 'state',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('customer')
-  return (
-    <View class="gap-2">
-      <View class="rounded-xl border border-border">
-        <FilterBar
-          fields={fields}
-          values={values()}
-          onChange={(next) => values.set(next)}
-          keywordField={keywordField()}
-          onKeywordField={(key) => keywordField.set(key)}
-          onRefresh={() => {}}
-          onClear={() => values.set({})}
-        />
-      </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$已生效 ${Object.keys(values()).length}$ 个条件`}</Text>
-    </View>
-  )
-}
-```
-
-## 示例
-
-### 芯片与编辑器
-
-有值时芯片写「标签：值」：长值截断并悬停看全文，多选 / 树形写「首项 +N」。多选、树形、区间勾完点「应用」才生效，日期可选预设或在日历上选区间；text 字段给 chip: true 会使用 TextEditor，回车提交；DateRangeEditor 使用 SkinnedCalendar 提供本地化日历。
-
-手机：手机上芯片是 32 高的胶囊、长值截断（点开编辑器看全文），点击区补到 44；多选、树形、区间勾完点「应用」才生效。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: '开户' },
-  { value: 'deposit', label: '入金' },
-  { value: 'withdraw', label: '出金' },
-  { value: 'trade', label: '交易' },
-  { value: 'security', label: '账户安全' },
-]
-
-const teams = () => [
-  { value: 'cs', label: '客服中心' },
-  { value: 'cs-hk', label: '香港团队', parent: 'cs' },
-  { value: 'cs-sg', label: '新加坡团队', parent: 'cs' },
-  { value: 'compliance', label: '合规部' },
-  { value: 'aml', label: '反洗钱组', parent: 'compliance' },
-]
-
-function Chip(props: { field: FilterField; initial: string }) {
-  const value = signal(props.initial)
-  const open = signal(false)
-  return (
-    <FilterChip
-      field={props.field}
-      value={value()}
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      onChange={(next) => value.set(next ?? '')}
-      onRemove={() => value.set('')}
-    />
-  )
-}
-
-export function FilterChipEditors() {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Chip
-        field={{ key: 'customerName', label: '客户名', type: 'text', chip: true }}
-        initial="长桥证券（香港）有限公司机构客户服务部高净值客户专属通道"
-      />
-      <Chip field={{ key: 'issueType', label: '问题类型', type: 'multi', options: issueTypes() }} initial="deposit,withdraw,trade" />
-      <Chip field={{ key: 'ownerTeam', label: '所属团队', type: 'tree', options: teams() }} initial="cs-hk" />
-      <Chip field={{ key: 'waitMinutes', label: '排队时长', type: 'intRange' }} initial="5," />
-      <Chip field={{ key: 'createdRange', label: '创建日期', type: 'dateRange' }} initial="2026-11-01,2026-11-20" />
-    </View>
-  )
-}
-```
-
-### 状态
-
-空值只有描边；有值换填充，悬停或聚焦时右侧出清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。
-
-手机：空值只有描边；有值换填充，右侧常显清除钮；required 的芯片没有清除；disabled 的不能打开也不能清除。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
-
-function Chip(props: { field: FilterField; initial: string }) {
-  const value = signal(props.initial)
-  const open = signal(false)
-  return (
-    <FilterChip
-      field={props.field}
-      value={value()}
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      onChange={(next) => value.set(next ?? '')}
-      onRemove={() => value.set('')}
-    />
-  )
-}
-
-export function FilterChipStates() {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Chip
-        field={{ key: 'channelType', label: '渠道', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: '网页' }] }}
-        initial=""
-      />
-      <Chip field={{ key: 'period', label: '统计周期', type: 'dateRange', required: true }} initial="2026-11-01,2026-11-24" />
-      <Chip field={{ key: 'market', label: '市场', type: 'select', disabled: true, options: [{ value: 'hk', label: '港股' }] }} initial="hk" />
-    </View>
-  )
-}
-```
-
-### 紧凑尺寸与再点清空
-
-size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右栏的记录筛选）；筛选栏里用默认的 sm。clearOnReselect 让单选再点已选项清空。禁用时给 disabledReason，悬停芯片说明为什么不能选。值模型不变：多选仍是逗号拼接的字符串，数组与它的转换留在调用方。
-
-手机：手机上 xs 是 28 高的胶囊、字 12；clearOnReselect 与值模型同桌面。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-
-export function FilterChipCompact() {
-  const channel = signal('app')
-  const channelOpen = signal(false)
-  const status = signal('')
-  const statusOpen = signal(false)
-  const statuses = () => [
-    { value: 'resolved', label: '已解决' },
-    { value: 'unresolved', label: '未解决' },
-  ]
-  return (
-    <View class="flex-row flex-wrap items-center gap-1">
-      <FilterChip
-        testID="filter-compact-channel"
-        size="xs"
-        clearOnReselect
-        field={{ key: 'compactChannel', label: '渠道', type: 'select', options: [{ value: 'app', label: 'App' }, { value: 'web', label: '网页' }] }}
-        value={channel()}
-        open={channelOpen()}
-        onOpenChange={(next) => channelOpen.set(next)}
-        onChange={(next) => channel.set(next ?? '')}
-        onRemove={() => channel.set('')}
-      />
-      <FilterChip
-        testID="filter-compact-status"
-        size="xs"
-        field={{ key: 'compactStatus', label: '状态', type: 'multi', options: statuses() }}
-        value={status()}
-        open={statusOpen()}
-        onOpenChange={(next) => statusOpen.set(next)}
-        onChange={(next) => status.set(next ?? '')}
-        onRemove={() => status.set('')}
-      />
-      <FilterChip
-        testID="filter-compact-locked"
-        size="xs"
-        field={{ key: 'compactLocked', label: '结束原因', type: 'multi', disabled: true, options: statuses() }}
-        disabledReason="只有 AI 会话有结束原因"
-        value=""
-        open={false}
-        onOpenChange={() => {}}
-        onChange={() => {}}
-        onRemove={() => {}}
-      />
-    </View>
-  )
-}
-```
-
-### 关键字搜索 KeywordSearch
-
-多个文本字段合成一个搜索框，左侧切换搜哪个；回车、清空时查询，int 字段只收数字。FilterBar 已内置，单独用时才直接写它。
-
-手机：多个文本字段合成一个搜索框，左侧切换搜哪个；键盘上点搜索或清空时查询，int 字段只收数字。
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-export function KeywordSearchUsage() {
-  const fields: FilterField[] = [
-    { key: 'nickname', label: '客户昵称', type: 'text' },
-    { key: 'accountNo', label: '账户号', type: 'int' },
-  ]
-  const values = signal<FilterValues>({})
-  const field = signal('nickname')
-  return (
-    <View class="gap-2">
-      <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || '—'}`}</Text>
-    </View>
-  )
-}
-```
-
-### 收起档
-
-只摆生效的条件（参照 Panelo，ADR 0027）。「筛选」按钮打开两步选择器：先在可搜索的字段列表里挑字段（已生效的打勾），同一个浮层里换成该字段的编辑器，顶部「‹ 字段名」回到上一步。生效的条件是分段胶囊「字段 │ 关系 │ 值 │ ×」，接在按钮后面、放不下再折行，点胶囊就地改值，× 或聚焦时 Backspace 移除。给了 onKeywordField 时文本字段并进按钮前的关键词框。不带外边距，放在哪由调用方定。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-const issueTypes = () => [
-  { value: 'open', label: '开户' },
-  { value: 'deposit', label: '入金' },
-  { value: 'withdraw', label: '出金' },
-  { value: 'trade', label: '交易' },
-  { value: 'security', label: '账户安全' },
-]
-
-export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    {
-      key: 'status',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({ status: 'open' })
-  return (
-    <View testID="filter-collapsed" class={`${TOUCH ? 'w-full' : 'w-90 max-w-full rounded-xl border border-border'} p-3`}>
-      <FilterBar mode="collapsed" fields={fields} values={values()} onChange={(next) => values.set(next)} />
-    </View>
-  )
-}
-```
-
-### 放不下时
-
-芯片默认一行，放不下的收进「更多 N」，点开展开、再点收起；有值的芯片一定留在可见行，pinned 的优先留下。memoryKey 让展开态在本次运行内按页记住。
-
-```tsx
-import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
-
-export function FilterBarOverflow() {
-  const option = (value: string, label = value) => ({ value, label })
-  const fields: FilterField[] = [
-    { key: 'sessionId', label: '会话 ID', type: 'text' },
-    {
-      key: 'agentName',
-      label: '坐席',
-      type: 'select',
-      options: [option('林嘉怡', '林嘉怡'), option('陈智源', '陈智源')],
-      pinned: true,
-    },
-    { key: 'source', label: '来源', type: 'select', options: [option('App'), option('网页', '网页'), option('WhatsApp')] },
-    {
-      key: 'priority',
-      label: '优先级',
-      type: 'select',
-      options: [option('高', '高'), option('中', '中'), option('低', '低')],
-    },
-    {
-      key: 'region',
-      label: '地区',
-      type: 'select',
-      options: [option('香港', '香港'), option('新加坡', '新加坡'), option('美国', '美国')],
-    },
-    { key: 'language', label: '语言', type: 'select', options: [option('中文', '中文'), option('English')] },
-    {
-      key: 'satisfaction',
-      label: '满意度',
-      type: 'select',
-      options: [option('满意', '满意'), option('一般', '一般'), option('不满意', '不满意')],
-    },
-    {
-      key: 'tagName',
-      label: '标签',
-      type: 'multi',
-      options: [option('开户', '开户'), option('入金', '入金'), option('投诉', '投诉')],
-    },
-    { key: 'duration', label: '时长（分）', type: 'intRange', required: true },
-    { key: 'closedAt', label: '完结时间', type: 'dateTimeRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('sessionId')
-  return (
-    <View class="rounded-xl border border-border">
-      <FilterBar
-        fields={fields}
-        values={values()}
-        onChange={(next) => values.set(next)}
-        keywordField={keywordField()}
-        onKeywordField={(key) => keywordField.set(key)}
-        memoryKey="docs-filter-overflow"
-        onClear={() => values.set({})}
-      />
-    </View>
-  )
-}
-```
-
-## 键盘
-
-| 键 | 行为 |
-|---|---|
-| Tab | 在搜索框、芯片、「更多」与刷新 / 清空之间移动 |
-| Return | 在搜索框、文本编辑器、区间编辑器里：提交 |
-| Backspace / Delete | 清除当前聚焦芯片的值（required、disabled 除外） |
-| Esc | 收起编辑器，焦点回到芯片 |
-
-## 无障碍
-
-- 芯片的读屏名是「标签：值」（「问题类型：入金 +2」），空值时只读标签。
-- 清除钮的读屏名是「清除」；关键字搜索左侧的字段切换读作按钮，名字是当前字段。
-- 编辑器开着时，表格的全局 ↑↓ ⏎ 让给编辑器。
-- 芯片读作按钮，读屏带「已展开」；禁用时读 disabled，disabledReason 作为悬停提示。
-
-## 该用 / 不该用
-
-**该用**
-
-- 选中值即时生效
-- 长值截断并悬停看全文
-- 常用的条件给 pinned，留在第一行
-- 空结果时在表格里给「清空筛选」
-
-**不该用**
-
-- 把筛选做成表单 + 查询按钮
-- 把必填条件做成可清除
-- 一页放两个筛选栏
-
-## API
-
-### FilterBar
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onChange` * | `(values: FilterValues) => void` | — |  |
-| `mode` | `'inline' \| 'collapsed'` | — | inline（默认）：关键词框 + 平铺芯片，放不下的收进「更多 N」，查询页的筛选栏。 collapsed：工具行只有一个「筛选」按钮（带生效条件数），点开逐项挑字段再编辑，生效条件以可删芯片接在按钮后面同一行，放不下再折行； 不带外边距，嵌在卡片、抽屉这类窄区域里。创建时读一次 |
-| `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
-| `keywordField` | `string` | — | 关键词框选中的字段，由调用方持久化（inline） |
-| `onKeywordField` | `(key: string) => void` | — |  |
-| `keywordRef` | `(node: InputRef) => void` | — |  |
-| `memoryKey` | `string` | — | 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage |
-| `onRefresh` | `() => void` | — |  |
-| `refreshing` | `boolean` | — |  |
-| `onClear` | `() => void` | — |  |
-| `leading` | `JSX.Element` | — |  |
-| `tools` | `JSX.Element` | — | 刷新与清空之间的工具位（常用筛选） |
-| `trailing` | `JSX.Element` | — | 右侧：表格设置、导出等 |
-
-\* 必填
-
-### FilterChip
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — | 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` |
-| `open` * | `boolean` | — |  |
-| `onOpenChange` * | `(open: boolean) => void` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onRemove` * | `() => void` | — |  |
-| `size` | `'xs' \| 'sm'` | `'sm'` | sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token |
-| `clearOnReselect` | `boolean` | — | 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 |
-| `disabledReason` | `string` | — | 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 |
-| `testID` | `string` | — | 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` |
-
-\* 必填
-
-### KeywordSearch
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* 必填
-
-### MultiEditor
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* 必填
-
-### TreeEditor
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* 必填
-
-### RangeEditor
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* 必填
-
-### DateRangeEditor
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `testID` * | `string` | — |  |
-| `value` * | `string` | — | `start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm` |
-| `withTime` | `boolean` | — |  |
-| `granularity` | `'minute' \| 'hour'` | — | 带时间时的粒度：`hour` 只取整点（`HH:00`），结束默认 23:00 |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰 |
-| `isValid` | `(draft: string) => boolean` | — | 草稿（同 `value` 的格式）不合法时「应用」置灰 |
-| `presets` * | `readonly DatePreset[]` | — | 空数组时不渲染快捷区间一行 |
-| `onApply` * | `(value: string \| undefined) => void` | — |  |
-| `footnote` | `JSX.Element` | — |  |
-
-\* 必填
-
-### TextEditor
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
-
-\* 必填
-
-### SkinnedCalendar
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `testID` | `string` | — |  |
-| `range` | `boolean` | — |  |
-| `value` * | `CalendarValue` | — |  |
-| `numberOfMonths` | `number` | `1` |  |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰、不可点 |
-| `paint` | `(date: string) => DayPaint` | — | 区间自己画（DateRangeEditor）：给了就不用 Calendar 的选中样式 |
-| `onHoverDate` | `(date: string \| null) => void` | — |  |
-| `onChange` * | `(value: CalendarValue) => void` | — |  |
-
-\* 必填
-
-## 相关
-
-- 表格 QueryTable（table）
-- 搜索框 SearchField（search-field）
-- 组合框 Combobox（combobox）
-- 选择 Select（select）

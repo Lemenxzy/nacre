@@ -1,6 +1,6 @@
-# ChatMessage
+# Chat messages
 
-> A row in a conversation: ChatMessage lays out the side, avatar column, author, group spacing and row state; ChatBubble is the bubble surface; ChatDeliveryIndicator is the delivery state of your own messages. They only draw: which side a message is on, whether it groups and whether it can be resent are the app’s call (after coss Chat UI).
+> Lay out incoming and outgoing rows with ChatMessage and wrap their contents in ChatBubble. ChatDeliveryIndicator shows delivery and retry states. ChatCollapsibleMessage folds long text based on its rendered height.
 
 Status: experimental · Components: ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage
 
@@ -10,41 +10,53 @@ Status: experimental · Components: ChatMessage, ChatBubble, ChatDeliveryIndicat
 import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
 ```
 
-## Usage
+## Grouped messages and actions
 
-Incoming messages sit on the left with a column for the avatar; outgoing ones on the right. The first of a group (first) carries the avatar or author and a 24pt group gap above; grouped ones keep 8. Show the delivery indicator in leading. While sending, pending marks the row as busy for assistive technology.
+The first desktop row puts the author and time above the bubble. Incoming messages reserve an avatar column. Hover or focus the second question to reveal its time and reply button beside the bubble. The app controls actionsVisible. Put delivery in leading and set pending while sending to announce the row as busy.
 
 ```tsx
-import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre/chat'
-
-const Time = (props: { text: string }) => <Text class={`h-6 px-1 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums leading-6`}>{props.text}</Text>
+import { Text, View, signal } from 'nsh'
+import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
+  const question = () => 'When are the results out?'
+  const reply = () => 'Reply'
+  const hovered = signal(false)
+  const focused = signal(false)
+  const quoting = signal(false)
   return (
     <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} footer={<Time text="10:42" />}>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>What’s the allotment rate, roughly?</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" footer={<Time text="10:42" />}>
-        <ChatBubble side="incoming">
-          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>When are the results out?</Text>
-        </ChatBubble>
-      </ChatMessage>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="Lin Jiayi" leading={<ChatDeliveryIndicator status="read" label="Read" />} footer={<Time text="10:43" />}>
+      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
+          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+          <ChatBubble side="incoming">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+          </ChatBubble>
+        </ChatMessage>
+      </View>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="Lin Jiayi" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="Read" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Results usually come out the evening before listing</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />} footer={<Time text="10:43" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I’ll send you the link shortly</Text>
         </ChatBubble>
       </ChatMessage>
+      <If when={quoting()}>
+        <ChatReplyReference testID="demo-chat-quoting" variant="composer" class="mx-3 mt-2" prefix={reply()}
+          author={customer()} preview={question()} onDismiss={() => quoting.set(false)} />
+      </If>
     </View>
   )
 }
@@ -54,9 +66,9 @@ export function ChatMessageUsage() {
 
 ### Seekable current line
 
-Compact bubbles reserve their border when the active line changes. Activate by pointer, Return or Space; the caller owns playback position.
+In a call transcript, use compact and current to identify the playing line. Activate a bubble with a pointer, Return or Space. Switching lines preserves the border width.
 
-Phone: compact keeps the 1 pt outline; tap to select the current sentence.
+Phone: Tap to select the current line. The compact bubble keeps a 1pt border.
 
 ```tsx
 import { Text, signal } from 'nsh'
@@ -75,9 +87,11 @@ export function ChatCurrentBubble() {
 }
 ```
 
-### Bubbles
+### Bubble surfaces
 
-A group’s first bubble tightens the top corner on the sender’s side (the tail); outgoing bubbles are filled with a light brand border. borderClass replaces the border color (business borders such as QC hits come from the app); the media variant is for a single image.
+The first bubble tightens the top corner on the sender’s side. Desktop outgoing bubbles use a distinct fill and a subtle brand border. Override borderClass for cases such as a quality review flag. Use media for a single image that fills the bubble.
+
+Phone: Filled outgoing bubbles use the solid brand color by default. Apply chatTextClass(side) to the text.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -98,9 +112,9 @@ export function ChatMessageBubbles() {
 }
 ```
 
-### Long messages
+### Folding long text
 
-ChatCollapsibleMessage: only text that lays out taller than maxHeight (240 by default, about 12 lines; 60 here) collapses and gets “Show more”, judged by rendered height without cutting the Markdown source. Open state is controlled: the app remembers it by message key (so recycled list cells keep it).
+The expand button appears when the laid-out content exceeds maxHeight. The default is 240pt. This example uses 60pt on desktop and 72pt on touch devices. Store open by message ID so recycled list rows can restore their state.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -130,9 +144,9 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### Delivery states
+### Delivery and retry
 
-Sending spins, sent is one check, delivered is a gray double check, read is a success-colored double check, failed is a red exclamation mark (press to resend). When it cannot be resent, the mark stays solid instead of fading.
+Sending shows a loader, sent a single check, delivered two gray checks and read two success-colored checks. A red warning marks a failed send. It can be activated when onRetry is provided and retry is enabled.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,29 +189,29 @@ export function ChatMessageDelivery() {
 
 | Key | Action |
 |---|---|
-| Space / Return | On “Show more”: expand / collapse a long message |
-| Tab | A focusable message row takes focus with an inset ring; the app binds ⏎ in onFocus to open the message menu |
-| Space / Return | On a failed delivery state: resend |
+| Tab | Focus a message row, then move to its actions. Keep the toolbar visible while focus is inside the row |
+| Return / Shift+F10 | The desktop workbench binds these keys on a focused row to open its message menu |
+| Space / Return | Activate the focused expand, retry or selectable bubble control |
 
 ## Accessibility
 
-- Give a focusable row an accessibilityLabel (“Message from Chen Zhiyuan”).
-- The delivery state reads its label (“Read”); when failed it reads retryLabel, and hovering shows the reason.
-- Pass animate only for newly arrived messages, never for history or older pages; nothing plays with Reduce Motion.
+- Give a focusable row an accessibilityLabel that identifies the message.
+- Delivery states announce label. A failed send uses retryLabel when provided.
+- Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance.
 
 ## Do / Don’t
 
 **Do**
 
-- Let the app compute groups (consecutive messages from one sender) and pass first
-- Pass afterSeparator to the first message after a date pill or unread divider
-- Map business state to one of the five; don’t invent “delivered”
+- Let the app determine the sender, grouping and delivery state
+- Pass first and afterSeparator immediately after a divider
+- Use below for translations or failure details and footer for quality review labels
 
 **Don’t**
 
-- Make business levels (QC) a bubble property
-- Play the entrance for history
-- Reveal message actions on hover only (the keyboard must reach them too)
+- Repeat the timestamp in every footer
+- Animate paged-in history as new messages
+- Make message actions reachable only on hover
 
 ## API
 
@@ -249,7 +263,7 @@ export function ChatMessageDelivery() {
 | `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
-| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 默认我方 filled 是 `border-brand-subtle-border`，对方与 media 无描边 |
+| `borderClass` | `string` | — | 描边颜色类（如质检命中 `border-destructive`）：给了就替换默认描边； 桌面我方 filled 默认浅品牌描边，手机我方 filled 默认用品牌实底 |
 | `testID` | `string` | — |  |
 | `children` * | `JSX.Element` | — |  |
 
@@ -284,6 +298,6 @@ export function ChatMessageDelivery() {
 
 ## Related
 
-- ChatReplyReference (chat-reply)
-- ChatDatePill (chat-timeline)
+- Reply references (chat-reply)
+- Message timeline (chat-timeline)
 - Avatar (avatar)

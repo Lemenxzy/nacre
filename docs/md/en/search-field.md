@@ -1,13 +1,13 @@
 # SearchField
 
-> A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). Records pages search by field with KeywordSearch.
+> A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). For a search across a choice of fields, see KeywordSearch in the FilterBar family.
 
-Status: stable · Components: SearchField, KeywordSearch
+Status: stable · Components: SearchField
 
 ## Import
 
 ```tsx
-import { SearchField, KeywordSearch } from 'nacre'
+import { SearchField } from 'nacre'
 ```
 
 ## Usage
@@ -182,20 +182,7 @@ export function SearchFieldKeyword() {
 
 \* required
 
-### KeywordSearch
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-
-\* required
-
 ## Related
 
 - TextField (text-field)
-- FilterBar (filter)
+- FilterBar / FilterChip (filter)

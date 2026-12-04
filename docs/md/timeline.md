@@ -151,4 +151,4 @@ export function TimelineRich() {
 ## 相关
 
 - 描述列表 DescriptionList（description-list）
-- 时间线 ChatDatePill（chat-timeline）
+- 消息时间线（chat-timeline）

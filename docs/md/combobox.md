@@ -525,4 +525,4 @@ export function ComboboxAsync() {
 
 - 选择 Select（select）
 - 级联 Cascader（cascader）
-- 筛选栏 FilterBar（filter）
+- 筛选栏与条件 FilterBar / FilterChip（filter）

@@ -1,6 +1,6 @@
-# 引用 ChatReplyReference
+# 回复引用
 
-> 被引用的原消息：气泡里的引用块（点了回到原文）与输入区上方的「回复 某人：…」条（带取消）。只管外观与点击，找原消息、定位、闪烁由应用做（参照 coss ChatReplyReference）。
+> ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。
 
 状态：experimental · 组件：ChatReplyReference
 
@@ -10,29 +10,42 @@
 import { ChatReplyReference } from 'nacre/chat'
 ```
 
-## 用法
+## 气泡内的引用
 
-放在气泡里正文之后：作者、两行截断的摘要；点了由应用滚到原消息并闪烁。
+把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在引用旁展示这两条消息。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { Card, IconButton, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
-  const located = signal(0)
+  const context = signal(false)
+  const original = () => '结算币种在「资产 › 现金 › 结算币种」里改'
+  const reply = () => '改完之后新成交按港币结算'
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
+    <View class="flex-row flex-wrap items-start gap-4">
       <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>改完之后新成交按港币结算</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         <ChatReplyReference
           testID="demo-reply"
           author="林嘉怡"
-          preview="结算币种在「资产 › 现金 › 结算币种」里改"
-          onPress={() => located.update((n) => n + 1)}
+          preview={original()}
+          accessibilityLabel="查看回复上下文"
+          onPress={() => context.set(true)}
         />
       </ChatBubble>
-      <Text testID="demo-reply-located" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已定位 ${located()}`}</Text>
+      <If when={context()}>
+        <Card testID="demo-reply-context" size="sm">
+          <View class="flex-row items-center justify-between gap-2">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>回复上下文</Text>
+            <IconButton testID="demo-reply-context-close" icon="close" label="关闭" onPress={() => context.set(false)} />
+          </View>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{original()}</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>回复</Text>
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>{reply()}</Text>
+        </Card>
+      </If>
     </View>
   )
 }
@@ -40,11 +53,9 @@ export function ChatReplyUsage() {
 
 ## 示例
 
-### 图片、文件、已撤回
+### 媒体、文件与已撤回引用
 
-图片与视频在 leading 放缩略图、不给摘要；文件给图标与文件名；原消息已撤回时 disabled，悬停说明原因。
-
-手机：图片与视频在 leading 放缩略图、不给摘要；文件给图标与文件名；原消息已撤回时置灰不可点。
+图片和视频用 leading 放缩略图或类型图标，音频用音量图标，文件显示图标与文件名。不提供 onPress 可作只读预览。原消息撤回时传 disabled，桌面可用 disabledHint 解释原因。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -69,6 +80,11 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>文件收到了吗？</Text>
         <ChatReplyReference leading={<Icon name="file" size={16} color="muted-foreground" />} preview="statement.pdf" />
       </ChatBubble>
+      <ChatBubble side="incoming" first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>语音收到了</Text>
+        <ChatReplyReference testID="demo-reply-audio" author="陈智源"
+          leading={<Icon name="volume" size={16} color="muted-foreground" />} />
+      </ChatBubble>
       <ChatBubble side="outgoing" first>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>原消息已撤回</Text>
         <ChatReplyReference
@@ -77,7 +93,6 @@ export function ChatReplyKinds() {
           preview="加我微信私聊"
           disabled
           disabledHint="原消息已撤回"
-          onPress={() => {}}
         />
       </ChatBubble>
     </View>
@@ -87,25 +102,41 @@ export function ChatReplyKinds() {
 
 ### 输入区的引用条
 
-variant="composer"：28 高的条，「回复 作者：」后跟单行摘要，点摘要回看原文，× 取消引用。
+variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂高亮原消息，同时保留引用。只有取消按钮才清除引用。
+
+手机：手机引用条分行显示作者与摘要，可点区域至少 44pt。点摘要定位原消息，点取消清除引用。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ChatReplyReference } from 'nacre/chat'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyComposer() {
   const quoting = signal(true)
+  const highlighted = signal(false)
+  const original = () => '那中签率大概多少？'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
   return (
     <View class="w-105 max-w-full gap-2">
+      <ChatMessage testID="demo-reply-original" side="incoming" first highlighted={highlighted() ? 'flash' : null}>
+        <ChatBubble side="incoming" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{original()}</Text>
+        </ChatBubble>
+      </ChatMessage>
       <If when={quoting()} else={<Button testID="demo-reply-again" size="xs" onPress={() => quoting.set(true)}>再引用一次</Button>}>
         <ChatReplyReference
           variant="composer"
           testID="demo-reply-bar"
           prefix="回复"
           author="陈智源"
-          preview="那中签率大概多少？"
-          onPress={() => {}}
+          preview={original()}
+          onPress={locate}
           onDismiss={() => quoting.set(false)}
           dismissLabel="取消引用"
         />
@@ -119,25 +150,26 @@ export function ChatReplyComposer() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 聚焦到引用块或引用条的摘要 |
-| Space / Return | 回到原消息 |
+| Tab | 移到可交互的引用、输入区摘要或取消按钮 |
+| Space / Return | 查看引用，或执行当前聚焦的取消操作 |
 
 ## 无障碍
 
-- 引用块读作按钮；composer 变体的可点区读「回复 作者」，取消钮读 dismissLabel。
-- 已撤回的引用不可点，悬停提示原因。
+- 有 onPress 的引用才报告为按钮，可用 accessibilityLabel 说明动作。
+- 输入区摘要默认朗读 prefix 和 author。取消按钮使用 dismissLabel。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 摘要用纯文本（去掉 Markdown 标记）
-- 点了先定位、定位完再闪烁原消息
+- 文本引用提供可读的纯文本摘要
+- 保留引用直到发送或明确取消
+- 在原消息不可查看时禁用引用
 
 **不该用**
 
-- 在引用块里放可交互的内容
-- 原消息不可回看时仍可点
+- 在引用块里嵌套可点控件
+- 只读内容传空的 onPress
 
 ## API
 
@@ -145,12 +177,12 @@ export function ChatReplyComposer() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'message' \| 'composer'` | — | message：气泡里被引用的原消息（点了回到原文）； composer：输入区上方「回复 某人：…」条，带取消 |
+| `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
-| `disabled` | `boolean` | — | 原消息不可回看（已撤回）：不可点，悬停说明原因 |
+| `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
@@ -163,5 +195,6 @@ export function ChatReplyComposer() {
 
 ## 相关
 
-- 消息 ChatMessage（chat-message）
-- 时间线 ChatDatePill（chat-timeline）
+- 聊天消息（chat-message）
+- 消息输入区（composer）
+- 消息时间线（chat-timeline）

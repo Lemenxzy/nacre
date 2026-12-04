@@ -683,6 +683,7 @@ export function ListFixedHeight() {
 
 ## 相关
 
-- 表格 QueryTable（table）
+- 筛选栏与条件 FilterBar / FilterChip（filter）
+- 查询表格 QueryTable（table）
 - 展开收起 Disclosure（disclosure）
 - 滚动区 ScrollArea（scroll-area）
