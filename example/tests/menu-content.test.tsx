@@ -4,7 +4,7 @@ import { checkedOf, openPage } from './gallery'
 import { shot } from 'nacre/testing'
 
 test('MenuContent：组标题、项、禁用、危险项都在；选一项回调 onSelect 并收起，焦点回到触发器', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentUsage')
   await app.press('id:demo-menuc-trigger')
   await app.waitFor('id:demo-menuc')
@@ -34,7 +34,7 @@ async function chooseByKeys(app: Awaited<ReturnType<typeof openPage>>, keys: str
 }
 
 test('MenuContent：打开时当前行落在第一行，↓ 跳过禁用行并回绕，End / Home 到首尾，Return 选中', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentUsage')
   await app.press('id:demo-menuc-trigger')
   await app.waitFor('id:demo-menuc')
@@ -54,7 +54,7 @@ test('MenuContent：打开时当前行落在第一行，↓ 跳过禁用行并�
 })
 
 test('MenuContent：字母按标签前缀跳行，跳过禁用行（英文界面）', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('id:example-MenuContentUsage')
@@ -67,7 +67,7 @@ test('MenuContent：字母按标签前缀跳行，跳过禁用行（英文界面
 })
 
 test('MenuContent：closeOnSelect={false} 选了不收、只换勾；勾在行尾，读屏读 checked；Esc 收起', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentCheckable')
   await app.press('id:demo-menuc-theme-trigger')
   await app.waitFor('id:demo-menuc-theme')
@@ -89,7 +89,7 @@ test('MenuContent：closeOnSelect={false} 选了不收、只换勾；勾在行�
 })
 
 test('MenuContent：value 命中的项打勾；选完默认收起', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentValue')
   await app.press('id:demo-menuc-sort-trigger')
   await app.waitFor('id:demo-menuc-sort')
@@ -103,7 +103,7 @@ test('MenuContent：value 命中的项打勾；选完默认收起', async () => 
 })
 
 test('MenuContent 当前行：指针移到的行显示淡底；方向键移走后，指针停着的旧行不留第二条高亮', async () => {
-  const app = await openPage('menu-content')
+  const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentUsage')
   await app.press('id:demo-menuc-trigger')
   await app.waitFor('id:demo-menuc')

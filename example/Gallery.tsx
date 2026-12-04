@@ -1,3 +1,4 @@
+import { canonicalPageKey } from '../docs/page-aliases'
 // 组件库画廊：库测试与截图都开它，不开主应用。
 // 以组件库的视角组织：左侧按分类导航，顶栏切外观与品牌主题，每页 = 用途 + 覆盖组件 + 该用 / 不该用 + 实时示例；「总览」保留全部组件一页铺开的基线
 import { Scroll, Text, View, keymap, signal, windowSize } from 'nsh'
@@ -5,7 +6,7 @@ import type { InputRef, ViewRef } from 'nsh'
 import { Card, FocusRegion, HelpTip, getIconStyle, setIconStyle, ScrollArea, SearchField, Segmented, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, scrollbarTheme } from 'nacre'
 import { DOC_LOCALES, LOCALE_LABELS } from '../docs/locale'
 import { g, galleryLocale, pageLabel, setGalleryLocale } from './gallery/lang'
-import { GROUPS, PAGES } from './gallery/pages'
+import { GROUPS, DESKTOP_PAGES as PAGES } from './gallery/pages'
 import type { GalleryPage } from './gallery/pages'
 import { ApiSection } from './gallery/ApiSection'
 import { ComponentDocPage, GuideDocPage } from './gallery/DocPage'
@@ -144,7 +145,7 @@ function pageNav(key: string): { prev: DocNav; next: DocNav } {
 
 /** embedded：嵌在文档站里，站点顶栏已有品牌，侧栏不再重复。onOpenDoc：给了就是站点里的精简组件页（只留示例，文字在站点组件文档页，见 ComponentDocPage）。autoFocus：首帧把焦点放到侧栏当前项（原生画廊总是这样；嵌入时只有整页画廊要，刷新后直接按键就能用） */
 export function Gallery(props: { initialPage?: string; scheme?: Scheme; onNavigate?: (key: string) => void; embedded?: boolean; autoFocus?: boolean; onOpenDoc?: (key: string) => void } = {}) {
-  const initialPage = props.initialPage
+  const initialPage = canonicalPageKey(props.initialPage ?? 'overview')
   const current = signal(PAGES.some((p) => p.key === initialPage) ? initialPage! : 'overview')
   // 侧栏高亮与正文分开：高亮跟键盘立即走，正文在连按时等停下再换（换页要重建整页，
   // 每按一下都换会在重页上掉帧，↑↓ 连按显得拖，2026-11-30 用户反馈）

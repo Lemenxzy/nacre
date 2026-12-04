@@ -2,7 +2,7 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 test('GrowMenuTrigger 自定义内容与收起行、Esc 归焦', async () => {
-  const app = await openPage('grow-menu-trigger')
+  const app = await openPage('grow-menu')
   await app.waitFor('id:status-trigger')
   expect(app.accessibility('id:status-trigger')?.label).toBe('切换状态 · 在线')
   await app.press('id:status-trigger')

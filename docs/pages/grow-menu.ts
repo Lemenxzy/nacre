@@ -2,13 +2,15 @@ import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'grow-menu',
   title: '账号菜单 GrowMenu',
-  summary: '入口原地弹出的菜单：在侧栏底部的账号行位置向上弹出一块面板，底行（GrowMenuFooter）与触发行同位同内容；直接出现、收起淡出，不变形。项可带状态点、图标、字块与子菜单。',
+  summary: '侧栏底部的账号或状态菜单。GrowMenu 放置菜单项与子菜单，GrowMenuFooter 是收起行。带状态、计时的入口用 GrowMenuTrigger，并与底行共用内容。',
   status: 'experimental',
-  components: ['GrowMenu', 'GrowMenuFooter', 'MenuMark'],
+  components: ['GrowMenu', 'GrowMenuFooter', 'GrowMenuTrigger', 'MenuMark'],
   usage: { fn: 'GrowMenuUsage', title: '用法', description: 'left / bottom / width 定面板在窗口里的位置与宽，底边对齐触发行；footer 与触发行同一个内容。' },
   examples: [
+    { fn: 'GrowMenuTriggerUsage', title: '带在线状态或计时的触发行', description: 'GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮的读屏名；Tab 聚焦，空格或回车打开菜单。收起行保留 28pt 点击高度，焦点从左右内缩 6pt、上下内缩 4pt。' },
     { fn: 'GrowMenuCollapsed', title: '侧栏收起时', description: '侧栏只剩图标时面板仍用菜单的宽（不跟着触发钮变窄）；MenuMark 负责行首的图标、状态点、色块或文字，示例里用 mark 显示语言，footer 的副行用 subtitleTone="warning" 提示连接中断。' },
   ],
   keyboard: [
@@ -25,13 +27,14 @@ export const doc: ComponentDoc = {
     '一定要给 returnFocus：收起后键盘焦点回到入口（WCAG 2.4.3）。',
   ],
   dos: ['关闭后焦点回到入口（returnFocus）', '组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行', '同一时间只展开一个子菜单（组件已保证）', '连着勾几项的开关项写 keepOpen，选了不收'],
-  donts: ['用于普通下拉（用 DropdownMenu）', '入口下方没有地方时用（面板只会向上长）'],
+  donts: ['用于普通下拉（用 DropdownMenu）', '在入口上方空间不足时使用（面板向上展开）'],
   related: ['dropdown-menu', 'sidebar', 'avatar'],
   en: {
     title: 'GrowMenu',
-    summary: 'A menu that opens in place: a panel rises from the account row at the bottom of the sidebar, its bottom row (GrowMenuFooter) sitting exactly over the trigger row with the same content; it appears at once and fades out on close, without morphing. Items can carry a presence dot, an icon, a text mark and a submenu.',
+    summary: 'An account or status menu at the foot of a sidebar. GrowMenu holds actions and submenus, and GrowMenuFooter closes the panel. Use GrowMenuTrigger to show a status or timer in both the entry and the footer.',
     examples: {
       GrowMenuUsage: { title: 'Usage', description: 'left / bottom / width place and size the panel in the window, with its bottom edge aligned to the trigger row; footer shows the same content as the trigger row.' },
+      GrowMenuTriggerUsage: { title: 'Status or timer trigger', description: 'Give the trigger and footer the same content. The localized label names the button. Tab focuses it, and Space or Return opens the menu. The footer keeps a 28pt hit area with the focus indicator inset 6pt horizontally and 4pt vertically.' },
       GrowMenuCollapsed: { title: 'With the sidebar collapsed', description: 'When the sidebar shows icons only, the panel keeps the menu width (it does not shrink to the trigger button); MenuMark renders the leading icon, presence dot, swatch or text mark. The submenu items use a text mark for each language, and the footer’s second line uses subtitleTone="warning" to flag a lost connection.' },
     },
     keyboard: [

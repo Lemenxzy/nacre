@@ -13,24 +13,23 @@
 
 - [软电话 · 热线通话卡与来电表头 CallStatusCard (CallPanelHeader)](md/call-status-card.md): 侧栏热线卡与来电、拨号弹框表头。振铃短暂染底，接通后用中性卡面，表头与弹框共用表面。
 - [侧栏状态入口 SidebarStatusEntry](md/sidebar-status-entry.md): 侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。
-- [状态菜单触发行 GrowMenuTrigger](md/grow-menu-trigger.md): 自定义状态点、计时与箭头，与菜单收起行共用内容。
 - [行内动作 InlineAction (InlineLink)](md/inline-action.md): 行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。
 - [按钮 Button](md/button.md): 触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。
 - [勾选 Checkbox (CheckBox, CheckRow, CheckMark)](md/checkbox.md): 多选与开关式确认，支持半选。框用 CheckBox，带说明文字、整行可点的用 CheckRow；回调统一 onChange(checked)。
 - [选择芯片 ChoiceChip](md/choice-chip.md): 一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。
 - [选择 Select (SelectTrigger, SelectMenu)](md/select.md): 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
-- [对话框 Dialog (DialogPanel, TouchSheet, TouchSearchField, TouchTrigger)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 - [表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar)](md/table.md): 记录页底座：查询结果表格，带翻页、列设置、行操作、批量条；加载与空结果时表头不跳。
 - [图标 Icon (IconBadge)](md/icon.md): 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
 - [动效 (ContentSwap, Enter, Presence, PopLayer, Swap, Chevron)](md/motion.md): 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。
 - [图标钮 IconButton](md/icon-button.md): 只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。
 - [工具栏按钮 ToolbarButton](md/toolbar-button.md): 工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态、文字后带快捷键提示。只有图标且不在工具栏里时用 IconButton；独立的提交动作用 Button。
+- [命令面板 CommandPalette (CommandTrigger)](md/command-palette.md): ⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。
 - [输入框 TextField (TouchTextArea, TouchComposer)](md/text-field.md): 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
 - [搜索框 SearchField (KeywordSearch)](md/search-field.md): 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。记录页按字段搜用 KeywordSearch。
 - [表单字段 Field](md/field.md): 标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。
 - [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
-- [图标页签 RailTabs (TouchNavigationBar, TouchTabBar)](md/rail-tabs.md): 右栏最外侧切面板的竖向图标页签（Xcode 检查器、Zendesk 上下文栏）：每格图标 + 两三个字的短名，悬停提示是全称；受控 value + onChange，value 为 null 表示面板收起，collapsible 时再点当前项收起。
-- [下划线页签 Tabs (TabPanel)](md/tabs.md): 切一块区域里几个大分区的一级导航（GitHub Primer UnderlineNav）：当前项前景色 + 底部 2pt 指示条，其余次要色；放不下的项收进末尾「更多 ⌄」菜单，当前项在溢出里时换到可见的最后一位，不横向滚动。受控 value + onChange。
+- [页签 Tabs (TabPanel, RailTabs)](md/tabs.md): 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
+- [标题栏与底部导航 (TouchNavigationBar, TouchTabBar)](md/touch-navigation.md): 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。
 - [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
 - [媒体查看器 MediaViewer](md/media-viewer.md): 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
 - [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
@@ -53,26 +52,26 @@
 - [分隔线 Divider](md/divider.md): 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
 - [滚动区 ScrollArea](md/scroll-area.md): 带库的覆盖式滚动条的滚动容器；fade 时还能往哪一侧滚，那一侧边缘淡出 24pt，滚到头或内容不溢出时不淡出。直接用 nsh 的 Scroll 时，把 scrollbarTheme() 传给它的 scrollbar 得到同一套滚动条。
 - [展开收起 Disclosure (DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
-- [抽屉 Drawer (DrawerHeader)](md/drawer.md): 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
 - [栏头 PaneHeader (PageIntro)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 - [列表 List (ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
 - [侧栏 Sidebar (SidebarGroup, SidebarItem, SidebarAccount, FocusRegion)](md/sidebar.md): 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
-- [下拉菜单 DropdownMenu (LongPressMenu, ContextMenuHost)](md/dropdown-menu.md): 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
-- [账号菜单 GrowMenu (GrowMenuFooter, MenuMark)](md/grow-menu.md): 入口原地弹出的菜单：在侧栏底部的账号行位置向上弹出一块面板，底行（GrowMenuFooter）与触发行同位同内容；直接出现、收起淡出，不变形。项可带状态点、图标、字块与子菜单。
+- [下拉菜单 DropdownMenu (MenuContent, LongPressMenu, ContextMenuHost)](md/dropdown-menu.md): DropdownMenu 提供从按钮打开、选完收起的动作菜单。长按或右键可使用同一组动作。需要把菜单行嵌入已有 Popover，或在多次勾选后才关闭时，使用实验性 MenuContent。
+- [账号菜单 GrowMenu (GrowMenuFooter, GrowMenuTrigger, MenuMark)](md/grow-menu.md): 侧栏底部的账号或状态菜单。GrowMenu 放置菜单项与子菜单，GrowMenuFooter 是收起行。带状态、计时的入口用 GrowMenuTrigger，并与底行共用内容。
 - [浮层 Popover (ConfirmPopover, HoverPreview, FloatingLayer)](md/popover.md): 有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。
-- [菜单内容 MenuContent](md/menu-content.md): 可嵌入的菜单内容：一列菜单行（项、组标题、分隔线、勾选项），放进 Popover 用。行、标识与勾和 GrowMenu 同一套，自带方向键、Home / End 与首字母跳转；closeOnSelect={false} 时选了不收，适合外观、主题色这类要连着试几个的菜单。
-- [命令面板 CommandPalette (CommandTrigger)](md/command-palette.md): ⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。
-- [提示 Tooltip (HelpTip, TooltipLabel)](md/tooltip.md): 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
+- [对话框 Dialog (DialogPanel)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
+- [抽屉 Drawer (DrawerHeader)](md/drawer.md): 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
+- [底部面板 TouchSheet (TouchSearchField, TouchTrigger)](md/touch-sheet.md): 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动。
 - [通知 Toast (ToastHost)](md/toast.md): 操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ kind, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；error / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。
 - [提示条 Alert](md/alert.md): 放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，可带操作按钮、可关闭；不浮起、不自动消失。
+- [提示 Tooltip (HelpTip, TooltipLabel)](md/tooltip.md): 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
 - [消息 ChatMessage (ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage)](md/chat-message.md): 消息流里的一行：ChatMessage 管左右排布、头像列、作者、组间距与行状态，ChatBubble 是气泡表面，ChatDeliveryIndicator 是我方消息的送达状态。只管外观，谁在哪一侧、是否成组、能不能重发由应用决定（参照 coss Chat UI）。
 - [引用 ChatReplyReference](md/chat-reply.md): 被引用的原消息：气泡里的引用块（点了回到原文）与输入区上方的「回复 某人：…」条（带取消）。只管外观与点击，找原消息、定位、闪烁由应用做（参照 coss ChatReplyReference）。
 - [时间线 ChatDatePill (ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton)](md/chat-timeline.md): 消息流里的分隔与导航：日期胶囊、可换行的系统提示、未读线（打开会话时的未读分界）、回到最新胶囊（不在底部或有更新的消息时）。日期怎么划分、未读从哪条开始、点了要不要先加载最新一页，都由应用决定（参照 coss ChatDatePill / ChatUnreadDivider / ChatJumpToLatestButton）。
 - [输入区 ChatComposerFrame](md/chat-composer.md): 会话输入区的外壳：圆角卡片、焦点描边，收起（一行）与展开（引用 / 附件、编辑器、工具栏）两种排布。不拥有草稿、发送、上传、快捷回复，这些由应用放进各个位置（参照 coss Composer 的框体）。
 - [输入外框 ComposerFrame](md/composer.md): 通用的输入外框：圆角卡片、焦点描边、可删的引用 chip、随内容长高的多行输入、行内发送 / 停止钮与禁用态。用于 Copilot 提问、备注这类「打一段字发出去」的地方；会话输入区在它上面加了收起 / 展开（ChatComposerFrame）。不拥有草稿与发送逻辑。
 - [骨架 Skeleton](md/skeleton.md): 首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。
-- [空态 EmptyState (RetryRow)](md/empty-state.md): 整块内容为空时，EmptyState 用标题、说明和可选动作给出下一步。仅一部分加载失败时，用 RetryRow 在列表或详情里原位重试。
 - [进度条 Progress (RatioBar, SegmentBar)](md/progress.md): Progress 表示任务进度。额度、评分分布等只读占比用 RatioBar。
+- [空态 EmptyState (RetryRow)](md/empty-state.md): 整块内容为空时，EmptyState 用标题、说明和可选动作给出下一步。仅一部分加载失败时，用 RetryRow 在列表或详情里原位重试。
 - [筛选栏 FilterBar (FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 查询页的筛选：关键字搜索（KeywordSearch）+ 一行筛选芯片（FilterChip），放不下的收进「更多 N」；选中即生效，没有「查询」按钮。芯片按字段 type 自动配编辑器：select 单选、multi 多选（MultiEditor）、tree 树形（TreeEditor）、intRange 区间（RangeEditor）、dateRange / dateTimeRange 日期（DateRangeEditor）。可服务表格、列表与卡片。
 
 ## Optional

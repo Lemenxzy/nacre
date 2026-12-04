@@ -372,16 +372,26 @@ test('画廊外壳：左侧按分类换页，顶栏换品牌主题后 token 跟�
   expect(app.texts()).toContain('DropdownMenu')
 })
 
-test('画廊导航：按新分类一个组件一页，搜索按页名与组件名过滤', async () => {
+test('画廊导航：按分类列出组件家族，搜索按页名与组件名过滤', async () => {
   const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos' })
   await app.setViewport(1280, 860)
   await app.waitFor('id:gallery-page-overview')
-  for (const group of ['基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单与浮层', '反馈', '筛选与查询']) expect(app.texts()).toContain(group)
+  for (const group of ['基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单', '浮层', '反馈', '筛选与查询']) expect(app.texts()).toContain(group)
   await app.press('id:gallery-go-checkbox')
   await app.waitFor('id:example-CheckboxStates')
   await app.type('id:gallery-nav-search', 'cascader')
   await app.waitUntil(() => !app.shows('id:gallery-go-button'))
   expect(app.shows('id:gallery-go-cascader')).toBe(true)
+  for (const [component, family, oldKey] of [
+    ['MenuContent', 'dropdown-menu', 'menu-content'],
+    ['GrowMenuTrigger', 'grow-menu', 'grow-menu-trigger'],
+  ]) {
+    await app.press('id:gallery-nav-search-clear')
+    await app.type('id:gallery-nav-search', component)
+    await app.waitUntil(() => !app.shows('id:gallery-go-cascader'))
+    expect(app.shows(`id:gallery-go-${family}`)).toBe(true)
+    expect(app.shows(`id:gallery-go-${oldKey}`)).toBe(false)
+  }
 })
 
 

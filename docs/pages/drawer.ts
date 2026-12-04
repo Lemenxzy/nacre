@@ -2,6 +2,7 @@ import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'drawer',
   title: '抽屉 Drawer',
   summary: '浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。',

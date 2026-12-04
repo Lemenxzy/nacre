@@ -7,6 +7,8 @@ import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { uiText } from '../text'
+import { IconRail } from './RailTabs'
+import type { IconRailProps } from './RailTabs'
 import { TouchTabs } from './touch/Tabs'
 import { present, slot } from './slot'
 
@@ -39,13 +41,20 @@ export function TabPanel(props: TabPanelProps) {
   )
 }
 
-export type TabsProps<T extends string> = {
+export type UnderlineTabsProps<T extends string> = {
+  /** 页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。
+   * @default 'underline'
+   */
+  variant?: 'underline'
+  /** 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 */
   items: readonly TabItem<T>[]
-  /** 当前项（受控） */
+  /** 当前项（受控）；rail 可传 null，表示所有面板均收起。 */
   value: T
-  /** 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` */
+  /** 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 */
   onChange: (value: T) => void
-  /** 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 */
+  /** 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。
+   * @default 'sm'
+   */
   size?: 'sm' | 'md'
   /** 整组的读屏名（「客户资料分区」） */
   accessibilityLabel?: string
@@ -55,6 +64,8 @@ export type TabsProps<T extends string> = {
   /** 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 */
   class?: string
 }
+
+export type TabsProps<T extends string> = UnderlineTabsProps<T> | IconRailProps<T> & { variant: 'rail' }
 
 const GAP = 4
 
@@ -84,10 +95,10 @@ function fit<T extends string>(items: readonly TabItem<T>[], current: T, widths:
  * 切换时由 nsh/base Tabs 原生滑过去），其余次要色；悬停 hover-tint 底，字重不变。放不下的项收进末尾「更多 ⌄」菜单，
  * 当前项落在溢出里时换到可见的最后一位；不横向滚动。整组一个 Tab 停点，← → 在可见项间走并直接切过去，Home / End 到首尾
  */
-export function Tabs<T extends string>(props: TabsProps<T>) {
-  const trailing = slot(() => props.trailing)
+function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   // 手机：横向滚动、3pt 品牌色指示条（touch/Tabs.tsx）
   if (TOUCH) return TouchTabs(props)
+  const trailing = slot(() => props.trailing)
   const size = () => props.size ?? 'sm'
   const widths = signal<ReadonlyMap<T, number>>(new Map())
   const room = signal(0)
@@ -169,5 +180,17 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
         <View class="shrink-0 pl-2 flex-row items-center gap-2">{trailing() as JSX.Element}</View>
       </If>
     </View>
+  )
+}
+
+/** 默认使用下划线页签；rail 使用可收起的图标页签。切换外观时重建对应的原生页签组。 */
+export function Tabs<T extends string>(props: UnderlineTabsProps<T>): JSX.Element
+export function Tabs<T extends string>(props: IconRailProps<T> & { variant: 'rail' }): JSX.Element
+export function Tabs<T extends string>(props: TabsProps<T>): JSX.Element
+export function Tabs<T extends string>(props: TabsProps<T>) {
+  return (
+    <If when={props.variant === 'rail'} else={UnderlineTabs(props as UnderlineTabsProps<T>)}>
+      {IconRail(props as IconRailProps<T>)}
+    </If>
   )
 }

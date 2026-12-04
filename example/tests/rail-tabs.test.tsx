@@ -6,7 +6,7 @@ import { shot } from 'nacre/testing'
 const selectedOf = (app: Awaited<ReturnType<typeof openPage>>, selector: string) => app.accessibility(selector)?.selected ?? null
 
 test('RailTabs：点一项切过去；collapsible 时再点当前项收起、再点任一项打开', async () => {
-  const app = await openPage('rail-tabs')
+  const app = await openPage('tabs')
   await app.waitFor('id:rail-tabs-usage-member')
   expect(app.accessibility('id:rail-tabs-usage')?.role).toBe('tablist')
   expect(app.accessibility('id:rail-tabs-usage-member')?.label).toBe('客户资料')
@@ -25,7 +25,7 @@ test('RailTabs：点一项切过去；collapsible 时再点当前项收起、再
 })
 
 test('RailTabs：不给 collapsible 时再点当前项不变；横排同一份值', async () => {
-  const app = await openPage('rail-tabs')
+  const app = await openPage('tabs')
   await app.waitFor('id:rail-tabs-fixed-copilot')
   await app.press('id:rail-tabs-fixed-copilot')
   expect(selectedOf(app, 'id:rail-tabs-fixed-copilot')).toBe(true)
@@ -35,11 +35,10 @@ test('RailTabs：不给 collapsible 时再点当前项不变；横排同一份�
 })
 
 test('RailTabs：整组一个 Tab 停点，↑↓ 在项间移动并切过去，Home / End 到首尾；回车按当前项收起', async () => {
-  const app = await openPage('rail-tabs')
+  const app = await openPage('tabs')
   await app.waitFor('id:rail-tabs-usage-member')
-  // F6 到正文：落在「用法」的预览 / 代码页签；Tab 一次进到图标页签这一组（落在当前项「资料」）
-  for (let i = 0; i < 3; i++) await app.keyboard.press('f6')
-  await app.keyboard.press('tab')
+  await app.press('id:rail-tabs-usage-copilot')
+  await app.press('id:rail-tabs-usage-member')
   await app.keyboard.press('down')
   await app.waitUntil(() => selectedOf(app, 'id:rail-tabs-usage-copilot') === true)
   await app.keyboard.press('end')
@@ -64,10 +63,12 @@ test('RailTabs：整组一个 Tab 停点，↑↓ 在项间移动并切过去，
 })
 
 test('RailTabs：截图（浅 / 深）', async () => {
-  const app = await openPage('rail-tabs')
-  await app.waitFor('id:example-RailTabsUsage')
+  const app = await openPage('tabs')
+  await app.waitFor('id:example-TabsRail')
   await app.press('id:rail-tabs-usage-copilot')
-  await app.scroll('id:example-RailTabsUsage', 300)
+  await app.scroll('id:example-TabsRail', 300)
   await shot(app, '.nsh/shots/rail-tabs-light.png')
+  await app.setColorScheme('dark')
+  await app.wait(250)
   await shot(app, '.nsh/shots/rail-tabs-dark.png')
 })

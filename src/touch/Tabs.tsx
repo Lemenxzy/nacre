@@ -2,7 +2,7 @@ import { Tab, Tabs as TabList } from 'nsh/base'
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { ScrollArea } from '../ScrollArea'
-import type { TabsProps } from '../Tabs'
+import type { UnderlineTabsProps } from '../Tabs'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { TEXT_SIZE } from '../textSize'
@@ -16,7 +16,7 @@ import { present, slot } from '../slot'
  * - 按下只给淡底，不缩放；字重不变（选中态靠颜色和指示条，component-standard §3）
  * 桌面实现见 `../Tabs.tsx`，入口只在那里分流一次。
  */
-export function TouchTabs<T extends string>(props: TabsProps<T>) {
+export function TouchTabs<T extends string>(props: UnderlineTabsProps<T>) {
   const trailing = slot(() => props.trailing)
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   const text = () => (props.size === 'md' ? TEXT_SIZE.body : TEXT_SIZE.small)

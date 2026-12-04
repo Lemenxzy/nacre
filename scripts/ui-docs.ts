@@ -15,6 +15,7 @@
 // 字面量（属性 `label={tx(…)}` → `label="…"`，JSX 子文本 → 文字，其余 → 字符串），各语言各出一份。需要 Node ≥ 22.6。
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { pageAliases } from '../docs/page-aliases.ts'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { ComponentDoc, Doc } from '../docs/types.ts'
@@ -324,8 +325,14 @@ const groupsByKey = new Map([...readFileSync(join(root, 'example/gallery/pages.t
 const catalog = docs.map((d) => ({
   key: d.key, kind: d.kind, group: groupsByKey.get(d.key), title: d.title,
   en: localizeDoc(d, 'en').doc.title, components: d.kind === 'component' ? d.components : [],
+  ...(d.kind === 'component' && {
+    status: d.status, device: d.device,
+    examples: [d.usage, ...d.examples].map((example) => ({
+      fn: example.fn, title: example.title, en: d.en?.examples[example.fn]?.title ?? example.title, device: example.device,
+    })),
+  }),
 }))
-outputs.set(join(GEN, 'catalog.json'), JSON.stringify({ pages: catalog, api: rest }, null, 2) + '\n')
+outputs.set(join(GEN, 'catalog.json'), JSON.stringify({ pages: catalog, api: rest, aliases: Object.fromEntries(pageAliases) }, null, 2) + '\n')
 outputs.set(join(GEN, 'examples.ts'), ts('EXAMPLE_CODE', exampleCodes, '改 docs/pages/<key>.examples.tsx 后跑 node scripts/ui-docs.ts'))
 outputs.set(
   join(GEN, 'examples-i18n.ts'),

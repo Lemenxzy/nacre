@@ -299,104 +299,6 @@ export function SidebarStatusEntryCollapsed() {
 
 ---
 
-# GrowMenuTrigger
-
-> Custom status content shared by a trigger and its menu footer.
-
-Status: experimental · Components: GrowMenuTrigger
-
-## Import
-
-```tsx
-import { GrowMenuTrigger } from 'nacre'
-```
-
-## Usage
-
-The footer has a 28pt hit area. Its focus indicator sits 6pt inside each side and 4pt from the top and bottom. The text aligns with the menu items.
-
-```tsx
-import { Text, View, signal, windowSize } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
-
-export function GrowMenuTriggerUsage() {
-  const open = signal(false)
-  const byKeyboard = signal(false)
-  const status = signal<'online' | 'break'>('online')
-  const elapsed = signal('02:15')
-  const online = () => 'Online'
-  const resting = () => 'Break'
-  const currentLabel = () => status() === 'online' ? online() : resting()
-  const anchor = signal({ left: 0, bottom: 0, width: 240 })
-  let trigger: ViewRef | undefined
-  const label = () => `$Change status · ${currentLabel()}`
-  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
-  return <View>
-    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
-      byKeyboard.set(e.clickCount === 0)
-      trigger?.measure().then((frame) => {
-        if (!frame) return
-        anchor.set({ left: frame.pagePosition.x - 1, bottom: windowSize().height - frame.pagePosition.y - frame.bounds.size.height - 1, width: 240 })
-        open.set(true)
-      })
-    }}>{body()}</GrowMenuTrigger>
-    <GrowMenu testID="status-panel" open={open()} onClose={() => open.set(false)} returnFocus={() => trigger} focusFirst={byKeyboard()} left={anchor().left} bottom={anchor().bottom} width={anchor().width}
-      items={[{
-        label: status() === 'online' ? resting() : online(),
-        presence: status() === 'online' ? 'break' : 'online',
-        onSelect: () => {
-          status.set(status() === 'online' ? 'break' : 'online')
-          elapsed.set('00:00')
-        },
-      }]}
-      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
-  </View>
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab | Focus the entry |
-| Space / Return | Activate |
-
-## Accessibility
-
-- Required label names the button; focus has a visible indicator.
-
-## Do / Don’t
-
-**Do**
-
-- Keep the accessible name
-- Change color on press without scaling
-
-**Don’t**
-
-- Nest interactive controls
-
-## API
-
-### GrowMenuTrigger
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `label` * | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
-| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
-| `size` | `'sm' \| 'md'` | — | 28pt 紧凑入口或 36pt 侧栏行。 |
-| `onPress` * | `(event: PressEvent) => void` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 自定义状态点、文字、计时和箭头；不额外包 Text |
-
-\* required
-
----
-
 # InlineAction
 
 > Use InlineAction for commands and InlineLink for destinations in prose.
@@ -1461,322 +1363,6 @@ export function SelectSizes() {
 - Combobox (combobox)
 - Segmented (segmented)
 - Field (field)
-
----
-
-# Dialog
-
-> Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.
-
-Status: stable · Components: Dialog, DialogPanel, TouchSheet, TouchSearchField, TouchTrigger
-
-## Import
-
-```tsx
-import { Dialog, DialogPanel, TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
-```
-
-## Confirmation
-
-For actions that cannot be undone (ending, deleting): alertdialog with a warning icon, and a red danger confirm button that names the outcome.
-
-```tsx
-import { signal } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { Button, Dialog } from 'nacre'
-
-export function DialogConfirm() {
-  const open = signal(false)
-  let trigger: ViewRef | undefined
-  return (
-    <>
-      <Button testID="demo-dialog-confirm-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
-        End chat
-      </Button>
-      <Dialog
-        testID="demo-dialog-confirm"
-        open={open()}
-        onClose={() => open.set(false)}
-        returnFocus={() => trigger}
-        role="alertdialog"
-        width="sm"
-        icon="warning"
-        tone="warning"
-        title="No summary yet. End the chat anyway?"
-        description="The customer will have to start a new chat."
-        footer={
-          <>
-            <Button onPress={() => open.set(false)}>Cancel</Button>
-            <Button variant="primary" tone="danger" onPress={() => open.set(false)}>
-              End chat
-            </Button>
-          </>
-        }
-      />
-    </>
-  )
-}
-```
-
-## Examples
-
-### Search inside a bottom sheet
-
-Wrap a labelled control in TouchTrigger. The search field stays above the scrolling results. Select a row or swipe down to dismiss.
-
-```tsx
-import { signal, View } from 'nsh'
-import { TouchSheet, TouchTrigger, TouchSearchField, TouchRow, SelectTrigger, TouchGroup } from 'nacre'
-
-export function DialogTouchSheet() {
-  const open = signal(false)
-  const query = signal('')
-  const value = signal('')
-  const title = () => 'Language'
-  const languages = ['English', '日本語', '简体中文']
-  return <View>
-    <TouchTrigger label={value() ? `${title()}：${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
-      <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
-    </TouchTrigger>
-    <TouchSheet open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
-      <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
-        {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
-      </Each></TouchGroup>
-    </TouchSheet>
-  </View>
-}
-```
-
-### Form
-
-The first field has autoFocus, so typing starts at once; the submit button is disabled until the required field is filled, with the reason in footerHint; while submitting dismissible is false, so neither Escape nor the scrim closes it.
-
-Phone: The first field takes focus and raises the keyboard; submit stays disabled until required fields are filled, with the reason shown above the buttons; while submitting, tapping the scrim does not close it.
-
-```tsx
-import { signal } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { Button, Dialog, Field, TextField, toast } from 'nacre'
-
-export function DialogForm() {
-  const open = signal(false)
-  const reason = signal('')
-  const busy = signal(false)
-  let trigger: ViewRef | undefined
-  const submit = () => {
-    busy.set(true)
-    setTimeout(() => {
-      busy.set(false)
-      open.set(false)
-      toast.show({ kind: 'success', message: 'Reassigned' })
-    }, 900)
-  }
-  return (
-    <>
-      <Button testID="demo-dialog-form-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
-        Reassign complaint
-      </Button>
-      <Dialog
-        testID="demo-dialog-form"
-        open={open()}
-        onClose={() => open.set(false)}
-        returnFocus={() => trigger}
-        dismissible={!busy()}
-        title="Reassign complaint"
-        description="Hand it to another agent; the current owner is notified."
-        footerHint={reason().trim() ? undefined : 'Give a reason to reassign'}
-        footer={
-          <>
-            <Button size="md" disabled={busy()} onPress={() => open.set(false)}>
-              Cancel
-            </Button>
-            <Button size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
-              Reassign
-            </Button>
-          </>
-        }
-      >
-        <Field label="Reason" required>
-          <TextField multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel="Reason" />
-        </Field>
-      </Dialog>
-    </>
-  )
-}
-```
-
-### DialogPanel
-
-When the caller mounts it with its own Presence, use DialogPanel: the value it shows (the name here) stays during the closing animation.
-
-```tsx
-import { signal } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { Button, DialogPanel, Presence } from 'nacre'
-
-export function DialogWithPresence() {
-  const doomed = signal<string | null>(null)
-  let trigger: ViewRef | undefined
-  return (
-    <>
-      <Button testID="demo-dialog-panel-open" variant="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set('Quick reply A')}>
-        Delete quick reply
-      </Button>
-      <Presence when={doomed()}>
-        {(name, leave) => (
-          <DialogPanel
-            testID="demo-dialog-panel"
-            leave={leave}
-            onClose={() => doomed.set(null)}
-            returnFocus={() => trigger}
-            role="alertdialog"
-            width="sm"
-            icon="trash"
-            tone="destructive"
-            title="Delete this quick reply?"
-            description={name()}
-            footer={
-              <>
-                <Button onPress={() => doomed.set(null)}>Cancel</Button>
-                <Button variant="destructive" onPress={() => doomed.set(null)}>
-                  Delete
-                </Button>
-              </>
-            }
-          />
-        )}
-      </Presence>
-    </>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab / ⇧Tab | Focus moves within the dialog and never reaches the page under it (the platform’s modal layer) |
-| Esc | Close (onClose("escape")), from inside a text field too; not while dismissible is false |
-
-## Accessibility
-
-- role defaults to dialog; confirmations and warnings use alertdialog, which screen readers announce with its title and description at once.
-- title is the accessible name and description the accessible description; with a custom header, still pass title.
-- On close the focus goes back to the control focused before it opened; pass returnFocus to send it elsewhere.
-- Give a form’s first field autoFocus; without it the focus starts on the dialog and Tab enters its first control.
-
-## Do / Don’t
-
-**Do**
-
-- Name the action and its outcome on the button (“End chat”, not “OK”)
-- Use a destructive primary button for dangerous actions
-- Give long forms width="lg" and let the body scroll
-
-**Don’t**
-
-- Use a dialog for plain information (use a toast or an inline note)
-- Open a dialog from a dialog
-- Allow closing while submitting
-
-## API
-
-### Dialog
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）。关闭时先播退场（卡片 popOut + 遮罩淡出），播完才卸载 |
-| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
-| `title` * | `string` | — |  |
-| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
-| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
-| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
-| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
-| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
-| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
-| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
-| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
-
-\* required
-
-### DialogPanel
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
-| `title` * | `string` | — |  |
-| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
-| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
-| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
-| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
-| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
-| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
-| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
-| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
-| `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
-
-\* required
-
-### TouchSheet
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `open` * | `boolean` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `title` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `left` | `TouchSheetAction` | — |  |
-| `right` | `TouchSheetAction` | — |  |
-| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
-| `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
-| `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
-| `children` | `JSX.Element` | — |  |
-
-\* required
-
-### TouchSearchField
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string) => void` | — |  |
-| `testID` | `string` | — |  |
-| `placeholder` | `string` | — |  |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
-
-\* required
-
-### TouchTrigger
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `block` | `boolean` | — |  |
-| `label` | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `children` | `JSX.Element` | — |  |
-
-\* required
-
-## Related
-
-- Button (button)
-- Field (field)
-- Toast (toast)
 
 ---
 
@@ -3077,6 +2663,239 @@ export function ToolbarButtonKeypad() {
 
 ---
 
+# CommandPalette
+
+> A modal search field over grouped commands, opened with ⌘K: it filters by label and keywords, shows each command’s shortcut at the end of its row and says so when nothing matches; CommandTrigger is the entry point that looks like a search field. Where the commands come from and what they do stay in the app.
+
+Status: experimental · Components: CommandPalette, CommandTrigger
+
+## Import
+
+```tsx
+import { CommandPalette, CommandTrigger } from 'nacre'
+```
+
+## Usage
+
+Put CommandTrigger in the middle of the title bar; pressing it opens the palette. CommandPalette is controlled (open + onClose); items carry an id, label, group, keywords and shortcut, and onSelect gets the chosen item back (the app can carry its run function on it). Choosing closes it and returns focus first, then calls back.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import type { CommandPaletteItem } from 'nacre'
+
+const COMMANDS = (): CommandPaletteItem[] => [
+  { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
+  { id: 'go.dashboard', label: 'Dashboard', group: 'Go to', shortcut: 'mod+2' },
+  { id: 'cmd.status', label: 'Change status', group: 'Commands', keywords: ['online', 'status'], shortcut: 'mod+shift+s' },
+  { id: 'cmd.refresh', label: 'Refresh chat list', group: 'Commands', keywords: ['reload'] },
+  { id: 'cmd.export', label: 'Export history (no permission)', group: 'Commands', disabled: true },
+]
+
+export function CommandPaletteUsage() {
+  const open = signal(false)
+  const last = signal('')
+  let trigger: ViewRef | undefined
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <CommandTrigger
+        testID="demo-cmdp-trigger"
+        label="Search"
+        accessibilityLabel="Command palette"
+        shortcut="mod+k"
+        viewRef={(node) => (trigger = node)}
+        onPress={() => open.set(true)}
+      />
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <CommandPalette
+        testID="demo-cmdp"
+        open={open()}
+        onClose={() => open.set(false)}
+        returnFocus={() => trigger}
+        placeholder="Search chats and commands…"
+        accessibilityLabel="Command palette"
+        items={COMMANDS()}
+        onSelect={(item) => last.set(item.id)}
+      />
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Enough commands to scroll
+
+The list is capped at 360pt and scrolls inside the palette; while it scrolls, rows leave 10pt at the end for the overlay scrollbar so the shortcuts stay clear of it.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import type { CommandPaletteItem } from 'nacre'
+
+export function CommandPaletteLong() {
+  const open = signal(false)
+  const last = signal('')
+  const items: CommandPaletteItem[] = Array.from({ length: 18 }, (_, i) => ({
+    id: `cmd.${i + 1}`,
+    label: `$Command ${i + 1}`,
+    group: i < 9 ? 'Frequent' : 'More',
+    shortcut: i < 9 ? `mod+shift+${i + 1}` : `mod+alt+${i - 8}`,
+  }))
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" onPress={() => open.set(true)} width={200} />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <CommandPalette
+        testID="demo-cmdp-long"
+        open={open()}
+        onClose={() => open.set(false)}
+        items={items}
+        placeholder="Search commands…"
+        accessibilityLabel="All commands"
+        onSelect={(item) => last.set(item.id)}
+      />
+    </View>
+  )
+}
+```
+
+### External search and highlighted preview
+
+Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview supplies a read-only preview. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling
+
+```tsx
+import { Text, View, computed, signal } from 'nsh'
+import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import type { CommandPaletteItem } from 'nacre'
+
+const COMMANDS = (): CommandPaletteItem[] => [
+  { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
+  { id: 'go.dashboard', label: 'Dashboard', group: 'Go to', shortcut: 'mod+2' },
+  { id: 'cmd.status', label: 'Change status', group: 'Commands', keywords: ['online', 'status'], shortcut: 'mod+shift+s' },
+  { id: 'cmd.refresh', label: 'Refresh chat list', group: 'Commands', keywords: ['reload'] },
+  { id: 'cmd.export', label: 'Export history (no permission)', group: 'Commands', disabled: true },
+]
+
+export function CommandPaletteQuery() {
+  const open = signal(false)
+  const query = signal('')
+  const last = signal('')
+  const chats = [
+    { id: 'C001', name: 'Lin Jiayi' },
+    { id: 'C002', name: 'Chen Zhiyuan' },
+  ]
+  const items = computed<CommandPaletteItem[]>(() => {
+    const q = query().trim().toLowerCase()
+    const hits = q ? chats.filter((chat) => `${chat.name} ${chat.id}`.toLowerCase().includes(q)).map((chat) => ({ id: chat.id, label: chat.name, group: 'Chats' })) : []
+    return [...hits, ...COMMANDS().filter((item) => [item.label, ...(item.keywords ?? [])].some((text) => text.toLowerCase().includes(q)))]
+  })
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" onPress={() => open.set(true)} width={200} />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <CommandPalette
+        testID="demo-cmdp-query"
+        open={open()}
+        onClose={() => {
+          open.set(false)
+          query.set('')
+        }}
+        query={query()}
+        onQueryChange={(q) => query.set(q)}
+        items={items()}
+        shouldFilter={false}
+        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
+        placeholder="Type a name or ID"
+        accessibilityLabel="Search chats"
+        emptyText="No chats with this customer"
+        onSelect={(item) => last.set(item.id)}
+      />
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| ↑ ↓ | Move the current row between commands, skipping disabled ones and wrapping at the ends |
+| Return | Run the current row: closes first, then calls onSelect |
+| Esc | Clears the query first; with an empty query closes and returns focus to where it was before opening (or returnFocus) |
+| Tab | Stays inside the palette (modal) |
+
+## Accessibility
+
+- The palette is a modal dialog: while open, screen readers and Tab stay inside it, and on close focus returns to the view focused before opening, or to returnFocus when given.
+- The list reads as a listbox, announcing the current row as the arrow keys move it; accessibilityLabel names both the palette and its search field.
+- CommandTrigger is a button, not a text field: its screen reader name defaults to label; in the title bar, name it “Command palette”.
+
+## Do / Don’t
+
+**Do**
+
+- Write each command’s shortcut in items (shown only; the app binds it)
+- Add synonyms and English names as keywords
+- Use CommandTrigger as the entry point, with the shortcut on its keycap
+- Pass returnFocus when focus should go back to the entry point
+
+**Don’t**
+
+- Put forms or multi-step flows in the palette (use Dialog)
+- Use it to pick a form value from fixed options (use Combobox)
+- Put the command logic in the component (onSelect gets the chosen item to run)
+
+## API
+
+### CommandPalette
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `open` * | `boolean` | — | 开着吗（受控）：面板随组件挂上后常驻、平时隐藏，开关只切换可见性 |
+| `query` | `string` | — | 搜索词（受控）；不给时面板自己管，每次打开都是空的 |
+| `onQueryChange` | `(query: string) => void` | — | 输入或 Esc 清空搜索词时回调；受控时在这里改 `query` |
+| `items` * | `readonly T[]` | — | 全部可选项，按显示顺序；面板按标签与 keywords 过滤（不分大小写），没有命中的组整组不显示 |
+| `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
+| `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
+| `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
+| `renderPreview` | `(item: T) => JSX.Element \| null` | — | 高亮项的只读预览；返回 null 时不占用预览面 |
+| `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
+| `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
+| `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交给谁；不给时交还打开前有焦点的视图（平台的模态层自己还） |
+| `placeholder` | `string` | — | 搜索框的占位 |
+| `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
+| `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
+| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
+| `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
+
+\* required
+
+### CommandTrigger
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — | 框里的提示字（「全局搜索」），也是默认读屏名 |
+| `shortcut` | `string` | — | 右侧键帽显示的快捷键，按 keymap 的写法（`"mod+k"`） |
+| `onPress` * | `() => void` | — | 按下（点按、空格、回车）：打开命令面板 |
+| `width` | `number` | `264` | 宽度（pt），默认 264 |
+| `accessibilityLabel` | `string` | — | 读屏名，默认 label；它其实是打开命令面板的按钮，可以写「命令面板」 |
+| `testID` | `string` | — | 按钮的 testID |
+| `viewRef` | `(node: ViewRef) => void` | — | 关闭命令面板后焦点要回到这里时，把 ref 交给 CommandPalette 的 returnFocus |
+
+\* required
+
+## Related
+
+- Dialog (dialog)
+- Combobox (combobox)
+- SearchField (search-field)
+- Kbd (kbd)
+
+---
+
 # TextField
 
 > Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.
@@ -3945,223 +3764,18 @@ export function SegmentedDisabled() {
 
 ---
 
-# RailTabs
-
-> Vertical icon tabs on the outer edge of a side panel that switch its panes (Xcode’s inspector, Zendesk’s context bar): each tab is an icon plus a two- or three-character short name, with the full name as its tooltip. Controlled value + onChange; a null value means the panel is collapsed, and with collapsible pressing the current tab collapses it.
-
-Status: experimental · Components: RailTabs, TouchNavigationBar, TouchTabBar
-
-## Import
-
-```tsx
-import { RailTabs, TouchNavigationBar, TouchTabBar } from 'nacre'
-```
-
-## Usage
-
-Put it in a 60-wide column (each tab is 52 × 46); with collapsible, pressing the current tab calls onChange(null) and the rail stays with no current tab. icon is an icon name or the app’s own SVG asset (tinted by token).
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { RailTabs, Swap, TEXT_SIZE } from 'nacre'
-import type { RailTabItem } from 'nacre'
-
-type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
-
-const panels = (): RailTabItem<Panel>[] => [
-  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
-  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
-  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
-  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
-]
-
-export function RailTabsUsage() {
-  const panel = signal<Panel | null>('member')
-  const current = () => panels().find((p) => p.value === panel())
-  return (
-    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
-      <View class="flex-1 p-3 bg-card">
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
-      </View>
-      {/* 面板开合：RailTabs 在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
-      <If when={current()}>
-        {(item) => (
-          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
-            <Swap value={item().value}>
-              <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
-            </Swap>
-          </View>
-        )}
-      </If>
-      <View class="w-15 items-center py-2 border-l border-border bg-background">
-        <RailTabs
-          testID="rail-tabs-usage"
-          accessibilityLabel="Panels"
-          items={panels()}
-          value={panel()}
-          onChange={(value) => panel.set(value)}
-          collapsible
-        />
-      </View>
-    </View>
-  )
-}
-```
-
-## Examples
-
-### Bottom navigation on a phone
-
-Control the selected tab with value. Tapping a tab changes the page and updates the navigation title.
-
-```tsx
-import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
-
-export function RailTabsTouchNavigation() {
-  const tabs = () => [
-    { value: 'chats', label: 'Chats', icon: 'chat' as const },
-    { value: 'me', label: 'Me', icon: 'user' as const },
-  ]
-  const page = signal('chats')
-  return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
-    <TouchNavigationBar title={tabs().find((t) => t.value === page())!.label} />
-    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
-  </View>
-}
-```
-
-### Not collapsible, and in a row
-
-Without collapsible, pressing the current tab does nothing; orientation="horizontal" lays the tabs in a row and the arrow keys become ← →.
-
-```tsx
-import { View, signal } from 'nsh'
-import { RailTabs } from 'nacre'
-import type { RailTabItem } from 'nacre'
-
-type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
-
-const panels = (): RailTabItem<Panel>[] => [
-  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
-  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
-  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
-  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
-]
-
-export function RailTabsFixed() {
-  const panel = signal<Panel | null>('copilot')
-  return (
-    <View class="flex-row flex-wrap items-start gap-6">
-      <RailTabs
-        testID="rail-tabs-fixed"
-        accessibilityLabel="Panels (always open)"
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
-      <RailTabs
-        testID="rail-tabs-row"
-        orientation="horizontal"
-        accessibilityLabel="Panels (row)"
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
-    </View>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab | The group is one Tab stop: entering lands on the current tab (the first when collapsed), pressing again leaves the group |
-| ↑ ↓（横排 ← →） | Switch to the adjacent pane, wrapping at the ends. After a click, arrow keys continue from the clicked tab. |
-| Home / End | Go to the first / last tab and switch to it |
-| Space / Return | Press the focused tab: switch to it; with collapsible, the current tab collapses the panel |
-
-## Accessibility
-
-- The group is a tab list (nsh/base Tabs, tablist + orientation) and the current tab is read as selected; while the panel is collapsed no tab is selected. accessibilityLabel says what the group switches (“Panels”).
-- Each tab’s screen reader name and tooltip are its label (the full name); the short name is visual only and the icon is decorative.
-- The current tab gets the selected fill, an accent-colored icon and foreground text, without changing weight, so it never relies on fill alone.
-
-## Do / Don’t
-
-**Do**
-
-- Keep short names to two or three characters (one word in English or Japanese) and put the full name in label
-- Pass collapsible when the panel can collapse
-- Use itemTestID when the tabs already have test IDs
-
-**Don’t**
-
-- Use it as the app’s main navigation (use Sidebar)
-- Switch views within one area (use Segmented tabs)
-- Show icons without short names
-
-## API
-
-### RailTabs
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `items` * | `readonly RailTabItem<T>[]` | — | 各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项 |
-| `value` * | `T \| null` | — | 当前打开的面板；null 表示面板收起（没有选中项，栏本身仍在） |
-| `onChange` * | `(value: T \| null) => void` | — | 选中另一项时给它的值；`collapsible` 时再点当前项给 null |
-| `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走 |
-| `compact` | `boolean` | — | 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用） |
-| `accessibilityLabel` | `string` | — | 整组的读屏名（「面板」） |
-| `testID` | `string` | — | 整组的 testID；每项默认 `${testID}-${value}` |
-| `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
-
-\* required
-
-### TouchNavigationBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `title` * | `string` | — |  |
-| `left` | `TouchNavigationAction` | — |  |
-| `right` | `TouchNavigationAction` | — |  |
-| `testID` | `string` | — |  |
-
-\* required
-
-### TouchTabBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` * | `V` | — |  |
-| `tabs` * | `readonly TouchTab<V>[]` | — |  |
-| `onChange` * | `(value: V) => void` | — |  |
-| `testID` | `string` | — |  |
-
-\* required
-
-## Related
-
-- Segmented (segmented)
-- Sidebar (sidebar)
-- Tooltip (tooltip)
-
----
-
 # Tabs
 
-> Top-level navigation between the large sections of one area (GitHub Primer UnderlineNav): the current tab in the foreground color with a 2pt indicator underneath, the others muted. Tabs that don’t fit go into a trailing “More ⌄” menu, and a current tab in the overflow swaps into the last visible place; it never scrolls sideways. Controlled value + onChange.
+> Switch content panes with a controlled value and onChange. The default underline variant marks the current section with a 2 pt underline and moves overflow into More on desktop. Set variant="rail" for an icon rail in an inspector. The rail supports collapsing and compact horizontal layouts.
 
 > Phone: Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.
 
-Status: experimental · Components: Tabs, TabPanel
+Status: experimental · Components: Tabs, TabPanel, RailTabs
 
 ## Import
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel, RailTabs } from 'nacre'
 ```
 
 ## Usage
@@ -4260,7 +3874,7 @@ Give each tab that should remember its state a TabPanel with the same name. The 
 ```tsx
 import { Text, View, signal } from 'nsh'
 import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import type { IconTabItem, TabItem } from 'nacre'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4317,6 +3931,112 @@ export function TabsWithPanels() {
     </View>
   )
 }
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+```
+
+### Icon rail
+
+Use variant="rail" on the edge of an inspector. Each 52 × 46 pt tab shows its icon and short name, with the full name in its tooltip. With collapsible, pressing the current tab calls onChange with null and closes the panel. The rail stays visible.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+
+export function TabsRail() {
+  const panel = signal<Panel | null>('member')
+  const current = () => panels().find((p) => p.value === panel())
+  return (
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+      <View class="flex-1 p-3 bg-card">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
+      </View>
+      {/* 面板开合：轨道页签在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
+      <If when={current()}>
+        {(item) => (
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
+            <Swap value={item().value}>
+              <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
+            </Swap>
+          </View>
+        )}
+      </If>
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-usage"
+          accessibilityLabel="Panels"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+          collapsible
+        />
+      </View>
+    </View>
+  )
+}
+```
+
+### Vertical and compact horizontal rails
+
+The rail is vertical by default. Use orientation="horizontal" and compact in an inspector toolbar for 28 pt square icons with tooltips and full accessible names. The existing RailTabs export remains available.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Tabs } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+
+export function TabsRailLayouts() {
+  const panel = signal<Panel | null>('copilot')
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-fixed"
+        accessibilityLabel="Panels (always open)"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-row"
+        orientation="horizontal"
+        compact
+        accessibilityLabel="Panels (row)"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+    </View>
+  )
+}
 ```
 
 ## Keyboard
@@ -4327,6 +4047,8 @@ export function TabsWithPanels() {
 | ← → | Move between the visible tabs and switch at once, wrapping at the ends |
 | Home / End | Go to the first / last visible tab and switch to it |
 | Space / Return | On “More”: open the menu, ↑↓ to pick, Return to switch |
+| ↑ ↓ / ← → | In a rail, arrows along its axis switch panes and wrap at the ends. Home and End select the first and last tabs. The rail is one Tab stop. |
+| Space / Return | On the current tab in a collapsible rail, close the panel and keep focus in the rail. |
 
 ## Accessibility
 
@@ -4334,6 +4056,7 @@ export function TabsWithPanels() {
 - “More” reads as a button with its expanded state; the menu holds the tabs that didn’t fit.
 - TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.
 - The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.
+- Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and compact tabs show only the icon. A collapsed panel has no selected tab.
 
 ## Do / Don’t
 
@@ -4355,14 +4078,19 @@ export function TabsWithPanels() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `readonly TabItem<T>[]` | — |  |
-| `value` * | `T` | — | 当前项（受控） |
-| `onChange` * | `(value: T) => void` | — | 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` |
-| `size` | `'sm' \| 'md'` | `'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 |
-| `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
-| `testID` | `string` | — |  |
-| `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
-| `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+| `variant` | `'underline' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
+| `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
+| `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
+| `size` | `'sm' \| 'md'` | `'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. |
+| `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
+| `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
+| `trailing` | `JSX.Element` | — | Content after the underline tabs and their overflow menu, such as a refresh button. |
+| `class` | `string` | — | Layout classes on the underline bar. Its divider spans the full width. |
+| `collapsible` | `boolean` | — | Allow pressing the selected rail tab to close its panel. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
+| `compact` | `boolean` | — | Use 28 pt square icon tabs. Full labels remain available to screen readers and as tooltips. |
+| `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
 
 \* required
 
@@ -4378,11 +4106,106 @@ export function TabsWithPanels() {
 
 \* required
 
+### RailTabs
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly IconTabItem<T>[]` | — | Icon tabs in display order. Supply value, label, shortLabel and icon for each item. |
+| `value` * | `T \| null` | — | The open panel. Pass null to collapse the panel and keep the rail visible. |
+| `onChange` * | `(value: T \| null) => void` | — | Receives the selected value, or null when a collapsible rail closes its current panel. |
+| `collapsible` | `boolean` | — | Allow pressing the selected rail tab to close its panel. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
+| `compact` | `boolean` | — | Use 28 pt square icon tabs. Full labels remain available to screen readers and as tooltips. |
+| `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
+| `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
+| `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
+
+\* required
+
 ## Related
 
 - Segmented (segmented)
-- RailTabs (rail-tabs)
+- Title and tab bars (touch-navigation)
+- Sidebar (sidebar)
 - DropdownMenu (dropdown-menu)
+
+---
+
+# Title and tab bars
+
+> Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.
+
+Status: experimental · Components: TouchNavigationBar, TouchTabBar
+
+## Import
+
+```tsx
+import { TouchNavigationBar, TouchTabBar } from 'nacre'
+```
+
+## Switch destinations
+
+Tap Chats or Me in the bottom bar. The title and the selected tab both follow the same state.
+
+```tsx
+import { View, signal } from 'nsh'
+import { TouchNavigationBar, TouchTabBar } from 'nacre'
+
+export function TouchNavigationUsage() {
+  const tabs = () => [
+    { value: 'chats', label: 'Chats', icon: 'chat' as const, testID: 'touch-example-chats' },
+    { value: 'me', label: 'Me', icon: 'user' as const, testID: 'touch-example-me' },
+  ]
+  const page = signal('chats')
+  return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
+    <TouchNavigationBar testID="touch-example-title" title={tabs().find((t) => t.value === page())!.label} />
+    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
+  </View>
+}
+```
+
+## Accessibility
+
+- Give each destination a text label. The bottom tab list exposes the current destination as selected.
+
+## Do / Don’t
+
+**Do**
+
+- Use touchTabBarInset() to leave room below scrollable content.
+- Give each destination a short label and a recognizable icon.
+
+**Don’t**
+
+- Use a bottom bar to switch between sections of one view.
+
+## API
+
+### TouchNavigationBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` * | `string` | — | Title of the current page. |
+| `left` | `TouchNavigationAction` | — | Optional leading action, commonly Back. |
+| `right` | `TouchNavigationAction` | — | Optional trailing action for the current page. |
+| `testID` | `string` | — | Test identifier for the title bar. |
+
+\* required
+
+### TouchTabBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` * | `V` | — | The selected destination. |
+| `tabs` * | `readonly TouchTab<V>[]` | — | Destinations in display order, each with a value, label, icon and optional unread count. |
+| `onChange` * | `(value: V) => void` | — | Called when the user taps a destination. |
+| `testID` | `string` | — | Test identifier for the tab list. |
+
+\* required
+
+## Related
+
+- Tabs (tabs)
 
 ---
 
@@ -8930,385 +8753,6 @@ export function DisclosureLongTitle() {
 
 ---
 
-# Drawer
-
-> A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.
-
-Status: experimental · Components: Drawer, DrawerHeader
-
-## Import
-
-```tsx
-import { Drawer, DrawerHeader } from 'nacre'
-```
-
-## Usage
-
-Put Drawer inside the area it covers; it is absolutely positioned on the right and takes only its own part, so the uncovered page stays clickable. Pass that area’s width as room.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
-
-function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
-  const room = signal(0)
-  return (
-    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
-      {props.children?.(room)}
-    </View>
-  )
-}
-
-function FakeTable(props: { onPress?: () => void }) {
-  return (
-    <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
-      ))}
-      <If when={props.onPress}>
-        {(press) => (
-          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
-            页面上的按钮
-          </Button>
-        )}
-      </If>
-    </View>
-  )
-}
-
-export function DrawerUsage() {
-  const open = signal(true)
-  const n = signal(1)
-  const hit = signal(false)
-  return (
-    <Frame>
-      {(room) => (
-        <>
-          <FakeTable onPress={() => hit.set(true)} />
-          <If when={hit()}>
-            <Text class={`px-3 ${TEXT_SIZE.small} text-muted-foreground`}>点到了页面</Text>
-          </If>
-          <Presence when={open()}>
-            {(_, leave) => (
-              <Drawer width={360} minWidth={280} room={room()} leave={leave}>
-                <DrawerHeader
-                  testID="demo-drawer"
-                  title={`第 ${n()} 条`}
-                  stepper={{ prevLabel: '上一条', nextLabel: '下一条', onPrev: n() > 1 ? () => n.set(n() - 1) : undefined, onNext: () => n.set(n() + 1) }}
-                  closeLabel="关闭"
-                  onClose={() => open.set(false)}
-                />
-                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>详情内容</Text>
-              </Drawer>
-            )}
-          </Presence>
-        </>
-      )}
-    </Frame>
-  )
-}
-```
-
-## Examples
-
-### Dismiss with Escape or a press outside
-
-onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports pressOutside with where it landed (the caller can filter further, e.g. keep it open for a press on a table row). Presses on the drawer, or while a popover is open, are not reported; without onDismiss nothing listens.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
-
-function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
-  const room = signal(0)
-  return (
-    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
-      {props.children?.(room)}
-    </View>
-  )
-}
-
-export function DrawerDismiss() {
-  const open = signal(true)
-  const reason = signal('')
-  return (
-    <Frame>
-      {(room) => (
-        <>
-          <View class="p-3 gap-2 items-start">
-            <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
-              Open details
-            </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || '—'}`}</Text>
-          </View>
-          <Presence when={open()}>
-            {(_, leave) => (
-              <Drawer
-                width={360}
-                minWidth={280}
-                room={room()}
-                leave={leave}
-                onDismiss={(why) => {
-                  reason.set(why)
-                  open.set(false)
-                }}
-              >
-                <DrawerHeader testID="demo-dismiss" title="Chat details" closeLabel="Close" onClose={() => open.set(false)} />
-                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>Escape or a press outside dismisses it</Text>
-              </Drawer>
-            )}
-          </Presence>
-        </>
-      )}
-    </Frame>
-  )
-}
-```
-
-### Levels
-
-Level 2 covers level 1 at the same width; Back returns to the previous level, Close closes the whole stack.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
-
-function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
-  const room = signal(0)
-  return (
-    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
-      {props.children?.(room)}
-    </View>
-  )
-}
-
-function FakeTable(props: { onPress?: () => void }) {
-  return (
-    <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
-      ))}
-      <If when={props.onPress}>
-        {(press) => (
-          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
-            页面上的按钮
-          </Button>
-        )}
-      </If>
-    </View>
-  )
-}
-
-export function DrawerStack() {
-  const sub = signal(false)
-  return (
-    <Frame>
-      {(room) => (
-        <>
-          <FakeTable />
-          <Drawer width={360} minWidth={280} room={room()}>
-            <If
-              when={sub()}
-              else={
-                <View class="flex-1">
-                  <DrawerHeader testID="demo-stack" title="通话详情" closeLabel="关闭" onClose={() => {}} />
-                  <Button testID="demo-push" size="sm" variant="secondary" class="m-3 self-start" onPress={() => sub.set(true)}>
-                    打开客诉工单
-                  </Button>
-                </View>
-              }
-            >
-              <View class="flex-1">
-                <DrawerHeader testID="demo-stack" title="客诉工单" back={{ label: '返回 通话详情', onPress: () => sub.set(false) }} closeLabel="关闭" onClose={() => sub.set(false)} />
-                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>第 2 层盖住第 1 层，同宽</Text>
-              </View>
-            </If>
-          </Drawer>
-        </>
-      )}
-    </Frame>
-  )
-}
-```
-
-### Narrow area
-
-When it doesn’t fit, the drawer narrows first, down to 480; narrower still, it covers more of the page.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
-
-function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
-  const room = signal(0)
-  return (
-    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
-      {props.children?.(room)}
-    </View>
-  )
-}
-
-function FakeTable(props: { onPress?: () => void }) {
-  return (
-    <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
-      ))}
-      <If when={props.onPress}>
-        {(press) => (
-          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
-            页面上的按钮
-          </Button>
-        )}
-      </If>
-    </View>
-  )
-}
-
-export function DrawerNarrow() {
-  return (
-    <Frame testID="demo-narrow-frame">
-      {(room) => (
-        <>
-          <FakeTable />
-          <Drawer width={855} room={room()}>
-            <View testID="demo-narrow-surface" class="flex-1">
-              <DrawerHeader title="容器放不下时最小 480" closeLabel="关闭" onClose={() => {}} />
-            </View>
-          </Drawer>
-        </>
-      )}
-    </Frame>
-  )
-}
-```
-
-### Resizing
-
-Dragging the left edge shows a guide line under the pointer; on release the width is set and handed to onWidthChange for the caller to remember.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
-
-function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
-  const room = signal(0)
-  return (
-    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
-      {props.children?.(room)}
-    </View>
-  )
-}
-
-function FakeTable(props: { onPress?: () => void }) {
-  return (
-    <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
-      ))}
-      <If when={props.onPress}>
-        {(press) => (
-          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
-            页面上的按钮
-          </Button>
-        )}
-      </If>
-    </View>
-  )
-}
-
-export function DrawerWidth() {
-  const width = signal(480)
-  return (
-    <Frame>
-      {(room) => (
-        <>
-          <FakeTable />
-          <Drawer testID="demo-width" width={width()} minWidth={280} pageMin={160} room={room()} handleAccessibilityLabel="调整宽度" onWidthChange={(w) => width.set(w)}>
-            <DrawerHeader title={`宽 ${width()}`} closeLabel="关闭" onClose={() => {}} />
-          </Drawer>
-        </>
-      )}
-    </Frame>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Esc | onDismiss hears cancel: the caller goes back one level, or closes the last one |
-| ⌥↑ / ⌥↓ | Previous / next item when there is a stepper; the caller binds them |
-
-## Accessibility
-
-- Back, Previous, Next and Close are buttons with screen reader names and tooltips.
-- The resize handle’s screen reader name comes from handleAccessibilityLabel.
-
-## Do / Don’t
-
-**Do**
-
-- Use it for details and inspectors read alongside a list
-- Keep every level of a stack the same width
-- Put Close at the far right of the header
-- Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one
-
-**Don’t**
-
-- Use it for tasks the user must finish first (use Dialog)
-- Dim the page behind it
-- Give each level a different width
-- Mount your own zero-size Overlay for Escape and presses outside
-
-## API
-
-### Drawer
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `width` * | `number` | — | 想要的宽度；放不下时先压到 `room - pageMin`，最小 `minWidth`，任何时候不超过 `room` |
-| `room` | `number` | `0` | 所在区域的宽度（调用方量好传进来）；0 表示还没量到 |
-| `onWidthChange` | `(width: number) => void` | — |  |
-| `minWidth` | `number` | — |  |
-| `pageMin` | `number` | — | 左侧至少给页面留的宽度 |
-| `handleAccessibilityLabel` | `string` | — |  |
-| `leave` | `Leave` | — |  |
-| `surfaceRef` | `(node: ViewRef) => void` | — |  |
-| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
-
-\* required
-
-### DrawerHeader
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `title` * | `string` | — |  |
-| `detail` | `string` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 |
-| `back` | `{ label: string; onPress: () => void }` | — | 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 |
-| `actions` | `JSX.Element` | — |  |
-| `stepper` | `DrawerStepper` | — |  |
-| `closeLabel` * | `string` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `testID` | `string` | — | 前缀：生成 `-return`、`-title`、`-prev`、`-next`、`-close` |
-
-\* required
-
-## Related
-
-- Dialog (dialog)
-- Card (card)
-
----
-
 # PaneHeader
 
 > The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
@@ -10586,14 +10030,14 @@ export function SidebarAccountMenu() {
 
 # DropdownMenu
 
-> A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
+> DropdownMenu opens a set of actions from a button and closes after a choice. The same actions can appear in a long-press or context menu. Use the experimental MenuContent to embed rows in an existing popover or keep it open while making several choices.
 
-Status: stable · Components: DropdownMenu, LongPressMenu, ContextMenuHost
+Status: stable · Components: DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost
 
 ## Import
 
 ```tsx
-import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## Usage
@@ -10601,7 +10045,7 @@ import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 The most common case is the “More” at the end of a table row or the corner of a card: an IconButton triggers it, and its tooltip is hidden while the menu is open (tooltip={open() ? null : undefined}).
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuUsage() {
@@ -10630,7 +10074,7 @@ heading for group titles, icon, shortcut at the end of the row, checked for a ch
 Phone: On phones rows are 44 tall and shortcut is hidden; icons, checks, disabled items, separators and destructive items work as on desktop.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuEntries() {
@@ -10666,7 +10110,7 @@ export function DropdownMenuEntries() {
 items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuConditional() {
@@ -10701,7 +10145,7 @@ LongPressMenu: on phones a long press on content opens a menu (the touch counter
 Phone: Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { LongPressMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuLongPress() {
@@ -10732,8 +10176,8 @@ openContextMenu(items, e.pagePosition): opens at the right-click, with the same 
 Phone: Phones have no right-click: use LongPressMenu for long presses.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+import { signal, Text, View } from 'nsh'
+import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -10795,11 +10239,139 @@ export function DropdownMenuHover() {
 }
 ```
 
+### Embed menu rows in a popover
+
+Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Popover’s open to false and the Popover returns focus to the trigger. Items can carry an icon, a shortcut, a disabled or destructive state; group headings are written explicitly as type: "heading".
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+
+export function MenuContentUsage() {
+  const open = signal(false)
+  const last = signal('')
+  return (
+    <View class="flex-row items-center gap-3">
+      <Popover
+        open={open()}
+        onOpenChange={(next) => open.set(next)}
+        flush
+        trigger={({ open, ref }) => (
+          <IconButton testID="demo-menuc-trigger" icon="more" label="More actions" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+        )}
+      >
+        <MenuContent
+          testID="demo-menuc"
+          width={220}
+          onClose={() => open.set(false)}
+          onSelect={(item) => last.set(item.label ?? '')}
+          entries={[
+            { type: 'heading', label: 'Chat' },
+            { label: 'Mark as pending', icon: 'history', shortcut: '⌘P' },
+            { label: 'Transfer', icon: 'reply' },
+            { label: 'Export history', icon: 'download', disabled: true },
+            { type: 'separator' },
+            { label: 'End chat', icon: 'close', destructive: true },
+          ]}
+        />
+      </Popover>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
+### Checkable items that keep the menu open
+
+closeOnSelect={false}: choosing only moves the check and the menu stays open so people can try several; Escape, a press outside or the trigger closes it. The check sits at the end of the row; the start shows an icon or a color swatch.
+
+Phone: closeOnSelect={false}: choosing an item only moves the check and the menu stays open for more; tap outside or the trigger again to close it.
+
+```tsx
+import { signal, token } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+const APPEARANCES = [
+  { value: 'system', icon: 'monitor', label: () => 'System' },
+  { value: 'light', icon: 'sun', label: () => 'Light' },
+  { value: 'dark', icon: 'moon', label: () => 'Dark' },
+] as const
+
+export function MenuContentCheckable() {
+  const open = signal(false)
+  const appearance = signal<string>('system')
+  const skin = signal<string>('teal')
+  const icon = () => APPEARANCES.find((a) => a.value === appearance())?.icon ?? 'monitor'
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-theme-trigger" icon={icon()} label="Appearance" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-theme"
+        width={220}
+        closeOnSelect={false}
+        entries={[
+          ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
+          { type: 'separator' },
+          { type: 'heading', label: 'Accent' },
+          { label: 'Longbridge teal', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
+          { label: 'Neutral', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
+### Checking by value
+
+Give items a value and MenuContent a value (an array for several): matching items are checked. It closes after a choice by default.
+
+```tsx
+import { signal } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+export function MenuContentValue() {
+  const open = signal(false)
+  const sort = signal('latest')
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-sort-trigger" icon="filter" label="Sort" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-sort"
+        width={200}
+        value={sort()}
+        onSelect={(item) => item.value && sort.set(item.value)}
+        onClose={() => open.set(false)}
+        entries={[
+          { label: 'Newest first', value: 'latest' },
+          { label: 'Longest wait first', value: 'waiting' },
+          { label: 'Unread first', value: 'unread' },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
-| Space / Return | On the trigger: open; on an item: choose it and close |
+| Space / Return | Open from the trigger or choose the current item. DropdownMenu then closes. MenuContent can stay open with closeOnSelect={false}. |
 | ↑ ↓ | Move between selectable items (skipping headings, separators and disabled items) |
 | Home / End | Go to the first / last item |
 | 字母键 | Jump to the item starting with that letter |
@@ -10808,6 +10380,7 @@ export function DropdownMenuHover() {
 ## Accessibility
 
 - The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the action (“Row actions”).
+- MenuContent handles arrow keys and typeahead while mounted in a popover. Its checkable rows have the menuitemcheckbox role and announce their checked state.
 - Checked items read as checked; plain items without onSelect read as disabled.
 - Group titles must set type: 'heading' explicitly; screen readers and the keyboard both skip them.
 
@@ -10818,6 +10391,7 @@ export function DropdownMenuHover() {
 - Mark dangerous items red (destructive), put them last and add a separator before them
 - Set heading explicitly for group titles
 - Put shortcuts in shortcut, not in the label
+- For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.
 
 **Don’t**
 
@@ -10840,6 +10414,21 @@ export function DropdownMenuHover() {
 
 \* required
 
+### MenuContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
+| `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
+| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
+| `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
+| `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
+| `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
+
+\* required
+
 ### LongPressMenu
 
 | Prop | Type | Default | Description |
@@ -10859,6 +10448,7 @@ No props.
 ## Related
 
 - Select (select)
+- Popover (popover)
 - GrowMenu (grow-menu)
 - IconButton (icon-button)
 - Button (button)
@@ -10867,14 +10457,14 @@ No props.
 
 # GrowMenu
 
-> A menu that opens in place: a panel rises from the account row at the bottom of the sidebar, its bottom row (GrowMenuFooter) sitting exactly over the trigger row with the same content; it appears at once and fades out on close, without morphing. Items can carry a presence dot, an icon, a text mark and a submenu.
+> An account or status menu at the foot of a sidebar. GrowMenu holds actions and submenus, and GrowMenuFooter closes the panel. Use GrowMenuTrigger to show a status or timer in both the entry and the footer.
 
-Status: experimental · Components: GrowMenu, GrowMenuFooter, MenuMark
+Status: experimental · Components: GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark
 
 ## Import
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
 ```
 
 ## Usage
@@ -10939,6 +10529,50 @@ export function GrowMenuUsage() {
 ```
 
 ## Examples
+
+### Status or timer trigger
+
+Give the trigger and footer the same content. The localized label names the button. Tab focuses it, and Space or Return opens the menu. The footer keeps a 28pt hit area with the focus indicator inset 6pt horizontally and 4pt vertically.
+
+```tsx
+import { signal, Text, View, windowSize } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
+
+export function GrowMenuTriggerUsage() {
+  const open = signal(false)
+  const byKeyboard = signal(false)
+  const status = signal<'online' | 'break'>('online')
+  const elapsed = signal('02:15')
+  const online = () => 'Online'
+  const resting = () => 'Break'
+  const currentLabel = () => status() === 'online' ? online() : resting()
+  const anchor = signal({ left: 0, bottom: 0, width: 240 })
+  let trigger: ViewRef | undefined
+  const label = () => `$Change status · ${currentLabel()}`
+  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  return <View>
+    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
+      byKeyboard.set(e.clickCount === 0)
+      trigger?.measure().then((frame) => {
+        if (!frame) return
+        anchor.set({ left: frame.pagePosition.x - 1, bottom: windowSize().height - frame.pagePosition.y - frame.bounds.size.height - 1, width: 240 })
+        open.set(true)
+      })
+    }}>{body()}</GrowMenuTrigger>
+    <GrowMenu testID="status-panel" open={open()} onClose={() => open.set(false)} returnFocus={() => trigger} focusFirst={byKeyboard()} left={anchor().left} bottom={anchor().bottom} width={anchor().width}
+      items={[{
+        label: status() === 'online' ? resting() : online(),
+        presence: status() === 'online' ? 'break' : 'online',
+        onSelect: () => {
+          status.set(status() === 'online' ? 'break' : 'online')
+          elapsed.set('00:00')
+        },
+      }]}
+      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
+  </View>
+}
+```
 
 ### With the sidebar collapsed
 
@@ -11066,6 +10700,22 @@ export function GrowMenuCollapsed() {
 | `onPress` * | `() => void` | — | 按下收起菜单 |
 | `accessibilityLabel` | `string` | — |  |
 | `testID` | `string` | — |  |
+
+\* required
+
+### GrowMenuTrigger
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `expanded` | `boolean` | — |  |
+| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
+| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
+| `size` | `'sm' \| 'md'` | — | 28pt 紧凑入口或 36pt 侧栏行。 |
+| `onPress` * | `(event: PressEvent) => void` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 自定义状态点、文字、计时和箭头；不额外包 Text |
 
 \* required
 
@@ -11566,144 +11216,162 @@ export function PopoverFocusInside() {
 
 ---
 
-# MenuContent
+# Dialog
 
-> Embeddable menu content: a column of menu rows (items, group headings, separators, checkable items) to put inside a Popover. Rows, marks and checks are the same as GrowMenu’s, with the arrow keys, Home / End and typeahead built in; with closeOnSelect={false} choosing keeps the menu open, for menus such as appearance and accent color where people try several in a row.
+> Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.
 
-Status: experimental · Components: MenuContent
+Status: stable · Components: Dialog, DialogPanel
 
 ## Import
 
 ```tsx
-import { MenuContent } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre'
 ```
 
-## Usage
+## Confirmation
 
-Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Popover’s open to false and the Popover returns focus to the trigger. Items can carry an icon, a shortcut, a disabled or destructive state; group headings are written explicitly as type: "heading".
+For actions that cannot be undone (ending, deleting): alertdialog with a warning icon, and a red danger confirm button that names the outcome.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+import { signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, Dialog } from 'nacre'
 
-export function MenuContentUsage() {
+export function DialogConfirm() {
   const open = signal(false)
-  const last = signal('')
+  let trigger: ViewRef | undefined
   return (
-    <View class="flex-row items-center gap-3">
-      <Popover
+    <>
+      <Button testID="demo-dialog-confirm-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
+        End chat
+      </Button>
+      <Dialog
+        testID="demo-dialog-confirm"
         open={open()}
-        onOpenChange={(next) => open.set(next)}
-        flush
-        trigger={({ open, ref }) => (
-          <IconButton testID="demo-menuc-trigger" icon="more" label="More actions" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
-        )}
-      >
-        <MenuContent
-          testID="demo-menuc"
-          width={220}
-          onClose={() => open.set(false)}
-          onSelect={(item) => last.set(item.label ?? '')}
-          entries={[
-            { type: 'heading', label: 'Chat' },
-            { label: 'Mark as pending', icon: 'history', shortcut: '⌘P' },
-            { label: 'Transfer', icon: 'reply' },
-            { label: 'Export history', icon: 'download', disabled: true },
-            { type: 'separator' },
-            { label: 'End chat', icon: 'close', destructive: true },
-          ]}
-        />
-      </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || '—'}`}</Text>
-    </View>
+        onClose={() => open.set(false)}
+        returnFocus={() => trigger}
+        role="alertdialog"
+        width="sm"
+        icon="warning"
+        tone="warning"
+        title="No summary yet. End the chat anyway?"
+        description="The customer will have to start a new chat."
+        footer={
+          <>
+            <Button onPress={() => open.set(false)}>Cancel</Button>
+            <Button variant="primary" tone="danger" onPress={() => open.set(false)}>
+              End chat
+            </Button>
+          </>
+        }
+      />
+    </>
   )
 }
 ```
 
 ## Examples
 
-### Checkable items that keep the menu open
+### Form
 
-closeOnSelect={false}: choosing only moves the check and the menu stays open so people can try several; Escape, a press outside or the trigger closes it. The check sits at the end of the row; the start shows an icon or a color swatch.
+The first field has autoFocus, so typing starts at once; the submit button is disabled until the required field is filled, with the reason in footerHint; while submitting dismissible is false, so neither Escape nor the scrim closes it.
 
-Phone: closeOnSelect={false}: choosing an item only moves the check and the menu stays open for more; tap outside or the trigger again to close it.
+Phone: The first field takes focus and raises the keyboard; submit stays disabled until required fields are filled, with the reason shown above the buttons; while submitting, tapping the scrim does not close it.
 
 ```tsx
-import { signal, token } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, Dialog, Field, TextField, toast } from 'nacre'
 
-const APPEARANCES = [
-  { value: 'system', icon: 'monitor', label: () => 'System' },
-  { value: 'light', icon: 'sun', label: () => 'Light' },
-  { value: 'dark', icon: 'moon', label: () => 'Dark' },
-] as const
-
-export function MenuContentCheckable() {
+export function DialogForm() {
   const open = signal(false)
-  const appearance = signal<string>('system')
-  const skin = signal<string>('teal')
-  const icon = () => APPEARANCES.find((a) => a.value === appearance())?.icon ?? 'monitor'
+  const reason = signal('')
+  const busy = signal(false)
+  let trigger: ViewRef | undefined
+  const submit = () => {
+    busy.set(true)
+    setTimeout(() => {
+      busy.set(false)
+      open.set(false)
+      toast.show({ kind: 'success', message: 'Reassigned' })
+    }, 900)
+  }
   return (
-    <Popover
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      align="start"
-      flush
-      trigger={({ open, ref }) => (
-        <IconButton testID="demo-menuc-theme-trigger" icon={icon()} label="Appearance" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
-      )}
-    >
-      <MenuContent
-        testID="demo-menuc-theme"
-        width={220}
-        closeOnSelect={false}
-        entries={[
-          ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
-          { type: 'separator' },
-          { type: 'heading', label: 'Accent' },
-          { label: 'Longbridge teal', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
-          { label: 'Neutral', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
-        ]}
-      />
-    </Popover>
+    <>
+      <Button testID="demo-dialog-form-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
+        Reassign complaint
+      </Button>
+      <Dialog
+        testID="demo-dialog-form"
+        open={open()}
+        onClose={() => open.set(false)}
+        returnFocus={() => trigger}
+        dismissible={!busy()}
+        title="Reassign complaint"
+        description="Hand it to another agent; the current owner is notified."
+        footerHint={reason().trim() ? undefined : 'Give a reason to reassign'}
+        footer={
+          <>
+            <Button size="md" disabled={busy()} onPress={() => open.set(false)}>
+              Cancel
+            </Button>
+            <Button size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
+              Reassign
+            </Button>
+          </>
+        }
+      >
+        <Field label="Reason" required>
+          <TextField multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel="Reason" />
+        </Field>
+      </Dialog>
+    </>
   )
 }
 ```
 
-### Checking by value
+### DialogPanel
 
-Give items a value and MenuContent a value (an array for several): matching items are checked. It closes after a choice by default.
+When the caller mounts it with its own Presence, use DialogPanel: the value it shows (the name here) stays during the closing animation.
 
 ```tsx
 import { signal } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import type { ViewRef } from 'nsh'
+import { Button, DialogPanel, Presence } from 'nacre'
 
-export function MenuContentValue() {
-  const open = signal(false)
-  const sort = signal('latest')
+export function DialogWithPresence() {
+  const doomed = signal<string | null>(null)
+  let trigger: ViewRef | undefined
   return (
-    <Popover
-      open={open()}
-      onOpenChange={(next) => open.set(next)}
-      align="start"
-      flush
-      trigger={({ open, ref }) => (
-        <IconButton testID="demo-menuc-sort-trigger" icon="filter" label="Sort" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
-      )}
-    >
-      <MenuContent
-        testID="demo-menuc-sort"
-        width={200}
-        value={sort()}
-        onSelect={(item) => item.value && sort.set(item.value)}
-        onClose={() => open.set(false)}
-        entries={[
-          { label: 'Newest first', value: 'latest' },
-          { label: 'Longest wait first', value: 'waiting' },
-          { label: 'Unread first', value: 'unread' },
-        ]}
-      />
-    </Popover>
+    <>
+      <Button testID="demo-dialog-panel-open" variant="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set('Quick reply A')}>
+        Delete quick reply
+      </Button>
+      <Presence when={doomed()}>
+        {(name, leave) => (
+          <DialogPanel
+            testID="demo-dialog-panel"
+            leave={leave}
+            onClose={() => doomed.set(null)}
+            returnFocus={() => trigger}
+            role="alertdialog"
+            width="sm"
+            icon="trash"
+            tone="destructive"
+            title="Delete this quick reply?"
+            description={name()}
+            footer={
+              <>
+                <Button onPress={() => doomed.set(null)}>Cancel</Button>
+                <Button variant="destructive" onPress={() => doomed.set(null)}>
+                  Delete
+                </Button>
+              </>
+            }
+          />
+        )}
+      </Presence>
+    </>
   )
 }
 ```
@@ -11712,211 +11380,390 @@ export function MenuContentValue() {
 
 | Key | Action |
 |---|---|
-| ↑ ↓ | Move between choosable rows, wrapping at the ends; with no current row Down goes to the first and Up to the last |
-| Home / End | Go to the first / last row |
-| 字母 / 数字 | Jump to the next row whose label starts with it (keep typing to extend the prefix) |
-| Space / Return | Choose the current row; closes afterwards when closeOnSelect is true |
-| Esc | Close (the surrounding Popover handles it) and return focus to the trigger |
+| Tab / ⇧Tab | Focus moves within the dialog and never reaches the page under it (the platform’s modal layer) |
+| Esc | Close (onClose("escape")), from inside a text field too; not while dismissible is false |
 
 ## Accessibility
 
-- The block’s role is menu; plain rows read as menuitem, checkable rows as menuitemcheckbox with their checked state.
-- The pointer and arrow keys move a single soft brand-tinted fill, with no inset ring (the current item is itself the focus indicator). The checked item keeps its checkmark and destructive actions keep their color.
-- While mounted it owns the arrow and letter keys: use it only inside a floating surface, never laid out on a page.
+- role defaults to dialog; confirmations and warnings use alertdialog, which screen readers announce with its title and description at once.
+- title is the accessible name and description the accessible description; with a custom header, still pass title.
+- On close the focus goes back to the control focused before it opened; pass returnFocus to send it elsewhere.
+- Give a form’s first field autoFocus; without it the focus starts on the dialog and Tab enters its first control.
 
 ## Do / Don’t
 
 **Do**
 
-- For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point
-- Put it in a Popover with flush
-- Use closeOnSelect={false} for settings people try in a row (appearance, accent color)
-- Set heading explicitly for group titles
-- Put destructive items last, in red
+- Name the action and its outcome on the button (“End chat”, not “OK”)
+- Use a destructive primary button for dangerous actions
+- Give long forms width="lg" and let the body scroll
 
 **Don’t**
 
-- Lay it out on a page as a list (use ListRow / lists)
-- A plain column of actions from a button (use DropdownMenu)
-- Picking one form value from fixed options (use SelectMenu / Combobox)
-- Context menus (use openContextMenu)
+- Use a dialog for plain information (use a toast or an inline note)
+- Open a dialog from a dialog
+- Allow closing while submitting
 
 ## API
 
-### MenuContent
+### Dialog
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
-| `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
-| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
-| `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
-| `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
-| `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
-| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
-| `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
+| `open` * | `boolean` | — | 开着吗（受控）。关闭时先播退场（卡片 popOut + 遮罩淡出），播完才卸载 |
+| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
+| `title` * | `string` | — |  |
+| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
+| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
+| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
+| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
+| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
+| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
+| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
+| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
+| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
+
+\* required
+
+### DialogPanel
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
+| `title` * | `string` | — |  |
+| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
+| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
+| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
+| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
+| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
+| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
+| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
+| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
+| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
+| `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
 
 \* required
 
 ## Related
 
-- DropdownMenu (dropdown-menu)
-- GrowMenu (grow-menu)
-- Popover (popover)
-- Select (select)
+- Bottom sheet · TouchSheet (touch-sheet)
+- Button (button)
+- Field (field)
+- Toast (toast)
 
 ---
 
-# CommandPalette
+# Drawer
 
-> A modal search field over grouped commands, opened with ⌘K: it filters by label and keywords, shows each command’s shortcut at the end of its row and says so when nothing matches; CommandTrigger is the entry point that looks like a search field. Where the commands come from and what they do stay in the app.
+> A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.
 
-Status: experimental · Components: CommandPalette, CommandTrigger
+Status: experimental · Components: Drawer, DrawerHeader
 
 ## Import
 
 ```tsx
-import { CommandPalette, CommandTrigger } from 'nacre'
+import { Drawer, DrawerHeader } from 'nacre'
 ```
 
 ## Usage
 
-Put CommandTrigger in the middle of the title bar; pressing it opens the palette. CommandPalette is controlled (open + onClose); items carry an id, label, group, keywords and shortcut, and onSelect gets the chosen item back (the app can carry its run function on it). Choosing closes it and returns focus first, then calls back.
+Put Drawer inside the area it covers; it is absolutely positioned on the right and takes only its own part, so the uncovered page stays clickable. Pass that area’s width as room.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import type { JSX } from 'nsh'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
 
-const COMMANDS = (): CommandPaletteItem[] => [
-  { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
-  { id: 'go.dashboard', label: 'Dashboard', group: 'Go to', shortcut: 'mod+2' },
-  { id: 'cmd.status', label: 'Change status', group: 'Commands', keywords: ['online', 'status'], shortcut: 'mod+shift+s' },
-  { id: 'cmd.refresh', label: 'Refresh chat list', group: 'Commands', keywords: ['reload'] },
-  { id: 'cmd.export', label: 'Export history (no permission)', group: 'Commands', disabled: true },
-]
-
-export function CommandPaletteUsage() {
-  const open = signal(false)
-  const last = signal('')
-  let trigger: ViewRef | undefined
+function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
+  const room = signal(0)
   return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <CommandTrigger
-        testID="demo-cmdp-trigger"
-        label="Search"
-        accessibilityLabel="Command palette"
-        shortcut="mod+k"
-        viewRef={(node) => (trigger = node)}
-        onPress={() => open.set(true)}
-      />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
-      <CommandPalette
-        testID="demo-cmdp"
-        open={open()}
-        onClose={() => open.set(false)}
-        returnFocus={() => trigger}
-        placeholder="Search chats and commands…"
-        accessibilityLabel="Command palette"
-        items={COMMANDS()}
-        onSelect={(item) => last.set(item.id)}
-      />
+    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      {props.children?.(room)}
     </View>
+  )
+}
+
+function FakeTable(props: { onPress?: () => void }) {
+  return (
+    <View class="p-3 gap-2">
+      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      ))}
+      <If when={props.onPress}>
+        {(press) => (
+          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
+            页面上的按钮
+          </Button>
+        )}
+      </If>
+    </View>
+  )
+}
+
+export function DrawerUsage() {
+  const open = signal(true)
+  const n = signal(1)
+  const hit = signal(false)
+  return (
+    <Frame>
+      {(room) => (
+        <>
+          <FakeTable onPress={() => hit.set(true)} />
+          <If when={hit()}>
+            <Text class={`px-3 ${TEXT_SIZE.small} text-muted-foreground`}>点到了页面</Text>
+          </If>
+          <Presence when={open()}>
+            {(_, leave) => (
+              <Drawer width={360} minWidth={280} room={room()} leave={leave}>
+                <DrawerHeader
+                  testID="demo-drawer"
+                  title={`第 ${n()} 条`}
+                  stepper={{ prevLabel: '上一条', nextLabel: '下一条', onPrev: n() > 1 ? () => n.set(n() - 1) : undefined, onNext: () => n.set(n() + 1) }}
+                  closeLabel="关闭"
+                  onClose={() => open.set(false)}
+                />
+                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>详情内容</Text>
+              </Drawer>
+            )}
+          </Presence>
+        </>
+      )}
+    </Frame>
   )
 }
 ```
 
 ## Examples
 
-### Enough commands to scroll
+### Dismiss with Escape or a press outside
 
-The list is capped at 360pt and scrolls inside the palette; while it scrolls, rows leave 10pt at the end for the overlay scrollbar so the shortcuts stay clear of it.
+onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports pressOutside with where it landed (the caller can filter further, e.g. keep it open for a press on a table row). Presses on the drawer, or while a popover is open, are not reported; without onDismiss nothing listens.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import type { JSX } from 'nsh'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
 
-export function CommandPaletteLong() {
-  const open = signal(false)
-  const last = signal('')
-  const items: CommandPaletteItem[] = Array.from({ length: 18 }, (_, i) => ({
-    id: `cmd.${i + 1}`,
-    label: `$Command ${i + 1}`,
-    group: i < 9 ? 'Frequent' : 'More',
-    shortcut: i < 9 ? `mod+shift+${i + 1}` : `mod+alt+${i - 8}`,
-  }))
+function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
+  const room = signal(0)
   return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
-      <CommandPalette
-        testID="demo-cmdp-long"
-        open={open()}
-        onClose={() => open.set(false)}
-        items={items}
-        placeholder="Search commands…"
-        accessibilityLabel="All commands"
-        onSelect={(item) => last.set(item.id)}
-      />
+    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      {props.children?.(room)}
     </View>
+  )
+}
+
+export function DrawerDismiss() {
+  const open = signal(true)
+  const reason = signal('')
+  return (
+    <Frame>
+      {(room) => (
+        <>
+          <View class="p-3 gap-2 items-start">
+            <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
+              Open details
+            </Button>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || '—'}`}</Text>
+          </View>
+          <Presence when={open()}>
+            {(_, leave) => (
+              <Drawer
+                width={360}
+                minWidth={280}
+                room={room()}
+                leave={leave}
+                onDismiss={(why) => {
+                  reason.set(why)
+                  open.set(false)
+                }}
+              >
+                <DrawerHeader testID="demo-dismiss" title="Chat details" closeLabel="Close" onClose={() => open.set(false)} />
+                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>Escape or a press outside dismisses it</Text>
+              </Drawer>
+            )}
+          </Presence>
+        </>
+      )}
+    </Frame>
   )
 }
 ```
 
-### External search and highlighted preview
+### Levels
 
-Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview supplies a read-only preview. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling
+Level 2 covers level 1 at the same width; Back returns to the previous level, Close closes the whole stack.
 
 ```tsx
-import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
 
-const COMMANDS = (): CommandPaletteItem[] => [
-  { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
-  { id: 'go.dashboard', label: 'Dashboard', group: 'Go to', shortcut: 'mod+2' },
-  { id: 'cmd.status', label: 'Change status', group: 'Commands', keywords: ['online', 'status'], shortcut: 'mod+shift+s' },
-  { id: 'cmd.refresh', label: 'Refresh chat list', group: 'Commands', keywords: ['reload'] },
-  { id: 'cmd.export', label: 'Export history (no permission)', group: 'Commands', disabled: true },
-]
-
-export function CommandPaletteQuery() {
-  const open = signal(false)
-  const query = signal('')
-  const last = signal('')
-  const chats = [
-    { id: 'C001', name: 'Lin Jiayi' },
-    { id: 'C002', name: 'Chen Zhiyuan' },
-  ]
-  const items = computed<CommandPaletteItem[]>(() => {
-    const q = query().trim().toLowerCase()
-    const hits = q ? chats.filter((chat) => `${chat.name} ${chat.id}`.toLowerCase().includes(q)).map((chat) => ({ id: chat.id, label: chat.name, group: 'Chats' })) : []
-    return [...hits, ...COMMANDS().filter((item) => [item.label, ...(item.keywords ?? [])].some((text) => text.toLowerCase().includes(q)))]
-  })
+function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
+  const room = signal(0)
   return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
-      <CommandPalette
-        testID="demo-cmdp-query"
-        open={open()}
-        onClose={() => {
-          open.set(false)
-          query.set('')
-        }}
-        query={query()}
-        onQueryChange={(q) => query.set(q)}
-        items={items()}
-        shouldFilter={false}
-        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
-        placeholder="Type a name or ID"
-        accessibilityLabel="Search chats"
-        emptyText="No chats with this customer"
-        onSelect={(item) => last.set(item.id)}
-      />
+    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      {props.children?.(room)}
     </View>
+  )
+}
+
+function FakeTable(props: { onPress?: () => void }) {
+  return (
+    <View class="p-3 gap-2">
+      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      ))}
+      <If when={props.onPress}>
+        {(press) => (
+          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
+            页面上的按钮
+          </Button>
+        )}
+      </If>
+    </View>
+  )
+}
+
+export function DrawerStack() {
+  const sub = signal(false)
+  return (
+    <Frame>
+      {(room) => (
+        <>
+          <FakeTable />
+          <Drawer width={360} minWidth={280} room={room()}>
+            <If
+              when={sub()}
+              else={
+                <View class="flex-1">
+                  <DrawerHeader testID="demo-stack" title="通话详情" closeLabel="关闭" onClose={() => {}} />
+                  <Button testID="demo-push" size="sm" variant="secondary" class="m-3 self-start" onPress={() => sub.set(true)}>
+                    打开客诉工单
+                  </Button>
+                </View>
+              }
+            >
+              <View class="flex-1">
+                <DrawerHeader testID="demo-stack" title="客诉工单" back={{ label: '返回 通话详情', onPress: () => sub.set(false) }} closeLabel="关闭" onClose={() => sub.set(false)} />
+                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>第 2 层盖住第 1 层，同宽</Text>
+              </View>
+            </If>
+          </Drawer>
+        </>
+      )}
+    </Frame>
+  )
+}
+```
+
+### Narrow area
+
+When it doesn’t fit, the drawer narrows first, down to 480; narrower still, it covers more of the page.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+
+function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
+  const room = signal(0)
+  return (
+    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      {props.children?.(room)}
+    </View>
+  )
+}
+
+function FakeTable(props: { onPress?: () => void }) {
+  return (
+    <View class="p-3 gap-2">
+      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      ))}
+      <If when={props.onPress}>
+        {(press) => (
+          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
+            页面上的按钮
+          </Button>
+        )}
+      </If>
+    </View>
+  )
+}
+
+export function DrawerNarrow() {
+  return (
+    <Frame testID="demo-narrow-frame">
+      {(room) => (
+        <>
+          <FakeTable />
+          <Drawer width={855} room={room()}>
+            <View testID="demo-narrow-surface" class="flex-1">
+              <DrawerHeader title="容器放不下时最小 480" closeLabel="关闭" onClose={() => {}} />
+            </View>
+          </Drawer>
+        </>
+      )}
+    </Frame>
+  )
+}
+```
+
+### Resizing
+
+Dragging the left edge shows a guide line under the pointer; on release the width is set and handed to onWidthChange for the caller to remember.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+
+function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
+  const room = signal(0)
+  return (
+    <View testID={props.testID} class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ height: props.height ?? 320 }} onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      {props.children?.(room)}
+    </View>
+  )
+}
+
+function FakeTable(props: { onPress?: () => void }) {
+  return (
+    <View class="p-3 gap-2">
+      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      ))}
+      <If when={props.onPress}>
+        {(press) => (
+          <Button testID="demo-under" size="sm" variant="secondary" class="self-start" onPress={() => press()()}>
+            页面上的按钮
+          </Button>
+        )}
+      </If>
+    </View>
+  )
+}
+
+export function DrawerWidth() {
+  const width = signal(480)
+  return (
+    <Frame>
+      {(room) => (
+        <>
+          <FakeTable />
+          <Drawer testID="demo-width" width={width()} minWidth={280} pageMin={160} room={room()} handleAccessibilityLabel="调整宽度" onWidthChange={(w) => width.set(w)}>
+            <DrawerHeader title={`宽 ${width()}`} closeLabel="关闭" onClose={() => {}} />
+          </Drawer>
+        </>
+      )}
+    </Frame>
   )
 }
 ```
@@ -11925,266 +11772,182 @@ export function CommandPaletteQuery() {
 
 | Key | Action |
 |---|---|
-| ↑ ↓ | Move the current row between commands, skipping disabled ones and wrapping at the ends |
-| Return | Run the current row: closes first, then calls onSelect |
-| Esc | Clears the query first; with an empty query closes and returns focus to where it was before opening (or returnFocus) |
-| Tab | Stays inside the palette (modal) |
+| Esc | onDismiss hears cancel: the caller goes back one level, or closes the last one |
+| ⌥↑ / ⌥↓ | Previous / next item when there is a stepper; the caller binds them |
 
 ## Accessibility
 
-- The palette is a modal dialog: while open, screen readers and Tab stay inside it, and on close focus returns to the view focused before opening, or to returnFocus when given.
-- The list reads as a listbox, announcing the current row as the arrow keys move it; accessibilityLabel names both the palette and its search field.
-- CommandTrigger is a button, not a text field: its screen reader name defaults to label; in the title bar, name it “Command palette”.
+- Back, Previous, Next and Close are buttons with screen reader names and tooltips.
+- The resize handle’s screen reader name comes from handleAccessibilityLabel.
 
 ## Do / Don’t
 
 **Do**
 
-- Write each command’s shortcut in items (shown only; the app binds it)
-- Add synonyms and English names as keywords
-- Use CommandTrigger as the entry point, with the shortcut on its keycap
-- Pass returnFocus when focus should go back to the entry point
+- Use it for details and inspectors read alongside a list
+- Keep every level of a stack the same width
+- Put Close at the far right of the header
+- Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one
 
 **Don’t**
 
-- Put forms or multi-step flows in the palette (use Dialog)
-- Use it to pick a form value from fixed options (use Combobox)
-- Put the command logic in the component (onSelect gets the chosen item to run)
+- Use it for tasks the user must finish first (use Dialog)
+- Dim the page behind it
+- Give each level a different width
+- Mount your own zero-size Overlay for Escape and presses outside
 
 ## API
 
-### CommandPalette
+### Drawer
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）：面板随组件挂上后常驻、平时隐藏，开关只切换可见性 |
-| `query` | `string` | — | 搜索词（受控）；不给时面板自己管，每次打开都是空的 |
-| `onQueryChange` | `(query: string) => void` | — | 输入或 Esc 清空搜索词时回调；受控时在这里改 `query` |
-| `items` * | `readonly T[]` | — | 全部可选项，按显示顺序；面板按标签与 keywords 过滤（不分大小写），没有命中的组整组不显示 |
-| `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
-| `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
-| `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
-| `renderPreview` | `(item: T) => JSX.Element \| null` | — | 高亮项的只读预览；返回 null 时不占用预览面 |
-| `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
-| `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
-| `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交给谁；不给时交还打开前有焦点的视图（平台的模态层自己还） |
-| `placeholder` | `string` | — | 搜索框的占位 |
-| `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
-| `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
-| `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
+| `width` * | `number` | — | 想要的宽度；放不下时先压到 `room - pageMin`，最小 `minWidth`，任何时候不超过 `room` |
+| `room` | `number` | `0` | 所在区域的宽度（调用方量好传进来）；0 表示还没量到 |
+| `onWidthChange` | `(width: number) => void` | — |  |
+| `minWidth` | `number` | — |  |
+| `pageMin` | `number` | — | 左侧至少给页面留的宽度 |
+| `handleAccessibilityLabel` | `string` | — |  |
+| `leave` | `Leave` | — |  |
+| `surfaceRef` | `(node: ViewRef) => void` | — |  |
+| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上、库里有浮层开着（这一下只关浮层）的按下不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* required
 
-### CommandTrigger
+### DrawerHeader
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — | 框里的提示字（「全局搜索」），也是默认读屏名 |
-| `shortcut` | `string` | — | 右侧键帽显示的快捷键，按 keymap 的写法（`"mod+k"`） |
-| `onPress` * | `() => void` | — | 按下（点按、空格、回车）：打开命令面板 |
-| `width` | `number` | `264` | 宽度（pt），默认 264 |
-| `accessibilityLabel` | `string` | — | 读屏名，默认 label；它其实是打开命令面板的按钮，可以写「命令面板」 |
-| `testID` | `string` | — | 按钮的 testID |
-| `viewRef` | `(node: ViewRef) => void` | — | 关闭命令面板后焦点要回到这里时，把 ref 交给 CommandPalette 的 returnFocus |
+| `title` * | `string` | — |  |
+| `detail` | `string` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 |
+| `back` | `{ label: string; onPress: () => void }` | — | 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 |
+| `actions` | `JSX.Element` | — |  |
+| `stepper` | `DrawerStepper` | — |  |
+| `closeLabel` * | `string` | — |  |
+| `onClose` * | `() => void` | — |  |
+| `testID` | `string` | — | 前缀：生成 `-return`、`-title`、`-prev`、`-next`、`-close` |
 
 \* required
 
 ## Related
 
 - Dialog (dialog)
-- Combobox (combobox)
-- SearchField (search-field)
-- Kbd (kbd)
+- Card (card)
 
 ---
 
-# Tooltip
+# Bottom sheet · TouchSheet
 
-> A one-sentence explanation on hover or keyboard focus. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.
+> Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results.
 
-Status: stable · Components: HelpTip, TooltipLabel
+Status: experimental · Components: TouchSheet, TouchSearchField, TouchTrigger
 
 ## Import
 
 ```tsx
-import { HelpTip, TooltipLabel } from 'nacre'
+import { TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
 ```
 
-## Usage
+## Search and select
 
-Without tooltip, an IconButton uses its label as the tooltip; a Button’s tooltip and shortcut are written separately, with the shortcut to the right of the text, one step lighter.
+Tap the language field and type to filter the list. Choosing a result dismisses the sheet and updates the field.
 
 ```tsx
-import { View } from 'nsh'
-import { Button, IconButton } from 'nacre'
+import { signal, View } from 'nsh'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
 
-export function TooltipUsage() {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <IconButton icon="copy" label="Copy" />
-      <Button variant="outline" icon="export" tooltip="Export current filtered results" shortcut="⇧⌘E">
-        Export
-      </Button>
-    </View>
-  )
+export function TouchSheetSearch() {
+  const open = signal(false)
+  const query = signal('')
+  const value = signal('')
+  const title = () => 'Language'
+  const languages = ['English', '日本語', '简体中文']
+  return <View>
+    <TouchTrigger label={value() ? `${title()}：${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
+      <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
+    </TouchTrigger>
+    <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
+      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
+        {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
+      </Each></TouchGroup>
+    </TouchSheet>
+  </View>
 }
 ```
-
-## Examples
-
-### Multiple actions on one button
-
-Pass label and shortcut pairs to tooltip. Each action gets a row and the button keeps its accessible name.
-
-```tsx
-import { ToolbarButton } from 'nacre'
-
-export function TooltipShortcuts() {
-  return (
-    <ToolbarButton testID="demo-tip-shortcuts" icon="sparkles" label="Writing assistant"
-      tooltip={[
-        { label: 'Translate', shortcut: '⌥T' },
-        { label: 'Polish', shortcut: '⌥P' },
-      ]} />
-  )
-}
-```
-
-### Truncated user data
-
-Give truncatable user data, like customer and company names, a full-text tooltip.
-
-```tsx
-import { Text, View } from 'nsh'
-import { textTooltip, TEXT_SIZE } from 'nacre'
-
-export function TooltipTruncated() {
-  const company = 'Longbridge Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
-  return (
-    <View class="w-60 max-w-full flex-row items-center gap-2">
-      <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>Customer</Text>
-      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
-        {company}
-      </Text>
-    </View>
-  )
-}
-```
-
-### Field help HelpTip
-
-Definitions of metrics and fields: ⓘ opens on a 500ms hover, keyboard focus or press, and only one is open at a time.
-
-```tsx
-import { Text, View } from 'nsh'
-import { HelpTip, TEXT_SIZE } from 'nacre'
-
-export function TooltipHelpTip() {
-  return (
-    <View class="flex-row items-center gap-1">
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>First response time</Text>
-      <HelpTip text="From the customer’s first message to the agent’s first reply, excluding queue time" />
-    </View>
-  )
-}
-```
-
-### Placement and shortcut
-
-TooltipLabel anchors the hint and keyboard focus ring to a padded frame. Standard labels use 8pt horizontal and 4pt vertical padding. Compact metadata uses 6pt and 2pt.
-
-```tsx
-import { View, cleanup, keymap } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { TooltipLabel } from 'nacre'
-
-export function TooltipPlacement() {
-  const synced = 'Last synced: today 14:05'
-  const labels = [
-    { label: 'Synced', tooltip: synced },
-    { label: 'Synced (tooltip above)', tooltip: synced, placement: 'top' as const },
-    { label: 'Next chat', tooltip: 'Go to next chat', shortcut: '⌘]' },
-  ]
-  const targets: ViewRef[] = []
-  let unbind: (() => void) | undefined
-  const release = () => { unbind?.(); unbind = undefined }
-  cleanup(release)
-  return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      {labels.map((item, index) => (
-        <View onFocusOut={release} onFocusIn={() => {
-          release()
-          unbind = keymap.bind({ left: () => targets[index - 1]?.focus(), right: () => targets[index + 1]?.focus() })
-        }}>
-          <TooltipLabel testID={`demo-tooltip-label-${index + 1}`} viewRef={(node) => (targets[index] = node)}
-            label={item.label} tooltip={item.tooltip} placement={item.placement} shortcut={item.shortcut} />
-        </View>
-      ))}
-    </View>
-  )
-}
-```
-
-## Keyboard
-
-| Key | Action |
-|---|---|
-| Tab | The tooltip appears when a control with a tooltip is focused |
-| ← → | In the placement example, visit the three labels in the same order as Tab. |
-| Esc | Dismiss the HelpTip tooltip |
 
 ## Accessibility
 
-- TooltipLabel uses the visible text as its name and adds the extra detail and shortcut in its accessible description.
-- HelpTip’s accessible name is the tooltip text, and its role is button.
-- IconButton’s accessible name is label, which the tooltip also uses by default; an element whose meaning comes only from its tooltip needs its own accessibilityLabel.
+- Give TouchTrigger a label with the field name and current value, and keep expanded in sync with the sheet.
+- TouchSheet uses its title as the accessible name.
 
 ## Do / Don’t
 
 **Do**
 
-- Give truncated user data a full-text tooltip
-- Use the shortcut argument for shortcuts instead of putting them in the text
-- Keep tooltips to one sentence
+- Pass the search field to top so it stays visible while the list scrolls
+- Update the open state in onClose
 
 **Don’t**
 
-- Put actions or links in it (they can’t be clicked in a tooltip; put them in the page or a Dialog)
-- Repeat text already on the button
-- Pass a string straight to tooltip
+- Use a bottom sheet for desktop confirmation dialogs
+- Reimplement a standard picker already provided by SelectMenu or ComboboxPopover
 
 ## API
 
-### HelpTip
+### TouchSheet
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `text` * | `string` | — |  |
+| `open` * | `boolean` | — |  |
+| `onClose` * | `() => void` | — |  |
+| `title` * | `string` | — |  |
 | `testID` | `string` | — |  |
+| `left` | `TouchSheetAction` | — |  |
+| `right` | `TouchSheetAction` | — |  |
+| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
+| `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
+| `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
+| `children` | `JSX.Element` | — |  |
 
 \* required
 
-### TooltipLabel
+### TouchSearchField
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `tooltip` * | `string` | — |  |
-| `placement` | `'top' \| 'bottom'` | — |  |
-| `size` | `'sm' \| 'md'` | — | sm 适配 20pt 的紧凑元信息行。 |
-| `shortcut` | `string` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — | 把键盘焦点交给这段文字时，聚焦提示本身。 |
+| `value` * | `string` | — |  |
+| `onChange` * | `(value: string) => void` | — |  |
 | `testID` | `string` | — |  |
+| `placeholder` | `string` | — |  |
+| `inputRef` | `(node: InputRef) => void` | — |  |
+| `onFocus` | `() => void` | — |  |
+| `onBlur` | `() => void` | — |  |
+| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
+
+\* required
+
+### TouchTrigger
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onPress` * | `() => void` | — |  |
+| `disabled` | `boolean` | — |  |
+| `block` | `boolean` | — |  |
+| `label` | `string` | — |  |
+| `expanded` | `boolean` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* required
 
 ## Related
 
-- Button (button)
-- IconButton (icon-button)
-- Kbd (kbd)
+- Dialog (dialog)
+- Select (select)
+- Combobox (combobox)
 
 ---
 
@@ -12586,6 +12349,194 @@ export function AlertCompact() {
 - Toast (toast)
 - EmptyState (empty-state)
 - Tag (tag)
+
+---
+
+# Tooltip
+
+> A one-sentence explanation on hover or keyboard focus. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.
+
+Status: stable · Components: HelpTip, TooltipLabel
+
+## Import
+
+```tsx
+import { HelpTip, TooltipLabel } from 'nacre'
+```
+
+## Usage
+
+Without tooltip, an IconButton uses its label as the tooltip; a Button’s tooltip and shortcut are written separately, with the shortcut to the right of the text, one step lighter.
+
+```tsx
+import { View } from 'nsh'
+import { Button, IconButton } from 'nacre'
+
+export function TooltipUsage() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <IconButton icon="copy" label="Copy" />
+      <Button variant="outline" icon="export" tooltip="Export current filtered results" shortcut="⇧⌘E">
+        Export
+      </Button>
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Multiple actions on one button
+
+Pass label and shortcut pairs to tooltip. Each action gets a row and the button keeps its accessible name.
+
+```tsx
+import { ToolbarButton } from 'nacre'
+
+export function TooltipShortcuts() {
+  return (
+    <ToolbarButton testID="demo-tip-shortcuts" icon="sparkles" label="Writing assistant"
+      tooltip={[
+        { label: 'Translate', shortcut: '⌥T' },
+        { label: 'Polish', shortcut: '⌥P' },
+      ]} />
+  )
+}
+```
+
+### Truncated user data
+
+Give truncatable user data, like customer and company names, a full-text tooltip.
+
+```tsx
+import { Text, View } from 'nsh'
+import { textTooltip, TEXT_SIZE } from 'nacre'
+
+export function TooltipTruncated() {
+  const company = 'Longbridge Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
+  return (
+    <View class="w-60 max-w-full flex-row items-center gap-2">
+      <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>Customer</Text>
+      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
+        {company}
+      </Text>
+    </View>
+  )
+}
+```
+
+### Field help HelpTip
+
+Definitions of metrics and fields: ⓘ opens on a 500ms hover, keyboard focus or press, and only one is open at a time.
+
+```tsx
+import { Text, View } from 'nsh'
+import { HelpTip, TEXT_SIZE } from 'nacre'
+
+export function TooltipHelpTip() {
+  return (
+    <View class="flex-row items-center gap-1">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>First response time</Text>
+      <HelpTip text="From the customer’s first message to the agent’s first reply, excluding queue time" />
+    </View>
+  )
+}
+```
+
+### Placement and shortcut
+
+TooltipLabel anchors the hint and keyboard focus ring to a padded frame. Standard labels use 8pt horizontal and 4pt vertical padding. Compact metadata uses 6pt and 2pt.
+
+```tsx
+import { View, cleanup, keymap } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { TooltipLabel } from 'nacre'
+
+export function TooltipPlacement() {
+  const synced = 'Last synced: today 14:05'
+  const labels = [
+    { label: 'Synced', tooltip: synced },
+    { label: 'Synced (tooltip above)', tooltip: synced, placement: 'top' as const },
+    { label: 'Next chat', tooltip: 'Go to next chat', shortcut: '⌘]' },
+  ]
+  const targets: ViewRef[] = []
+  let unbind: (() => void) | undefined
+  const release = () => { unbind?.(); unbind = undefined }
+  cleanup(release)
+  return (
+    <View class="flex-row flex-wrap items-center gap-4">
+      {labels.map((item, index) => (
+        <View onFocusOut={release} onFocusIn={() => {
+          release()
+          unbind = keymap.bind({ left: () => targets[index - 1]?.focus(), right: () => targets[index + 1]?.focus() })
+        }}>
+          <TooltipLabel testID={`demo-tooltip-label-${index + 1}`} viewRef={(node) => (targets[index] = node)}
+            label={item.label} tooltip={item.tooltip} placement={item.placement} shortcut={item.shortcut} />
+        </View>
+      ))}
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | The tooltip appears when a control with a tooltip is focused |
+| ← → | In the placement example, visit the three labels in the same order as Tab. |
+| Esc | Dismiss the HelpTip tooltip |
+
+## Accessibility
+
+- TooltipLabel uses the visible text as its name and adds the extra detail and shortcut in its accessible description.
+- HelpTip’s accessible name is the tooltip text, and its role is button.
+- IconButton’s accessible name is label, which the tooltip also uses by default; an element whose meaning comes only from its tooltip needs its own accessibilityLabel.
+
+## Do / Don’t
+
+**Do**
+
+- Give truncated user data a full-text tooltip
+- Use the shortcut argument for shortcuts instead of putting them in the text
+- Keep tooltips to one sentence
+
+**Don’t**
+
+- Put actions or links in it (they can’t be clicked in a tooltip; put them in the page or a Dialog)
+- Repeat text already on the button
+- Pass a string straight to tooltip
+
+## API
+
+### HelpTip
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `text` * | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+### TooltipLabel
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `tooltip` * | `string` | — |  |
+| `placement` | `'top' \| 'bottom'` | — |  |
+| `size` | `'sm' \| 'md'` | — | sm 适配 20pt 的紧凑元信息行。 |
+| `shortcut` | `string` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — | 把键盘焦点交给这段文字时，聚焦提示本身。 |
+| `testID` | `string` | — |  |
+
+\* required
+
+## Related
+
+- Button (button)
+- IconButton (icon-button)
+- Kbd (kbd)
 
 ---
 
@@ -13786,6 +13737,203 @@ export function SkeletonLoading() {
 
 ---
 
+# Progress
+
+> Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.
+
+Status: experimental · Components: Progress, RatioBar, SegmentBar
+
+## Import
+
+```tsx
+import { Progress, RatioBar, SegmentBar } from 'nacre'
+```
+
+## Usage
+
+value / max give the progress (max is 100 by default), and label says what is happening; it fills its parent’s width. Put the specifics (“Item 3 of 8”) in a line of text above it.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Progress, TEXT_SIZE } from 'nacre'
+
+export function ProgressUsage() {
+  const done = signal(3)
+  const total = 8
+  return (
+    <View class="w-70 max-w-full gap-2">
+      <Text testID="progress-usage-text" class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>
+        {'Checking item {n} of {total}'
+          .replace('{n}', String(Math.min(done() + 1, total)))
+          .replace('{total}', String(total))}
+      </Text>
+      <Progress testID="progress-usage" value={done()} max={total} label="Environment self-check" />
+      <View class="flex-row gap-2">
+        <Button testID="progress-usage-next" size="xs" onPress={() => done.update((n) => Math.min(n + 1, total))}>
+          Next item
+        </Button>
+        <Button size="xs" variant="ghost" onPress={() => done.set(0)}>
+          Restart
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Read-only ratio
+
+Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), this shows a bounded quantity, not task completion. NSH exposes the name and percentage as static text; there are no adjustment keys. Callers choose thresholds, tones and visible labels.
+
+```tsx
+import { Text, View } from 'nsh'
+import { RatioBar, TEXT_SIZE } from 'nacre'
+
+export function RatioReading() {
+  const label = 'Remaining credit'
+  return (
+    <View class="w-50 gap-2">
+      <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
+      <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
+    </View>
+  )
+}
+```
+
+### 分段条 SegmentBar
+
+一个总量由哪几块组成（macOS 存储空间条、预算条）：段宽按 value 占合计的比例，段间 2pt 底色缝，下面一行图例（色点、段名、text）。value 为 0 的段不画、图例照列；合计为 0 只画空轨。单一比例用 RatioBar，任务进度用 Progress。tone 里 brand-soft 是同色相淡一档（算在内、次一级），muted 是不计入的一段。
+
+```tsx
+import { View } from 'nsh'
+import { SegmentBar } from 'nacre'
+
+export function SegmentComposition() {
+  return (
+    <View class="w-72">
+      <SegmentBar
+        label="Time today"
+        segments={[
+          { label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
+          { label: 'Break', tone: 'brand-soft', value: 22, text: '22m' },
+          { label: 'Away', tone: 'muted', value: 15, text: '15m' },
+        ]}
+      />
+    </View>
+  )
+}
+```
+
+### Sizes
+
+sm, 2pt (the default), goes under a line of text in dialogs and cards; md, 4pt, is for a standalone upload or export.
+
+Phone: On phones sm is 4 pt (default) and md 6 pt, like the iOS progress view, with a darker track that stays visible outdoors.
+
+```tsx
+import { View } from 'nsh'
+import { Progress } from 'nacre'
+
+export function ProgressSizes() {
+  return (
+    <View class="w-70 max-w-full gap-4">
+      <Progress value={40} label="Import" />
+      <Progress testID="progress-md" size="md" value={72} label="Uploading attachment" />
+    </View>
+  )
+}
+```
+
+### Indeterminate
+
+indeterminate: when the total is unknown (waiting on the server, in a queue), the whole bar breathes slowly without showing a specific amount; it stays still with reduced motion. Don’t use it when the total is known.
+
+```tsx
+import { Text, View } from 'nsh'
+import { Progress, TEXT_SIZE } from 'nacre'
+
+export function ProgressIndeterminate() {
+  return (
+    <View class="w-70 max-w-full gap-2">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Queued, waiting for the server…</Text>
+      <Progress testID="progress-indeterminate" indeterminate value={0} label="Exporting chat records" />
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- role="progressbar", reading label and the percentage; when indeterminate it reads “busy” and no value.
+- Progress changes transition over 150ms; with reduced motion it jumps into place, and the indeterminate bar does not breathe.
+
+## Do / Don’t
+
+**Do**
+
+- Tasks that take more than a few seconds and have countable steps (self-check, bulk export)
+- Say which item it is on in text next to it
+- Make label say what is happening (“Environment self-check”)
+
+**Don’t**
+
+- Requests that finish in a second or two (use a button’s loading)
+- First-load placeholders (use Skeleton)
+- Use indeterminate when the total is known
+- Hand-write an h-0.5 bg-secondary progress bar
+
+## API
+
+### Progress
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` * | `number` | — | 已完成的量，0..max；超出两端按两端算 |
+| `max` | `number` | — | 总量，默认 100 |
+| `label` * | `string` | — | 读屏名：在做什么（「环境自检」），读屏同时念进度值 |
+| `indeterminate` | `boolean` | — | 不知道总量（等服务端、排队中）：整条缓慢呼吸，不画具体进度；减少动态效果时静止 |
+| `size` | `ProgressSize` | — | sm 2pt（默认，放在对话框、卡片里一行文字下面）；md 4pt（单独一块的上传、导出） |
+| `class` | `string` | — | 布局类（宽度、外边距）；默认横向撑满父容器 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### RatioBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ratio` * | `number` | — | 部分占整体的比例，0–1；超界时裁到轨道内 |
+| `tone` | `RatioTone` | `'neutral'` |  |
+| `label` * | `string` | — | 比例的名称；数值单独提供给读屏 |
+| `size` | `'sm' \| 'md'` | — | sm 6pt，md 8pt |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+### SegmentBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `segments` * | `SegmentBarItem[]` | — | 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 |
+| `label` * | `string` | — | 整条的读屏名（「今日时长构成」） |
+| `legend` | `boolean` | — | 条下列图例：色点、段名、值（默认 true） |
+| `size` | `'sm' \| 'md'` | — |  |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* required
+
+## Related
+
+- Skeleton (skeleton)
+- Button (button)
+- Dialog (dialog)
+
+---
+
 # EmptyState
 
 > EmptyState gives an empty area a title, a short explanation and an optional action. Use RetryRow when part of a list or detail panel fails to load.
@@ -14034,203 +14182,6 @@ export function EmptyStateIllustration() {
 - Skeleton (skeleton)
 - QueryTable (table)
 - List (list)
-
----
-
-# Progress
-
-> Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.
-
-Status: experimental · Components: Progress, RatioBar, SegmentBar
-
-## Import
-
-```tsx
-import { Progress, RatioBar, SegmentBar } from 'nacre'
-```
-
-## Usage
-
-value / max give the progress (max is 100 by default), and label says what is happening; it fills its parent’s width. Put the specifics (“Item 3 of 8”) in a line of text above it.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { Button, Progress, TEXT_SIZE } from 'nacre'
-
-export function ProgressUsage() {
-  const done = signal(3)
-  const total = 8
-  return (
-    <View class="w-70 max-w-full gap-2">
-      <Text testID="progress-usage-text" class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>
-        {'Checking item {n} of {total}'
-          .replace('{n}', String(Math.min(done() + 1, total)))
-          .replace('{total}', String(total))}
-      </Text>
-      <Progress testID="progress-usage" value={done()} max={total} label="Environment self-check" />
-      <View class="flex-row gap-2">
-        <Button testID="progress-usage-next" size="xs" onPress={() => done.update((n) => Math.min(n + 1, total))}>
-          Next item
-        </Button>
-        <Button size="xs" variant="ghost" onPress={() => done.set(0)}>
-          Restart
-        </Button>
-      </View>
-    </View>
-  )
-}
-```
-
-## Examples
-
-### Read-only ratio
-
-Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), this shows a bounded quantity, not task completion. NSH exposes the name and percentage as static text; there are no adjustment keys. Callers choose thresholds, tones and visible labels.
-
-```tsx
-import { Text, View } from 'nsh'
-import { RatioBar, TEXT_SIZE } from 'nacre'
-
-export function RatioReading() {
-  const label = 'Remaining credit'
-  return (
-    <View class="w-50 gap-2">
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
-      <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
-    </View>
-  )
-}
-```
-
-### 分段条 SegmentBar
-
-一个总量由哪几块组成（macOS 存储空间条、预算条）：段宽按 value 占合计的比例，段间 2pt 底色缝，下面一行图例（色点、段名、text）。value 为 0 的段不画、图例照列；合计为 0 只画空轨。单一比例用 RatioBar，任务进度用 Progress。tone 里 brand-soft 是同色相淡一档（算在内、次一级），muted 是不计入的一段。
-
-```tsx
-import { View } from 'nsh'
-import { SegmentBar } from 'nacre'
-
-export function SegmentComposition() {
-  return (
-    <View class="w-72">
-      <SegmentBar
-        label="Time today"
-        segments={[
-          { label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
-          { label: 'Break', tone: 'brand-soft', value: 22, text: '22m' },
-          { label: 'Away', tone: 'muted', value: 15, text: '15m' },
-        ]}
-      />
-    </View>
-  )
-}
-```
-
-### Sizes
-
-sm, 2pt (the default), goes under a line of text in dialogs and cards; md, 4pt, is for a standalone upload or export.
-
-Phone: On phones sm is 4 pt (default) and md 6 pt, like the iOS progress view, with a darker track that stays visible outdoors.
-
-```tsx
-import { View } from 'nsh'
-import { Progress } from 'nacre'
-
-export function ProgressSizes() {
-  return (
-    <View class="w-70 max-w-full gap-4">
-      <Progress value={40} label="Import" />
-      <Progress testID="progress-md" size="md" value={72} label="Uploading attachment" />
-    </View>
-  )
-}
-```
-
-### Indeterminate
-
-indeterminate: when the total is unknown (waiting on the server, in a queue), the whole bar breathes slowly without showing a specific amount; it stays still with reduced motion. Don’t use it when the total is known.
-
-```tsx
-import { Text, View } from 'nsh'
-import { Progress, TEXT_SIZE } from 'nacre'
-
-export function ProgressIndeterminate() {
-  return (
-    <View class="w-70 max-w-full gap-2">
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Queued, waiting for the server…</Text>
-      <Progress testID="progress-indeterminate" indeterminate value={0} label="Exporting chat records" />
-    </View>
-  )
-}
-```
-
-## Accessibility
-
-- role="progressbar", reading label and the percentage; when indeterminate it reads “busy” and no value.
-- Progress changes transition over 150ms; with reduced motion it jumps into place, and the indeterminate bar does not breathe.
-
-## Do / Don’t
-
-**Do**
-
-- Tasks that take more than a few seconds and have countable steps (self-check, bulk export)
-- Say which item it is on in text next to it
-- Make label say what is happening (“Environment self-check”)
-
-**Don’t**
-
-- Requests that finish in a second or two (use a button’s loading)
-- First-load placeholders (use Skeleton)
-- Use indeterminate when the total is known
-- Hand-write an h-0.5 bg-secondary progress bar
-
-## API
-
-### Progress
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` * | `number` | — | 已完成的量，0..max；超出两端按两端算 |
-| `max` | `number` | — | 总量，默认 100 |
-| `label` * | `string` | — | 读屏名：在做什么（「环境自检」），读屏同时念进度值 |
-| `indeterminate` | `boolean` | — | 不知道总量（等服务端、排队中）：整条缓慢呼吸，不画具体进度；减少动态效果时静止 |
-| `size` | `ProgressSize` | — | sm 2pt（默认，放在对话框、卡片里一行文字下面）；md 4pt（单独一块的上传、导出） |
-| `class` | `string` | — | 布局类（宽度、外边距）；默认横向撑满父容器 |
-| `testID` | `string` | — |  |
-
-\* required
-
-### RatioBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `ratio` * | `number` | — | 部分占整体的比例，0–1；超界时裁到轨道内 |
-| `tone` | `RatioTone` | `'neutral'` |  |
-| `label` * | `string` | — | 比例的名称；数值单独提供给读屏 |
-| `size` | `'sm' \| 'md'` | — | sm 6pt，md 8pt |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-
-\* required
-
-### SegmentBar
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `segments` * | `SegmentBarItem[]` | — | 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 |
-| `label` * | `string` | — | 整条的读屏名（「今日时长构成」） |
-| `legend` | `boolean` | — | 条下列图例：色点、段名、值（默认 true） |
-| `size` | `'sm' \| 'md'` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-
-\* required
-
-## Related
-
-- Skeleton (skeleton)
-- Button (button)
-- Dialog (dialog)
 
 ---
 

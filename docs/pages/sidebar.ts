@@ -2,6 +2,7 @@ import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'sidebar',
   title: '侧栏 Sidebar',
   summary: '应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。',

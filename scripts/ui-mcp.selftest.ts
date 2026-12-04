@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { API } from '../example/gallery/api.generated.ts'
+import { pageAliases } from '../docs/page-aliases.ts'
 import { spawn } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -70,6 +71,14 @@ try {
   check('get_component locale en 取英文页（示例代码是英文字面量）', en.startsWith('# Button') && en.includes('## Import') && en.includes('Save'))
   const enList = await call('list_components', { locale: 'en' })
   check('list_components locale en', enList.startsWith('# Nacre components') && enList.includes('**Dialog**'))
+  for (const [locale, listing] of [['zh-CN', all], ['en', enList]]) {
+    for (const [oldKey, key] of pageAliases) {
+      const canonical = await call('get_component', { name: key, locale })
+      const previous = await call('get_component', { name: oldKey, locale })
+      check(`${locale} 的 ${oldKey} 指向 ${key} 的完整文档，目录只列新入口`,
+        previous === canonical && canonical.includes('## API') && !listing.includes('key `' + oldKey + '`') && listing.includes('key `' + key + '`'))
+    }
+  }
   for (const [locale, listing] of [['zh-CN', all], ['en', enList]]) {
     const entries = ['nacre', 'nacre/chat', 'nacre/call']
     check(`${locale} 的组件目录给出三个公开包入口`, entries.every((entry) => listing.includes(`\`${entry}\``)) && !listing.includes('../../packages/ui'))

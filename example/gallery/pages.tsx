@@ -1,7 +1,6 @@
 import { tx } from '../../docs/i18n'
 import * as callStatusExamples from '../../docs/pages/call-status-card.examples'
 import * as SidebarStatusEntryExamples from '../../docs/pages/sidebar-status-entry.examples'
-import * as GrowMenuTriggerExamples from '../../docs/pages/grow-menu-trigger.examples'
 import * as InlineActionExamples from '../../docs/pages/inline-action.examples'
 import type { JSX } from 'nsh'
 import type { IconName } from 'nacre'
@@ -12,6 +11,7 @@ import * as checkboxExamples from '../../docs/pages/checkbox.examples'
 import * as choiceChipExamples from '../../docs/pages/choice-chip.examples'
 import * as selectExamples from '../../docs/pages/select.examples'
 import * as dialogExamples from '../../docs/pages/dialog.examples'
+import * as touchSheetExamples from '../../docs/pages/touch-sheet.examples'
 import * as drawerExamples from '../../docs/pages/drawer.examples'
 import * as paneHeaderExamples from '../../docs/pages/pane-header.examples'
 import * as tableExamples from '../../docs/pages/table.examples'
@@ -43,8 +43,8 @@ import * as scrollAreaExamples from '../../docs/pages/scroll-area.examples'
 import * as disclosureExamples from '../../docs/pages/disclosure.examples'
 import * as listExamples from '../../docs/pages/list.examples'
 import * as sidebarExamples from '../../docs/pages/sidebar.examples'
-import * as railTabsExamples from '../../docs/pages/rail-tabs.examples'
 import * as tabsExamples from '../../docs/pages/tabs.examples'
+import * as touchNavigationExamples from '../../docs/pages/touch-navigation.examples'
 import * as mediaButtonExamples from '../../docs/pages/media-button.examples'
 import * as mediaViewerExamples from '../../docs/pages/media-viewer.examples'
 import * as skeletonExamples from '../../docs/pages/skeleton.examples'
@@ -60,7 +60,6 @@ import * as composerExamples from '../../docs/pages/composer.examples'
 import * as dropdownMenuExamples from '../../docs/pages/dropdown-menu.examples'
 import * as growMenuExamples from '../../docs/pages/grow-menu.examples'
 import * as popoverExamples from '../../docs/pages/popover.examples'
-import * as menuContentExamples from '../../docs/pages/menu-content.examples'
 import * as commandPaletteExamples from '../../docs/pages/command-palette.examples'
 import * as tooltipExamples from '../../docs/pages/tooltip.examples'
 import * as filterExamples from '../../docs/pages/filter.examples'
@@ -105,10 +104,10 @@ export type GalleryPage = {
 
 /**
  * 分类（2026-11-23，与 codex 评审对齐）：分类是查找入口，不反过来决定源码怎么拆。
- * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 集合 · 导航 · 菜单与浮层 · 反馈 · 筛选与查询。
+ * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 集合 · 导航 · 菜单 · 浮层 · 反馈 · 筛选与查询。
  * 「总览」把旧的整页 section 全铺开，是库测试、截图与 UI 评分的基线，保留。
  */
-export const GROUPS = ['开始', '基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单与浮层', '反馈', '筛选与查询', '聊天'] as const
+export const GROUPS = ['开始', '基础', '操作', '输入与选择', '展示', '布局与容器', '集合', '导航', '菜单', '浮层', '反馈', '筛选与查询', '聊天'] as const
 
 const OVERVIEW = [ControlsSection, NavSection, ListSection, SurfaceSection, FieldSection, KitSection, TagSection, MenuSection, CardSection, StatSection, TableSection, TextSection]
 
@@ -135,6 +134,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'button', group: '操作', icon: 'zap', label: '按钮 Button', summary: '触发一个动作。七种外观、五档尺寸；按下沉陷，键盘聚焦有环。', components: ['Button'], dos: ['每个视图 1–2 个主按钮', '需要再输入的动作文案加「…」', '提交中用 loading，不要禁用后不给反馈'], donts: ['危险操作用主按钮', '同一行混用不同尺寸档'], sections: [ButtonTokens], doc: DOCS['button'], examples: buttonExamples }),
   page({ key: 'icon-button', group: '操作', icon: 'more', label: '图标钮 IconButton', summary: '只有图标的按钮；label 必填，是读屏名，不默认当悬停提示。', components: ['IconButton'], dos: ['label 写动作（「收起右侧面板」）', '切换类用 pressed 表示开着'], donts: ['用图标钮做主要操作（用 Button）'], sections: [IconButtonTokens], doc: DOCS['icon-button'], examples: iconButtonExamples }),
   page({ key: 'toolbar-button', group: '操作', icon: 'toolbox', label: '工具栏按钮 ToolbarButton', summary: '工具栏里的图标 + 文字按钮：可只留图标、有切换态、带快捷键提示。', components: ['ToolbarButton'], dos: ['一条工具栏同一档尺寸、一起切 compact', '切换类用 pressed'], donts: ['当提交按钮用（用 Button）'], sections: [], doc: DOCS['toolbar-button'], examples: toolbarButtonExamples }),
+  page({ key: 'command-palette', group: '操作', icon: 'search', label: '命令面板 CommandPalette', summary: '⌘K 的模态搜索 + 分组命令；入口 CommandTrigger 长得像搜索框。', components: ['CommandPalette', 'CommandTrigger'], dos: ['快捷键写进 items 显示'], donts: ['在面板里放表单'], sections: [], doc: DOCS['command-palette'], examples: commandPaletteExamples }),
 
   // 输入与选择
   page({ key: 'text-field', group: '输入与选择', icon: 'pencil', label: '输入框 TextField', summary: '单行与多行文本；出错红边 + 聚焦红环，禁用不进 Tab 序列。', components: ['TextField'], dos: ['配 Field 给标签与错误文字', '没有可见标签时给 accessibilityLabel'], donts: ['占位符代替标签', '只用颜色表示出错'], sections: [TextFieldTokens], doc: DOCS['text-field'], examples: textFieldExamples }),
@@ -179,25 +179,25 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 导航
   page({ key: 'sidebar', group: '导航', icon: 'sidebar-left', label: '侧栏 Sidebar', summary: '应用主导航：分组、当前项、收起成图标栏、底部账号入口。', components: ['Sidebar', 'SidebarGroup', 'SidebarItem', 'SidebarAccount'], dos: ['当前项用实底 + 品牌字色', '收起后每项有提示'], donts: ['当前项加粗'], sections: [], doc: DOCS['sidebar'], examples: sidebarExamples }),
-  page({ key: 'rail-tabs', group: '导航', icon: 'sidebar-right', label: '图标页签 RailTabs', summary: '右栏最外侧切面板的竖向图标页签：图标 + 短名，再点当前项可收起面板。', components: ['RailTabs'], dos: ['短名两三个字、全称做 label', '面板能收起时给 collapsible'], donts: ['当应用主导航（用 Sidebar）', '切同一区域里的视图（用 Segmented tabs）'], sections: [], doc: DOCS['rail-tabs'], examples: railTabsExamples }),
   page({ key: 'call-status-card', group: '展示', icon: 'phone', label: '软电话 · 热线通话卡与来电表头 CallStatusCard', summary: DOCS['call-status-card']!.summary, components: ['CallStatusCard', 'CallPanelHeader'], dos: [], donts: [], sections: [], doc: DOCS['call-status-card'], examples: callStatusExamples }),
-  page({ key: 'tabs', group: '导航', icon: 'columns', label: '下划线页签 Tabs', summary: '一块区域的一级分区导航：当前项前景色 + 2pt 指示条，放不下的收进「更多」。', components: ['Tabs', 'TabPanel'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
+  page({ key: 'tabs', group: '导航', icon: 'columns', label: '页签 Tabs', summary: DOCS['tabs']!.summary, components: ['Tabs', 'TabPanel'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
+  page({ key: 'touch-navigation', group: '导航', icon: 'columns', label: '标题栏与底部导航', summary: DOCS['touch-navigation']!.summary, components: ['TouchNavigationBar', 'TouchTabBar'], dos: [], donts: [], sections: [], doc: DOCS['touch-navigation'], examples: touchNavigationExamples }),
   page({ key: 'sidebar-status-entry', group: '导航', icon: 'headset', label: '侧栏状态入口 SidebarStatusEntry', summary: DOCS['sidebar-status-entry']!.summary, components: ['SidebarStatusEntry'], dos: ['外观同导航项，平铺不画卡', '状态点给读屏名'], donts: ['行里嵌套可点控件（用 action）'], sections: [], doc: DOCS['sidebar-status-entry'], examples: SidebarStatusEntryExamples }),
 
-  // 菜单与浮层
-  page({ key: 'dropdown-menu', group: '菜单与浮层', icon: 'more', label: '下拉菜单 DropdownMenu', summary: '按钮触发的一组动作。菜单项用 type 区分 item / heading / separator。', components: ['DropdownMenu', 'MenuEntry'], dos: ['危险项标红放最后', '组标题显式写 heading'], donts: ['用来选值（用 Select）', '右键菜单用自绘（用系统菜单）'], sections: [DropdownMenuTokens], doc: DOCS['dropdown-menu'], examples: dropdownMenuExamples }),
-  page({ key: 'grow-menu', group: '菜单与浮层', icon: 'user', label: '账号菜单 GrowMenu', summary: '入口原地长成菜单（侧栏底部），可带子菜单。', components: ['GrowMenu', 'GrowMenuFooter'], dos: ['关闭后焦点回到入口（returnFocus）'], donts: ['用于普通下拉'], sections: [], doc: DOCS['grow-menu'], examples: growMenuExamples }),
-  page({ key: 'grow-menu-trigger', group: '菜单与浮层', icon: 'circle-dot', label: '状态菜单触发行 GrowMenuTrigger', summary: DOCS['grow-menu-trigger']!.summary, components: ['GrowMenuTrigger'], dos: ['触发行与菜单收起行用同一份内容'], donts: ['普通下拉（用 DropdownMenu）'], sections: [], doc: DOCS['grow-menu-trigger'], examples: GrowMenuTriggerExamples }),
-  page({ key: 'menu-content', group: '菜单与浮层', icon: 'check', label: '菜单内容 MenuContent', summary: '放进 Popover 的一列菜单行：勾选项、组标题、分隔线；可选了不收。', components: ['MenuContent'], dos: ['要连着试的设置用 closeOnSelect={false}'], donts: ['铺在页面上当列表'], sections: [], doc: DOCS['menu-content'], examples: menuContentExamples }),
-  page({ key: 'popover', group: '菜单与浮层', icon: 'info', label: '浮层 Popover', summary: '触发器或选区旁的浮层、窗口停靠面板。', components: ['Popover', 'HoverPreview', 'FloatingLayer'], dos: ['一列可选的行用 surface="menu"', '触发器把 ref 交给 viewRef，关闭后焦点回去'], donts: ['直接用 nsh/base 的 Popover 拼外观', '浮层里再开浮层'], sections: [], doc: DOCS['popover'], examples: popoverExamples }),
-  page({ key: 'dialog', group: '菜单与浮层', icon: 'insert', label: '对话框 Dialog', summary: '要用户做决定（确认型 alertdialog）或填一段表单（表单型）时打断当前操作。标题、说明、可滚动正文、底部按钮行。', components: ['Dialog', 'DialogPanel'], dos: ['确认型用 role="alertdialog"、宽 sm', '提交中 dismissible={false}，Esc 与遮罩不关', '「确认」点不了的原因写在 footerHint'], donts: ['只告知结果（用 toast）', '对话框里再开对话框', '系统级确认能满足时自绘（用 AlertDialog.show）'], sections: [], doc: DOCS['dialog'], examples: dialogExamples }),
-  page({ key: 'command-palette', group: '菜单与浮层', icon: 'search', label: '命令面板 CommandPalette', summary: '⌘K 的模态搜索 + 分组命令；入口 CommandTrigger 长得像搜索框。', components: ['CommandPalette', 'CommandTrigger'], dos: ['快捷键写进 items 显示'], donts: ['在面板里放表单'], sections: [], doc: DOCS['command-palette'], examples: commandPaletteExamples }),
-  page({ key: 'drawer', group: '菜单与浮层', icon: 'sidebar-right', label: '抽屉 Drawer', summary: '浮在页面右侧的详情面：不压暗、不改页面宽度，多级时覆盖加返回。', components: ['Drawer', 'DrawerHeader'], dos: ['多级时整栈同宽'], donts: ['加遮罩压暗页面'], sections: [], doc: DOCS['drawer'], examples: drawerExamples }),
-  page({ key: 'tooltip', group: '菜单与浮层', icon: 'info', label: '提示 Tooltip', summary: '悬停或键盘聚焦时的说明；长文字自己折行，快捷键在右侧。', components: ['textTooltip()', 'HelpTip'], dos: ['截断的用户数据给全文提示'], donts: ['放操作或链接'], sections: [], doc: DOCS['tooltip'], examples: tooltipExamples }),
+  // 菜单
+  page({ key: 'dropdown-menu', group: '菜单', icon: 'more', label: '下拉菜单 DropdownMenu', summary: DOCS['dropdown-menu']!.summary, components: ['DropdownMenu', 'MenuContent', 'LongPressMenu', 'ContextMenuHost'], dos: ['危险项标红放最后', '组标题显式写 heading'], donts: ['用来选值（用 Select）'], sections: [DropdownMenuTokens], doc: DOCS['dropdown-menu'], examples: dropdownMenuExamples }),
+  page({ key: 'grow-menu', group: '菜单', icon: 'user', label: '账号菜单 GrowMenu', summary: DOCS['grow-menu']!.summary, components: ['GrowMenu', 'GrowMenuFooter', 'GrowMenuTrigger', 'MenuMark'], dos: ['关闭后焦点回到入口（returnFocus）'], donts: ['用于普通下拉'], sections: [], doc: DOCS['grow-menu'], examples: growMenuExamples }),
+
+  // 浮层
+  page({ key: 'popover', group: '浮层', icon: 'info', label: '浮层 Popover', summary: '触发器或选区旁的浮层、窗口停靠面板。', components: ['Popover', 'HoverPreview', 'FloatingLayer'], dos: ['一列可选的行用 surface="menu"', '触发器把 ref 交给 viewRef，关闭后焦点回去'], donts: ['直接用 nsh/base 的 Popover 拼外观', '浮层里再开浮层'], sections: [], doc: DOCS['popover'], examples: popoverExamples }),
+  page({ key: 'dialog', group: '浮层', icon: 'insert', label: '对话框 Dialog', summary: '要用户做决定（确认型 alertdialog）或填一段表单（表单型）时打断当前操作。标题、说明、可滚动正文、底部按钮行。', components: ['Dialog', 'DialogPanel'], dos: ['确认型用 role="alertdialog"、宽 sm', '提交中 dismissible={false}，Esc 与遮罩不关', '「确认」点不了的原因写在 footerHint'], donts: ['只告知结果（用 toast）', '对话框里再开对话框', '系统级确认能满足时自绘（用 AlertDialog.show）'], sections: [], doc: DOCS['dialog'], examples: dialogExamples }),
+  page({ key: 'drawer', group: '浮层', icon: 'sidebar-right', label: '抽屉 Drawer', summary: '浮在页面右侧的详情面：不压暗、不改页面宽度，多级时覆盖加返回。', components: ['Drawer', 'DrawerHeader'], dos: ['多级时整栈同宽'], donts: ['加遮罩压暗页面'], sections: [], doc: DOCS['drawer'], examples: drawerExamples }),
+  page({ key: 'touch-sheet', group: '浮层', icon: 'chevron-up', label: '底部面板 TouchSheet', summary: DOCS['touch-sheet'].summary, components: ['TouchSheet', 'TouchSearchField', 'TouchTrigger'], dos: [], donts: [], sections: [], doc: DOCS['touch-sheet'], examples: touchSheetExamples }),
 
   // 反馈
   page({ key: 'toast', group: '反馈', icon: 'bell', label: '通知 Toast', summary: '操作结果与错误；不打断操作，错误可重试。', components: ['toast', 'ToastHost'], dos: ['错误给重试动作', '同类请求错误用 key 去重'], donts: ['用来要用户做决定（用对话框）'], sections: [], doc: DOCS['toast'], examples: toastExamples }),
   page({ key: 'alert', group: '反馈', icon: 'warning', label: '提示条 Alert', summary: '内容流里一直在的状态说明：失败、被截断、未匹配、冲突；可带操作、可关闭。', components: ['Alert'], dos: ['按严重程度选语气，失败才用 destructive', '失败给重试动作'], donts: ['几秒就该消失的结果（用 toast）', '要用户做决定（用对话框）'], sections: [], doc: DOCS['alert'], examples: alertExamples }),
+  page({ key: 'tooltip', group: '反馈', icon: 'info', label: '提示 Tooltip', summary: '悬停或键盘聚焦时的说明；长文字自己折行，快捷键在右侧。', components: ['textTooltip()', 'HelpTip'], dos: ['截断的用户数据给全文提示'], donts: ['放操作或链接'], sections: [], doc: DOCS['tooltip'], examples: tooltipExamples }),
   page({ key: 'skeleton', group: '反馈', icon: 'loader', label: '骨架 Skeleton', summary: '首屏加载的占位，形状和真实内容一致。', components: ['Skeleton'], dos: ['行高、列宽与真实内容相同'], donts: ['翻页时整块换成骨架'], sections: [], doc: DOCS['skeleton'], examples: skeletonExamples }),
   page({ key: 'progress', group: '反馈', icon: 'loader', label: '进度条 Progress', summary: '任务完成进度与只读数值占比。', components: ['Progress', 'RatioBar'], dos: ['旁边用文字写清做到第几项'], donts: ['一两秒就完成的请求'], sections: [], doc: DOCS['progress'], examples: progressExamples }),
   page({ key: 'empty-state', group: '反馈', icon: 'clipboard-list', label: '空态 EmptyState', summary: '为什么空、接下来能做什么。', components: ['EmptyState', 'RetryRow'], dos: ['有筛选时给「清空筛选」'], donts: ['只写「暂无数据」'], sections: [], doc: DOCS['empty-state'], examples: emptyStateExamples }),
@@ -210,3 +210,5 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'chat-composer', group: '聊天', icon: 'pencil', label: '输入区 ChatComposerFrame', summary: '输入区外壳：收起与展开两种排布。', components: ['ChatComposerFrame'], dos: ['草稿与发送留在应用'], donts: ['只靠 disabled 外观拦住发送'], sections: [], doc: DOCS['chat-composer'], examples: chatComposerExamples }),
   page({ key: 'composer', group: '聊天', icon: 'sparkles', label: '输入外框 ComposerFrame', summary: '通用输入外框：引用 chip、长高的输入、行内发送 / 停止、禁用态。', components: ['ComposerFrame'], dos: ['能不能发由应用传 canSend'], donts: ['只靠 disabled 外观拦住发送'], sections: [], doc: DOCS['composer'], examples: composerExamples }),
 ]
+
+export const DESKTOP_PAGES = PAGES.filter((page) => !(page.doc?.kind === 'component' && page.doc.device === 'touch'))

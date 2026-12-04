@@ -1,13 +1,13 @@
 # 下拉菜单 DropdownMenu
 
-> 按钮触发的一组动作。菜单项（MenuEntry）用 type 区分 item / heading / separator，可带图标、快捷键、勾选、禁用、危险项；选完即收起。
+> DropdownMenu 提供从按钮打开、选完收起的动作菜单。长按或右键可使用同一组动作。需要把菜单行嵌入已有 Popover，或在多次勾选后才关闭时，使用实验性 MenuContent。
 
-状态：stable · 组件：DropdownMenu、LongPressMenu、ContextMenuHost
+状态：stable · 组件：DropdownMenu、MenuContent、LongPressMenu、ContextMenuHost
 
 ## 引入
 
 ```tsx
-import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## 用法
@@ -15,7 +15,7 @@ import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 最常见的是表格行尾、卡片角上的「更多」：IconButton 触发，开着时收起它的悬停提示（tooltip={open() ? null : undefined}）。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuUsage() {
@@ -44,7 +44,7 @@ heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、di
 手机：手机上菜单行 44 高、不显示 shortcut；图标、勾选、禁用、分隔线与危险项同桌面。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuEntries() {
@@ -80,7 +80,7 @@ export function DropdownMenuEntries() {
 items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuConditional() {
@@ -115,7 +115,7 @@ LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），�
 手机：长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { LongPressMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuLongPress() {
@@ -146,8 +146,8 @@ openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu �
 手机：手机没有右键：长按用 LongPressMenu。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+import { signal, Text, View } from 'nsh'
+import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -208,11 +208,139 @@ export function DropdownMenuHover() {
 }
 ```
 
+### 嵌入已有浮层的菜单行
+
+放进 Popover（flush：MenuContent 自带内缩）。onClose 把 Popover 的 open 设成 false，焦点由 Popover 交回触发器。项可带图标、快捷键、禁用、危险态；组标题显式写 type: "heading"。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+
+export function MenuContentUsage() {
+  const open = signal(false)
+  const last = signal('')
+  return (
+    <View class="flex-row items-center gap-3">
+      <Popover
+        open={open()}
+        onOpenChange={(next) => open.set(next)}
+        flush
+        trigger={({ open, ref }) => (
+          <IconButton testID="demo-menuc-trigger" icon="more" label="更多操作" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+        )}
+      >
+        <MenuContent
+          testID="demo-menuc"
+          width={220}
+          onClose={() => open.set(false)}
+          onSelect={(item) => last.set(item.label ?? '')}
+          entries={[
+            { type: 'heading', label: '会话' },
+            { label: '标记待处理', icon: 'history', shortcut: '⌘P' },
+            { label: '转接', icon: 'reply' },
+            { label: '导出记录', icon: 'download', disabled: true },
+            { type: 'separator' },
+            { label: '结束会话', icon: 'close', destructive: true },
+          ]}
+        />
+      </Popover>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
+### 勾选项，选了不收
+
+closeOnSelect={false}：选一项只换勾，菜单留着，可以连着试；Esc、点外面、再点触发器才收起。勾在行尾，行首是图标或色点（swatch）。
+
+手机：closeOnSelect={false}：选一项只换勾，菜单留着，可以连着选；点外面或再点触发器才收起。
+
+```tsx
+import { signal, token } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+const APPEARANCES = [
+  { value: 'system', icon: 'monitor', label: () => '跟随系统' },
+  { value: 'light', icon: 'sun', label: () => '浅色' },
+  { value: 'dark', icon: 'moon', label: () => '深色' },
+] as const
+
+export function MenuContentCheckable() {
+  const open = signal(false)
+  const appearance = signal<string>('system')
+  const skin = signal<string>('teal')
+  const icon = () => APPEARANCES.find((a) => a.value === appearance())?.icon ?? 'monitor'
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-theme-trigger" icon={icon()} label="外观" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-theme"
+        width={220}
+        closeOnSelect={false}
+        entries={[
+          ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
+          { type: 'separator' },
+          { type: 'heading', label: '主题色' },
+          { label: '长桥青', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
+          { label: '中性', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
+### 按值打勾
+
+项给 value，MenuContent 给 value（多选给数组）：命中的打勾。默认选完收起。
+
+```tsx
+import { signal } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+export function MenuContentValue() {
+  const open = signal(false)
+  const sort = signal('latest')
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-sort-trigger" icon="filter" label="排序" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-sort"
+        width={200}
+        value={sort()}
+        onSelect={(item) => item.value && sort.set(item.value)}
+        onClose={() => open.set(false)}
+        entries={[
+          { label: '最新消息在前', value: 'latest' },
+          { label: '等待最久在前', value: 'waiting' },
+          { label: '未读在前', value: 'unread' },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
 |---|---|
-| Space / Return | 在触发器上：展开；在菜单项上：选中并收起 |
+| Space / Return | 在触发器上展开；在菜单项上选中。DropdownMenu 随后收起，MenuContent 可用 closeOnSelect={false} 保持展开 |
 | ↑ ↓ | 在可选的项之间移动（跳过组标题、分隔线与禁用项） |
 | Home / End | 到第一项 / 最后一项 |
 | 字母键 | 跳到以该字母开头的项 |
@@ -221,6 +349,7 @@ export function DropdownMenuHover() {
 ## 无障碍
 
 - 触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写动作（「行操作」）。
+- MenuContent 在浮层内用方向键移动，输入首字母可跳到匹配项。可勾选项使用 menuitemcheckbox 角色，读屏会报告 checked 状态。
 - 勾选项读作 checked；没有 onSelect 的普通项读作禁用。
 - 组标题必须显式写 type: 'heading'，读屏与键盘都跳过它。
 
@@ -231,6 +360,7 @@ export function DropdownMenuHover() {
 - 危险项标红（destructive）放最后，前面加分隔线
 - 组标题显式写 heading
 - 快捷键写在 shortcut，不拼进 label
+- 自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT
 
 **不该用**
 
@@ -253,6 +383,21 @@ export function DropdownMenuHover() {
 
 \* 必填
 
+### MenuContent
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
+| `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
+| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
+| `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
+| `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
+| `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
+
+\* 必填
+
 ### LongPressMenu
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -272,6 +417,7 @@ export function DropdownMenuHover() {
 ## 相关
 
 - 选择 Select（select）
+- 浮层 Popover（popover）
 - 账号菜单 GrowMenu（grow-menu）
 - 图标钮 IconButton（icon-button）
 - 按钮 Button（button）

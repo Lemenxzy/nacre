@@ -8,7 +8,11 @@ import type { ComponentDocText, GuideDocText } from './locale'
 
 export type DocStatus = 'stable' | 'experimental'
 
+export type PreviewDevice = 'desktop' | 'touch'
+
 export type DocExample = {
+  /** 限定能运行此示例的设备。省略时使用页面支持的设备。 */
+  device?: PreviewDevice
   /** `<key>.examples.tsx` 里的导出函数名；源码即展示代码 */
   fn: string
   title: string
@@ -24,6 +28,7 @@ export type DocKey = { keys: string; action: string }
 
 export type ComponentDoc = {
   kind: 'component'
+  device?: PreviewDevice
   key: string
   title: string
   /** 一句话：做什么、什么时候用 */
@@ -59,3 +64,8 @@ export type GuideDoc = {
 }
 
 export type Doc = ComponentDoc | GuideDoc
+
+export function examplesForDevice(doc: ComponentDoc, device: PreviewDevice) {
+  if (doc.device && doc.device !== device) return []
+  return [doc.usage, ...doc.examples].filter((example) => !example.device || example.device === device)
+}

@@ -1,15 +1,15 @@
-# 下划线页签 Tabs
+# 页签 Tabs
 
-> 切一块区域里几个大分区的一级导航（GitHub Primer UnderlineNav）：当前项前景色 + 底部 2pt 指示条，其余次要色；放不下的项收进末尾「更多 ⌄」菜单，当前项在溢出里时换到可见的最后一位，不横向滚动。受控 value + onChange。
+> 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
 
 > 手机：切一块区域里几个大分区的一级导航：栏高 44，当前项前景色 + 底部 3pt 品牌色指示条，其余次要色；放不下时整条横向滚动、右缘渐隐。受控 value + onChange。
 
-状态：experimental · 组件：Tabs、TabPanel
+状态：experimental · 组件：Tabs、TabPanel、RailTabs
 
 ## 引入
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel, RailTabs } from 'nacre'
 ```
 
 ## 用法
@@ -108,7 +108,7 @@ export function TabsOverflow() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import type { IconTabItem, TabItem } from 'nacre'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -165,6 +165,112 @@ export function TabsWithPanels() {
     </View>
   )
 }
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user' },
+  { value: 'copilot', label: '智能回答', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: '服务小记', shortLabel: '小记', icon: 'pencil' },
+  { value: 'quickReply', label: '快捷语', shortLabel: '快捷语', icon: 'zap' },
+]
+```
+
+### 图标页签
+
+在检查器外沿用 variant="rail"。每项 52 × 46pt，用图标和短名辨认面板，悬停显示全称。collapsible 允许再点当前项收起面板，此时 onChange 收到 null，页签栏保留。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user' },
+  { value: 'copilot', label: '智能回答', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: '服务小记', shortLabel: '小记', icon: 'pencil' },
+  { value: 'quickReply', label: '快捷语', shortLabel: '快捷语', icon: 'zap' },
+]
+
+export function TabsRail() {
+  const panel = signal<Panel | null>('member')
+  const current = () => panels().find((p) => p.value === panel())
+  return (
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+      <View class="flex-1 p-3 bg-card">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>会话区</Text>
+      </View>
+      {/* 面板开合：轨道页签在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
+      <If when={current()}>
+        {(item) => (
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
+            <Swap value={item().value}>
+              <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
+            </Swap>
+          </View>
+        )}
+      </If>
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-usage"
+          accessibilityLabel="面板"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+          collapsible
+        />
+      </View>
+    </View>
+  )
+}
+```
+
+### 竖排与紧凑横排
+
+默认竖排。检查器顶栏使用 orientation="horizontal" 和 compact，28pt 见方的图标项保留悬停提示与读屏全称。旧的 RailTabs 导出继续兼容。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Tabs } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user' },
+  { value: 'copilot', label: '智能回答', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: '服务小记', shortLabel: '小记', icon: 'pencil' },
+  { value: 'quickReply', label: '快捷语', shortLabel: '快捷语', icon: 'zap' },
+]
+
+export function TabsRailLayouts() {
+  const panel = signal<Panel | null>('copilot')
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-fixed"
+        accessibilityLabel="面板（不可收起）"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-row"
+        orientation="horizontal"
+        compact
+        accessibilityLabel="面板（横排）"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+    </View>
+  )
+}
 ```
 
 ## 键盘
@@ -175,6 +281,8 @@ export function TabsWithPanels() {
 | ← → | 在可见的项之间移动并直接切过去，到头回绕 |
 | Home / End | 到第一项 / 最后一个可见项并切过去 |
 | Space / Return | 在「更多」上：打开菜单，↑↓ 选、回车切过去 |
+| ↑ ↓ / ← → | 图标页签沿排列方向切换面板，到头回绕。Home / End 直接选首尾，整组占一个 Tab 停点。 |
+| Space / Return | 在可收起的图标页签上按当前项，收起面板；焦点留在栏中。 |
 
 ## 无障碍
 
@@ -182,6 +290,7 @@ export function TabsWithPanels() {
 - 「更多」读作按钮，带展开态；菜单里是被收起的项。
 - TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。
 - 当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。
+- 图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。
 
 ## 该用 / 不该用
 
@@ -203,14 +312,19 @@ export function TabsWithPanels() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `items` * | `readonly TabItem<T>[]` | — |  |
-| `value` * | `T` | — | 当前项（受控） |
-| `onChange` * | `(value: T) => void` | — | 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` |
+| `variant` | `'underline' \| 'rail'` | `'underline'` | 页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。 |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
+| `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
+| `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
 | `size` | `'sm' \| 'md'` | `'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
 | `testID` | `string` | — |  |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
 | `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+| `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。 |
+| `compact` | `boolean` | — | 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用） |
+| `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
 
 \* 必填
 
@@ -226,8 +340,25 @@ export function TabsWithPanels() {
 
 \* 必填
 
+### RailTabs
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `items` * | `readonly IconTabItem<T>[]` | — | 各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项 |
+| `value` * | `T \| null` | — | 当前打开的面板；null 表示面板收起（没有选中项，栏本身仍在） |
+| `onChange` * | `(value: T \| null) => void` | — | 选中另一项时给它的值；`collapsible` 时再点当前项给 null |
+| `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。 |
+| `compact` | `boolean` | — | 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用） |
+| `accessibilityLabel` | `string` | — | 整组的读屏名（「面板」） |
+| `testID` | `string` | — | 整组的 testID；每项默认 `${testID}-${value}` |
+| `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
+
+\* 必填
+
 ## 相关
 
 - 分段 Segmented（segmented）
-- 图标页签 RailTabs（rail-tabs）
+- 标题栏与底部导航（touch-navigation）
+- 侧栏 Sidebar（sidebar）
 - 下拉菜单 DropdownMenu（dropdown-menu）

@@ -4925,7 +4925,7 @@ export const API: Record<string, ApiProp[]> = {
   "RailTabs": [
     {
       "name": "items",
-      "type": "readonly RailTabItem<T>[]",
+      "type": "readonly IconTabItem<T>[]",
       "required": true,
       "doc": "各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项"
     },
@@ -4951,8 +4951,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "orientation",
       "type": "'vertical' | 'horizontal'",
       "required": false,
-      "doc": "默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走",
-      "default": "'vertical'"
+      "default": "'vertical'",
+      "doc": "默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。"
     },
     {
       "name": "compact",
@@ -6386,28 +6386,36 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "Tabs": [
     {
+      "name": "variant",
+      "type": "'underline' | 'rail'",
+      "required": false,
+      "default": "'underline'",
+      "doc": "页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。"
+    },
+    {
       "name": "items",
-      "type": "readonly TabItem<T>[]",
-      "required": true
+      "type": "readonly TabItem<T>[] | readonly IconTabItem<T>[]",
+      "required": true,
+      "doc": "下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。"
     },
     {
       "name": "value",
-      "type": "T",
+      "type": "T | null",
       "required": true,
-      "doc": "当前项（受控）"
+      "doc": "当前项（受控）；rail 可传 null，表示所有面板均收起。"
     },
     {
       "name": "onChange",
-      "type": "(value: T) => void",
+      "type": "((value: T) => void) | ((value: T | null) => void)",
       "required": true,
-      "doc": "选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more`"
+      "doc": "选中另一项时传它的值；可收起的 rail 再按当前项时传 null。"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。",
-      "default": "'sm'"
+      "default": "'sm'",
+      "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。"
     },
     {
       "name": "accessibilityLabel",
@@ -6431,6 +6439,31 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点"
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "required": false,
+      "doc": "再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变"
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal'",
+      "required": false,
+      "default": "'vertical'",
+      "doc": "默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。"
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "doc": "紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。 默认 false：图标 + 两三个字的短名（竖排在栏外侧时用）"
+    },
+    {
+      "name": "itemTestID",
+      "type": "(value: T) => string",
+      "required": false,
+      "doc": "每项的 testID，给了就不用默认规则（兼容应用里已有的 testID）"
     }
   ],
   "Tag": [

@@ -2,6 +2,7 @@ import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'table',
   title: '表格 QueryTable',
   summary: '记录页底座：查询结果表格，带翻页、列设置、行操作、批量条；加载与空结果时表头不跳。',

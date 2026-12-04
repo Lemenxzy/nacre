@@ -1,15 +1,15 @@
 # Tabs
 
-> Top-level navigation between the large sections of one area (GitHub Primer UnderlineNav): the current tab in the foreground color with a 2pt indicator underneath, the others muted. Tabs that don’t fit go into a trailing “More ⌄” menu, and a current tab in the overflow swaps into the last visible place; it never scrolls sideways. Controlled value + onChange.
+> Switch content panes with a controlled value and onChange. The default underline variant marks the current section with a 2 pt underline and moves overflow into More on desktop. Set variant="rail" for an icon rail in an inspector. The rail supports collapsing and compact horizontal layouts.
 
 > Phone: Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.
 
-Status: experimental · Components: Tabs, TabPanel
+Status: experimental · Components: Tabs, TabPanel, RailTabs
 
 ## Import
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel, RailTabs } from 'nacre'
 ```
 
 ## Usage
@@ -108,7 +108,7 @@ Give each tab that should remember its state a TabPanel with the same name. The 
 ```tsx
 import { Text, View, signal } from 'nsh'
 import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import type { IconTabItem, TabItem } from 'nacre'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -165,6 +165,112 @@ export function TabsWithPanels() {
     </View>
   )
 }
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+```
+
+### Icon rail
+
+Use variant="rail" on the edge of an inspector. Each 52 × 46 pt tab shows its icon and short name, with the full name in its tooltip. With collapsible, pressing the current tab calls onChange with null and closes the panel. The rail stays visible.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+
+export function TabsRail() {
+  const panel = signal<Panel | null>('member')
+  const current = () => panels().find((p) => p.value === panel())
+  return (
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+      <View class="flex-1 p-3 bg-card">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
+      </View>
+      {/* 面板开合：轨道页签在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
+      <If when={current()}>
+        {(item) => (
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
+            <Swap value={item().value}>
+              <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
+            </Swap>
+          </View>
+        )}
+      </If>
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-usage"
+          accessibilityLabel="Panels"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+          collapsible
+        />
+      </View>
+    </View>
+  )
+}
+```
+
+### Vertical and compact horizontal rails
+
+The rail is vertical by default. Use orientation="horizontal" and compact in an inspector toolbar for 28 pt square icons with tooltips and full accessible names. The existing RailTabs export remains available.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Tabs } from 'nacre'
+import type { IconTabItem } from 'nacre'
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+
+export function TabsRailLayouts() {
+  const panel = signal<Panel | null>('copilot')
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-fixed"
+        accessibilityLabel="Panels (always open)"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-row"
+        orientation="horizontal"
+        compact
+        accessibilityLabel="Panels (row)"
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+    </View>
+  )
+}
 ```
 
 ## Keyboard
@@ -175,6 +281,8 @@ export function TabsWithPanels() {
 | ← → | Move between the visible tabs and switch at once, wrapping at the ends |
 | Home / End | Go to the first / last visible tab and switch to it |
 | Space / Return | On “More”: open the menu, ↑↓ to pick, Return to switch |
+| ↑ ↓ / ← → | In a rail, arrows along its axis switch panes and wrap at the ends. Home and End select the first and last tabs. The rail is one Tab stop. |
+| Space / Return | On the current tab in a collapsible rail, close the panel and keep focus in the rail. |
 
 ## Accessibility
 
@@ -182,6 +290,7 @@ export function TabsWithPanels() {
 - “More” reads as a button with its expanded state; the menu holds the tabs that didn’t fit.
 - TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.
 - The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.
+- Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and compact tabs show only the icon. A collapsed panel has no selected tab.
 
 ## Do / Don’t
 
@@ -203,14 +312,19 @@ export function TabsWithPanels() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `readonly TabItem<T>[]` | — |  |
-| `value` * | `T` | — | 当前项（受控） |
-| `onChange` * | `(value: T) => void` | — | 选中另一项时调用；项的 testID 是 `${testID}-${value}`，「更多」是 `${testID}-more` |
-| `size` | `'sm' \| 'md'` | `'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 |
-| `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
-| `testID` | `string` | — |  |
-| `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
-| `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+| `variant` | `'underline' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
+| `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
+| `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
+| `size` | `'sm' \| 'md'` | `'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. |
+| `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
+| `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
+| `trailing` | `JSX.Element` | — | Content after the underline tabs and their overflow menu, such as a refresh button. |
+| `class` | `string` | — | Layout classes on the underline bar. Its divider spans the full width. |
+| `collapsible` | `boolean` | — | Allow pressing the selected rail tab to close its panel. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
+| `compact` | `boolean` | — | Use 28 pt square icon tabs. Full labels remain available to screen readers and as tooltips. |
+| `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
 
 \* required
 
@@ -226,8 +340,25 @@ export function TabsWithPanels() {
 
 \* required
 
+### RailTabs
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly IconTabItem<T>[]` | — | Icon tabs in display order. Supply value, label, shortLabel and icon for each item. |
+| `value` * | `T \| null` | — | The open panel. Pass null to collapse the panel and keep the rail visible. |
+| `onChange` * | `(value: T \| null) => void` | — | Receives the selected value, or null when a collapsible rail closes its current panel. |
+| `collapsible` | `boolean` | — | Allow pressing the selected rail tab to close its panel. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
+| `compact` | `boolean` | — | Use 28 pt square icon tabs. Full labels remain available to screen readers and as tooltips. |
+| `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
+| `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
+| `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
+
+\* required
+
 ## Related
 
 - Segmented (segmented)
-- RailTabs (rail-tabs)
+- Title and tab bars (touch-navigation)
+- Sidebar (sidebar)
 - DropdownMenu (dropdown-menu)

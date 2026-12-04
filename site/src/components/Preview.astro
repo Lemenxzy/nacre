@@ -1,17 +1,18 @@
 ---
 import { localized } from '../catalog.mjs'
-interface Props { en: boolean; scene: 'sample' | 'gallery' | 'doc'; component?: string; title?: string; examples?: { fn: string; title: string }[] }
-const { en, scene, component, title, examples = [] } = Astro.props
+import type { DocExample, PreviewDevice } from '../../../docs/types'
+interface Props { en: boolean; scene: 'sample' | 'gallery' | 'doc'; component?: string; title?: string; device?: PreviewDevice; examples?: DocExample[] }
+const { en, scene, component, title, device, examples = [] } = Astro.props
 const sample = scene === 'sample'
 const doc = scene === 'doc'
 ---
-<nacre-preview class:list={['preview', sample ? 'specimen' : doc ? 'doc-preview' : 'full-gallery']} data-scene={scene} data-lang={en ? 'en' : 'zh-CN'} data-component={component}>
+<nacre-preview class:list={['preview', sample ? 'specimen' : doc ? 'doc-preview' : 'full-gallery']} data-scene={scene} data-lang={en ? 'en' : 'zh-CN'} data-component={component} data-only-device={device}>
   <div class="preview-bar">
     <strong data-preview-name>{sample ? 'SelectMenu' : doc ? title : en ? 'Playground' : '交互画廊'}</strong>
-    {doc && examples.length > 1 && <label class="example-pick"><span class="sr-only">{en ? 'Example' : '示例'}</span><select data-example>{examples.map((ex) => <option value={ex.fn}>{ex.title}</option>)}</select></label>}
+    {doc && examples.length > 1 && <label class="example-pick"><span class="sr-only">{en ? 'Example' : '示例'}</span><select data-example>{examples.map((ex) => <option value={ex.fn} data-device={ex.device}>{ex.title}</option>)}</select></label>}
     <div class="mode-switch" role="group" aria-label={en ? 'Preview device' : '预览设备'}>
-      <button type="button" disabled data-mode="desktop" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.5"/><path d="M10 14v2.5m-4 0h8"/></svg>{en ? 'Desktop' : '桌面'}</button>
-      <button type="button" disabled data-mode="touch" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>{en ? 'Touch' : '触控'}</button>
+      <button type="button" disabled data-mode="desktop" aria-pressed={device !== 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.5"/><path d="M10 14v2.5m-4 0h8"/></svg>{en ? 'Desktop' : '桌面'}</button>
+      <button type="button" disabled data-mode="touch" aria-pressed={device === 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>{en ? 'Touch' : '触控'}</button>
     </div>
   </div>
   <div class="preview-stage">

@@ -1,3 +1,4 @@
+import { pageAliases } from './catalog.mjs'
 type Mode = 'desktop' | 'touch'
 
 /** iPhone 17 Pro：屏幕 402×874pt，外框 12，屏幕圆角 55 */
@@ -66,10 +67,24 @@ class NacrePreview extends HTMLElement {
       const requested = query.get('mode')
       const mode: Mode = requested === 'touch' || requested === 'desktop' ? requested : phone ? 'touch' : 'desktop'
       const key = query.get('component')
-      return { mode, key: validPage(key) ? key : '' }
+      return { mode, key: validPage(key) ? (pageAliases.get(key) ?? key) : '' }
     }
     let { mode, key } = read()
-    if (doc) key = validPage(this.dataset.component) ? this.dataset.component! : ''
+    const onlyDevice = this.dataset.onlyDevice
+    if (doc) {
+      key = validPage(this.dataset.component) ? this.dataset.component! : ''
+      if (onlyDevice === 'touch' || onlyDevice === 'desktop') mode = onlyDevice
+    }
+    const options = Array.from(examplePick?.options ?? [])
+    const syncExamples = () => {
+      if (!examplePick) return
+      const selected = examplePick.value
+      const available = options.filter((option) => !option.dataset.device || option.dataset.device === mode)
+      examplePick.replaceChildren(...available)
+      if (available.some((option) => option.value === selected)) examplePick.value = selected
+      examplePick.parentElement!.hidden = available.length <= 1
+    }
+    syncExamples()
     if (sample) key = choices.find((choice) => choice.value === new URLSearchParams(location.search).get('sample'))?.value ?? 'select'
     let frame: HTMLIFrameElement | undefined
     // 桌面浏览器里的触控预览放进 iPhone 17 Pro 外框（屏幕 402×874pt，与模拟器同尺寸）；真手机上直接铺满，不套外框
@@ -153,6 +168,7 @@ class NacrePreview extends HTMLElement {
       const next = button.dataset.mode as Mode
       if (next === mode) return
       mode = next
+      syncExamples()
       address()
       if (frame || this.dataset.failed === 'true') open()
       else update()
@@ -225,7 +241,7 @@ class NacrePreview extends HTMLElement {
       frame?.contentWindow?.postMessage({ type: 'nacre.palette', palette: palette() }, location.origin)
       if (!frame && this.dataset.failed !== 'true') update()
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] })
-    for (const button of buttons) button.disabled = false
+    for (const button of buttons) button.disabled = !!onlyDevice && button.dataset.mode !== onlyDevice
     run.disabled = false
     const picker = this.closest('.home-lab')?.querySelector<HTMLFieldSetElement>('.sample-list')
     if (picker) picker.disabled = false

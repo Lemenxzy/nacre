@@ -1,6 +1,41 @@
 import type { DocLocale } from './locale'
 
+const railProps = {
+  items: 'Icon tabs in display order. Supply value, label, shortLabel and icon for each item.',
+  value: 'The open panel. Pass null to collapse the panel and keep the rail visible.',
+  onChange: 'Receives the selected value, or null when a collapsible rail closes its current panel.',
+  collapsible: 'Allow pressing the selected rail tab to close its panel.',
+  orientation: 'Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation.',
+  compact: 'Use 28 pt square icon tabs. Full labels remain available to screen readers and as tooltips.',
+  accessibilityLabel: 'Accessible name of the tab list.',
+  testID: 'Test identifier for the group. Each tab defaults to `${testID}-${value}`.',
+  itemTestID: 'Return a custom test identifier for each tab.',
+}
+
 const english: Record<string, Record<string, string>> = {
+  Tabs: {
+    ...railProps,
+    variant: 'Use underline for text tabs with optional counts or rail for inspector icons.',
+    items: 'Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail.',
+    value: 'The selected tab. A rail also accepts null when the panel is collapsed.',
+    onChange: 'Receives the selected value. A collapsible rail sends null when its current tab closes.',
+    size: 'Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md.',
+    trailing: 'Content after the underline tabs and their overflow menu, such as a refresh button.',
+    class: 'Layout classes on the underline bar. Its divider spans the full width.',
+  },
+  RailTabs: railProps,
+  TouchNavigationBar: {
+    title: 'Title of the current page.',
+    left: 'Optional leading action, commonly Back.',
+    right: 'Optional trailing action for the current page.',
+    testID: 'Test identifier for the title bar.',
+  },
+  TouchTabBar: {
+    value: 'The selected destination.',
+    tabs: 'Destinations in display order, each with a value, label, icon and optional unread count.',
+    onChange: 'Called when the user taps a destination.',
+    testID: 'Test identifier for the tab list.',
+  },
   TabPanel: {
     active: 'Show this panel. An inactive panel keeps its local state and is hidden from layout and assistive technology.',
     accessibilityLabel: 'Accessible name of the panel. Use the label of the tab that opens it.',

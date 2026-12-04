@@ -1,9 +1,21 @@
 // 长文案：英文与日文下逐页打开，每页都有译文（不出「未翻译」提示），示例框不比正文列宽（长文案不把示例撑出列）
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { DOCS } from '../../docs/pages/index'
+import { examplesForDevice } from '../../docs/types'
+import type { ComponentDoc, DocExample } from '../../docs/types'
 import { openPage } from './gallery'
+import type { GalleryApp } from './gallery'
 
-const KEYS = Object.values(DOCS).filter((d) => d?.kind === 'component').map((d) => d!.key)
+const pages = Object.values(DOCS).filter((doc): doc is ComponentDoc => doc.kind === 'component')
+
+function expectInsideColumn(app: GalleryApp, columnID: string, examples: DocExample[]) {
+  const column = app.layout(`id:${columnID}`)!
+  for (const example of examples) {
+    const box = app.layout(`id:example-${example.fn}`)!
+    expect(box.x).toBeGreaterThanOrEqual(column.x - 1)
+    expect(box.x + box.width).toBeLessThanOrEqual(column.x + column.width + 1)
+  }
+}
 
 test('总览切换语言后，基础按钮与刷新结果使用当前语言', async () => {
   const app = await openPage('overview')
@@ -21,18 +33,35 @@ for (const [lang, label] of [['en', 'English'], ['ja-JP', '日本語']] as const
     await app.press('id:gallery-locale-list')
     await app.press(`text:${label}`)
     await app.waitFor('text:Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.')
-    const wide: string[] = []
-    for (const key of KEYS) {
-      await app.press(`id:gallery-go-${key}`)
-      await app.waitFor(`id:gallery-page-${key}`)
+    for (const doc of pages.filter((doc) => doc.device !== 'touch')) {
+      await app.press(`id:gallery-go-${doc.key}`)
+      await app.waitFor(`id:gallery-page-${doc.key}`)
       expect(app.shows('id:doc-untranslated')).toBe(false)
-      const column = app.layout(`id:gallery-page-${key}`)!
-      for (const ex of [DOCS[key]!.kind === 'component' ? (DOCS[key] as { usage?: { fn: string } }).usage?.fn : undefined, ...((DOCS[key] as { examples?: { fn: string }[] }).examples ?? []).map((e) => e.fn)]) {
-        if (!ex) continue
-        const box = app.layout(`id:example-${ex}`)
-        if (box && box.x + box.width > column.x + column.width + 1) wide.push(`${key}/${ex} ${Math.round(box.x + box.width - column.x - column.width)}pt`)
-      }
+      expectInsideColumn(app, `gallery-page-${doc.key}`, examplesForDevice(doc, 'desktop'))
     }
-    expect(wide).toEqual([])
   }, 240000)
+
+  test(`多语言长文案（${lang}）：触控专属页和示例有译文，在手机列宽内`, async () => {
+    const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844 })
+    await app.press('id:touch-tab-settings')
+    await app.press('id:touch-language')
+    await app.press(`id:touch-picker-option-${lang}`)
+    await app.waitFor('id:touch-picker', { state: 'gone' })
+    await app.press('id:touch-tab-controls')
+    for (const doc of pages) {
+      const examples = examplesForDevice(doc, 'touch').filter((ex) => doc.device === 'touch' || ex.device === 'touch')
+      if (!examples.length) continue
+      await app.type('id:touch-catalog-search', doc.key)
+      await app.press(`id:touch-go-${doc.key}`)
+      await app.waitFor(`id:touch-detail-${doc.key}`)
+      for (const ex of examples) {
+        const title = doc.en?.examples[ex.fn]?.title
+        expect(title).toBeTruthy()
+        expect(app.shows(`id:example-${ex.fn} >> text:${title}`)).toBe(true)
+      }
+      expectInsideColumn(app, `touch-detail-${doc.key}`, examples)
+      await app.press('id:touch-catalog-back')
+      await app.press('id:touch-catalog-search-clear')
+    }
+  })
 }

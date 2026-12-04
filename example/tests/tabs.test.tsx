@@ -1,5 +1,5 @@
 // covers: Tabs, TabPanel
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shot } from 'nacre/testing'
 
@@ -70,3 +70,24 @@ test('Tabs：整组一个 Tab 停点，← → 在可见项间切换，Home / En
   await app.keyboard.press('left')
   await app.waitUntil(() => selectedOf(app, 'id:tabs-usage-service') === true)
 })
+
+for (const platform of ['macos', 'ios'] as const) {
+  test(`Tabs：${platform} 切换外观后沿用受控选中项与对应的读屏名`, async () => {
+    const app = await open('./fixtures/tab-variants.tsx', { platform, width: 400, height: 480 })
+    await app.waitFor('id:panel-member')
+    expect(app.accessibility('id:panel-member')?.label).toBe('客户资料 2')
+    await app.press('id:panel-note')
+    await app.press('id:toggle')
+    await app.waitFor('id:panel-selection')
+    expect(app.shows('id:panel-bar')).toBe(false)
+    expect(app.accessibility('id:panel')?.role).toBe('tablist')
+    expect(app.accessibility('id:panel-note')?.selected).toBe(true)
+    expect(app.accessibility('id:panel-member')?.label).toBe('客户资料')
+    await app.press('id:panel-member')
+    await app.press('id:toggle')
+    await app.waitFor('id:panel-bar')
+    expect(app.shows('id:panel-selection')).toBe(false)
+    expect(app.accessibility('id:panel-member')?.selected).toBe(true)
+    expect(app.accessibility('id:panel-member')?.label).toBe('客户资料 2')
+  })
+}

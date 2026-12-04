@@ -1,5 +1,7 @@
+import { canonicalPageKey } from '../../docs/page-aliases'
 import { Scroll, View, effect, host, mount, safeArea, signal } from 'nsh'
 import { TOUCH } from 'nacre'
+import { examplesForDevice } from '../../docs/types'
 import { SelectUsage } from '../../docs/pages/select.examples'
 import { ButtonUsage } from '../../docs/pages/button.examples'
 import { SegmentedUsage } from '../../docs/pages/segmented.examples'
@@ -7,13 +9,13 @@ import { Gallery } from '../../example/Gallery'
 import { TouchGallery } from '../../example/gallery/TouchGallery'
 import { hasTouchPage } from '../../example/gallery/TouchCatalog'
 import { setGalleryLocale } from '../../example/gallery/lang'
-import { PAGES } from '../../example/gallery/pages'
+import { DESKTOP_PAGES, PAGES } from '../../example/gallery/pages'
 import { PRESETS, applyInitialTheme, applyPreset, applyScheme, preset } from '../../example/gallery/themes'
 import type { PresetKey } from '../../example/gallery/themes'
 
 const params = host.params
-const key = typeof params.component === 'string' ? params.component : ''
-const start = TOUCH ? (hasTouchPage(key) ? key : 'catalog') : (PAGES.some((p) => p.key === key) ? key : 'overview')
+const key = canonicalPageKey(typeof params.component === 'string' ? params.component : '')
+const start = TOUCH ? (hasTouchPage(key) ? key : 'catalog') : (DESKTOP_PAGES.some((p) => p.key === key) ? key : 'overview')
 const scheme = params.scheme === 'dark' ? 'dark' : 'light'
 const navigate = (page: string) => host.post('nacre.page', page)
 applyInitialTheme()
@@ -35,21 +37,21 @@ host.on('nacre.scheme', (value) => {
 
 mount(() => {
   if (params.doc) {
-    // 组件文档页：只跑这个组件的「用法」示例，不加载整个画廊（标题、简介、API 文档页上已经有）
+    // 组件文档页：只跑当前选中的示例，不加载整个画廊（标题、简介、API 文档页上已经有）
     const page = PAGES.find((p) => p.key === key)
-    const usage = page?.doc?.kind === 'component' ? page.doc.usage.fn : ''
+    const available = page?.doc?.kind === 'component' ? examplesForDevice(page.doc, TOUCH ? 'touch' : 'desktop') : []
     // 文档页预览上方的「示例」下拉选哪个就跑哪个：首次从参数取，之后站点发 nacre.example 就地切换，不重新加载
-    const pick = (value: unknown) => (typeof value === 'string' && page?.examples?.[value] ? value : usage)
+    const pick = (value: unknown) => available.find((example) => example.fn === value) ?? available[0]
     const current = signal(pick(params.example))
     host.on('nacre.example', (value) => current.set(pick(value)))
     return (
-      // 与画廊的示例块一样撑满整行（表格、筛选栏要宽度）；内容比预览区高时在里面滚动
+      // 桌面示例沿用画廊的宽度规则，表格等宽示例占整行；长内容可以滚动
       // 手机上让开状态栏与 Home 指示条（站点的 iPhone 外框给了真机安全区）
       <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
-        <View class="min-h-full justify-center p-6">
-          <Each of={[current()]} key={(fn) => fn}>
-            {(fn) => {
-              const Example = page?.examples?.[fn()]
+        <View class="min-h-full justify-center p-6" classList={{ 'items-start': !TOUCH && !current()?.wide }}>
+          <Each of={current() ? [current()!] : []} key={(example) => example.fn}>
+            {(example) => {
+              const Example = page?.examples?.[example().fn]
               return Example ? <Example /> : null
             }}
           </Each>

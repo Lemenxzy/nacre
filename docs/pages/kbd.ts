@@ -2,6 +2,7 @@ import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'kbd',
   title: '键帽 Kbd',
   summary: '在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。',

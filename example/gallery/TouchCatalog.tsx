@@ -2,12 +2,13 @@ import { Scroll, Text, View, computed, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { Avatar, Button, Switch, Tag, TouchComboboxSheet, TouchGroup, TouchNavigationBar, TouchRow, TouchSearchField, TouchValueRow, hairlineBottom, hairlineTop } from 'nacre'
 import { tx } from '../../docs/i18n'
+import { examplesForDevice } from '../../docs/types'
 import { localizeDoc } from '../../docs/locale'
 import { ExampleBlock, phoneText } from './DocPage'
 import type { PhoneLayout } from './DocPage'
 import { g, galleryLocale, pageLabel } from './lang'
 import { PAGES } from './pages'
-import { DESKTOP_ONLY, categories, categoryFor } from './touchCategories'
+import { categories, categoryFor } from './touchCategories'
 import type { GalleryPage } from './pages'
 
 type Entry = {
@@ -45,7 +46,6 @@ const touchEntries: Entry[] = [
   { key: 'touch-action', group: touchGroup, label: () => tx('触控按钮', 'Touch action', 'タッチボタン', '觸控按鈕'), names: ['TouchAction', 'TouchGroup', 'TouchRow'], summary: () => tx('分组行与行尾的触控按钮：图标可以小于 48 的点击区。', 'Grouped rows and trailing touch buttons: the icon can be smaller than the 48 tap area.', 'グループ行と行末のタッチボタン：アイコンは 48 のタップ領域より小さくてよい。', '分組行與行尾的觸控按鈕：圖示可以小於 48 的點擊區。'), render: () => <TouchDemo page="list" fn="ListTouchActions" /> },
   { key: 'touch-picker', group: touchGroup, label: () => tx('底部多选面板', 'Multi-select sheet', '複数選択シート', '底部多選面板'), names: ['TouchComboboxSheet', 'TouchSheet', 'TouchSearchField', 'TouchValueRow'], summary: () => tx('从底部弹出的选择面板：单选点行即选，多选点「确认选择」提交。', 'A selection sheet from the bottom: tap a row for single choice, tap Apply for multiple.', '下から出る選択シート：単一選択は行をタップ、複数選択は「確定」で反映。', '從底部彈出的選擇面板：單選點行即選，多選點「確認選擇」提交。'), render: () => <TouchDemo page="combobox" fn="ComboboxTouchLabels" /> },
   { key: 'touch-cascader', group: touchGroup, label: () => tx('级联选择面板', 'Cascading picker', '階層選択シート', '級聯選擇面板'), names: ['TouchCascader', 'TouchCascaderSheet', 'TouchTrigger'], summary: () => tx('逐级进入的选择面板：点有下一级的行进入，选叶子写回整条路径。', 'A drill-down picker: tap a row with children to go deeper, pick a leaf to write back the full path.', '階層をたどる選択シート：下位のある行で進み、末端を選ぶとパス全体を反映。', '逐級進入的選擇面板：點有下一級的列進入，選葉子寫回整條路徑。'), render: () => <TouchDemo page="cascader" fn="CascaderTouchPicker" /> },
-  { key: 'touch-navigation', group: touchGroup, label: () => tx('标题栏与底部导航', 'Title and tab bars', 'タイトル・タブバー', '標題列與底部導覽'), names: ['TouchNavigationBar', 'TouchTabBar'], summary: () => tx('页面顶部的标题栏和底部的一级导航，底部导航自带安全区与未读角标。', 'The title bar at the top and primary navigation at the bottom, with the safe area and unread badges built in.', '上部のタイトルバーと下部のメインナビ。下部ナビはセーフエリアと未読バッジを含む。', '頁面頂部的標題列和底部的一級導覽，底部導覽自帶安全區與未讀角標。'), render: () => <TouchDemo page="rail-tabs" fn="RailTabsTouchNavigation" /> },
 ]
 
 /** 从组件文档页取一个示例，按手机示例块（组标题、代码切换、白卡、脚注）显示 */
@@ -64,12 +64,11 @@ function ComponentExamples(props: { page: GalleryPage }) {
   const doc = props.page.doc
   if (doc?.kind !== 'component') return null
   const content = () => localizeDoc(doc, galleryLocale()).doc
-  const usage = () => content().usage
+  const examples = () => examplesForDevice(content(), 'touch')
   // 页首一段导语（组件名 + 一句话用途），之后每个示例一组；组间 24，同 iOS 分组列表的组距
   return <View class="gap-6">
     <PageIntro names={props.page.components} summary={content().touchSummary ?? phoneText(content().summary)} />
-    <ExampleBlock pageKey={doc.key} example={usage()} render={props.page.examples?.[usage().fn]} phone phoneLayout={PHONE_LAYOUT[usage().fn]} />
-    <Each of={content().examples} key={(ex) => ex.fn}>
+    <Each of={examples()} key={(ex) => ex.fn}>
       {(ex) => <ExampleBlock pageKey={doc.key} example={ex()} render={props.page.examples?.[ex().fn]} phone phoneLayout={PHONE_LAYOUT[ex().fn]} />}
     </Each>
   </View>
@@ -81,7 +80,7 @@ const PHONE_LAYOUT: Record<string, PhoneLayout> = {
   // 列表、单选整行、滚动区、骨架行：手机上去掉示例自带的描边，直接铺在白卡里
   ...Object.fromEntries(['ListUsage', 'ListTwoLine', 'ListManage', 'ListDisabledCompound', 'ListFixedHeight', 'RadioRows',
     'ScrollAreaUsage', 'ScrollAreaPlain', 'ScrollAreaHorizontal', 'SkeletonListRow'].map((fn) => [fn, 'flush' as const])),
-  ComboboxTouchForm: 'flush', RailTabsTouchNavigation: 'bare',
+  ComboboxTouchForm: 'flush', TouchNavigationUsage: 'bare',
   // 指标卡放在 plane 上（看板的版式），手机页底就是 plane，示例直接放在页底上
   StatCardUsage: 'bare', StatCardDetail: 'bare', StatCardSelectable: 'bare', StatCardStates: 'bare', CardTile: 'bare',
   // 示例自带描边框（会话流、空态区、列表框、输入外框…）：套进白卡后两层圆角不同心，只留两侧边距放在灰底上
@@ -103,7 +102,7 @@ function PageIntro(props: { names: readonly string[]; summary?: string }) {
   </View>
 }
 
-const entries: Entry[] = [...PAGES.filter((p) => p.doc?.kind === 'component' && p.examples && !DESKTOP_ONLY.includes(p.key)).map((page) => ({
+const entries: Entry[] = [...PAGES.filter((p) => p.doc?.kind === 'component' && p.examples && p.doc.device !== 'desktop').map((page) => ({
   key: page.key, group: page.group, alias: page.label, label: () => pageLabel(page.key, page.label), names: page.components,
   render: () => <ComponentExamples page={page} />,
 })), ...touchEntries]

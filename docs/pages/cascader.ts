@@ -9,7 +9,7 @@ export const doc: ComponentDoc = {
   components: ['Cascader', 'TouchCascader', 'TouchCascaderSheet'],
   usage: { fn: 'CascaderUsage', title: '用法' },
   examples: [
-    { fn: 'CascaderTouchPicker', title: '手机逐级选择', description: 'TouchCascader 自带触发器。已有入口的页面可用 TouchCascaderSheet 控制 open 和 onClose，点叶子提交完整路径。', wide: true },
+    { fn: 'CascaderTouchPicker', device: 'touch', title: '手机逐级选择', description: 'TouchCascader 自带触发器。已有入口的页面可用 TouchCascaderSheet 控制 open 和 onClose，点叶子提交完整路径。', wide: true },
     { fn: 'CascaderStates', title: '状态', description: '出错（invalid）与禁用；出错时配 Field 给错误文字。禁用时不弹出，仍显示完整路径。' },
     { fn: 'CascaderDeep', title: '三级与面包屑', description: '下钻后顶部出面包屑「‹ 分类 / 交易 / 港股」，点任一级回退；重新打开时停在已选叶子所在的那一级。' },
     { fn: 'CascaderSearchText', title: '多语搜索', description: 'searchText 放三语名称（换行分隔），搜索命中任一语言的叶子，结果显示整条路径。' },

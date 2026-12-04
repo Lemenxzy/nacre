@@ -350,10 +350,11 @@ export function ComponentDocPage(props: {
   let tocTrigger: ViewRef | undefined
   // 文字按画廊语言（en / ja-JP 读英文）；换语言时整页重建
   const { doc, translated } = localizeDoc(props.doc, galleryLocale())
+  const examples = doc.examples.filter((example) => example.device !== 'touch')
   const anchors: Anchor[] = [
     { id: 'usage', title: doc.usage.title },
     ...(slim() ? [] : [{ id: 'import', title: c().import }]),
-    ...(doc.examples.length ? [{ id: 'examples', title: c().examples }] : []),
+    ...(examples.length ? [{ id: 'examples', title: c().examples }] : []),
     ...(props.extras?.length ? [{ id: 'extras', title: c().extras }] : []),
     ...(!slim() && (doc.keyboard?.length || doc.a11y?.length) ? [{ id: 'a11y', title: c().a11y }] : []),
     ...(slim() ? [] : [{ id: 'guidelines', title: c().guidelines }, { id: 'api', title: 'API' }]),
@@ -410,9 +411,9 @@ export function ComponentDocPage(props: {
             <SectionTitle id="import" title={c().import} onLayout={mark} />
             <CodeBlock testID="doc-import" code={PAGE_IMPORTS[doc.key]!} />
           </If>
-          <If when={doc.examples.length > 0}>
+          <If when={examples.length > 0}>
             <SectionTitle id="examples" title={c().examples} onLayout={mark} />
-            <Each of={doc.examples} key={(ex) => ex.fn}>
+            <Each of={examples} key={(ex) => ex.fn}>
               {(ex) => <ExampleBlock pageKey={doc.key} example={ex()} render={props.examples[ex().fn]} />}
             </Each>
           </If>

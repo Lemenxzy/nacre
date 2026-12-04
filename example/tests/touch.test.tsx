@@ -1,6 +1,5 @@
 // covers: TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchTextArea, TouchComposer, TouchCascaderSheet, TouchCascader
 import { expect, open, test } from 'nsh/test'
-import { openPage } from './gallery'
 
 const openAs = (platform: 'ios' | 'macos') => open('./fixtures/touch-pickers.tsx', { colorScheme: 'light', platform, width: 402, height: 874 })
 
@@ -126,7 +125,9 @@ test('触控端：级联搜索把叶子和所属路径分两行显示，选择�
 })
 
 test('TouchRow content：复合内容整行可点、上下各 12；读屏念卡片上的全部内容；不可点的字段行没有按钮语义', async () => {
-  const app = await openPage('list')
+  const app = await open('../App.tsx', { colorScheme: 'light', platform: 'ios', width: 390, height: 844 })
+  await app.press('id:touch-category-data')
+  await app.press('id:touch-go-list')
   await app.waitFor('id:example-ListTouchContent')
   const card = app.accessibility('id:demo-touch-content')
   expect(card?.role).toBe('button')

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import { unified } from '@astrojs/markdown-remark'
 import { apiTables } from './scripts/api-tables.mjs'
-import { groups, pages, pagePath } from './src/catalog.mjs'
+import { groups, pages, pageAliases, pagePath } from './src/catalog.mjs'
 import { paletteScript } from './scripts/site-tokens.mjs'
 
 const sidebar = Object.entries(groups).map(([label, en]) => ({
@@ -14,6 +14,8 @@ const sidebar = Object.entries(groups).map(([label, en]) => ({
 export default defineConfig({
   site: process.env.NACRE_SITE_ORIGIN,
   trailingSlash: 'always',
+  redirects: Object.fromEntries([...pageAliases].flatMap(([oldKey, key]) =>
+    ['', '/en'].map((prefix) => [`${prefix}/components/${oldKey}`, `${prefix}/components/${key}/`]))),
   markdown: { processor: unified({ rehypePlugins: [apiTables] }) },
   vite: { resolve: { alias: { '@site': fileURLToPath(new URL('./src/components', import.meta.url)) } } },
   integrations: [starlight({

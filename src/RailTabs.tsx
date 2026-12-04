@@ -22,18 +22,20 @@ const GAP = 4
 const COMPACT_GAP = 2
 
 /** `label` 是全称（读屏名、悬停提示），`shortLabel` 是图标下面那两三个字；`icon` 可以是图标名或应用自己的 SVG 资源（按 token 着色） */
-export type RailTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset }
+export type IconTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset }
 
-export type RailTabsProps<T extends string> = {
+export type IconRailProps<T extends string> = {
   /** 各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项 */
-  items: readonly RailTabItem<T>[]
+  items: readonly IconTabItem<T>[]
   /** 当前打开的面板；null 表示面板收起（没有选中项，栏本身仍在） */
   value: T | null
   /** 选中另一项时给它的值；`collapsible` 时再点当前项给 null */
   onChange: (value: T | null) => void
   /** 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 */
   collapsible?: boolean
-  /** 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走 */
+  /** 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。
+   * @default 'vertical'
+   */
   orientation?: 'vertical' | 'horizontal'
   /**
    * 紧凑档（ADR 0028）：只有图标，28 见方、图标 16，名字在悬停提示与读屏名里；放在检查器栏头一行（Xcode 检查器顶部的图标页签）。
@@ -55,7 +57,7 @@ export type RailTabsProps<T extends string> = {
  * 当前项 selected-tint 底（一层底在格之间滑过去，同侧栏选中底：200ms between 曲线，减弱动态效果时直接落位；从收起到打开淡入）、图标换 selection-indicator（跟主题色，Xcode 检查器同样给图标上强调色）、短名换前景色，不改字重。面板收起时没有当前项。
  * 整组是一个 nsh/base Tabs（页签语义）：一个 Tab 停点，↑↓（横排 ←→）在项之间走并直接切过去，Home / End 到首尾。
  */
-export function RailTabs<T extends string>(props: RailTabsProps<T>) {
+export function IconRail<T extends string>(props: IconRailProps<T>) {
   const vertical = () => (props.orientation ?? 'vertical') === 'vertical'
   const iconSize = () => (props.compact ? COMPACT_ICON : ICON_SIZE)
   // 面板从收起到打开、或再点当前项收起：栏宽会变，先配好下一次布局动画（glide 弹簧，同侧栏开合），调用方不用自己记得配（component-standard §15 D8）；
@@ -163,4 +165,15 @@ export function RailTabs<T extends string>(props: RailTabsProps<T>) {
     </Tabs>
     </View>
   )
+}
+
+/** @deprecated 请使用 IconTabItem。 */
+export type RailTabItem<T extends string> = IconTabItem<T>
+
+/** @deprecated 新代码使用 TabsProps 的 rail 分支。 */
+export type RailTabsProps<T extends string> = IconRailProps<T>
+
+/** @deprecated 请使用 <Tabs variant="rail">。 */
+export function RailTabs<T extends string>(props: RailTabsProps<T>) {
+  return IconRail(props)
 }

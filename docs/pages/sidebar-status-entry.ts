@@ -1,6 +1,7 @@
 import type { ComponentDoc } from '../types'
 export const doc: ComponentDoc = {
   kind: 'component',
+  device: 'desktop',
   key: 'sidebar-status-entry',
   title: '侧栏状态入口 SidebarStatusEntry',
   summary: '侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。',

@@ -110,7 +110,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 | 层级导航 | 同一面板里前进 / 返回（列表 → 详情、详情 → 二级页、PaneHeader 的 `back`）：`Swap motion="forward" / "back"`，从右 / 左 16 滑入 + 淡入，`glide` 弹簧不过冲；抽屉栈的层用 `drawerSlide`。不瞬切（§15 D8） |
 | 当前项移动 | 分段（Segmented）与侧栏（SidebarItem，含图标栏）的当前项：一个选中底滑到新的一项（NSH Design Guides「One selection, sliding」），240ms ease-in-out 的定时动画、不过冲，不是各项各自淡入淡出；侧栏的选中底画在每一行里、跟着行滚，新项从上一项此刻所在处滑过来；图标栏的项按下不换底色（只缩图标），免得按下的底与滑过来的底同时出现。首次进入与减少动态效果时直接落位（2026-12-02 用户定回滑动） |
 | 窗口材质上的图标钮（顶栏 IconButton surface="chrome"、图标栏 SidebarItem） | 一套反馈：悬停浅底（chrome-hover）淡入、图标提到前景色；按下只缩图标到 0.9、底色加深，整颗钮不缩；打开弹层 / 当前项是 chrome-press 底，150ms 淡入淡出。弹层触发器打开时不播开关的「弹一下」（那只给真正的开关）。只有图标栏上面那组导航页另有身份：当前页实心图标放大 1.1、悬停 1.05、选中底在页之间滑动；下面那组（电话、通知、设置）与顶栏钮完全一致（2026-12-02 用户：工具箱与通知的点击要统一） |
-| 面板开合 | 栏宽会变的开合（侧栏、右栏、RailTabs 收起 / 打开）：改状态前 `animateLayout('spatial')`，`glide` 弹簧；改宽度的组件自己配（RailTabs 已内置），不指望调用方记得 |
+| 面板开合 | 栏宽会变的开合（侧栏、右栏、Tabs 的 rail 变体收起 / 打开）：改状态前 `animateLayout('spatial')`，`glide` 弹簧；改宽度的组件自己配（rail 变体已内置），不指望调用方记得 |
 | 开关图标 | 收藏、置顶、静音这类开关：开态换实心图标（IconButton `pressedIcon`），换态 0.8 → 1 弹一下（`MOTION.toggle`，IconButton `pressed` 自带；自绘的用 `Swap motion="toggle"`） |
 | 浮层 | `popupMotion`：菜单立即出现、110 `ease-exit` 淡出（同 macOS 原生菜单，ADR 0020）；内容卡 200 `ease-out` 进，从 0.97 + 2pt、原点朝触发器，150 `ease-exit` 退（高频交互不用弹簧，2026-11-20 用户反馈下拉发卡） |
 | 提示 | 延迟 500；进 100（挪近 2pt）、退 100 |

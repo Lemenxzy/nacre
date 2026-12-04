@@ -1,13 +1,13 @@
 # DropdownMenu
 
-> A set of actions opened from a button. Menu entries (MenuEntry) use type to tell item / heading / separator apart, and can carry an icon, a shortcut, a checkmark, a disabled state or a destructive style; the menu closes once an item is chosen.
+> DropdownMenu opens a set of actions from a button and closes after a choice. The same actions can appear in a long-press or context menu. Use the experimental MenuContent to embed rows in an existing popover or keep it open while making several choices.
 
-Status: stable · Components: DropdownMenu, LongPressMenu, ContextMenuHost
+Status: stable · Components: DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost
 
 ## Import
 
 ```tsx
-import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
 ```
 
 ## Usage
@@ -15,7 +15,7 @@ import { DropdownMenu, LongPressMenu, ContextMenuHost } from 'nacre'
 The most common case is the “More” at the end of a table row or the corner of a card: an IconButton triggers it, and its tooltip is hidden while the menu is open (tooltip={open() ? null : undefined}).
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuUsage() {
@@ -44,7 +44,7 @@ heading for group titles, icon, shortcut at the end of the row, checked for a ch
 Phone: On phones rows are 44 tall and shortcut is hidden; icons, checks, disabled items, separators and destructive items work as on desktop.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuEntries() {
@@ -80,7 +80,7 @@ export function DropdownMenuEntries() {
 items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuConditional() {
@@ -115,7 +115,7 @@ LongPressMenu: on phones a long press on content opens a menu (the touch counter
 Phone: Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { signal, Text, View } from 'nsh'
 import { LongPressMenu, TEXT_SIZE } from 'nacre'
 
 export function DropdownMenuLongPress() {
@@ -146,8 +146,8 @@ openContextMenu(items, e.pagePosition): opens at the right-click, with the same 
 Phone: Phones have no right-click: use LongPressMenu for long presses.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, confirmAt, openContextMenu } from 'nacre'
+import { signal, Text, View } from 'nsh'
+import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -209,11 +209,139 @@ export function DropdownMenuHover() {
 }
 ```
 
+### Embed menu rows in a popover
+
+Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Popover’s open to false and the Popover returns focus to the trigger. Items can carry an icon, a shortcut, a disabled or destructive state; group headings are written explicitly as type: "heading".
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+
+export function MenuContentUsage() {
+  const open = signal(false)
+  const last = signal('')
+  return (
+    <View class="flex-row items-center gap-3">
+      <Popover
+        open={open()}
+        onOpenChange={(next) => open.set(next)}
+        flush
+        trigger={({ open, ref }) => (
+          <IconButton testID="demo-menuc-trigger" icon="more" label="More actions" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+        )}
+      >
+        <MenuContent
+          testID="demo-menuc"
+          width={220}
+          onClose={() => open.set(false)}
+          onSelect={(item) => last.set(item.label ?? '')}
+          entries={[
+            { type: 'heading', label: 'Chat' },
+            { label: 'Mark as pending', icon: 'history', shortcut: '⌘P' },
+            { label: 'Transfer', icon: 'reply' },
+            { label: 'Export history', icon: 'download', disabled: true },
+            { type: 'separator' },
+            { label: 'End chat', icon: 'close', destructive: true },
+          ]}
+        />
+      </Popover>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || '—'}`}</Text>
+    </View>
+  )
+}
+```
+
+### Checkable items that keep the menu open
+
+closeOnSelect={false}: choosing only moves the check and the menu stays open so people can try several; Escape, a press outside or the trigger closes it. The check sits at the end of the row; the start shows an icon or a color swatch.
+
+Phone: closeOnSelect={false}: choosing an item only moves the check and the menu stays open for more; tap outside or the trigger again to close it.
+
+```tsx
+import { signal, token } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+const APPEARANCES = [
+  { value: 'system', icon: 'monitor', label: () => 'System' },
+  { value: 'light', icon: 'sun', label: () => 'Light' },
+  { value: 'dark', icon: 'moon', label: () => 'Dark' },
+] as const
+
+export function MenuContentCheckable() {
+  const open = signal(false)
+  const appearance = signal<string>('system')
+  const skin = signal<string>('teal')
+  const icon = () => APPEARANCES.find((a) => a.value === appearance())?.icon ?? 'monitor'
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-theme-trigger" icon={icon()} label="Appearance" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-theme"
+        width={220}
+        closeOnSelect={false}
+        entries={[
+          ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
+          { type: 'separator' },
+          { type: 'heading', label: 'Accent' },
+          { label: 'Longbridge teal', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
+          { label: 'Neutral', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
+### Checking by value
+
+Give items a value and MenuContent a value (an array for several): matching items are checked. It closes after a choice by default.
+
+```tsx
+import { signal } from 'nsh'
+import { IconButton, MenuContent, Popover } from 'nacre'
+
+export function MenuContentValue() {
+  const open = signal(false)
+  const sort = signal('latest')
+  return (
+    <Popover
+      open={open()}
+      onOpenChange={(next) => open.set(next)}
+      align="start"
+      flush
+      trigger={({ open, ref }) => (
+        <IconButton testID="demo-menuc-sort-trigger" icon="filter" label="Sort" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} viewRef={ref} />
+      )}
+    >
+      <MenuContent
+        testID="demo-menuc-sort"
+        width={200}
+        value={sort()}
+        onSelect={(item) => item.value && sort.set(item.value)}
+        onClose={() => open.set(false)}
+        entries={[
+          { label: 'Newest first', value: 'latest' },
+          { label: 'Longest wait first', value: 'waiting' },
+          { label: 'Unread first', value: 'unread' },
+        ]}
+      />
+    </Popover>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
-| Space / Return | On the trigger: open; on an item: choose it and close |
+| Space / Return | Open from the trigger or choose the current item. DropdownMenu then closes. MenuContent can stay open with closeOnSelect={false}. |
 | ↑ ↓ | Move between selectable items (skipping headings, separators and disabled items) |
 | Home / End | Go to the first / last item |
 | 字母键 | Jump to the item starting with that letter |
@@ -222,6 +350,7 @@ export function DropdownMenuHover() {
 ## Accessibility
 
 - The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the action (“Row actions”).
+- MenuContent handles arrow keys and typeahead while mounted in a popover. Its checkable rows have the menuitemcheckbox role and announce their checked state.
 - Checked items read as checked; plain items without onSelect read as disabled.
 - Group titles must set type: 'heading' explicitly; screen readers and the keyboard both skip them.
 
@@ -232,6 +361,7 @@ export function DropdownMenuHover() {
 - Mark dangerous items red (destructive), put them last and add a separator before them
 - Set heading explicitly for group titles
 - Put shortcuts in shortcut, not in the label
+- For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.
 
 **Don’t**
 
@@ -254,6 +384,21 @@ export function DropdownMenuHover() {
 
 \* required
 
+### MenuContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
+| `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
+| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
+| `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
+| `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
+| `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
+
+\* required
+
 ### LongPressMenu
 
 | Prop | Type | Default | Description |
@@ -273,6 +418,7 @@ No props.
 ## Related
 
 - Select (select)
+- Popover (popover)
 - GrowMenu (grow-menu)
 - IconButton (icon-button)
 - Button (button)

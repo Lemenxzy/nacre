@@ -9,8 +9,8 @@ export const doc: ComponentDoc = {
   components: ['ListRow', 'ListBox', 'ListActionRow', 'ChoiceList', 'TouchAction', 'TouchGroup', 'TouchRow'],
   usage: { fn: 'ListUsage', title: '用法', description: 'ListBox 内缩 6、行间 2；ListRow 给 title，可点的行给 onPress。' },
   examples: [
-    { fn: 'ListTouchActions', title: '手机分组与行尾按钮', description: '只读行里只让收藏按钮响应点按。归档后行和按钮一起禁用。', wide: true },
-    { fn: 'ListTouchContent', title: '手机复合行', description: 'TouchRow 的 content 替换标题与说明那一列，放记录卡、小记、「字段名 + 值」这类自己排版的内容；上下各 12，行尾箭头与按下高亮照常。读屏名用 accessibilityLabel 给，不给就念内容里的文字。行被 LongPressMenu 这类包裹层包着时，外层带 touchSeparator() 画线并负责左缩进，行传 separatorByParent；直接放在 TouchGroup 里的行不传。', wide: true },
+    { fn: 'ListTouchActions', device: 'touch', title: '手机分组与行尾按钮', description: '只读行里只让收藏按钮响应点按。归档后行和按钮一起禁用。', wide: true },
+    { fn: 'ListTouchContent', device: 'touch', title: '手机复合行', description: 'TouchRow 的 content 替换标题与说明那一列，放记录卡、小记、「字段名 + 值」这类自己排版的内容；上下各 12，行尾箭头与按下高亮照常。读屏名用 accessibilityLabel 给，不给就念内容里的文字。行被 LongPressMenu 这类包裹层包着时，外层带 touchSeparator() 画线并负责左缩进，行传 separatorByParent；直接放在 TouchGroup 里的行不传。', wide: true },
     { fn: 'InlineChoices', title: '常驻的搜索选择列表', description: '搜索只过滤候选，所选值由表单持有。single 即时单选，multiple 即时多选，tags 在勾选列表下提供可移除标签。禁选项不能选择或移除，删除钮读出对应选项名。' },
     { fn: 'ListSelectable', title: '多选与禁用', description: '选中用 selected（底色 + 行尾勾）；头像放 leading，行尾放 trailing，trailingWidth 固定宽、不挤文字；禁用行不可点。' },
     { fn: 'ListActionRows', title: '带行尾操作', description: 'ListActionRow：点行套用，行尾 IconButton 删除，两者互不触发；sm 28（默认）/ md 36。' },

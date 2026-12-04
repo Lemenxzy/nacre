@@ -41,10 +41,10 @@ test('侧栏 ↑↓：按住连按时焦点立刻跟着走，停下后只切一�
   const t0 = Date.now()
   for (let i = 0; i < 6; i++) await app.keyboard.press('down')
   const typed = Date.now() - t0
-  // 按钮之后第 6 页：图标钮、工具栏按钮、输入框、搜索框、表单字段、分段
-  await app.waitFor('id:gallery-page-segmented')
+  // 图标钮、工具栏按钮、命令面板，然后跨组到输入框、搜索框、表单字段。
+  await app.waitFor('id:gallery-page-field')
   console.log(`KEYS 6 presses ${typed}ms, settled ${Date.now() - t0}ms`)
-  expect(app.shows('id:gallery-page-field')).toBe(false)
+  expect(app.shows('id:gallery-page-search-field')).toBe(false)
 })
 
 test('图标栏：计数叠在图标右上角只亮一个 8pt 点，条数在读屏名里', async () => {

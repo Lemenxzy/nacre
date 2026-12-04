@@ -2,12 +2,12 @@
 
 > 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 
-状态：stable · 组件：Dialog、DialogPanel、TouchSheet、TouchSearchField、TouchTrigger
+状态：stable · 组件：Dialog、DialogPanel
 
 ## 引入
 
 ```tsx
-import { Dialog, DialogPanel, TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre'
 ```
 
 ## 确认型
@@ -53,34 +53,6 @@ export function DialogConfirm() {
 ```
 
 ## 示例
-
-### 手机搜索面板
-
-TouchTrigger 包住有名称的入口。搜索框固定在面板顶部，选一行或向下滑动即可收起。
-
-```tsx
-import { signal, View } from 'nsh'
-import { TouchSheet, TouchTrigger, TouchSearchField, TouchRow, SelectTrigger, TouchGroup } from 'nacre'
-
-export function DialogTouchSheet() {
-  const open = signal(false)
-  const query = signal('')
-  const value = signal('')
-  const title = () => '语言'
-  const languages = ['English', '日本語', '简体中文']
-  return <View>
-    <TouchTrigger label={value() ? `${title()}：${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
-      <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
-    </TouchTrigger>
-    <TouchSheet open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
-      <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
-        {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
-      </Each></TouchGroup>
-    </TouchSheet>
-  </View>
-}
-```
 
 ### 表单型
 
@@ -260,54 +232,9 @@ export function DialogWithPresence() {
 
 \* 必填
 
-### TouchSheet
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `open` * | `boolean` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `title` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `left` | `TouchSheetAction` | — |  |
-| `right` | `TouchSheetAction` | — |  |
-| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
-| `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
-| `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
-| `children` | `JSX.Element` | — |  |
-
-\* 必填
-
-### TouchSearchField
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string) => void` | — |  |
-| `testID` | `string` | — |  |
-| `placeholder` | `string` | — |  |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
-
-\* 必填
-
-### TouchTrigger
-
-| 属性 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `block` | `boolean` | — |  |
-| `label` | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `children` | `JSX.Element` | — |  |
-
-\* 必填
-
 ## 相关
 
+- 底部面板 TouchSheet（touch-sheet）
 - 按钮 Button（button）
 - 表单字段 Field（field）
 - 通知 Toast（toast）

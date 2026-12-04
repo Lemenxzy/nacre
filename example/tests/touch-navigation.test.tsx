@@ -2,6 +2,17 @@
 import { expect, open, test } from 'nsh/test'
 import { shotOf } from './shotOf'
 
+test('手机导航文档只列一次，底部选择同步更新顶部标题', async () => {
+  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  await app.press('id:touch-category-navigation')
+  expect(app.count('id:touch-go-touch-navigation')).toBe(1)
+  await app.press('id:touch-go-touch-navigation')
+  await app.waitFor('id:example-TouchNavigationUsage')
+  await app.press('id:touch-example-me')
+  expect(app.accessibility('id:touch-example-me')?.selected).toBe(true)
+  expect(app.shows('id:touch-example-title >> text:我的')).toBe(true)
+})
+
 for (const platform of ['ios', 'android'] as const) {
   test(`手机画廊 ${platform} 选择、取消、触控操作和切页保留草稿`, async () => {
     const app = await open('../App.tsx', { platform, width: 390, height: 844, colorScheme: 'light' })

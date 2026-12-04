@@ -9,8 +9,8 @@ export const doc: ComponentDoc = {
   components: ['Combobox', 'SelectMenu', 'ComboboxPopover', 'TouchComboboxSheet', 'TouchValueRow'],
   usage: { fn: 'ComboboxUsage', title: '用法' },
   examples: [
-    { fn: 'ComboboxTouchLabels', title: '手机分组多选', description: '值行放在分组里，面板带搜索，行首色点交代标签色调；只读行置灰不可点。勾选后点「确认选择」回写，关闭面板丢弃未确认的改动。', wide: true },
-    { fn: 'ComboboxTouchForm', title: '手机表单多选', description: '点值行打开面板。确认后回写选择，直接关闭保留原值。', wide: true },
+    { fn: 'ComboboxTouchLabels', device: 'touch', title: '手机分组多选', description: '值行放在分组里，面板带搜索，行首色点交代标签色调；只读行置灰不可点。勾选后点「确认选择」回写，关闭面板丢弃未确认的改动。', wide: true },
+    { fn: 'ComboboxTouchForm', device: 'touch', title: '手机表单多选', description: '点值行打开面板。确认后回写选择，直接关闭保留原值。', wide: true },
     { fn: 'ComboboxTouchTrigger', title: '跨端选择入口', description: '同一入口在桌面打开锚定浮层，在手机打开底部面板。选中后回写值与可读名称。', wide: true },
     { fn: 'ComboboxKeywords', title: '按别名搜索', description: 'keywords 给选项补可搜的文本（英文名、拼音、旧称），搜索时和 label 一起匹配。' },
     { fn: 'ComboboxNoSearch', title: '不出搜索行', description: '页大小、小时这类纯数字列表即使多于 10 项也传 searchable={false}，打开后直接用方向键。', touch: '页大小、小时这类纯数字列表即使多于 10 项也传 searchable={false}，面板里直接点选。' },

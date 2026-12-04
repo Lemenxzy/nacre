@@ -1519,6 +1519,12 @@
       "from": "src/Icon.tsx",
       "entry": "nacre"
     },
+    "IconTabItem": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RailTabs.tsx",
+      "entry": "nacre"
+    },
     "InlineAction": {
       "status": "experimental",
       "kind": "value",
@@ -3275,6 +3281,12 @@
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
+      "entry": "nacre"
+    },
+    "UnderlineTabsProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Tabs.tsx",
       "entry": "nacre"
     },
     "useActive": {

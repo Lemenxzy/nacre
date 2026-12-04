@@ -9,6 +9,19 @@
       "components": [
         "CallStatusCard",
         "CallPanelHeader"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "CallStatusCardUsage",
+          "title": "热线状态",
+          "en": "Hotline states"
+        },
+        {
+          "fn": "CallPanelHeaderExample",
+          "title": "来电与拨号表头",
+          "en": "Incoming and dialing headers"
+        }
       ]
     },
     {
@@ -19,16 +32,20 @@
       "en": "SidebarStatusEntry",
       "components": [
         "SidebarStatusEntry"
-      ]
-    },
-    {
-      "key": "grow-menu-trigger",
-      "kind": "component",
-      "group": "菜单与浮层",
-      "title": "状态菜单触发行 GrowMenuTrigger",
-      "en": "GrowMenuTrigger",
-      "components": [
-        "GrowMenuTrigger"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "SidebarStatusEntryUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SidebarStatusEntryCollapsed",
+          "title": "侧栏收起时",
+          "en": "With the sidebar collapsed"
+        }
       ]
     },
     {
@@ -40,6 +57,19 @@
       "components": [
         "InlineAction",
         "InlineLink"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "InlineActionUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "InlineLinkUsage",
+          "title": "段落里的链接",
+          "en": "Link in a paragraph"
+        }
       ]
     },
     {
@@ -82,6 +112,49 @@
       "en": "Button",
       "components": [
         "Button"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "ButtonUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ButtonVariants",
+          "title": "外观",
+          "en": "Variants"
+        },
+        {
+          "fn": "ButtonTones",
+          "title": "色调",
+          "en": "Tones"
+        },
+        {
+          "fn": "ButtonSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "ButtonWithIcon",
+          "title": "带图标",
+          "en": "With an icon"
+        },
+        {
+          "fn": "ButtonCustomIcon",
+          "title": "自带图标",
+          "en": "Custom icon"
+        },
+        {
+          "fn": "ButtonLoading",
+          "title": "提交中",
+          "en": "Submitting"
+        },
+        {
+          "fn": "ButtonDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        }
       ]
     },
     {
@@ -94,6 +167,29 @@
         "CheckBox",
         "CheckRow",
         "CheckMark"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "CheckboxUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "CheckboxStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "CheckboxIndeterminate",
+          "title": "全选与半选",
+          "en": "Select all and mixed"
+        },
+        {
+          "fn": "CheckboxRows",
+          "title": "整行",
+          "en": "Full rows"
+        }
       ]
     },
     {
@@ -104,6 +200,19 @@
       "en": "ChoiceChip",
       "components": [
         "ChoiceChip"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ChoiceChipUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ChoiceChipStates",
+          "title": "尺寸与状态",
+          "en": "Sizes and states"
+        }
       ]
     },
     {
@@ -115,20 +224,24 @@
       "components": [
         "SelectTrigger",
         "SelectMenu"
-      ]
-    },
-    {
-      "key": "dialog",
-      "kind": "component",
-      "group": "菜单与浮层",
-      "title": "对话框 Dialog",
-      "en": "Dialog",
-      "components": [
-        "Dialog",
-        "DialogPanel",
-        "TouchSheet",
-        "TouchSearchField",
-        "TouchTrigger"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SelectUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SelectStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "SelectSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        }
       ]
     },
     {
@@ -143,6 +256,25 @@
         "ColumnSettingsButton",
         "RowActionsCell",
         "SelectionBar"
+      ],
+      "status": "stable",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "TableUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TableRowActions",
+          "title": "行操作",
+          "en": "Row actions"
+        },
+        {
+          "fn": "TablePaged",
+          "title": "翻页与空结果",
+          "en": "Paging and empty results"
+        }
       ]
     },
     {
@@ -154,6 +286,34 @@
       "components": [
         "Icon",
         "IconBadge"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "IconUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "IconBadges",
+          "title": "类型徽记",
+          "en": "Type badges"
+        },
+        {
+          "fn": "IconSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "IconColors",
+          "title": "颜色",
+          "en": "Colors"
+        },
+        {
+          "fn": "IconCatalog",
+          "title": "图标全集",
+          "en": "All icons"
+        }
       ]
     },
     {
@@ -169,6 +329,44 @@
         "PopLayer",
         "Swap",
         "Chevron"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "MotionEnter",
+          "title": "进场 Enter",
+          "en": "Enter"
+        },
+        {
+          "fn": "MotionPresence",
+          "title": "退场 Presence",
+          "en": "Presence"
+        },
+        {
+          "fn": "MotionPopLayer",
+          "title": "小浮层 PopLayer",
+          "en": "PopLayer"
+        },
+        {
+          "fn": "MotionContentSwap",
+          "title": "换内容 ContentSwap",
+          "en": "ContentSwap"
+        },
+        {
+          "fn": "MotionContentSwapBlur",
+          "title": "换内容 + 模糊",
+          "en": "Swap with blur"
+        },
+        {
+          "fn": "MotionSwap",
+          "title": "旧 Swap",
+          "en": "Legacy Swap"
+        },
+        {
+          "fn": "MotionChevron",
+          "title": "箭头 Chevron",
+          "en": "Chevron"
+        }
       ]
     },
     {
@@ -179,6 +377,44 @@
       "en": "IconButton",
       "components": [
         "IconButton"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "IconButtonUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "IconButtonVariants",
+          "title": "外观",
+          "en": "Variants"
+        },
+        {
+          "fn": "IconButtonStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "IconButtonSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "IconButtonSurfaces",
+          "title": "表面",
+          "en": "Surfaces"
+        },
+        {
+          "fn": "IconButtonCustomIcon",
+          "title": "自带图标",
+          "en": "Custom icon"
+        },
+        {
+          "fn": "IconButtonShortcut",
+          "title": "带快捷键的提示",
+          "en": "Tooltip with a shortcut"
+        }
       ]
     },
     {
@@ -189,6 +425,79 @@
       "en": "ToolbarButton",
       "components": [
         "ToolbarButton"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ToolbarButtonUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ToolbarButtonCompact",
+          "title": "只留图标",
+          "en": "Icon only"
+        },
+        {
+          "fn": "ToolbarButtonStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "ToolbarButtonCustomIcon",
+          "title": "自带图标",
+          "en": "Custom icon"
+        },
+        {
+          "fn": "ToolbarButtonEmoji",
+          "title": "文字图形",
+          "en": "Text glyphs"
+        },
+        {
+          "fn": "ToolbarButtonInverse",
+          "title": "反色表面",
+          "en": "Inverse surface"
+        },
+        {
+          "fn": "ToolbarButtonControl",
+          "title": "关键状态切换",
+          "en": "Key state toggles"
+        },
+        {
+          "fn": "ToolbarButtonKeypad",
+          "title": "拨号键",
+          "en": "Dial keys"
+        }
+      ]
+    },
+    {
+      "key": "command-palette",
+      "kind": "component",
+      "group": "操作",
+      "title": "命令面板 CommandPalette",
+      "en": "CommandPalette",
+      "components": [
+        "CommandPalette",
+        "CommandTrigger"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "CommandPaletteUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "CommandPaletteLong",
+          "title": "命令多到要滚动",
+          "en": "Enough commands to scroll"
+        },
+        {
+          "fn": "CommandPaletteQuery",
+          "title": "外部搜索与高亮预览",
+          "en": "External search and highlighted preview"
+        }
       ]
     },
     {
@@ -201,6 +510,51 @@
         "TextField",
         "TouchTextArea",
         "TouchComposer"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "TextFieldUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TextFieldTouchNote",
+          "title": "手机多行备注",
+          "en": "Multiline touch note",
+          "device": "touch"
+        },
+        {
+          "fn": "TextFieldTouchComposer",
+          "title": "手机就地输入卡片",
+          "en": "Inline touch composer",
+          "device": "touch"
+        },
+        {
+          "fn": "TextFieldDial",
+          "title": "拨号输入",
+          "en": "Phone input"
+        },
+        {
+          "fn": "TextFieldStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "TextFieldMultiline",
+          "title": "多行与计数",
+          "en": "Multiline and count"
+        },
+        {
+          "fn": "TextFieldSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "TextFieldAffixes",
+          "title": "前后附加",
+          "en": "Leading and trailing"
+        }
       ]
     },
     {
@@ -212,6 +566,34 @@
       "components": [
         "SearchField",
         "KeywordSearch"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SearchFieldUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SearchFieldCommit",
+          "title": "提交式",
+          "en": "Submit on commit"
+        },
+        {
+          "fn": "SearchFieldSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "SearchFieldFilled",
+          "title": "无边（栏顶）",
+          "en": "Borderless (column top)"
+        },
+        {
+          "fn": "SearchFieldKeyword",
+          "title": "按字段搜索",
+          "en": "Search by field"
+        }
       ]
     },
     {
@@ -222,6 +604,29 @@
       "en": "Field",
       "components": [
         "Field"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "FieldUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "FieldVertical",
+          "title": "竖排：说明与错误",
+          "en": "Vertical: description and error"
+        },
+        {
+          "fn": "FieldAction",
+          "title": "标签旁的操作",
+          "en": "Action next to the label"
+        },
+        {
+          "fn": "FieldHorizontal",
+          "title": "横排",
+          "en": "Horizontal"
+        }
       ]
     },
     {
@@ -232,29 +637,96 @@
       "en": "Segmented",
       "components": [
         "Segmented"
-      ]
-    },
-    {
-      "key": "rail-tabs",
-      "kind": "component",
-      "group": "导航",
-      "title": "图标页签 RailTabs",
-      "en": "RailTabs",
-      "components": [
-        "RailTabs",
-        "TouchNavigationBar",
-        "TouchTabBar"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SegmentedUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SegmentedCounts",
+          "title": "带计数",
+          "en": "With counts"
+        },
+        {
+          "fn": "SegmentedSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "SegmentedFill",
+          "title": "铺满",
+          "en": "Fill"
+        },
+        {
+          "fn": "SegmentedDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        }
       ]
     },
     {
       "key": "tabs",
       "kind": "component",
       "group": "导航",
-      "title": "下划线页签 Tabs",
+      "title": "页签 Tabs",
       "en": "Tabs",
       "components": [
         "Tabs",
-        "TabPanel"
+        "TabPanel",
+        "RailTabs"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "TabsUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TabsOverflow",
+          "title": "放不下时",
+          "en": "When tabs don’t fit"
+        },
+        {
+          "fn": "TabsWithPanels",
+          "title": "切换时保留草稿",
+          "en": "Keep a draft across tabs"
+        },
+        {
+          "fn": "TabsRail",
+          "title": "图标页签",
+          "en": "Icon rail",
+          "device": "desktop"
+        },
+        {
+          "fn": "TabsRailLayouts",
+          "title": "竖排与紧凑横排",
+          "en": "Vertical and compact horizontal rails",
+          "device": "desktop"
+        }
+      ]
+    },
+    {
+      "key": "touch-navigation",
+      "kind": "component",
+      "group": "导航",
+      "title": "标题栏与底部导航",
+      "en": "Title and tab bars",
+      "components": [
+        "TouchNavigationBar",
+        "TouchTabBar"
+      ],
+      "status": "experimental",
+      "device": "touch",
+      "examples": [
+        {
+          "fn": "TouchNavigationUsage",
+          "title": "切换一级页面",
+          "en": "Switch destinations"
+        }
       ]
     },
     {
@@ -265,6 +737,29 @@
       "en": "MediaButton",
       "components": [
         "MediaButton"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "MediaButtonUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "MediaButtonRetry",
+          "title": "上传失败重试",
+          "en": "Retry failed upload"
+        },
+        {
+          "fn": "MediaButtonStrip",
+          "title": "缩略图条（选中）",
+          "en": "Filmstrip (selection)"
+        },
+        {
+          "fn": "MediaButtonStates",
+          "title": "描边与禁用",
+          "en": "Framed and disabled"
+        }
       ]
     },
     {
@@ -275,6 +770,14 @@
       "en": "MediaViewer",
       "components": [
         "MediaViewer"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "MediaViewerUsage",
+          "title": "用法",
+          "en": "Usage"
+        }
       ]
     },
     {
@@ -289,6 +792,51 @@
         "ComboboxPopover",
         "TouchComboboxSheet",
         "TouchValueRow"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ComboboxUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ComboboxTouchLabels",
+          "title": "手机分组多选",
+          "en": "Grouped multiple selection on a phone",
+          "device": "touch"
+        },
+        {
+          "fn": "ComboboxTouchForm",
+          "title": "手机表单多选",
+          "en": "Multiple selection on a phone",
+          "device": "touch"
+        },
+        {
+          "fn": "ComboboxTouchTrigger",
+          "title": "跨端选择入口",
+          "en": "Responsive selection trigger"
+        },
+        {
+          "fn": "ComboboxKeywords",
+          "title": "按别名搜索",
+          "en": "Search by alias"
+        },
+        {
+          "fn": "ComboboxNoSearch",
+          "title": "不出搜索行",
+          "en": "No search field"
+        },
+        {
+          "fn": "ComboboxDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        },
+        {
+          "fn": "ComboboxAsync",
+          "title": "服务端搜索",
+          "en": "Server search"
+        }
       ]
     },
     {
@@ -301,6 +849,35 @@
         "Cascader",
         "TouchCascader",
         "TouchCascaderSheet"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "CascaderUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "CascaderTouchPicker",
+          "title": "手机逐级选择",
+          "en": "Cascading touch picker",
+          "device": "touch"
+        },
+        {
+          "fn": "CascaderStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "CascaderDeep",
+          "title": "三级与面包屑",
+          "en": "Three levels and breadcrumbs"
+        },
+        {
+          "fn": "CascaderSearchText",
+          "title": "多语搜索",
+          "en": "Multilingual search"
+        }
       ]
     },
     {
@@ -313,6 +890,29 @@
         "RadioGroup",
         "RadioRow",
         "RadioMark"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "RadioUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "RadioRows",
+          "title": "整行",
+          "en": "Full rows"
+        },
+        {
+          "fn": "RadioWithDescription",
+          "title": "带说明",
+          "en": "With a description"
+        },
+        {
+          "fn": "RadioMarkOnly",
+          "title": "只要圆点",
+          "en": "Mark only"
+        }
       ]
     },
     {
@@ -323,6 +923,29 @@
       "en": "Switch",
       "components": [
         "Switch"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SwitchUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SwitchStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "SwitchSettings",
+          "title": "设置项",
+          "en": "Settings rows"
+        },
+        {
+          "fn": "SwitchInverse",
+          "title": "反色表面",
+          "en": "Inverse surface"
+        }
       ]
     },
     {
@@ -333,6 +956,29 @@
       "en": "Slider",
       "components": [
         "Slider"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SliderUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SliderSeek",
+          "title": "松手才生效",
+          "en": "Apply on release"
+        },
+        {
+          "fn": "SliderStep",
+          "title": "步长",
+          "en": "Step"
+        },
+        {
+          "fn": "SliderDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        }
       ]
     },
     {
@@ -343,6 +989,19 @@
       "en": "TimeField",
       "components": [
         "TimeField"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "TimeFieldUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TimeFieldDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        }
       ]
     },
     {
@@ -353,6 +1012,34 @@
       "en": "Tag",
       "components": [
         "Tag"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "TagUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TagVariants",
+          "title": "外观",
+          "en": "Variants"
+        },
+        {
+          "fn": "TagTones",
+          "title": "色调",
+          "en": "Tones"
+        },
+        {
+          "fn": "TagPressable",
+          "title": "可点与展开",
+          "en": "Pressable and expandable"
+        },
+        {
+          "fn": "TagSelectable",
+          "title": "可选、可删、添加",
+          "en": "Selectable, removable, add"
+        }
       ]
     },
     {
@@ -363,6 +1050,34 @@
       "en": "Badge",
       "components": [
         "Badge"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "BadgeUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "BadgeCounts",
+          "title": "计数",
+          "en": "Counts"
+        },
+        {
+          "fn": "BadgeRing",
+          "title": "叠在图标角上",
+          "en": "On an icon corner"
+        },
+        {
+          "fn": "BadgeLabel",
+          "title": "读屏说法",
+          "en": "Screen reader wording"
+        },
+        {
+          "fn": "BadgeDot",
+          "title": "圆点",
+          "en": "Dot"
+        }
       ]
     },
     {
@@ -374,6 +1089,34 @@
       "components": [
         "PresenceDot",
         "Pill"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "PresenceUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "PresenceDots",
+          "title": "圆点",
+          "en": "Dots"
+        },
+        {
+          "fn": "PresencePills",
+          "title": "胶囊",
+          "en": "Pills"
+        },
+        {
+          "fn": "PresenceInverse",
+          "title": "反色表面",
+          "en": "Inverse surface"
+        },
+        {
+          "fn": "PresenceOnAvatar",
+          "title": "叠在头像上",
+          "en": "On an avatar"
+        }
       ]
     },
     {
@@ -384,6 +1127,39 @@
       "en": "Avatar",
       "components": [
         "Avatar"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "AvatarUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "AvatarSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "AvatarFallback",
+          "title": "兜底",
+          "en": "Fallback"
+        },
+        {
+          "fn": "AvatarSelf",
+          "title": "自己的头像",
+          "en": "Your own avatar"
+        },
+        {
+          "fn": "AvatarWithPresence",
+          "title": "叠状态",
+          "en": "With status"
+        },
+        {
+          "fn": "AvatarPressable",
+          "title": "可点头像",
+          "en": "Pressable avatar"
+        }
       ]
     },
     {
@@ -396,6 +1172,44 @@
         "StatCard",
         "StatCardGroup",
         "StatStrip"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "StatCardUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "StatCardDetail",
+          "title": "说明与副指标",
+          "en": "Help and secondary metrics"
+        },
+        {
+          "fn": "StatCardSelectable",
+          "title": "可点与选中",
+          "en": "Pressable and selected"
+        },
+        {
+          "fn": "StatCardTrayGroup",
+          "title": "托盘式一排 StatCardGroup",
+          "en": "A row of tray cards (StatCardGroup)"
+        },
+        {
+          "fn": "StatCardJoinedGroup",
+          "title": "拼接式指标条 StatCardGroup joined",
+          "en": "Joined stat strip (StatCardGroup joined)"
+        },
+        {
+          "fn": "StatStripUsage",
+          "title": "统计横条 StatStrip",
+          "en": "StatStrip"
+        },
+        {
+          "fn": "StatCardStates",
+          "title": "空值与加载",
+          "en": "Empty and loading"
+        }
       ]
     },
     {
@@ -407,6 +1221,24 @@
       "components": [
         "ColumnChart",
         "BarList"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ColumnChartUsage",
+          "title": "柱图",
+          "en": "Column chart"
+        },
+        {
+          "fn": "ColumnChartDaily",
+          "title": "多格与全部强调",
+          "en": "Many columns, all emphasized"
+        },
+        {
+          "fn": "BarListUsage",
+          "title": "横条列表",
+          "en": "Bar list"
+        }
       ]
     },
     {
@@ -421,6 +1253,49 @@
         "CopyButton",
         "RevealableValue",
         "CopyText"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "DescriptionListUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "RevealableContact",
+          "title": "查看、收起与复制脱敏字段",
+          "en": "Reveal, hide and copy a masked field"
+        },
+        {
+          "fn": "DescriptionListRich",
+          "title": "自定义值、长文与脱敏",
+          "en": "Custom values, long text and masking"
+        },
+        {
+          "fn": "DescriptionListDensity",
+          "title": "紧凑与单行截断",
+          "en": "Compact and single-line"
+        },
+        {
+          "fn": "DescriptionListTiles",
+          "title": "关键事实小块 layout=\"tiles\"",
+          "en": "Key facts as tiles: layout=\"tiles\""
+        },
+        {
+          "fn": "DescriptionListSpread",
+          "title": "属性行 layout=\"spread\"",
+          "en": "Property rows: layout=\"spread\""
+        },
+        {
+          "fn": "CopyTextUsage",
+          "title": "点文字复制 CopyText",
+          "en": "Click-to-copy text: CopyText"
+        },
+        {
+          "fn": "CopyButtonUsage",
+          "title": "单独的复制钮 CopyButton",
+          "en": "Standalone CopyButton"
+        }
       ]
     },
     {
@@ -431,6 +1306,24 @@
       "en": "Timeline",
       "components": [
         "Timeline"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "TimelineUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TimelineCurrent",
+          "title": "阶段与当前节点",
+          "en": "Stages and the current node"
+        },
+        {
+          "fn": "TimelineRich",
+          "title": "长正文",
+          "en": "Long content"
+        }
       ]
     },
     {
@@ -441,6 +1334,24 @@
       "en": "Highlight",
       "components": [
         "Highlight"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "HighlightUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "HighlightSearch",
+          "title": "跟随搜索框",
+          "en": "Following a search field"
+        },
+        {
+          "fn": "HighlightMatches",
+          "title": "多处命中与大小写",
+          "en": "Multiple matches and case"
+        }
       ]
     },
     {
@@ -451,6 +1362,30 @@
       "en": "Kbd",
       "components": [
         "Kbd"
+      ],
+      "status": "stable",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "KbdUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "KbdKeys",
+          "title": "组合键",
+          "en": "Key combinations"
+        },
+        {
+          "fn": "KbdInline",
+          "title": "放在文字里",
+          "en": "In text"
+        },
+        {
+          "fn": "KbdBare",
+          "title": "无底色",
+          "en": "No fill"
+        }
       ]
     },
     {
@@ -462,6 +1397,39 @@
       "components": [
         "Card",
         "SectionHeader"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "CardUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "CardSurfaces",
+          "title": "紧凑状态卡",
+          "en": "Compact status cards"
+        },
+        {
+          "fn": "CardTile",
+          "title": "tile 卡",
+          "en": "Tile card"
+        },
+        {
+          "fn": "CardSizes",
+          "title": "尺寸与 muted",
+          "en": "Sizes and muted"
+        },
+        {
+          "fn": "CardFlush",
+          "title": "无内边距 flush",
+          "en": "Flush"
+        },
+        {
+          "fn": "CardSectionHeader",
+          "title": "区块标题",
+          "en": "Section title"
+        }
       ]
     },
     {
@@ -472,6 +1440,29 @@
       "en": "Divider",
       "components": [
         "Divider"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "DividerUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "DividerVertical",
+          "title": "竖向",
+          "en": "Vertical"
+        },
+        {
+          "fn": "DividerMeta",
+          "title": "元信息行",
+          "en": "Metadata row"
+        },
+        {
+          "fn": "DividerInCard",
+          "title": "卡片里的分组",
+          "en": "Groups in a card"
+        }
       ]
     },
     {
@@ -482,6 +1473,29 @@
       "en": "ScrollArea",
       "components": [
         "ScrollArea"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "ScrollAreaUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ScrollAreaPlain",
+          "title": "不渐隐",
+          "en": "No fade"
+        },
+        {
+          "fn": "ScrollAreaHorizontal",
+          "title": "横向",
+          "en": "Horizontal"
+        },
+        {
+          "fn": "ScrollAreaOnScroll",
+          "title": "监听滚动",
+          "en": "Listening to scroll"
+        }
       ]
     },
     {
@@ -493,17 +1507,44 @@
       "components": [
         "Disclosure",
         "DisclosureRow"
-      ]
-    },
-    {
-      "key": "drawer",
-      "kind": "component",
-      "group": "菜单与浮层",
-      "title": "抽屉 Drawer",
-      "en": "Drawer",
-      "components": [
-        "Drawer",
-        "DrawerHeader"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "DisclosureUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "DisclosureGroups",
+          "title": "多个分组",
+          "en": "Multiple groups"
+        },
+        {
+          "fn": "DisclosureSubtle",
+          "title": "次要说明行",
+          "en": "Secondary lines"
+        },
+        {
+          "fn": "DisclosureSection",
+          "title": "面板分区头",
+          "en": "Panel section heading"
+        },
+        {
+          "fn": "DisclosureActions",
+          "title": "分组头与独立操作",
+          "en": "Group heading with an action"
+        },
+        {
+          "fn": "DisclosureRows",
+          "title": "记录行",
+          "en": "Record rows"
+        },
+        {
+          "fn": "DisclosureLongTitle",
+          "title": "长标题",
+          "en": "Long heading"
+        }
       ]
     },
     {
@@ -515,6 +1556,34 @@
       "components": [
         "PaneHeader",
         "PageIntro"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "PaneHeaderUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "PaneHeaderPanel",
+          "title": "浮层面板",
+          "en": "Popover panel"
+        },
+        {
+          "fn": "PaneHeaderBack",
+          "title": "返回上一层",
+          "en": "Back to the previous level"
+        },
+        {
+          "fn": "PageIntroUsage",
+          "title": "页面开头 PageIntro",
+          "en": "Page intro (PageIntro)"
+        },
+        {
+          "fn": "PaneHeaderCustom",
+          "title": "自定义标题区",
+          "en": "Custom title area"
+        }
       ]
     },
     {
@@ -531,6 +1600,76 @@
         "TouchAction",
         "TouchGroup",
         "TouchRow"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "ListUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ListTouchActions",
+          "title": "手机分组与行尾按钮",
+          "en": "Grouped touch rows",
+          "device": "touch"
+        },
+        {
+          "fn": "ListTouchContent",
+          "title": "手机复合行",
+          "en": "Compound touch rows",
+          "device": "touch"
+        },
+        {
+          "fn": "InlineChoices",
+          "title": "常驻的搜索选择列表",
+          "en": "Searchable inline choices"
+        },
+        {
+          "fn": "ListSelectable",
+          "title": "多选与禁用",
+          "en": "Multiple selection and disabled"
+        },
+        {
+          "fn": "ListActionRows",
+          "title": "带行尾操作",
+          "en": "With a trailing action"
+        },
+        {
+          "fn": "ListTwoLine",
+          "title": "两行与截断",
+          "en": "Two lines and truncation"
+        },
+        {
+          "fn": "ListCompound",
+          "title": "复合行",
+          "en": "Compound rows"
+        },
+        {
+          "fn": "ListSelectedCurrent",
+          "title": "选中与当前项",
+          "en": "Selected and current"
+        },
+        {
+          "fn": "ListManage",
+          "title": "管理列表",
+          "en": "Management list"
+        },
+        {
+          "fn": "ListDisabledCompound",
+          "title": "禁用的复合行",
+          "en": "Disabled compound row"
+        },
+        {
+          "fn": "ListFlush",
+          "title": "贴边行（主栏列表）",
+          "en": "Flush rows (main list)"
+        },
+        {
+          "fn": "ListFixedHeight",
+          "title": "固定行高",
+          "en": "Fixed height"
+        }
       ]
     },
     {
@@ -545,36 +1684,129 @@
         "SidebarItem",
         "SidebarAccount",
         "FocusRegion"
+      ],
+      "status": "stable",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "SidebarUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SidebarRail",
+          "title": "图标栏",
+          "en": "Icon rail"
+        },
+        {
+          "fn": "SidebarGroups",
+          "title": "可折叠分组",
+          "en": "Collapsible groups"
+        },
+        {
+          "fn": "SidebarAccountMenu",
+          "title": "侧栏底部账号入口",
+          "en": "Account entry at the bottom of the sidebar"
+        }
       ]
     },
     {
       "key": "dropdown-menu",
       "kind": "component",
-      "group": "菜单与浮层",
+      "group": "菜单",
       "title": "下拉菜单 DropdownMenu",
       "en": "DropdownMenu",
       "components": [
         "DropdownMenu",
+        "MenuContent",
         "LongPressMenu",
         "ContextMenuHost"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "DropdownMenuUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "DropdownMenuEntries",
+          "title": "菜单项",
+          "en": "Entries"
+        },
+        {
+          "fn": "DropdownMenuConditional",
+          "title": "条件项",
+          "en": "Conditional items"
+        },
+        {
+          "fn": "DropdownMenuLongPress",
+          "title": "长按菜单",
+          "en": "Long-press menu"
+        },
+        {
+          "fn": "ContextMenuUsage",
+          "title": "右键菜单",
+          "en": "Context menu"
+        },
+        {
+          "fn": "DropdownMenuHover",
+          "title": "悬停展开",
+          "en": "Open on hover"
+        },
+        {
+          "fn": "MenuContentUsage",
+          "title": "嵌入已有浮层的菜单行",
+          "en": "Embed menu rows in a popover"
+        },
+        {
+          "fn": "MenuContentCheckable",
+          "title": "勾选项，选了不收",
+          "en": "Checkable items that keep the menu open"
+        },
+        {
+          "fn": "MenuContentValue",
+          "title": "按值打勾",
+          "en": "Checking by value"
+        }
       ]
     },
     {
       "key": "grow-menu",
       "kind": "component",
-      "group": "菜单与浮层",
+      "group": "菜单",
       "title": "账号菜单 GrowMenu",
       "en": "GrowMenu",
       "components": [
         "GrowMenu",
         "GrowMenuFooter",
+        "GrowMenuTrigger",
         "MenuMark"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "GrowMenuUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "GrowMenuTriggerUsage",
+          "title": "带在线状态或计时的触发行",
+          "en": "Status or timer trigger"
+        },
+        {
+          "fn": "GrowMenuCollapsed",
+          "title": "侧栏收起时",
+          "en": "With the sidebar collapsed"
+        }
       ]
     },
     {
       "key": "popover",
       "kind": "component",
-      "group": "菜单与浮层",
+      "group": "浮层",
       "title": "浮层 Popover",
       "en": "Popover",
       "components": [
@@ -582,38 +1814,144 @@
         "ConfirmPopover",
         "HoverPreview",
         "FloatingLayer"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "PopoverUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "FloatingAnchor",
+          "title": "独立锚点与停靠",
+          "en": "Independent anchor or window dock"
+        },
+        {
+          "fn": "HoverPreviewUsage",
+          "title": "只读悬停预览",
+          "en": "Read-only hover preview"
+        },
+        {
+          "fn": "ConfirmPopoverDelete",
+          "title": "气泡确认",
+          "en": "Inline confirmation"
+        },
+        {
+          "fn": "PopoverObscured",
+          "title": "子菜单接管",
+          "en": "Covered by a child menu"
+        },
+        {
+          "fn": "PopoverMenu",
+          "title": "菜单型",
+          "en": "Menu"
+        },
+        {
+          "fn": "PopoverCard",
+          "title": "内容卡型",
+          "en": "Content card"
+        },
+        {
+          "fn": "PopoverControlled",
+          "title": "受控关闭",
+          "en": "Controlled close"
+        },
+        {
+          "fn": "PopoverFocusInside",
+          "title": "打开时焦点移进浮层",
+          "en": "Moving focus inside on open"
+        }
       ]
     },
     {
-      "key": "menu-content",
+      "key": "dialog",
       "kind": "component",
-      "group": "菜单与浮层",
-      "title": "菜单内容 MenuContent",
-      "en": "MenuContent",
+      "group": "浮层",
+      "title": "对话框 Dialog",
+      "en": "Dialog",
       "components": [
-        "MenuContent"
+        "Dialog",
+        "DialogPanel"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "DialogConfirm",
+          "title": "确认型",
+          "en": "Confirmation"
+        },
+        {
+          "fn": "DialogForm",
+          "title": "表单型",
+          "en": "Form"
+        },
+        {
+          "fn": "DialogWithPresence",
+          "title": "DialogPanel",
+          "en": "DialogPanel"
+        }
       ]
     },
     {
-      "key": "command-palette",
+      "key": "drawer",
       "kind": "component",
-      "group": "菜单与浮层",
-      "title": "命令面板 CommandPalette",
-      "en": "CommandPalette",
+      "group": "浮层",
+      "title": "抽屉 Drawer",
+      "en": "Drawer",
       "components": [
-        "CommandPalette",
-        "CommandTrigger"
+        "Drawer",
+        "DrawerHeader"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "DrawerUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "DrawerDismiss",
+          "title": "Esc 与点外面收起",
+          "en": "Dismiss with Escape or a press outside"
+        },
+        {
+          "fn": "DrawerStack",
+          "title": "多级",
+          "en": "Levels"
+        },
+        {
+          "fn": "DrawerNarrow",
+          "title": "窄容器",
+          "en": "Narrow area"
+        },
+        {
+          "fn": "DrawerWidth",
+          "title": "拖宽",
+          "en": "Resizing"
+        }
       ]
     },
     {
-      "key": "tooltip",
+      "key": "touch-sheet",
       "kind": "component",
-      "group": "菜单与浮层",
-      "title": "提示 Tooltip",
-      "en": "Tooltip",
+      "group": "浮层",
+      "title": "底部面板 TouchSheet",
+      "en": "Bottom sheet · TouchSheet",
       "components": [
-        "HelpTip",
-        "TooltipLabel"
+        "TouchSheet",
+        "TouchSearchField",
+        "TouchTrigger"
+      ],
+      "status": "experimental",
+      "device": "touch",
+      "examples": [
+        {
+          "fn": "TouchSheetSearch",
+          "title": "搜索并选择",
+          "en": "Search and select"
+        }
       ]
     },
     {
@@ -624,6 +1962,29 @@
       "en": "Toast",
       "components": [
         "ToastHost"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "ToastUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ToastKinds",
+          "title": "四种类型",
+          "en": "Four kinds"
+        },
+        {
+          "fn": "ToastRetry",
+          "title": "带动作",
+          "en": "With an action"
+        },
+        {
+          "fn": "ToastKeyed",
+          "title": "说明与去重",
+          "en": "Description and deduplication"
+        }
       ]
     },
     {
@@ -634,6 +1995,84 @@
       "en": "Alert",
       "components": [
         "Alert"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "AlertUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "AlertInverse",
+          "title": "反色卡内提示",
+          "en": "Inline inverse alert"
+        },
+        {
+          "fn": "AlertTones",
+          "title": "五种语气",
+          "en": "Five tones"
+        },
+        {
+          "fn": "AlertRetry",
+          "title": "失败与重试",
+          "en": "Failure and retry"
+        },
+        {
+          "fn": "AlertTitled",
+          "title": "标题与正文",
+          "en": "Title and body"
+        },
+        {
+          "fn": "AlertInline",
+          "title": "一行横幅",
+          "en": "One-line banner"
+        },
+        {
+          "fn": "AlertCompact",
+          "title": "小号与可关闭",
+          "en": "Small and dismissible"
+        }
+      ]
+    },
+    {
+      "key": "tooltip",
+      "kind": "component",
+      "group": "反馈",
+      "title": "提示 Tooltip",
+      "en": "Tooltip",
+      "components": [
+        "HelpTip",
+        "TooltipLabel"
+      ],
+      "status": "stable",
+      "device": "desktop",
+      "examples": [
+        {
+          "fn": "TooltipUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "TooltipShortcuts",
+          "title": "一个按钮的多个快捷键",
+          "en": "Multiple actions on one button"
+        },
+        {
+          "fn": "TooltipTruncated",
+          "title": "截断的用户数据",
+          "en": "Truncated user data"
+        },
+        {
+          "fn": "TooltipHelpTip",
+          "title": "字段说明 HelpTip",
+          "en": "Field help HelpTip"
+        },
+        {
+          "fn": "TooltipPlacement",
+          "title": "位置与快捷键",
+          "en": "Placement and shortcut"
+        }
       ]
     },
     {
@@ -647,6 +2086,34 @@
         "ChatBubble",
         "ChatDeliveryIndicator",
         "ChatCollapsibleMessage"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ChatMessageUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ChatCurrentBubble",
+          "title": "可跳转的当前句",
+          "en": "Seekable current line"
+        },
+        {
+          "fn": "ChatMessageBubbles",
+          "title": "气泡",
+          "en": "Bubbles"
+        },
+        {
+          "fn": "ChatMessageCollapsible",
+          "title": "长消息折叠",
+          "en": "Long messages"
+        },
+        {
+          "fn": "ChatMessageDelivery",
+          "title": "送达状态",
+          "en": "Delivery states"
+        }
       ]
     },
     {
@@ -657,6 +2124,24 @@
       "en": "ChatReplyReference",
       "components": [
         "ChatReplyReference"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ChatReplyUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ChatReplyKinds",
+          "title": "图片、文件、已撤回",
+          "en": "Images, files, recalled"
+        },
+        {
+          "fn": "ChatReplyComposer",
+          "title": "输入区的引用条",
+          "en": "The composer bar"
+        }
       ]
     },
     {
@@ -671,6 +2156,29 @@
         "ChatUnreadDivider",
         "ChatJumpToLatestButton",
         "ChatTimelineSkeleton"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ChatTimelineUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ChatTimelineLoading",
+          "title": "加载占位",
+          "en": "Loading placeholders"
+        },
+        {
+          "fn": "ChatTimelineNotice",
+          "title": "系统记录",
+          "en": "System notices"
+        },
+        {
+          "fn": "ChatTimelineJump",
+          "title": "回到最新",
+          "en": "Jump to latest"
+        }
       ]
     },
     {
@@ -681,6 +2189,19 @@
       "en": "ChatComposerFrame",
       "components": [
         "ChatComposerFrame"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ChatComposerUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ChatComposerCollapsed",
+          "title": "收起态",
+          "en": "Collapsed"
+        }
       ]
     },
     {
@@ -691,6 +2212,24 @@
       "en": "ComposerFrame",
       "components": [
         "ComposerFrame"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ComposerUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "ComposerStreaming",
+          "title": "停止",
+          "en": "Stop"
+        },
+        {
+          "fn": "ComposerDisabled",
+          "title": "禁用",
+          "en": "Disabled"
+        }
       ]
     },
     {
@@ -701,17 +2240,29 @@
       "en": "Skeleton",
       "components": [
         "Skeleton"
-      ]
-    },
-    {
-      "key": "empty-state",
-      "kind": "component",
-      "group": "反馈",
-      "title": "空态 EmptyState",
-      "en": "EmptyState",
-      "components": [
-        "EmptyState",
-        "RetryRow"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "SkeletonUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SkeletonListRow",
+          "title": "列表行",
+          "en": "List row"
+        },
+        {
+          "fn": "SkeletonCard",
+          "title": "卡片",
+          "en": "Card"
+        },
+        {
+          "fn": "SkeletonLoading",
+          "title": "加载切换",
+          "en": "Loading transition"
+        }
       ]
     },
     {
@@ -724,6 +2275,78 @@
         "Progress",
         "RatioBar",
         "SegmentBar"
+      ],
+      "status": "experimental",
+      "examples": [
+        {
+          "fn": "ProgressUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "RatioReading",
+          "title": "只读比例",
+          "en": "Read-only ratio"
+        },
+        {
+          "fn": "SegmentComposition",
+          "title": "分段条 SegmentBar",
+          "en": "分段条 SegmentBar"
+        },
+        {
+          "fn": "ProgressSizes",
+          "title": "尺寸",
+          "en": "Sizes"
+        },
+        {
+          "fn": "ProgressIndeterminate",
+          "title": "不定进度",
+          "en": "Indeterminate"
+        }
+      ]
+    },
+    {
+      "key": "empty-state",
+      "kind": "component",
+      "group": "反馈",
+      "title": "空态 EmptyState",
+      "en": "EmptyState",
+      "components": [
+        "EmptyState",
+        "RetryRow"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "EmptyStateUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "EmptyStateSmall",
+          "title": "小号",
+          "en": "Small"
+        },
+        {
+          "fn": "EmptyStateFiltered",
+          "title": "筛选无结果",
+          "en": "No filter results"
+        },
+        {
+          "fn": "EmptyStateError",
+          "title": "加载失败",
+          "en": "Failed to load"
+        },
+        {
+          "fn": "RetryRowExample",
+          "title": "分区加载失败",
+          "en": "Retry a section"
+        },
+        {
+          "fn": "EmptyStateIllustration",
+          "title": "插画",
+          "en": "Illustration"
+        }
       ]
     },
     {
@@ -742,8 +2365,51 @@
         "DateRangeEditor",
         "TextEditor",
         "SkinnedCalendar"
+      ],
+      "status": "stable",
+      "examples": [
+        {
+          "fn": "FilterBarUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "FilterChipEditors",
+          "title": "芯片与编辑器",
+          "en": "Chips and editors"
+        },
+        {
+          "fn": "FilterChipStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "FilterChipCompact",
+          "title": "紧凑尺寸与再点清空",
+          "en": "Compact size and clear on reselect"
+        },
+        {
+          "fn": "KeywordSearchUsage",
+          "title": "关键字搜索 KeywordSearch",
+          "en": "KeywordSearch"
+        },
+        {
+          "fn": "FilterBarCollapsed",
+          "title": "收起档",
+          "en": "Collapsed"
+        },
+        {
+          "fn": "FilterBarOverflow",
+          "title": "放不下时",
+          "en": "When chips don’t fit"
+        }
       ]
     }
   ],
-  "api": []
+  "api": [],
+  "aliases": {
+    "rail-tabs": "tabs",
+    "grow-menu-trigger": "grow-menu",
+    "menu-content": "dropdown-menu"
+  }
 }

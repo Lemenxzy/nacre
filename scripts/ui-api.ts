@@ -120,7 +120,7 @@ function resolveType(text: string, seen = new Set<string>()): ApiProp[] | null {
       for (const prop of props) members.set(prop.name, [...(members.get(prop.name) ?? []), prop])
     }
     return [...members.values()].map((props) => {
-      const types = [...new Set(props.map((prop) => prop.type))]
+      const types = [...new Set(props.flatMap((prop) => prop.type.includes('=>') ? [prop.type] : splitTop(prop.type, '|')))]
       return {
         ...props[0],
         type: types.length === 1 ? types[0] : types.map((type) => type.includes('=>') ? `(${type})` : type).join(' | '),
@@ -222,7 +222,8 @@ const api: Record<string, ApiProp[]> = {}
 const unresolved: string[] = []
 for (const { name, file } of components) {
   const src = sources.get(file) ?? (existsSync(file) ? readFileSync(file, 'utf8') : '')
-  const fn = new RegExp(`^export function ${name}(?:<[^(]*>)?\\(`, 'm').exec(src)
+  // 带重载的组件最后一条是实现签名，包含各外观的完整属性。
+  const fn = [...src.matchAll(new RegExp(`^export function ${name}(?:<[^(]*>)?\\(`, 'gm'))].at(-1)
   if (!fn) {
     unresolved.push(name)
     continue

@@ -9,8 +9,8 @@ export const doc: ComponentDoc = {
   components: ['TextField', 'TouchTextArea', 'TouchComposer'],
   usage: { fn: 'TextFieldUsage', title: '用法' },
   examples: [
-    { fn: 'TextFieldTouchNote', title: '手机多行备注', description: '标签和字数随输入更新，maxLength 限制可输入的字符数。', wide: true },
-    { fn: 'TextFieldTouchComposer', title: '手机就地输入卡片', description: 'TouchComposer：列表页顶部的新增入口。收起是一行提示（有草稿时显示草稿首行），点开原地展开成多行输入、附加区（如标签）和底栏（字数、取消、提交），输入框随即聚焦。提交钮在卡片里，键盘弹起也盖不到；独立编辑页把 expanded 固定为 true、传 autoFocus。', wide: true },
+    { fn: 'TextFieldTouchNote', device: 'touch', title: '手机多行备注', description: '标签和字数随输入更新，maxLength 限制可输入的字符数。', wide: true },
+    { fn: 'TextFieldTouchComposer', device: 'touch', title: '手机就地输入卡片', description: 'TouchComposer：列表页顶部的新增入口。收起是一行提示（有草稿时显示草稿首行），点开原地展开成多行输入、附加区（如标签）和底栏（字数、取消、提交），输入框随即聚焦。提交钮在卡片里，键盘弹起也盖不到；独立编辑页把 expanded 固定为 true、传 autoFocus。', wide: true },
     { fn: 'TextFieldDial', title: '拨号输入', description: '使用 NSH 的 phone-pad 键盘提示；dial 外观为 40pt 单行框和大号等宽数字。号码格式、校验和拨号动作由应用决定。', touch: '手机上拨号框 44 高，比普通输入框（36）高一档，数字用 17 的等宽大字。' },
     { fn: 'TextFieldStates', title: '状态', description: '可输入、出错（invalid）、禁用。禁用：40% 不透明、不可编辑、不进 Tab 序列；出错时配 Field 写错误文字。' },
     { fn: 'TextFieldMultiline', title: '多行与计数', description: '计数与原生 maxLength 都按 Unicode 码点（😀 算一字）。counter 配 maxLength 显示「已输入 / 上限」；单行在右侧，多行在右下角。counterWarnAt 是绝对字数，本例到 180/200 换警示色，仍可继续输入。' },

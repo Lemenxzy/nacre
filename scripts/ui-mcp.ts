@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Doc } from '../docs/types.ts'
+import { canonicalPageKey } from '../docs/page-aliases.ts'
 import { API } from '../example/gallery/api.generated.ts'
 import { CONTROL_SIZES, DEFAULT_SEED, STYLE_PRESETS, structureTokens } from '../src/style.ts'
 
@@ -113,7 +114,7 @@ const TOOLS: Tool[] = [
     inputSchema: { type: 'object', properties: { name: { type: 'string', description: '组件名或页 key，不区分大小写' }, locale: LOCALE_PROP }, required: ['name'], additionalProperties: false },
     run: (args) => {
       const name = String(args.name ?? '').trim()
-      const page = pages.find((p) => p.key === name) ?? pageOfComponent(name) ?? pages.find((p) => p.key === name.toLowerCase())
+      const page = pages.find((p) => p.key === name) ?? pageOfComponent(name) ?? pages.find((p) => p.key === canonicalPageKey(name.toLowerCase()))
       if (page) return markdownOf(page.key, localeOf(args)) ?? `页 ${page.key} 的 Markdown 还没生成：跑 node scripts/ui-docs.ts。`
       const api = Object.keys(API).find((n) => n.toLowerCase() === name.toLowerCase())
       if (api) return apiMarkdown(api)

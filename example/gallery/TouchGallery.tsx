@@ -1,3 +1,4 @@
+import { canonicalPageKey } from '../../docs/page-aliases'
 import { Scroll, View, safeArea, signal } from 'nsh'
 import { applyScheme } from './themes'
 import { createNavStack, NavPage, NavStack } from 'nsh/base'
@@ -8,7 +9,7 @@ import { DOC_LOCALES, LOCALE_LABELS } from '../../docs/locale'
 import { galleryLocale, setGalleryLocale } from './lang'
 
 export function TouchGallery(props: { initialPage?: string; onNavigate?: (key: string) => void } = {}) {
-  const initial = props.initialPage
+  const initial = canonicalPageKey(props.initialPage ?? '')
   const tab = signal<'controls' | 'form' | 'settings'>('controls')
   const catalog = createNavStack<string>(initial && hasTouchPage(initial) ? ['catalog', initial] : ['catalog'])
   const settings = () => tx('设置', 'Settings', '設定', '設定')

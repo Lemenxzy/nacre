@@ -1,13 +1,13 @@
 # GrowMenu
 
-> A menu that opens in place: a panel rises from the account row at the bottom of the sidebar, its bottom row (GrowMenuFooter) sitting exactly over the trigger row with the same content; it appears at once and fades out on close, without morphing. Items can carry a presence dot, an icon, a text mark and a submenu.
+> An account or status menu at the foot of a sidebar. GrowMenu holds actions and submenus, and GrowMenuFooter closes the panel. Use GrowMenuTrigger to show a status or timer in both the entry and the footer.
 
-Status: experimental · Components: GrowMenu, GrowMenuFooter, MenuMark
+Status: experimental · Components: GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark
 
 ## Import
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
 ```
 
 ## Usage
@@ -72,6 +72,50 @@ export function GrowMenuUsage() {
 ```
 
 ## Examples
+
+### Status or timer trigger
+
+Give the trigger and footer the same content. The localized label names the button. Tab focuses it, and Space or Return opens the menu. The footer keeps a 28pt hit area with the focus indicator inset 6pt horizontally and 4pt vertically.
+
+```tsx
+import { signal, Text, View, windowSize } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
+
+export function GrowMenuTriggerUsage() {
+  const open = signal(false)
+  const byKeyboard = signal(false)
+  const status = signal<'online' | 'break'>('online')
+  const elapsed = signal('02:15')
+  const online = () => 'Online'
+  const resting = () => 'Break'
+  const currentLabel = () => status() === 'online' ? online() : resting()
+  const anchor = signal({ left: 0, bottom: 0, width: 240 })
+  let trigger: ViewRef | undefined
+  const label = () => `$Change status · ${currentLabel()}`
+  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  return <View>
+    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
+      byKeyboard.set(e.clickCount === 0)
+      trigger?.measure().then((frame) => {
+        if (!frame) return
+        anchor.set({ left: frame.pagePosition.x - 1, bottom: windowSize().height - frame.pagePosition.y - frame.bounds.size.height - 1, width: 240 })
+        open.set(true)
+      })
+    }}>{body()}</GrowMenuTrigger>
+    <GrowMenu testID="status-panel" open={open()} onClose={() => open.set(false)} returnFocus={() => trigger} focusFirst={byKeyboard()} left={anchor().left} bottom={anchor().bottom} width={anchor().width}
+      items={[{
+        label: status() === 'online' ? resting() : online(),
+        presence: status() === 'online' ? 'break' : 'online',
+        onSelect: () => {
+          status.set(status() === 'online' ? 'break' : 'online')
+          elapsed.set('00:00')
+        },
+      }]}
+      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
+  </View>
+}
+```
 
 ### With the sidebar collapsed
 
@@ -199,6 +243,22 @@ export function GrowMenuCollapsed() {
 | `onPress` * | `() => void` | — | 按下收起菜单 |
 | `accessibilityLabel` | `string` | — |  |
 | `testID` | `string` | — |  |
+
+\* required
+
+### GrowMenuTrigger
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `expanded` | `boolean` | — |  |
+| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
+| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
+| `size` | `'sm' \| 'md'` | — | 28pt 紧凑入口或 36pt 侧栏行。 |
+| `onPress` * | `(event: PressEvent) => void` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 自定义状态点、文字、计时和箭头；不额外包 Text |
 
 \* required
 

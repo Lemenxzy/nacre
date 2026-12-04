@@ -2,12 +2,12 @@
 
 > Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.
 
-Status: stable · Components: Dialog, DialogPanel, TouchSheet, TouchSearchField, TouchTrigger
+Status: stable · Components: Dialog, DialogPanel
 
 ## Import
 
 ```tsx
-import { Dialog, DialogPanel, TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre'
 ```
 
 ## Confirmation
@@ -53,34 +53,6 @@ export function DialogConfirm() {
 ```
 
 ## Examples
-
-### Search inside a bottom sheet
-
-Wrap a labelled control in TouchTrigger. The search field stays above the scrolling results. Select a row or swipe down to dismiss.
-
-```tsx
-import { signal, View } from 'nsh'
-import { TouchSheet, TouchTrigger, TouchSearchField, TouchRow, SelectTrigger, TouchGroup } from 'nacre'
-
-export function DialogTouchSheet() {
-  const open = signal(false)
-  const query = signal('')
-  const value = signal('')
-  const title = () => 'Language'
-  const languages = ['English', '日本語', '简体中文']
-  return <View>
-    <TouchTrigger label={value() ? `${title()}：${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
-      <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
-    </TouchTrigger>
-    <TouchSheet open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
-      <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
-        {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
-      </Each></TouchGroup>
-    </TouchSheet>
-  </View>
-}
-```
 
 ### Form
 
@@ -260,54 +232,9 @@ export function DialogWithPresence() {
 
 \* required
 
-### TouchSheet
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `open` * | `boolean` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `title` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `left` | `TouchSheetAction` | — |  |
-| `right` | `TouchSheetAction` | — |  |
-| `footer` | `TouchSheetAction` | — | 底部确认按钮左边的次要操作（多选的「清空」）；只在 right 是 primary 时出现 |
-| `top` | `JSX.Element` | — | 列表上方固定不滚的一行（搜索框） |
-| `contentHeight` * | `number` | — | 首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。 |
-| `children` | `JSX.Element` | — |  |
-
-\* required
-
-### TouchSearchField
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string) => void` | — |  |
-| `testID` | `string` | — |  |
-| `placeholder` | `string` | — |  |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
-
-\* required
-
-### TouchTrigger
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `block` | `boolean` | — |  |
-| `label` | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `children` | `JSX.Element` | — |  |
-
-\* required
-
 ## Related
 
+- Bottom sheet · TouchSheet (touch-sheet)
 - Button (button)
 - Field (field)
 - Toast (toast)
