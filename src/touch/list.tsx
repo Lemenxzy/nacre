@@ -5,6 +5,7 @@ import { CheckMark } from '../Checkbox'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { present, slot } from '../slot'
+import { TouchSheetSurface } from './sheetSurface'
 
 /** 发丝线粗细：一个物理像素（3x 屏 0.33pt），随屏幕密度变 */
 export const hairline = (): number => 1 / pixelRatio()
@@ -24,21 +25,21 @@ export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-s
 
 /**
  * 手机的分组列表（iOS inset grouped）：页面底用 `bg-plane`，组是无描边的 `bg-card` 圆角块，行间左缩的发丝分隔（`touchSeparator`）。
- * 底部弹层里传 `plain`：面板本身就是卡片底，组不再缩进成圆角块。
+ * 在 TouchSheet 里，默认平铺在面板材质上；其他容器可传 plain 使用通栏布局。
  * 「我的」、转接弹层、触控选择面板共用；只在手机路径上出现，桌面不用。
  */
 export function TouchGroup(props: { testID?: string; title?: string; hint?: string; plain?: boolean; children?: JSX.Element }) {
+  const sheet = TouchSheetSurface()
+  const plain = () => props.plain ?? sheet
   return (
     <View testID={props.testID} class="gap-1.5">
       <If when={props.title}>
-        <Text role="header" class="text-m-small font-medium text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.title}</Text>
+        <Text role="header" class="text-m-small font-medium text-muted-foreground" classList={{ 'px-8': !plain(), 'px-4': plain() }}>{props.title}</Text>
       </If>
-      {/* plain：弹层里与面板同底，不再套圆角卡片，行文字和分隔线与标题、搜索框同一条 16 的左边线，分隔线通到右边缘 */}
-      {/* scale-allow: iOS 分组列表卡片圆角 12 */}
       {/* iOS 26 的分组列表圆角约 24（Konsta UI v5 同值），连续曲率 */}
-      <View class="bg-card overflow-hidden" classList={{ 'mx-4 rounded-3xl': !props.plain }} style={props.plain ? undefined : { borderCurve: 'continuous' }}>{props.children}</View>
+      <View class="overflow-hidden" classList={{ 'bg-card': !sheet, 'mx-4 rounded-3xl': !plain() }} style={plain() ? undefined : { borderCurve: 'continuous' }}>{props.children}</View>
       <If when={props.hint}>
-        <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !props.plain, 'px-4': !!props.plain }}>{props.hint}</Text>
+        <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !plain(), 'px-4': plain() }}>{props.hint}</Text>
       </If>
     </View>
   )
@@ -85,6 +86,7 @@ export type TouchRowProps = {
 /** 分组行最少 48pt，长标题和说明换行；分隔线只出现在相邻两行之间。 */
 export function TouchRow(props: TouchRowProps) {
   // content 是 getter，条件渲染给的又是取值函数：缓存取到底的值，判断、渲染、读屏名用同一份，子树只建一次
+  const sheet = TouchSheetSurface()
   const content = slot(() => props.content)
   const hasContent = () => present(content())
   const leading = slot(() => props.leading)
@@ -100,7 +102,7 @@ export function TouchRow(props: TouchRowProps) {
   const inset = () => (selfLine() && props.leading ? textX() : 16)
   const cell = (
       <View
-        style={{ marginLeft: -inset() }}
+        style={{ marginLeft: sheet && selfLine() ? 0 : -inset() }}
         role={props.checked !== undefined ? props.checkRole ?? 'radio' : pressable() ? 'button' : undefined}
         testID={props.testID}
         // 调用方给的读屏名总是生效（只读的小记卡也要念状态与分类）；标题 + 说明拼出来的读屏名只给有角色、且显示着标题列的行，
@@ -113,9 +115,11 @@ export function TouchRow(props: TouchRowProps) {
         disabled={props.disabled}
         onPress={props.onPress}
         onLongPress={props.onLongPress}
-        class={`relative min-h-12 px-4 bg-card flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        class={`relative min-h-12 px-4 flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{
-          'active:bg-highlight': pressable() && !props.disabled,
+          'bg-card': !sheet,
+          'active:bg-chrome-press': sheet && pressable() && !props.disabled,
+          'active:bg-highlight': !sheet && pressable() && !props.disabled,
           'group-active:bg-highlight': !!props.pressedByParent && !props.disabled,
         }}
       >
@@ -164,6 +168,9 @@ export function TouchRow(props: TouchRowProps) {
   )
   // 外层画线（LongPressMenu 带 touchSeparator()）或按下由外层接时直接交出这一行：外层就是长按与按下的触发框，
   // 再套一层会让触发框从左缩 16 处起算，长按最左 16 不响应、上浮预览被裁掉一条
+  if (sheet && selfLine()) {
+    return <>{cell}<View accessible={false} class="shrink-0 bg-separator last:hidden" style={{ marginLeft: inset(), height: hairline() }} /></>
+  }
   return selfLine()
     ? <View class={`bg-separator pb-[${hairline()}px] last:pb-0`} style={{ marginLeft: inset() }}>{cell}</View>
     : cell

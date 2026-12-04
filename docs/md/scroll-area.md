@@ -1,6 +1,6 @@
 # 滚动区 ScrollArea
 
-> 带库的覆盖式滚动条的滚动容器；fade 时还能往哪一侧滚，那一侧边缘淡出 24pt，滚到头或内容不溢出时不淡出。直接用 nsh 的 Scroll 时，把 scrollbarTheme() 传给它的 scrollbar 得到同一套滚动条。
+> 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 
 状态：stable · 组件：ScrollArea
 
@@ -10,13 +10,13 @@
 import { ScrollArea } from 'nacre'
 ```
 
-## 用法
+## 滚动与边缘提示
 
-定高列表：父容器给高，ScrollArea 用 class="flex-1" 撑满；fade 提示「下面还有」，滚到底时下边缘不再淡出。
+滚到列表中间，切换「显示边缘渐隐」直接对比。fade 只改变内容边缘的 24pt 遮罩。只能向下滚时只淡出底部，内容全部可见时两端都清晰。覆盖式滚动条在滚动时用 120ms 出现，停下 1200ms 后用 300ms 隐去。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { Text, View, signal } from 'nsh'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
 
 const topics = () => [
   '开户进度查询',
@@ -38,13 +38,18 @@ const topics = () => [
 ]
 
 export function ScrollAreaUsage() {
+  const fade = signal(true)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
-      <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel="咨询主题" class="flex-1">
-        <View class="p-3 gap-2">
-          {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
-        </View>
-      </ScrollArea>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
+      <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
+        label="显示边缘渐隐" />
+      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel="咨询主题" class="flex-1">
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
     </View>
   )
 }
@@ -52,9 +57,9 @@ export function ScrollAreaUsage() {
 
 ## 示例
 
-### 不渐隐
+### 连续阅读
 
-不给 fade 就只有覆盖式滚动条：面板里的长文本、转写全文。
+转写全文和整页阅读通常省略 fade，让文字到视口边缘都清晰。桌面滚轮和滚动条的行为与前例相同。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -71,7 +76,7 @@ const transcript = () => [
 export function ScrollAreaPlain() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea class="flex-1">
+      <ScrollArea focusable accessibilityLabel="通话转写" class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -101,7 +106,7 @@ const replies = () => [
 export function ScrollAreaHorizontal() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
+      <ScrollArea horizontal fade focusable accessibilityLabel="快捷回复" contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
     </View>
@@ -109,12 +114,12 @@ export function ScrollAreaHorizontal() {
 }
 ```
 
-### 监听滚动
+### 监听滚动与回顶
 
-onScroll 回传偏移与内容尺寸，scrollEventThrottle 控制频率，scrollRef 提供原生滚动句柄，可回顶或恢复位置。
+向下滚动可查看当前偏移。点「回到顶部」通过 scrollRef 请求动画定位，启用减弱动效时立即到达。恢复上次阅读位置可显式传 animated: false。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
 import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
 
@@ -124,17 +129,17 @@ export function ScrollAreaOnScroll() {
   return (
     <View class="w-65 max-w-full gap-2">
       <View class="h-40 rounded-lg border border-border">
-        <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
+        <ScrollArea testID="demo-offset-list" focusable accessibilityLabel="会话记录" scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
-            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`$会话记录 ${i + 1}`}</Text>)}
+            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{'会话记录' + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: false })}>
+      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
         回到顶部
       </Button>
-      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? `$已向下滚动 ${offset()}pt` : '在顶部'}</Text>
+      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? '已向下滚动' + ` ${offset()}pt` : '在顶部'}</Text>
     </View>
   )
 }
@@ -142,22 +147,21 @@ export function ScrollAreaOnScroll() {
 
 ## 无障碍
 
-- 滚动区本身不是读屏控件，只包内容；里面的行、按钮照常可聚焦。
-- fade 只是视觉遮罩，不影响读屏读到被淡出的内容。
+- 纯文本滚动区设置 focusable 并用 accessibilityLabel 命名，Tab 可进入阅读区。已有按钮或输入框的列表通常沿用子控件的焦点。
+- fade 只改变绘制，读屏仍可读取完整内容。系统启用减弱动效时，原生桌面采用系统滚轮步进并跳过滚动条显隐过渡。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 定高列表、弹层与对话框正文用 fade
-- 父容器给确定高度（h-* 或 flex-1）
-- 自己用 Scroll 时传 scrollbar={scrollbarTheme()}
+- 在限高列表或弹层正文上用 fade 提示还有内容
+- 给视口一个确定或受限的高度
+- 随输入类型保留原生滚动。虚拟列表可在 List 上传 smoothWheel 和 scrollbar={scrollbarTheme()}
 
 **不该用**
 
 - 整页滚动加渐隐
 - 在 ScrollArea 里再套同方向的 ScrollArea
-- 用系统默认滚动条（和库的不一致）
 
 ## API
 
@@ -170,6 +174,7 @@ export function ScrollAreaOnScroll() {
 | `scrollbar` | `boolean` | — | false 隐藏覆盖式滚动条，仍可滚动。 |
 | `scrollRef` | `(node: ScrollRef) => void` | — | 读取原生滚动句柄，供定位、恢复位置或回到最新。 |
 | `scrollEventThrottle` | `number` | — | 两次滚动事件之间的最短毫秒数。 |
+| `keyboardShouldPersistTaps` | `ScrollProps['keyboardShouldPersistTaps']` | — | 手机软键盘显示时如何处理内容上的轻点；handled 允许按钮等控件响应第一次轻点。 |
 | `class` | `string` | — |  |
 | `classList` | `ScrollProps['classList']` | — |  |
 | `style` | `StyleProp<ViewStyle>` | — |  |
@@ -177,6 +182,7 @@ export function ScrollAreaOnScroll() {
 | `focusable` | `boolean` | — | 滚动区本身进 Tab 序列（内描焦点环）：里面只有文字、没有可聚焦的控件时打开，键盘才能进来滚动（WCAG 2.1.1）； 里面有按钮、输入框时不用开，焦点进到控件上自然会滚到可见。开了要给 accessibilityLabel |
 | `accessibilityLabel` | `string` | — | 读屏名（focusable 时必填）：「客户备注」 |
 | `testID` | `string` | — |  |
+| `onLayout` | `ScrollProps['onLayout']` | — | 滚动视口完成布局时报告其位置与尺寸。 |
 | `onScroll` | `(e: ScrollEvent) => void` | — |  |
 | `children` | `JSX.Element` | — |  |
 

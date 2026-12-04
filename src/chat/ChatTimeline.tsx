@@ -30,6 +30,15 @@ export function ChatDatePill(props: { label: string; testID?: string; inset?: nu
   )
 }
 
+/** 会话在间隔一段时间或跨天时插入的居中时刻。日期、时区和分隔位置由调用方决定。 */
+export function ChatTimeDivider(props: { label: string; testID?: string }) {
+  return (
+    <View testID={props.testID} class="pt-4 pb-1 items-center">
+      <Text class={`${TEXT_SIZE.caption} text-text-tertiary tabular-nums`}>{props.label}</Text>
+    </View>
+  )
+}
+
 /** 转写或消息之间的系统提示，允许多行；外侧的组间距由时间线决定。 */
 export function ChatSystemPill(props: { label: string; class?: string; testID?: string }) {
   return (

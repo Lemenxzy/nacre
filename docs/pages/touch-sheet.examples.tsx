@@ -13,7 +13,7 @@ export function TouchSheetSearch() {
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      top={<TouchSearchField value={query()} onChange={(v) => query.set(v)} />}>
       <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>

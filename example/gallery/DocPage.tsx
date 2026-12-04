@@ -133,7 +133,7 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
     // 预览节点归示例页持有；查看源码时取下节点，回来后仍能继续操作。
     // padded：普通示例，白卡内边距 16；flush：示例自己是整行（TouchRow、底部导航），白卡不留内边距；
     // bare：示例自带分组卡（TouchGroup），不再包白卡，直接放在灰底上
-    const layout = props.phoneLayout ?? 'padded'
+    const layout = props.example.layout === 'thread' ? 'thread' : props.phoneLayout ?? 'padded'
     const content = <View class="min-w-0 justify-center" classList={{ 'min-h-[72px] p-4': layout === 'padded' }}>
       <Render />
     </View>
@@ -151,6 +151,7 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
       <View testID={`phone-preview-${props.example.fn}`} classList={{
         'mx-4 rounded-[12px] bg-card overflow-hidden': (layout === 'padded' || layout === 'flush') || showingCode(),
         'mx-4': layout === 'framed' && !showingCode(),
+        'bg-background': layout === 'thread' && !showingCode(),
       }}>
         <If when={!showingCode()} else={
           <View class="px-2 pb-2"><CodeBlock phone code={code()} testID={`example-${props.example.fn}-code`} /></View>
@@ -183,7 +184,7 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
           />
         </View>
         <If when={tab() === 'preview'} else={<View class="p-3"><CodeBlock code={code()} testID={`example-${props.example.fn}-code`} /></View>}>
-          <View class="min-h-[120px] p-6 justify-center bg-background" classList={{ 'items-start': props.example.wide !== true }}><Render /></View>
+          <View class="min-h-[120px] bg-background" classList={{ 'justify-center p-6': props.example.layout !== 'thread', 'items-start': props.example.wide !== true }}><Render /></View>
         </If>
       </View>
     </View>

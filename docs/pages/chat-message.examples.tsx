@@ -1,39 +1,60 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatCollapsibleMessage, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 import type { ChatDeliveryStatus } from 'nacre/chat'
 import { tx } from '../i18n'
 
 export function ChatMessageUsage() {
   const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const agent = () => tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')
   const question = () => tx('结果什么时候公布？', 'When are the results out?', '結果はいつ発表されますか？', '結果甚麼時候公佈？')
   const reply = () => tx('回复', 'Reply', '返信', '回覆')
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
+  const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={time} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} /> : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
+      </ChatBubble>
+    </ChatMessage>
+  )
+  const questionRow = (openMenu?: () => void) => (
+    <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+      <ChatMessage testID="demo-chat-in-2" side="incoming" inset={21} meta="10:42" metaTestID="demo-chat-group-time"
+        onLongPress={openMenu} focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+        actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+        actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+        <ChatBubble side="incoming">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+        </ChatBubble>
+      </ChatMessage>
+    </View>
+  )
   return (
-    <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
+    <View testID="demo-chat" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label={tx('今天', 'Today', '今日', '今天')} />}>
+        <ChatTimeDivider testID="demo-chat-time" label="10:32" />
+      </If>
+      {earlier('incoming', '10:32', tx('您好，我昨天提交了新股申购。在哪里看进度？', 'Hi, I applied for an IPO yesterday. Where can I check its status?', '昨日 IPO に申し込みました。進捗はどこで確認できますか？', '您好，我昨天提交了新股申購。在哪裡看進度？'), true)}
+      {earlier('outgoing', '10:33', tx('打开申购记录，点进这笔申请就能看到进度。', 'Open your subscription history and select the application to see its status.', '申込履歴から該当の申込を開くと、進捗を確認できます。', '打開申購記錄，點進這筆申請就能看到進度。'))}
+      <If when={TOUCH}><ChatTimeDivider label="10:42" /></If>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first afterSeparator={TOUCH} inset={21} avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('那中签率大概多少？', 'What’s the allotment rate, roughly?', '当選率はどのくらいですか？', '那中籤率大概多少？')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
-        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
-          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
-          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
-          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
-          <ChatBubble side="incoming">
-            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
-          </ChatBubble>
-        </ChatMessage>
-      </View>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} meta="10:43" leading={<ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
+      {TOUCH
+        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        : questionRow()}
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first inset={21} author={agent()} meta="10:43" leading={<ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('中签结果一般在上市前一个交易日晚上公布', 'Results usually come out the evening before listing', '当選結果は通常、上場前営業日の夜に発表されます', '中籤結果一般在上市前一個交易日晚上公佈')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" inset={21} pending leading={<ChatDeliveryIndicator status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('稍后我把链接发给您', 'I’ll send you the link shortly', '後ほどリンクをお送りします', '稍後我把連結發給您')}</Text>
         </ChatBubble>

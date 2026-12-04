@@ -1,6 +1,6 @@
-import { Text, View, signal } from 'nsh'
+import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, ScrollArea, Tag, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, CheckRow, ScrollArea, Tag, TEXT_SIZE, TOUCH } from 'nacre'
 import { tx } from '../i18n'
 
 const topics = () => [
@@ -23,13 +23,18 @@ const topics = () => [
 ]
 
 export function ScrollAreaUsage() {
+  const fade = signal(true)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
-      <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel={tx('咨询主题', 'Inquiry topics', '問い合わせのテーマ', '諮詢主題')} class="flex-1">
-        <View class="p-3 gap-2">
-          {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
-        </View>
-      </ScrollArea>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
+      <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
+        label={tx('显示边缘渐隐', 'Fade scrollable edges', '端をフェード表示', '顯示邊緣漸隱')} />
+      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel={tx('咨询主题', 'Inquiry topics', '問い合わせのテーマ', '諮詢主題')} class="flex-1">
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
     </View>
   )
 }
@@ -45,7 +50,7 @@ const transcript = () => [
 export function ScrollAreaPlain() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea class="flex-1">
+      <ScrollArea focusable accessibilityLabel={tx('通话转写', 'Call transcript', '通話の文字起こし', '通話轉寫')} class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -66,7 +71,7 @@ const replies = () => [
 export function ScrollAreaHorizontal() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
+      <ScrollArea horizontal fade focusable accessibilityLabel={tx('快捷回复', 'Quick replies', 'クイック返信', '快捷回覆')} contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
     </View>
@@ -79,17 +84,17 @@ export function ScrollAreaOnScroll() {
   return (
     <View class="w-65 max-w-full gap-2">
       <View class="h-40 rounded-lg border border-border">
-        <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
+        <ScrollArea testID="demo-offset-list" focusable accessibilityLabel={tx('会话记录', 'Chat history', '会話記録', '會話記錄')} scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
-            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${tx('会话记录', 'Chat history', '会話記録', '會話記錄')} ${i + 1}`}</Text>)}
+            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('会话记录', 'Chat history', '会話記録', '會話記錄') + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: false })}>
+      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
         {tx('回到顶部', 'Back to top', '先頭に戻る', '返回頂部')}
       </Button>
-      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? `${tx('已向下滚动', 'Scrolled down', '下にスクロール済み', '已向下捲動')} ${offset()}pt` : tx('在顶部', 'At the top', '先頭', '在頂部')}</Text>
+      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? tx('已向下滚动', 'Scrolled down', '下にスクロール済み', '已向下捲動') + ` ${offset()}pt` : tx('在顶部', 'At the top', '先頭', '在頂部')}</Text>
     </View>
   )
 }

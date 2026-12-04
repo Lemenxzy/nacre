@@ -22,6 +22,8 @@ export type DocExample = {
   touch?: string
   /** 预览区撑满宽度（表格这类没有固有宽度的组件）；默认按内容宽、靠左 */
   wide?: boolean
+  /** 消息流主示例沿用消息行自己的边距，从阅读区域顶部铺开。 */
+  layout?: 'thread'
 }
 
 export type DocKey = { keys: string; action: string }

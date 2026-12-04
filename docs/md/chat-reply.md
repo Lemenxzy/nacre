@@ -12,31 +12,48 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## 气泡内的引用
 
-把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在引用旁展示这两条消息。
+把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在会话中展示原文和回复，点引用可查看这两条消息的上下文。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, IconButton, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Card, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
   const context = signal(false)
   const original = () => '结算币种在「资产 › 现金 › 结算币种」里改'
   const reply = () => '改完之后新成交按港币结算'
-  return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
-        <ChatReplyReference
-          testID="demo-reply"
-          author="林嘉怡"
-          preview={original()}
-          accessibilityLabel="查看回复上下文"
-          onPress={() => context.set(true)}
-        />
+  const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
+  const read = () => <ChatDeliveryIndicator status="read" label="已读" />
+  const row = (side: 'incoming' | 'outgoing', meta: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? read() : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
+    </ChatMessage>
+  )
+  return (
+    <View testID="demo-reply-thread" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="今天" />}>
+        <ChatTimeDivider testID="demo-reply-time" label="09:45" />
+      </If>
+      {row('incoming', '09:45', '我想把结算币种换成港币，请问在哪里设置？', true)}
+      {row('outgoing', '09:46', original())}
+      <If when={TOUCH}><ChatTimeDivider label="09:56" /></If>
+      {row('incoming', '09:56', '找到了，已经改好了。今天新下的单用哪种币结算？', TOUCH)}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first inset={21} author={agent()} meta="09:57" leading={read()}>
+        <ChatBubble side="outgoing" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
+          <ChatReplyReference testID="demo-reply" author={agent()} preview={original()}
+            accessibilityLabel="查看回复上下文"
+            onPress={() => context.set(true)} />
+        </ChatBubble>
+      </ChatMessage>
       <If when={context()}>
-        <Card testID="demo-reply-context" size="sm">
+        <Card testID="demo-reply-context" size="sm" class="mx-3 mt-3">
           <View class="flex-row items-center justify-between gap-2">
             <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>回复上下文</Text>
             <IconButton testID="demo-reply-context-close" icon="close" label="关闭" onPress={() => context.set(false)} />

@@ -7,7 +7,8 @@
 .full-gallery[data-device=touch] .frame-slot.has-iphone,
 .frame-slot.has-iphone { inset: 0; width: 100%; height: 100%; left: 0; top: 0; transform: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: hidden; }
 .iphone { position: absolute; left: 50%; top: 50%; width: 426px; height: 898px; box-sizing: border-box; padding: 12px; border-radius: 67px; background: #1c1c1e; box-shadow: inset 0 0 0 1.5px #48484a, inset 0 0 0 4px #0b0b0c, 0 40px 80px -36px rgba(0,0,0,.5); transform: translate(-50%, -50%) scale(var(--iphone-scale, 1)); transform-origin: center; }
-.iphone-screen { position: relative; width: 402px; height: 874px; border-radius: 55px; overflow: hidden; background: #fff; }
+/* 模糊的浮层有独立合成层，给屏幕加遮罩，拖动列表时也沿机身圆角裁切。 */
+.iphone-screen { position: relative; width: 402px; height: 874px; border-radius: 55px; overflow: hidden; isolation: isolate; transform: translateZ(0); mask-image: linear-gradient(#000, #000); background: #fff; }
 :root[data-theme=dark] .iphone-screen { background: #000; }
 .iphone-screen iframe { display: block; width: 402px; height: 874px; border: 0; }
 .iphone-chrome { position: absolute; inset: 0; pointer-events: none; color: #000; }

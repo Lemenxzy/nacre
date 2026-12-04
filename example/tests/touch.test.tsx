@@ -1,4 +1,4 @@
-// covers: TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchTextArea, TouchComposer, TouchCascaderSheet, TouchCascader
+// covers: TouchSheetFrame, TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchTextArea, TouchComposer, TouchCascaderSheet, TouchCascader
 import { expect, open, test } from 'nsh/test'
 
 const openAs = (platform: 'ios' | 'macos') => open('./fixtures/touch-pickers.tsx', { colorScheme: 'light', platform, width: 402, height: 874 })
@@ -7,7 +7,13 @@ test('触控端：单选下拉从底部面板选，点一行即选中并收起',
   const app = await openAs('ios')
   await app.press('id:status-trigger')
   await app.waitFor('id:status-list')
-  expect(app.shows('id:status-list-cancel')).toBe(true)
+  expect(app.viewStyle('id:status-list-option-done')?.backgroundColor ?? null).toBeNull()
+  const cancel = app.layout('id:status-list-cancel')!
+  const panel = app.layout('id:status-list')!
+  expect(cancel.x + cancel.width).toBeLessThan(panel.x + panel.width / 2)
+  expect(cancel.width).toBeGreaterThanOrEqual(44)
+  expect(cancel.height).toBeGreaterThanOrEqual(44)
+  expect(app.viewStyle('id:status-list-cancel')?.backgroundColor ?? null).toBeNull()
   await app.press('id:status-list-option-done')
   await app.waitFor('id:status-list', { state: 'gone' })
   await app.waitUntil(() => app.texts().includes('done||'))

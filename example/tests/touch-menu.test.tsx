@@ -75,3 +75,14 @@ test('LongPressMenu：长按后整屏压暗、按住的内容留亮，菜单贴�
   await app.waitFor('id:touch-menu-scrim', { state: 'gone' })
   expect(app.texts().includes('-')).toBe(true)
 })
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`LongPressMenu scrim={false} inverse：不压蒙层，菜单反色（${scheme}）；点外面只收起`, async () => {
+    const app = await open('./fixtures/touch-menus.tsx', { colorScheme: scheme, platform: 'ios' })
+    await app.longPress('id:inverse-body')
+    await app.waitFor('id:touch-menu')
+    await app.press('id:touch-menu-scrim')
+    await app.waitFor('id:touch-menu', { state: 'gone' })
+    expect(app.texts().includes('-')).toBe(true)
+  })
+}

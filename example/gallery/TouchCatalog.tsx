@@ -85,7 +85,7 @@ const PHONE_LAYOUT: Record<string, PhoneLayout> = {
   StatCardUsage: 'bare', StatCardDetail: 'bare', StatCardSelectable: 'bare', StatCardStates: 'bare', CardTile: 'bare',
   // 示例自带描边框（会话流、空态区、列表框、输入外框…）：套进白卡后两层圆角不同心，只留两侧边距放在灰底上
   ...Object.fromEntries([
-    'ChatMessageUsage', 'ChatTimelineUsage', 'CardUsage', 'CardSurfaces', 'CardFlush',
+    'CardUsage', 'CardSurfaces', 'CardFlush',
     'FilterBarUsage', 'FilterBarOverflow',
     'SkeletonCard',
     'TabsUsage', 'TabsOverflow', 'ComposerUsage', 'ComposerStreaming', 'ComposerDisabled',

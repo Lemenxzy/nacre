@@ -1,13 +1,13 @@
 # 底部面板 TouchSheet
 
-> 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动。
+> 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
-状态：experimental · 组件：TouchSheet、TouchSearchField、TouchTrigger
+状态：experimental · 组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
 
 ## 引入
 
 ```tsx
-import { TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
 ```
 
 ## 搜索并选择
@@ -29,7 +29,7 @@ export function TouchSheetSearch() {
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      top={<TouchSearchField value={query()} onChange={(v) => query.set(v)} />}>
       <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>
@@ -49,6 +49,7 @@ export function TouchSheetSearch() {
 
 - 把搜索框传给 top，让列表滚动时仍能输入
 - 在 onClose 中更新打开状态
+- 需要停靠档位、自定义顶栏或多步确认时用 TouchSheetFrame，并按档位安排滚动视口
 
 **不该用**
 
@@ -74,6 +75,21 @@ export function TouchSheetSearch() {
 
 \* 必填
 
+### TouchSheetFrame
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `open` * | `boolean` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `title` * | `string` | — | 面板与拖拽条的读屏名称 |
+| `detents` | `SheetDetent[]` | — | 省略时按内容定高。多档时内容按最大档位布局，调用方安排各档位的滚动视口。 |
+| `detent` | `SheetDetent` | — |  |
+| `onDetentChange` | `(detent: SheetDetent) => void` | — |  |
+| `grabber` | `boolean` | — |  |
+| `children` | `JSX.Element` | — |  |
+
+\* 必填
+
 ### TouchSearchField
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -85,7 +101,7 @@ export function TouchSheetSearch() {
 | `inputRef` | `(node: InputRef) => void` | — |  |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
+| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
 
 \* 必填
 

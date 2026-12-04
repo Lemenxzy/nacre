@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 生成首页示例在触控模式下的海报：iPhone 外框里整块屏幕的截图（应用画面与底部面板；状态栏等由外框叠），中英 × 浅深 4 张。
+// 生成首页示例在触控模式下的海报：iPhone 外框里整块屏幕的截图（应用画面与底部面板；状态栏等由外框叠），以及真手机上的紧凑预览，中英 × 浅深。
 //
 //   node scripts/build.mjs && npx astro preview --port 4398 &
 //   node scripts/touch-specimens.mjs http://127.0.0.1:4398
 //
-// 输出 public/specimens/{zh,en}-iphone-{light,dark}.webp（需要 cwebp：brew install webp）。
+// 输出 public/specimens/{zh,en}-{iphone,touch}-{light,dark}.webp（需要 cwebp：brew install webp）。
 // 组件外观或外框改了之后重跑；运行前的海报与点「运行示例」后的画面应当一致。
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -41,6 +41,18 @@ try {
       await page.locator('nacre-preview .frame-slot .iphone-screen').screenshot({ path: png })
       execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', join(out, `${l.lang}-iphone-${scheme}.webp`)])
       console.log(`✓ ${l.lang}-iphone-${scheme}.webp`)
+      // 真手机的首页预览没有硬件外框，单独按海报尺寸打开相同的运行时。
+      const compact = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: scheme })
+      await compact.goto(base + l.path + '?mode=touch')
+      await compact.getByRole('button', { name: l.run }).click()
+      await compact.addStyleTag({ content: '.frame-slot iframe { width: 312px; height: 250px; }' })
+      const compactFrame = compact.frameLocator('.frame-slot iframe')
+      await compactFrame.getByRole('button', { name: l.trigger }).first().click()
+      await compactFrame.getByRole('dialog', { name: l.sheet }).waitFor()
+      await compact.waitForTimeout(600)
+      await compact.locator('.frame-slot iframe').screenshot({ path: png })
+      execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', join(out, `${l.lang}-touch-${scheme}.webp`)])
+      await compact.close()
       await page.close()
     }
   }

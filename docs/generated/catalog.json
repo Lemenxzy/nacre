@@ -1444,13 +1444,13 @@
       "examples": [
         {
           "fn": "ScrollAreaUsage",
-          "title": "用法",
-          "en": "Usage"
+          "title": "滚动与边缘提示",
+          "en": "Scrolling and edge hints"
         },
         {
           "fn": "ScrollAreaPlain",
-          "title": "不渐隐",
-          "en": "No fade"
+          "title": "连续阅读",
+          "en": "Continuous reading"
         },
         {
           "fn": "ScrollAreaHorizontal",
@@ -1459,8 +1459,8 @@
         },
         {
           "fn": "ScrollAreaOnScroll",
-          "title": "监听滚动",
-          "en": "Listening to scroll"
+          "title": "监听滚动与回顶",
+          "en": "Scroll events and returning to the top"
         }
       ]
     },
@@ -2001,6 +2001,7 @@
       "en": "Bottom sheet · TouchSheet",
       "components": [
         "TouchSheet",
+        "TouchSheetFrame",
         "TouchSearchField",
         "TouchTrigger"
       ],
@@ -2212,6 +2213,7 @@
       "en": "Message timeline",
       "components": [
         "ChatDatePill",
+        "ChatTimeDivider",
         "ChatSystemPill",
         "ChatUnreadDivider",
         "ChatJumpToLatestButton",

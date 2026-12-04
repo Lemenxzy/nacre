@@ -7950,7 +7950,7 @@ export function DividerInCard() {
 
 # ScrollArea
 
-> A scroll container with the library’s overlay scrollbar; with fade, each edge that can still scroll fades out over 24pt, and no edge fades at the end or when content doesn’t overflow. When using nsh’s Scroll directly, pass scrollbarTheme() to its scrollbar for the same scrollbar.
+> Content scrolls when it overflows. Each mouse-wheel notch glides over 100–200 ms on native desktops. Trackpads follow the gesture. The web gallery uses browser scrolling, and phones use system scrolling.
 
 Status: stable · Components: ScrollArea
 
@@ -7960,13 +7960,13 @@ Status: stable · Components: ScrollArea
 import { ScrollArea } from 'nacre'
 ```
 
-## Usage
+## Scrolling and edge hints
 
-A fixed-height list: the parent sets the height and ScrollArea fills it with class="flex-1"; fade hints “there’s more below”, and the bottom edge stops fading at the end.
+Scroll halfway and toggle “Fade scrollable edges” to compare the same content. The fade prop masks 24 pt at each edge with more content beyond it. At the top only the bottom fades. Both edges are clear when the content fits. The overlay scrollbar appears in 120 ms and fades out over 300 ms after 1200 ms of inactivity.
 
 ```tsx
-import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { Text, View, signal } from 'nsh'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
 
 const topics = () => [
   'Account opening status',
@@ -7988,13 +7988,18 @@ const topics = () => [
 ]
 
 export function ScrollAreaUsage() {
+  const fade = signal(true)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
-      <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel="Inquiry topics" class="flex-1">
-        <View class="p-3 gap-2">
-          {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
-        </View>
-      </ScrollArea>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
+      <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
+        label="Fade scrollable edges" />
+      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel="Inquiry topics" class="flex-1">
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
     </View>
   )
 }
@@ -8002,9 +8007,9 @@ export function ScrollAreaUsage() {
 
 ## Examples
 
-### No fade
+### Continuous reading
 
-Without fade there’s only the overlay scrollbar: long text in panels, full transcripts.
+Omit fade on full transcripts and scrolling pages to keep text clear right up to the viewport edges. The desktop wheel and overlay scrollbar work as in the first example.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -8021,7 +8026,7 @@ const transcript = () => [
 export function ScrollAreaPlain() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea class="flex-1">
+      <ScrollArea focusable accessibilityLabel="Call transcript" class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -8051,7 +8056,7 @@ const replies = () => [
 export function ScrollAreaHorizontal() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
+      <ScrollArea horizontal fade focusable accessibilityLabel="Quick replies" contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
     </View>
@@ -8059,12 +8064,12 @@ export function ScrollAreaHorizontal() {
 }
 ```
 
-### Listening to scroll
+### Scroll events and returning to the top
 
-Read the offset and content size with onScroll, set its interval with scrollEventThrottle, and use scrollRef to jump to the top or restore an offset.
+Scroll down to read the current offset. Back to top requests an animated scroll through scrollRef and jumps immediately when Reduce Motion is on. Pass animated: false to restore a saved reading position immediately.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
 import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
 
@@ -8074,17 +8079,17 @@ export function ScrollAreaOnScroll() {
   return (
     <View class="w-65 max-w-full gap-2">
       <View class="h-40 rounded-lg border border-border">
-        <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
+        <ScrollArea testID="demo-offset-list" focusable accessibilityLabel="Chat history" scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
-            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`$Chat history ${i + 1}`}</Text>)}
+            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{'Chat history' + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: false })}>
+      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
         Back to top
       </Button>
-      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? `$Scrolled down ${offset()}pt` : 'At the top'}</Text>
+      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? 'Scrolled down' + ` ${offset()}pt` : 'At the top'}</Text>
     </View>
   )
 }
@@ -8092,22 +8097,21 @@ export function ScrollAreaOnScroll() {
 
 ## Accessibility
 
-- The scroll area itself isn’t a screen reader control; it only wraps content, and rows and buttons inside stay focusable as usual.
-- fade is only a visual mask; screen readers still read the faded content.
+- Give a text-only scroll area focusable and an accessibilityLabel so Tab can reach the reading area. Lists with buttons or inputs usually use the focusable controls already inside.
+- Screen readers can read the complete content through an edge fade. With Reduce Motion on, native desktops use system wheel steps and skip the scrollbar’s fade transitions.
 
 ## Do / Don’t
 
 **Do**
 
-- Use fade for fixed-height lists and popover and dialog bodies
-- Give the parent a definite height (h-* or flex-1)
-- Pass scrollbar={scrollbarTheme()} when using Scroll yourself
+- Use fade for scrollable lists and popover bodies with a limited height
+- Give the viewport a definite or maximum height
+- Keep scrolling native for each input device. Pass smoothWheel and scrollbar={scrollbarTheme()} to a virtual List.
 
 **Don’t**
 
 - Fade a whole-page scroll
 - Nest a ScrollArea in another ScrollArea scrolling the same way
-- Use the system default scrollbar (it doesn’t match the library’s)
 
 ## API
 
@@ -8115,19 +8119,21 @@ export function ScrollAreaOnScroll() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fade` | `boolean` | — | 还能往哪一侧滚，那一侧的边缘淡出 24pt（coss ScrollArea 的 scrollFade）：用在弹层、对话框、定高列表里，提示「下面还有」；整页滚动不用 |
-| `horizontal` | `boolean` | — |  |
-| `scrollbar` | `boolean` | — | false 隐藏覆盖式滚动条，仍可滚动。 |
-| `scrollRef` | `(node: ScrollRef) => void` | — | 读取原生滚动句柄，供定位、恢复位置或回到最新。 |
-| `scrollEventThrottle` | `number` | — | 两次滚动事件之间的最短毫秒数。 |
+| `fade` | `boolean` | — | Mask 24 pt at each edge where more content is available. Defaults to false. |
+| `horizontal` | `boolean` | — | Scroll horizontally. Defaults to vertical. |
+| `scrollbar` | `boolean` | — | Set to false to hide the overlay scrollbar. Content still scrolls. |
+| `scrollRef` | `(node: ScrollRef) => void` | — | Provides the native scroll handle for navigation or restoring a saved position. |
+| `scrollEventThrottle` | `number` | — | Minimum interval between scroll events in milliseconds. |
+| `keyboardShouldPersistTaps` | `ScrollProps['keyboardShouldPersistTaps']` | — | On touch devices, handled lets a control respond to the first tap while the software keyboard is visible. Use always to keep the keyboard open for every tap. |
 | `class` | `string` | — |  |
 | `classList` | `ScrollProps['classList']` | — |  |
 | `style` | `StyleProp<ViewStyle>` | — |  |
-| `contentClass` | `string` | — | 内容容器的 class（横向滚动时默认 flex-row） |
-| `focusable` | `boolean` | — | 滚动区本身进 Tab 序列（内描焦点环）：里面只有文字、没有可聚焦的控件时打开，键盘才能进来滚动（WCAG 2.1.1）； 里面有按钮、输入框时不用开，焦点进到控件上自然会滚到可见。开了要给 accessibilityLabel |
-| `accessibilityLabel` | `string` | — | 读屏名（focusable 时必填）：「客户备注」 |
+| `contentClass` | `string` | — | Classes for the content container. Horizontal content defaults to flex-row. |
+| `focusable` | `boolean` | — | Include a text-only viewport in the Tab order and show an inset focus ring. Supply an accessibilityLabel. |
+| `accessibilityLabel` | `string` | — | Accessible name of the scroll area, such as “Customer notes”. |
 | `testID` | `string` | — |  |
-| `onScroll` | `(e: ScrollEvent) => void` | — |  |
+| `onLayout` | `ScrollProps['onLayout']` | — | Receives the position and size of the scroll viewport after layout. |
+| `onScroll` | `(e: ScrollEvent) => void` | — | Receives the viewport size, content size and scroll offset. |
 | `children` | `JSX.Element` | — |  |
 
 \* required
@@ -11032,6 +11038,8 @@ export function MenuContentValue() {
 | `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
 | `testID` | `string` | — |  |
 | `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
+| `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
+| `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* required
@@ -11992,6 +12000,7 @@ export function DialogWithPresence() {
 - Name the action and its outcome on the button (“End chat”, not “OK”)
 - Use a destructive primary button for dangerous actions
 - Give long forms width="lg" and let the body scroll
+- Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.
 
 **Don’t**
 
@@ -12018,6 +12027,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | The dialog scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 
@@ -12039,6 +12049,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | The panel scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
@@ -12435,14 +12446,14 @@ export function DrawerWidth() {
 
 # Bottom sheet · TouchSheet
 
-> Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results.
+> Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.
 
-Status: experimental · Components: TouchSheet, TouchSearchField, TouchTrigger
+Status: experimental · Components: TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger
 
 ## Import
 
 ```tsx
-import { TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
 ```
 
 ## Search and select
@@ -12464,7 +12475,7 @@ export function TouchSheetSearch() {
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      top={<TouchSearchField value={query()} onChange={(v) => query.set(v)} />}>
       <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>
@@ -12484,6 +12495,7 @@ export function TouchSheetSearch() {
 
 - Pass the search field to top so it stays visible while the list scrolls
 - Update the open state in onClose
+- Use TouchSheetFrame for detents, a custom header, or multi-step confirmation, and size the scrolling viewport for the active detent
 
 **Don’t**
 
@@ -12509,6 +12521,21 @@ export function TouchSheetSearch() {
 
 \* required
 
+### TouchSheetFrame
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `open` * | `boolean` | — | Controls whether the sheet is visible. |
+| `onOpenChange` * | `(open: boolean) => void` | — | Receives the new open state when the sheet opens or closes. |
+| `title` * | `string` | — | Accessible name for the sheet and its grabber. |
+| `detents` | `SheetDetent[]` | — | Heights at which the sheet can rest. |
+| `detent` | `SheetDetent` | — | Currently selected height for a controlled sheet. |
+| `onDetentChange` | `(detent: SheetDetent) => void` | — | Receives the new detent when the user drags or activates the grabber. |
+| `grabber` | `boolean` | — | Show a handle for adjusting the sheet. |
+| `children` | `JSX.Element` | — | Contents, including navigation, scrolling and safe-area padding. |
+
+\* required
+
 ### TouchSearchField
 
 | Prop | Type | Default | Description |
@@ -12520,7 +12547,7 @@ export function TouchSheetSearch() {
 | `inputRef` | `(node: InputRef) => void` | — |  |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
+| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
 
 \* required
 
@@ -13153,39 +13180,60 @@ The first desktop row puts the author and time above the bubble. Incoming messag
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
   const question = () => 'When are the results out?'
   const reply = () => 'Reply'
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
+  const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={time} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="Read" /> : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
+      </ChatBubble>
+    </ChatMessage>
+  )
+  const questionRow = (openMenu?: () => void) => (
+    <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+      <ChatMessage testID="demo-chat-in-2" side="incoming" inset={21} meta="10:42" metaTestID="demo-chat-group-time"
+        onLongPress={openMenu} focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+        actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+        actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+        <ChatBubble side="incoming">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+        </ChatBubble>
+      </ChatMessage>
+    </View>
+  )
   return (
-    <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
+    <View testID="demo-chat" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="Today" />}>
+        <ChatTimeDivider testID="demo-chat-time" label="10:32" />
+      </If>
+      {earlier('incoming', '10:32', 'Hi, I applied for an IPO yesterday. Where can I check its status?', true)}
+      {earlier('outgoing', '10:33', 'Open your subscription history and select the application to see its status.')}
+      <If when={TOUCH}><ChatTimeDivider label="10:42" /></If>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first afterSeparator={TOUCH} inset={21} avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>What’s the allotment rate, roughly?</Text>
         </ChatBubble>
       </ChatMessage>
-      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
-        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
-          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
-          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
-          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
-          <ChatBubble side="incoming">
-            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
-          </ChatBubble>
-        </ChatMessage>
-      </View>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="Lin Jiayi" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="Read" />}>
+      {TOUCH
+        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        : questionRow()}
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first inset={21} author={agent()} meta="10:43" leading={<ChatDeliveryIndicator status="read" label="Read" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Results usually come out the evening before listing</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" inset={21} pending leading={<ChatDeliveryIndicator status="sending" label="Sending" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I’ll send you the link shortly</Text>
         </ChatBubble>
@@ -13455,31 +13503,48 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## A reference inside a bubble
 
-Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. This example displays both messages beside the reference.
+Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. The example shows the original and reply in the conversation. Press the reference to read their context.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, IconButton, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Card, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
   const context = signal(false)
   const original = () => 'Change the settlement currency in “Assets › Cash › Settlement currency”'
   const reply = () => 'After the change, new trades settle in HKD'
-  return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
-        <ChatReplyReference
-          testID="demo-reply"
-          author="Lin Jiayi"
-          preview={original()}
-          accessibilityLabel="View reply context"
-          onPress={() => context.set(true)}
-        />
+  const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
+  const read = () => <ChatDeliveryIndicator status="read" label="Read" />
+  const row = (side: 'incoming' | 'outgoing', meta: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? read() : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
+    </ChatMessage>
+  )
+  return (
+    <View testID="demo-reply-thread" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="Today" />}>
+        <ChatTimeDivider testID="demo-reply-time" label="09:45" />
+      </If>
+      {row('incoming', '09:45', 'Where do I change my settlement currency to HKD?', true)}
+      {row('outgoing', '09:46', original())}
+      <If when={TOUCH}><ChatTimeDivider label="09:56" /></If>
+      {row('incoming', '09:56', 'Found it and made the change. What currency will my new orders settle in?', TOUCH)}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first inset={21} author={agent()} meta="09:57" leading={read()}>
+        <ChatBubble side="outgoing" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
+          <ChatReplyReference testID="demo-reply" author={agent()} preview={original()}
+            accessibilityLabel="View reply context"
+            onPress={() => context.set(true)} />
+        </ChatBubble>
+      </ChatMessage>
       <If when={context()}>
-        <Card testID="demo-reply-context" size="sm">
+        <Card testID="demo-reply-context" size="sm" class="mx-3 mt-3">
           <View class="flex-row items-center justify-between gap-2">
             <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>Reply context</Text>
             <IconButton testID="demo-reply-context-close" icon="close" label="Close" onPress={() => context.set(false)} />
@@ -13648,12 +13713,12 @@ export function ChatReplyComposer() {
 
 > Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.
 
-Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
+Status: experimental · Components: ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## Dates and unread boundaries
@@ -13662,28 +13727,37 @@ On desktop, ChatDatePill places the date between two rules when the day changes.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemPill, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatTimeDivider, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatTimelineUsage() {
-  const line = (side: 'incoming' | 'outgoing', s: string, first = false, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} afterSeparator={afterSeparator}>
+  const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
+  const line = (side: 'incoming' | 'outgoing', meta: string, body: string, first = true, afterSeparator = false) => (
+    <ChatMessage side={side} first={first} afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={first && side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="Read" /> : undefined}>
       <ChatBubble side={side} first={first}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatDatePill testID="demo-date" label="Yesterday" />
-      {line('incoming', 'When will the funds come back?', true, true)}
-      {line('outgoing', 'Usually 1–3 business days', true)}
-      <ChatDatePill label="Today" />
-      {line('incoming', 'It hasn’t arrived yet', true, true)}
-      <ChatSystemPill testID="demo-system-pill" label="A ticket was created for the customer" />
-      <ChatUnreadDivider testID="demo-unread" label="New messages" />
-      {line('incoming', 'Could you check for me?', true, true)}
-      {line('incoming', 'Reference T0123')}
+    <View testID="demo-timeline" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill testID="demo-date" label="Yesterday" />}>
+        <ChatTimeDivider testID="demo-time" label="Yesterday 15:20" />
+      </If>
+      {line('incoming', '15:20', 'When will the funds come back?', true, true)}
+      {line('outgoing', '15:21', 'Usually 1–3 business days')}
+      <If when={TOUCH} else={<ChatDatePill label="Today" />}>
+        <ChatTimeDivider label="09:32" />
+      </If>
+      {line('incoming', '09:32', 'It hasn’t arrived yet', true, true)}
+      {line('outgoing', '09:33', 'Please send the transfer reference so I can check its status.')}
+      <ChatUnreadDivider testID="demo-unread" inset={21} label="New messages" />
+      <If when={TOUCH}><ChatTimeDivider label="10:04" /></If>
+      {line('incoming', '10:04', 'Could you check for me?', true, true)}
+      {line('incoming', '10:04', 'Reference T0123', false)}
     </View>
   )
 }
@@ -13809,6 +13883,15 @@ export function ChatTimelineJump() {
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `inset` | `number` | `16` |  |
+
+\* required
+
+### ChatTimeDivider
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `testID` | `string` | — |  |
 
 \* required
 

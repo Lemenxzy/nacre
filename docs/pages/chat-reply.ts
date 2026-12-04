@@ -7,7 +7,7 @@ export const doc: ComponentDoc = {
   summary: 'ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。',
   status: 'experimental',
   components: ['ChatReplyReference'],
-  usage: { fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在引用旁展示这两条消息。' },
+  usage: { wide: true, layout: 'thread', fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在会话中展示原文和回复，点引用可查看这两条消息的上下文。' },
   examples: [
     { fn: 'ChatReplyKinds', title: '媒体、文件与已撤回引用', description: '图片和视频用 leading 放缩略图或类型图标，音频用音量图标，文件显示图标与文件名。不提供 onPress 可作只读预览。原消息撤回时传 disabled，桌面可用 disabledHint 解释原因。' },
     { fn: 'ChatReplyComposer', title: '输入区的引用条', description: 'variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂高亮原消息，同时保留引用。只有取消按钮才清除引用。', touch: '手机引用条分行显示作者与摘要，可点区域至少 44pt。点摘要定位原消息，点取消清除引用。' },
@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
     title: 'Reply references',
     summary: 'ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.',
     examples: {
-      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. This example displays both messages beside the reference.' },
+      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. The example shows the original and reply in the conversation. Press the reference to read their context.' },
       ChatReplyKinds: { title: 'Media, files and recalled messages', description: 'Use leading for an image or video thumbnail or type icon, a speaker icon for audio, and an icon with the filename for a file. Omit onPress for a read-only preview. Pass disabled when the original has been recalled and use disabledHint to explain the reason on desktop.' },
       ChatReplyComposer: { title: 'The composer reference', description: 'variant="composer" shows the author and a single-line excerpt. Pressing the preview locates and briefly highlights the original while keeping the quote. The dismiss button clears it.', touch: 'On touch devices the author and excerpt have their own lines and the press target is at least 44pt tall. Tap the preview to locate the original, or dismiss to clear the quote.' },
     },

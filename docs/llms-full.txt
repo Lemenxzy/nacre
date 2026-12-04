@@ -7950,7 +7950,7 @@ export function DividerInCard() {
 
 # 滚动区 ScrollArea
 
-> 带库的覆盖式滚动条的滚动容器；fade 时还能往哪一侧滚，那一侧边缘淡出 24pt，滚到头或内容不溢出时不淡出。直接用 nsh 的 Scroll 时，把 scrollbarTheme() 传给它的 scrollbar 得到同一套滚动条。
+> 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 
 状态：stable · 组件：ScrollArea
 
@@ -7960,13 +7960,13 @@ export function DividerInCard() {
 import { ScrollArea } from 'nacre'
 ```
 
-## 用法
+## 滚动与边缘提示
 
-定高列表：父容器给高，ScrollArea 用 class="flex-1" 撑满；fade 提示「下面还有」，滚到底时下边缘不再淡出。
+滚到列表中间，切换「显示边缘渐隐」直接对比。fade 只改变内容边缘的 24pt 遮罩。只能向下滚时只淡出底部，内容全部可见时两端都清晰。覆盖式滚动条在滚动时用 120ms 出现，停下 1200ms 后用 300ms 隐去。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { Text, View, signal } from 'nsh'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
 
 const topics = () => [
   '开户进度查询',
@@ -7988,13 +7988,18 @@ const topics = () => [
 ]
 
 export function ScrollAreaUsage() {
+  const fade = signal(true)
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border'} h-45`}>
-      <ScrollArea testID="demo-scrollarea-v" fade focusable accessibilityLabel="咨询主题" class="flex-1">
-        <View class="p-3 gap-2">
-          {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
-        </View>
-      </ScrollArea>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
+      <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
+        label="显示边缘渐隐" />
+      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel="咨询主题" class="flex-1">
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
     </View>
   )
 }
@@ -8002,9 +8007,9 @@ export function ScrollAreaUsage() {
 
 ## 示例
 
-### 不渐隐
+### 连续阅读
 
-不给 fade 就只有覆盖式滚动条：面板里的长文本、转写全文。
+转写全文和整页阅读通常省略 fade，让文字到视口边缘都清晰。桌面滚轮和滚动条的行为与前例相同。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -8021,7 +8026,7 @@ const transcript = () => [
 export function ScrollAreaPlain() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea class="flex-1">
+      <ScrollArea focusable accessibilityLabel="通话转写" class="flex-1">
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -8051,7 +8056,7 @@ const replies = () => [
 export function ScrollAreaHorizontal() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
+      <ScrollArea horizontal fade focusable accessibilityLabel="快捷回复" contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
     </View>
@@ -8059,12 +8064,12 @@ export function ScrollAreaHorizontal() {
 }
 ```
 
-### 监听滚动
+### 监听滚动与回顶
 
-onScroll 回传偏移与内容尺寸，scrollEventThrottle 控制频率，scrollRef 提供原生滚动句柄，可回顶或恢复位置。
+向下滚动可查看当前偏移。点「回到顶部」通过 scrollRef 请求动画定位，启用减弱动效时立即到达。恢复上次阅读位置可显式传 animated: false。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
 import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
 
@@ -8074,17 +8079,17 @@ export function ScrollAreaOnScroll() {
   return (
     <View class="w-65 max-w-full gap-2">
       <View class="h-40 rounded-lg border border-border">
-        <ScrollArea testID="demo-offset-list" scrollRef={(node) => { scroll = node }}
+        <ScrollArea testID="demo-offset-list" focusable accessibilityLabel="会话记录" scrollRef={(node) => { scroll = node }}
           scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
-            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`$会话记录 ${i + 1}`}</Text>)}
+            {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{'会话记录' + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: false })}>
+      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
         回到顶部
       </Button>
-      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? `$已向下滚动 ${offset()}pt` : '在顶部'}</Text>
+      <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? '已向下滚动' + ` ${offset()}pt` : '在顶部'}</Text>
     </View>
   )
 }
@@ -8092,22 +8097,21 @@ export function ScrollAreaOnScroll() {
 
 ## 无障碍
 
-- 滚动区本身不是读屏控件，只包内容；里面的行、按钮照常可聚焦。
-- fade 只是视觉遮罩，不影响读屏读到被淡出的内容。
+- 纯文本滚动区设置 focusable 并用 accessibilityLabel 命名，Tab 可进入阅读区。已有按钮或输入框的列表通常沿用子控件的焦点。
+- fade 只改变绘制，读屏仍可读取完整内容。系统启用减弱动效时，原生桌面采用系统滚轮步进并跳过滚动条显隐过渡。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 定高列表、弹层与对话框正文用 fade
-- 父容器给确定高度（h-* 或 flex-1）
-- 自己用 Scroll 时传 scrollbar={scrollbarTheme()}
+- 在限高列表或弹层正文上用 fade 提示还有内容
+- 给视口一个确定或受限的高度
+- 随输入类型保留原生滚动。虚拟列表可在 List 上传 smoothWheel 和 scrollbar={scrollbarTheme()}
 
 **不该用**
 
 - 整页滚动加渐隐
 - 在 ScrollArea 里再套同方向的 ScrollArea
-- 用系统默认滚动条（和库的不一致）
 
 ## API
 
@@ -8120,6 +8124,7 @@ export function ScrollAreaOnScroll() {
 | `scrollbar` | `boolean` | — | false 隐藏覆盖式滚动条，仍可滚动。 |
 | `scrollRef` | `(node: ScrollRef) => void` | — | 读取原生滚动句柄，供定位、恢复位置或回到最新。 |
 | `scrollEventThrottle` | `number` | — | 两次滚动事件之间的最短毫秒数。 |
+| `keyboardShouldPersistTaps` | `ScrollProps['keyboardShouldPersistTaps']` | — | 手机软键盘显示时如何处理内容上的轻点；handled 允许按钮等控件响应第一次轻点。 |
 | `class` | `string` | — |  |
 | `classList` | `ScrollProps['classList']` | — |  |
 | `style` | `StyleProp<ViewStyle>` | — |  |
@@ -8127,6 +8132,7 @@ export function ScrollAreaOnScroll() {
 | `focusable` | `boolean` | — | 滚动区本身进 Tab 序列（内描焦点环）：里面只有文字、没有可聚焦的控件时打开，键盘才能进来滚动（WCAG 2.1.1）； 里面有按钮、输入框时不用开，焦点进到控件上自然会滚到可见。开了要给 accessibilityLabel |
 | `accessibilityLabel` | `string` | — | 读屏名（focusable 时必填）：「客户备注」 |
 | `testID` | `string` | — |  |
+| `onLayout` | `ScrollProps['onLayout']` | — | 滚动视口完成布局时报告其位置与尺寸。 |
 | `onScroll` | `(e: ScrollEvent) => void` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -11031,6 +11037,8 @@ export function MenuContentValue() {
 | `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
 | `testID` | `string` | — |  |
 | `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
+| `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
+| `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
 
 \* 必填
@@ -11991,6 +11999,7 @@ export function DialogWithPresence() {
 - 按钮写动作与后果（「结束会话」而不是「确定」）
 - 危险动作用 destructive 主按钮
 - 长表单给 width="lg"，正文自己滚
+- 正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。
 
 **不该用**
 
@@ -12017,6 +12026,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 
@@ -12038,6 +12048,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
@@ -12434,14 +12445,14 @@ export function DrawerWidth() {
 
 # 底部面板 TouchSheet
 
-> 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动。
+> 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
-状态：experimental · 组件：TouchSheet、TouchSearchField、TouchTrigger
+状态：experimental · 组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
 
 ## 引入
 
 ```tsx
-import { TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
 ```
 
 ## 搜索并选择
@@ -12463,7 +12474,7 @@ export function TouchSheetSearch() {
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      top={<TouchSearchField value={query()} onChange={(v) => query.set(v)} />}>
       <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>
@@ -12483,6 +12494,7 @@ export function TouchSheetSearch() {
 
 - 把搜索框传给 top，让列表滚动时仍能输入
 - 在 onClose 中更新打开状态
+- 需要停靠档位、自定义顶栏或多步确认时用 TouchSheetFrame，并按档位安排滚动视口
 
 **不该用**
 
@@ -12508,6 +12520,21 @@ export function TouchSheetSearch() {
 
 \* 必填
 
+### TouchSheetFrame
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `open` * | `boolean` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `title` * | `string` | — | 面板与拖拽条的读屏名称 |
+| `detents` | `SheetDetent[]` | — | 省略时按内容定高。多档时内容按最大档位布局，调用方安排各档位的滚动视口。 |
+| `detent` | `SheetDetent` | — |  |
+| `onDetentChange` | `(detent: SheetDetent) => void` | — |  |
+| `grabber` | `boolean` | — |  |
+| `children` | `JSX.Element` | — |  |
+
+\* 必填
+
 ### TouchSearchField
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -12519,7 +12546,7 @@ export function TouchSheetSearch() {
 | `inputRef` | `(node: InputRef) => void` | — |  |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
+| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
 
 \* 必填
 
@@ -13152,39 +13179,60 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatMessageUsage() {
   const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
   const question = () => '结果什么时候公布？'
   const reply = () => '回复'
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
+  const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={time} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="已读" /> : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
+      </ChatBubble>
+    </ChatMessage>
+  )
+  const questionRow = (openMenu?: () => void) => (
+    <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
+      <ChatMessage testID="demo-chat-in-2" side="incoming" inset={21} meta="10:42" metaTestID="demo-chat-group-time"
+        onLongPress={openMenu} focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
+        actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
+        actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+        <ChatBubble side="incoming">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
+        </ChatBubble>
+      </ChatMessage>
+    </View>
+  )
   return (
-    <View testID="demo-chat" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
+    <View testID="demo-chat" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="今天" />}>
+        <ChatTimeDivider testID="demo-chat-time" label="10:32" />
+      </If>
+      {earlier('incoming', '10:32', '您好，我昨天提交了新股申购。在哪里看进度？', true)}
+      {earlier('outgoing', '10:33', '打开申购记录，点进这笔申请就能看到进度。')}
+      <If when={TOUCH}><ChatTimeDivider label="10:42" /></If>
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first afterSeparator={TOUCH} inset={21} avatar={<Avatar name={customer()} person size={32} />} author={customer()} meta="10:42" metaTestID="demo-chat-header-time">
         <ChatBubble side="incoming" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>那中签率大概多少？</Text>
         </ChatBubble>
       </ChatMessage>
-      <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
-        <ChatMessage testID="demo-chat-in-2" side="incoming" meta="10:42" metaTestID="demo-chat-group-time"
-          focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
-          actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
-          actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
-          <ChatBubble side="incoming">
-            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
-          </ChatBubble>
-        </ChatMessage>
-      </View>
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first author="林嘉怡" meta="10:43" leading={<ChatDeliveryIndicator status="read" label="已读" />}>
+      {TOUCH
+        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        : questionRow()}
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first inset={21} author={agent()} meta="10:43" leading={<ChatDeliveryIndicator status="read" label="已读" />}>
         <ChatBubble side="outgoing" first>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>中签结果一般在上市前一个交易日晚上公布</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" inset={21} pending leading={<ChatDeliveryIndicator status="sending" label="发送中" />}>
         <ChatBubble side="outgoing">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>稍后我把链接发给您</Text>
         </ChatBubble>
@@ -13454,31 +13502,48 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## 气泡内的引用
 
-把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在引用旁展示这两条消息。
+把引用放在回复正文之后，显示原作者和最多两行摘要。桌面工作台点击它会打开右栏，同时展示原消息和这条回复，用户可以再从右栏定位其中任一条。示例在会话中展示原文和回复，点引用可查看这两条消息的上下文。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, IconButton, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Card, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
   const context = signal(false)
   const original = () => '结算币种在「资产 › 现金 › 结算币种」里改'
   const reply = () => '改完之后新成交按港币结算'
-  return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
-        <ChatReplyReference
-          testID="demo-reply"
-          author="林嘉怡"
-          preview={original()}
-          accessibilityLabel="查看回复上下文"
-          onPress={() => context.set(true)}
-        />
+  const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
+  const read = () => <ChatDeliveryIndicator status="read" label="已读" />
+  const row = (side: 'incoming' | 'outgoing', meta: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? read() : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
+    </ChatMessage>
+  )
+  return (
+    <View testID="demo-reply-thread" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="今天" />}>
+        <ChatTimeDivider testID="demo-reply-time" label="09:45" />
+      </If>
+      {row('incoming', '09:45', '我想把结算币种换成港币，请问在哪里设置？', true)}
+      {row('outgoing', '09:46', original())}
+      <If when={TOUCH}><ChatTimeDivider label="09:56" /></If>
+      {row('incoming', '09:56', '找到了，已经改好了。今天新下的单用哪种币结算？', TOUCH)}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first inset={21} author={agent()} meta="09:57" leading={read()}>
+        <ChatBubble side="outgoing" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
+          <ChatReplyReference testID="demo-reply" author={agent()} preview={original()}
+            accessibilityLabel="查看回复上下文"
+            onPress={() => context.set(true)} />
+        </ChatBubble>
+      </ChatMessage>
       <If when={context()}>
-        <Card testID="demo-reply-context" size="sm">
+        <Card testID="demo-reply-context" size="sm" class="mx-3 mt-3">
           <View class="flex-row items-center justify-between gap-2">
             <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>回复上下文</Text>
             <IconButton testID="demo-reply-context-close" icon="close" label="关闭" onPress={() => context.set(false)} />
@@ -13647,12 +13712,12 @@ export function ChatReplyComposer() {
 
 > 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
-状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
+状态：experimental · 组件：ChatDatePill、ChatTimeDivider、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
 ## 引入
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## 日期与未读分界
@@ -13661,28 +13726,37 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemPill, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatTimeDivider, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatTimelineUsage() {
-  const line = (side: 'incoming' | 'outgoing', s: string, first = false, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} afterSeparator={afterSeparator}>
+  const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
+  const line = (side: 'incoming' | 'outgoing', meta: string, body: string, first = true, afterSeparator = false) => (
+    <ChatMessage side={side} first={first} afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={first && side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="已读" /> : undefined}>
       <ChatBubble side={side} first={first}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatDatePill testID="demo-date" label="昨天" />
-      {line('incoming', '资金什么时候退回？', true, true)}
-      {line('outgoing', '一般 1–3 个工作日', true)}
-      <ChatDatePill label="今天" />
-      {line('incoming', '还没到账', true, true)}
-      <ChatSystemPill testID="demo-system-pill" label="已为客户创建工单" />
-      <ChatUnreadDivider testID="demo-unread" label="以下为新消息" />
-      {line('incoming', '能帮我查一下吗？', true, true)}
-      {line('incoming', '流水号 T0123')}
+    <View testID="demo-timeline" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill testID="demo-date" label="昨天" />}>
+        <ChatTimeDivider testID="demo-time" label="昨天 15:20" />
+      </If>
+      {line('incoming', '15:20', '资金什么时候退回？', true, true)}
+      {line('outgoing', '15:21', '一般 1–3 个工作日')}
+      <If when={TOUCH} else={<ChatDatePill label="今天" />}>
+        <ChatTimeDivider label="09:32" />
+      </If>
+      {line('incoming', '09:32', '还没到账', true, true)}
+      {line('outgoing', '09:33', '麻烦发一下这笔转账的流水号，我帮您核对进度。')}
+      <ChatUnreadDivider testID="demo-unread" inset={21} label="以下为新消息" />
+      <If when={TOUCH}><ChatTimeDivider label="10:04" /></If>
+      {line('incoming', '10:04', '能帮我查一下吗？', true, true)}
+      {line('incoming', '10:04', '流水号 T0123', false)}
     </View>
   )
 }
@@ -13808,6 +13882,15 @@ export function ChatTimelineJump() {
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `inset` | `number` | `16` |  |
+
+\* 必填
+
+### ChatTimeDivider
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `testID` | `string` | — |  |
 
 \* 必填
 

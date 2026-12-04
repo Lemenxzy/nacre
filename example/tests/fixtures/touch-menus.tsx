@@ -32,6 +32,12 @@ mount(() => (
         </View>
       )}
     </LongPressMenu>
+    {/* 聊天消息的用法：不压蒙层、菜单反色 */}
+    <LongPressMenu testID="inverse" scrim={false} inverse items={() => [{ label: '回复', icon: 'reply', onSelect: () => push('reply') }, { label: '复制', icon: 'copy', onSelect: () => push('copy') }]}>
+      <View testID="inverse-body" class="h-12 px-4 justify-center">
+        <Text class="text-foreground">长按我（反色）</Text>
+      </View>
+    </LongPressMenu>
     <LongPressMenu testID="plain" items={() => []}>
       <Text class="text-foreground">没有菜单</Text>
     </LongPressMenu>

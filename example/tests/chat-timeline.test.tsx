@@ -1,4 +1,4 @@
-// covers: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
+// covers: ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
@@ -7,7 +7,7 @@ test('ChatDatePill / ChatUnreadDivider：日期与未读分界按顺序画在消
   const app = await openPage('chat-timeline')
   await app.waitFor('id:demo-timeline')
   expect(app.texts()).toContain('昨天')
-  expect(app.shows('id:demo-system-pill >> text:已为客户创建工单')).toBe(true)
+  expect(app.shows('id:demo-notice-short >> text:已创建工单')).toBe(true)
   expect(app.layout('id:demo-notice-long')!.height).toBeGreaterThan(app.layout('id:demo-notice-short')!.height)
   expect(app.texts()).toContain('以下为新消息')
   expect(app.layout('id:demo-unread')!.y).toBeGreaterThan(app.layout('id:demo-date')!.y)

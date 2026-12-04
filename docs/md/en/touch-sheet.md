@@ -1,13 +1,13 @@
 # Bottom sheet · TouchSheet
 
-> Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results.
+> Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.
 
-Status: experimental · Components: TouchSheet, TouchSearchField, TouchTrigger
+Status: experimental · Components: TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger
 
 ## Import
 
 ```tsx
-import { TouchSheet, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
 ```
 
 ## Search and select
@@ -29,7 +29,7 @@ export function TouchSheetSearch() {
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}
-      top={<TouchSearchField surface="card" value={query()} onChange={(v) => query.set(v)} />}>
+      top={<TouchSearchField value={query()} onChange={(v) => query.set(v)} />}>
       <TouchGroup><Each of={languages.filter((name) => name.toLowerCase().includes(query().trim().toLowerCase()))} key={(name) => name}>
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>
@@ -49,6 +49,7 @@ export function TouchSheetSearch() {
 
 - Pass the search field to top so it stays visible while the list scrolls
 - Update the open state in onClose
+- Use TouchSheetFrame for detents, a custom header, or multi-step confirmation, and size the scrolling viewport for the active detent
 
 **Don’t**
 
@@ -74,6 +75,21 @@ export function TouchSheetSearch() {
 
 \* required
 
+### TouchSheetFrame
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `open` * | `boolean` | — | Controls whether the sheet is visible. |
+| `onOpenChange` * | `(open: boolean) => void` | — | Receives the new open state when the sheet opens or closes. |
+| `title` * | `string` | — | Accessible name for the sheet and its grabber. |
+| `detents` | `SheetDetent[]` | — | Heights at which the sheet can rest. |
+| `detent` | `SheetDetent` | — | Currently selected height for a controlled sheet. |
+| `onDetentChange` | `(detent: SheetDetent) => void` | — | Receives the new detent when the user drags or activates the grabber. |
+| `grabber` | `boolean` | — | Show a handle for adjusting the sheet. |
+| `children` | `JSX.Element` | — | Contents, including navigation, scrolling and safe-area padding. |
+
+\* required
+
 ### TouchSearchField
 
 | Prop | Type | Default | Description |
@@ -85,7 +101,7 @@ export function TouchSheetSearch() {
 | `inputRef` | `(node: InputRef) => void` | — |  |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框 |
+| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
 
 \* required
 

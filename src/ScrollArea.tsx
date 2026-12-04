@@ -13,6 +13,8 @@ export type ScrollAreaProps = {
   scrollRef?: (node: ScrollRef) => void
   /** 两次滚动事件之间的最短毫秒数。 */
   scrollEventThrottle?: number
+  /** 手机软键盘显示时如何处理内容上的轻点；handled 允许按钮等控件响应第一次轻点。 */
+  keyboardShouldPersistTaps?: ScrollProps['keyboardShouldPersistTaps']
   class?: string
   classList?: ScrollProps['classList']
   style?: StyleProp<ViewStyle>
@@ -26,6 +28,8 @@ export type ScrollAreaProps = {
   /** 读屏名（focusable 时必填）：「客户备注」 */
   accessibilityLabel?: string
   testID?: string
+  /** 滚动视口完成布局时报告其位置与尺寸。 */
+  onLayout?: ScrollProps['onLayout']
   onScroll?: (e: ScrollEvent) => void
   children?: JSX.Element
 }
@@ -64,16 +68,21 @@ export function ScrollArea(props: ScrollAreaProps) {
     <Scroll
       testID={props.testID}
       horizontal={props.horizontal}
+      smoothWheel
       ref={(node) => props.scrollRef?.(node)}
       scrollbar={props.scrollbar === false ? false : scrollbarTheme()}
       scrollEventThrottle={props.scrollEventThrottle ?? (measureFade || props.onScroll ? 16 : undefined)}
+      keyboardShouldPersistTaps={props.keyboardShouldPersistTaps}
       contentClass={measureFade ? undefined : props.contentClass ?? (props.horizontal ? 'flex-row' : undefined)}
       focusable={props.focusable}
       accessibilityLabel={props.accessibilityLabel}
       class={props.focusable ? `rounded-md ${FOCUS_RING_INSET} ${props.class ?? ''}` : props.class}
       classList={props.classList}
       style={props.fade ? [props.style, { maskImage: mask() }] : props.style}
-      onLayout={measureFade ? (e) => viewport.set(along(e.bounds.size)) : undefined}
+      onLayout={measureFade ? (e) => {
+        viewport.set(along(e.bounds.size))
+        props.onLayout?.(e)
+      } : props.onLayout}
       onScroll={measureFade ? (e) => {
         offset.set(props.horizontal ? e.offset.x : e.offset.y)
         content.set(along(e.contentSize))

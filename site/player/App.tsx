@@ -48,7 +48,10 @@ mount(() => {
       // 桌面示例沿用画廊的宽度规则，表格等宽示例占整行；长内容可以滚动
       // 手机上让开状态栏与 Home 指示条（站点的 iPhone 外框给了真机安全区）
       <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
-        <View class="min-h-full justify-center p-6" classList={{ 'items-start': !TOUCH && !current()?.wide }}>
+        <View class="min-h-full" classList={{
+          'justify-center p-6': current()?.layout !== 'thread',
+          'items-start': !TOUCH && !current()?.wide,
+        }}>
           <Each of={current() ? [current()!] : []} key={(example) => example.fn}>
             {(example) => {
               const Example = page?.examples?.[example().fn]

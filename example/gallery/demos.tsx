@@ -9,7 +9,7 @@ const COMPARE: IconName[] = ['check', 'bell', 'chat', 'search', 'send', 'trash',
 import type { ControlSize, TokenFamily } from 'nacre'
 import {
   Avatar, Badge, Button, CheckBox, CheckRow, Divider, DropdownMenu, EmptyState, HelpTip, Highlight, ICONS, Icon, IconButton, Kbd, Pill,
-  PresenceDot, RadioGroup, RadioRow, ScrollArea, SearchField, Segmented, SelectMenu, SelectTrigger, Skeleton, Slider, Switch, TextField,
+  PresenceDot, RadioGroup, RadioRow, SearchField, Segmented, SelectMenu, SelectTrigger, Skeleton, Slider, Switch, TextField,
   Disclosure, DisclosureRow, TooltipLabel, textTooltip, toast, Cascader, GrowMenu, GrowMenuFooter, Field, MOTION, Presence, ContentSwap, Dialog, DialogPanel, Card, Enter, PopLayer, Chevron,
 } from 'nacre'
 import type { ButtonVariant, IconName, Leave } from 'nacre'
@@ -469,29 +469,6 @@ export function DividerDemo() {
         <Divider testID="demo-divider-v" vertical />
         <Text class="text-small text-foreground">右</Text>
       </View>
-    </Section>
-  )
-}
-
-export function ScrollAreaDemo() {
-  return (
-    <Section title="滚动区：库的滚动条；fade 时还能滚的一侧淡出（定高列表、弹层用，整页不用）" testID="demo-scrollarea">
-      <Row label="纵向 fade">
-        <View class="w-[260px] h-[180px] rounded-lg border border-border">
-          <ScrollArea testID="demo-scrollarea-v" fade class="flex-1">
-            <View class="p-3 gap-2">
-              {Array.from({ length: 16 }, (_, i) => <Text class="text-small text-foreground">{`第 ${i + 1} 行`}</Text>)}
-            </View>
-          </ScrollArea>
-        </View>
-      </Row>
-      <Row label="横向 fade">
-        <View class="w-[260px] rounded-lg border border-border">
-          <ScrollArea horizontal fade contentClass="flex-row gap-2 p-3">
-            {Array.from({ length: 12 }, (_, i) => <View class="w-16 h-10 rounded-md bg-plane items-center justify-center"><Text class="text-caption text-muted-foreground">{String(i + 1)}</Text></View>)}
-          </ScrollArea>
-        </View>
-      </Row>
     </Section>
   )
 }

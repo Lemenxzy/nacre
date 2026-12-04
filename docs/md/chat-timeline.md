@@ -2,12 +2,12 @@
 
 > 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
-状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
+状态：experimental · 组件：ChatDatePill、ChatTimeDivider、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
 ## 引入
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## 日期与未读分界
@@ -16,28 +16,37 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemPill, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatTimeDivider, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatTimelineUsage() {
-  const line = (side: 'incoming' | 'outgoing', s: string, first = false, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} afterSeparator={afterSeparator}>
+  const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
+  const line = (side: 'incoming' | 'outgoing', meta: string, body: string, first = true, afterSeparator = false) => (
+    <ChatMessage side={side} first={first} afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={first && side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="已读" /> : undefined}>
       <ChatBubble side={side} first={first}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatDatePill testID="demo-date" label="昨天" />
-      {line('incoming', '资金什么时候退回？', true, true)}
-      {line('outgoing', '一般 1–3 个工作日', true)}
-      <ChatDatePill label="今天" />
-      {line('incoming', '还没到账', true, true)}
-      <ChatSystemPill testID="demo-system-pill" label="已为客户创建工单" />
-      <ChatUnreadDivider testID="demo-unread" label="以下为新消息" />
-      {line('incoming', '能帮我查一下吗？', true, true)}
-      {line('incoming', '流水号 T0123')}
+    <View testID="demo-timeline" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill testID="demo-date" label="昨天" />}>
+        <ChatTimeDivider testID="demo-time" label="昨天 15:20" />
+      </If>
+      {line('incoming', '15:20', '资金什么时候退回？', true, true)}
+      {line('outgoing', '15:21', '一般 1–3 个工作日')}
+      <If when={TOUCH} else={<ChatDatePill label="今天" />}>
+        <ChatTimeDivider label="09:32" />
+      </If>
+      {line('incoming', '09:32', '还没到账', true, true)}
+      {line('outgoing', '09:33', '麻烦发一下这笔转账的流水号，我帮您核对进度。')}
+      <ChatUnreadDivider testID="demo-unread" inset={21} label="以下为新消息" />
+      <If when={TOUCH}><ChatTimeDivider label="10:04" /></If>
+      {line('incoming', '10:04', '能帮我查一下吗？', true, true)}
+      {line('incoming', '10:04', '流水号 T0123', false)}
     </View>
   )
 }
@@ -163,6 +172,15 @@ export function ChatTimelineJump() {
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `inset` | `number` | `16` |  |
+
+\* 必填
+
+### ChatTimeDivider
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `testID` | `string` | — |  |
 
 \* 必填
 

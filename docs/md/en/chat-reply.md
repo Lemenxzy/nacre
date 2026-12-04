@@ -12,31 +12,48 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## A reference inside a bubble
 
-Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. This example displays both messages beside the reference.
+Place the original author and up to two lines of preview after the reply text. In the desktop workbench, pressing the reference opens a side panel with both the original and the reply. Either message can then be located from the panel. The example shows the original and reply in the conversation. Press the reference to read their context.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, IconButton, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Card, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, ChatTimeDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatReplyUsage() {
   const context = signal(false)
   const original = () => 'Change the settlement currency in “Assets › Cash › Settlement currency”'
   const reply = () => 'After the change, new trades settle in HKD'
-  return (
-    <View class="flex-row flex-wrap items-start gap-4">
-      <ChatBubble side="outgoing" first>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
-        <ChatReplyReference
-          testID="demo-reply"
-          author="Lin Jiayi"
-          preview={original()}
-          accessibilityLabel="View reply context"
-          onPress={() => context.set(true)}
-        />
+  const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
+  const read = () => <ChatDeliveryIndicator status="read" label="Read" />
+  const row = (side: 'incoming' | 'outgoing', meta: string, body: string, afterSeparator = false) => (
+    <ChatMessage side={side} first afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? read() : undefined}>
+      <ChatBubble side={side} first>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
+    </ChatMessage>
+  )
+  return (
+    <View testID="demo-reply-thread" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill label="Today" />}>
+        <ChatTimeDivider testID="demo-reply-time" label="09:45" />
+      </If>
+      {row('incoming', '09:45', 'Where do I change my settlement currency to HKD?', true)}
+      {row('outgoing', '09:46', original())}
+      <If when={TOUCH}><ChatTimeDivider label="09:56" /></If>
+      {row('incoming', '09:56', 'Found it and made the change. What currency will my new orders settle in?', TOUCH)}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first inset={21} author={agent()} meta="09:57" leading={read()}>
+        <ChatBubble side="outgoing" first>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
+          <ChatReplyReference testID="demo-reply" author={agent()} preview={original()}
+            accessibilityLabel="View reply context"
+            onPress={() => context.set(true)} />
+        </ChatBubble>
+      </ChatMessage>
       <If when={context()}>
-        <Card testID="demo-reply-context" size="sm">
+        <Card testID="demo-reply-context" size="sm" class="mx-3 mt-3">
           <View class="flex-row items-center justify-between gap-2">
             <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>Reply context</Text>
             <IconButton testID="demo-reply-context-close" icon="close" label="Close" onPress={() => context.set(false)} />

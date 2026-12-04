@@ -1,27 +1,36 @@
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatJumpToLatestButton, ChatMessage, ChatSystemPill, ChatTimelineSkeleton, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatJumpToLatestButton, ChatMessage, ChatSystemPill, ChatTimeDivider, ChatTimelineSkeleton, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 import { tx } from '../i18n'
 
 export function ChatTimelineUsage() {
-  const line = (side: 'incoming' | 'outgoing', s: string, first = false, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} afterSeparator={afterSeparator}>
+  const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const agent = () => tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')
+  const line = (side: 'incoming' | 'outgoing', meta: string, body: string, first = true, afterSeparator = false) => (
+    <ChatMessage side={side} first={first} afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={first && side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label={tx('已读', 'Read', '既読', '已讀')} /> : undefined}>
       <ChatBubble side={side} first={first}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatDatePill testID="demo-date" label={tx('昨天', 'Yesterday', '昨日', '昨天')} />
-      {line('incoming', tx('资金什么时候退回？', 'When will the funds come back?', '資金はいつ戻りますか？', '資金甚麼時候退回？'), true, true)}
-      {line('outgoing', tx('一般 1–3 个工作日', 'Usually 1–3 business days', '通常 1〜3 営業日です', '一般 1–3 個工作日'), true)}
-      <ChatDatePill label={tx('今天', 'Today', '今日', '今天')} />
-      {line('incoming', tx('还没到账', 'It hasn’t arrived yet', 'まだ入金されていません', '還沒到賬'), true, true)}
-      <ChatSystemPill testID="demo-system-pill" label={tx('已为客户创建工单', 'A ticket was created for the customer', 'お客様のチケットを作成しました', '已為客戶建立工單')} />
-      <ChatUnreadDivider testID="demo-unread" label={tx('以下为新消息', 'New messages', 'ここから新着', '以下為新訊息')} />
-      {line('incoming', tx('能帮我查一下吗？', 'Could you check for me?', '確認してもらえますか？', '能幫我查一下嗎？'), true, true)}
-      {line('incoming', tx('流水号 T0123', 'Reference T0123', '取引番号 T0123', '流水號 T0123'))}
+    <View testID="demo-timeline" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill testID="demo-date" label={tx('昨天', 'Yesterday', '昨日', '昨天')} />}>
+        <ChatTimeDivider testID="demo-time" label={tx('昨天 15:20', 'Yesterday 15:20', '昨日 15:20', '昨天 15:20')} />
+      </If>
+      {line('incoming', '15:20', tx('资金什么时候退回？', 'When will the funds come back?', '資金はいつ戻りますか？', '資金甚麼時候退回？'), true, true)}
+      {line('outgoing', '15:21', tx('一般 1–3 个工作日', 'Usually 1–3 business days', '通常 1〜3 営業日です', '一般 1–3 個工作日'))}
+      <If when={TOUCH} else={<ChatDatePill label={tx('今天', 'Today', '今日', '今天')} />}>
+        <ChatTimeDivider label="09:32" />
+      </If>
+      {line('incoming', '09:32', tx('还没到账', 'It hasn’t arrived yet', 'まだ入金されていません', '還沒到賬'), true, true)}
+      {line('outgoing', '09:33', tx('麻烦发一下这笔转账的流水号，我帮您核对进度。', 'Please send the transfer reference so I can check its status.', '進捗を確認しますので、振込の取引番号を教えてください。', '麻煩發一下這筆轉賬的流水號，我幫您核對進度。'))}
+      <ChatUnreadDivider testID="demo-unread" inset={21} label={tx('以下为新消息', 'New messages', 'ここから新着', '以下為新訊息')} />
+      <If when={TOUCH}><ChatTimeDivider label="10:04" /></If>
+      {line('incoming', '10:04', tx('能帮我查一下吗？', 'Could you check for me?', '確認してもらえますか？', '能幫我查一下嗎？'), true, true)}
+      {line('incoming', '10:04', tx('流水号 T0123', 'Reference T0123', '取引番号 T0123', '流水號 T0123'), false)}
     </View>
   )
 }

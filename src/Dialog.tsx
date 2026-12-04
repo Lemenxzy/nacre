@@ -43,6 +43,8 @@ export type DialogProps = {
   footer?: JSX.Element
   /** 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 */
   footerHint?: string
+  /** 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 */
+  bodyScroll?: boolean
   testID?: string
   /** 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 */
   children?: JSX.Element
@@ -152,11 +154,14 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         {/* 正文给空（条件内容不成立时传 null）就不画正文区，标题与按钮行之间不留空 */}
         <If when={p.children}>
           {(body) => (
-            // 滚动区会裁掉超出边界的内容：正文上下各留 4pt 给贴边控件的聚焦光晕（3pt）与出错外环，
-            // 外边距 -4pt 抵消，和标题、按钮行的间距不变
-            <ScrollArea fade class="min-h-0 shrink -my-1">
-              <View class={`${PX} py-1 gap-3`}>{body()}</View>
-            </ScrollArea>
+            <If when={p.bodyScroll === false} else={
+              // 给滚动区内贴边控件的焦点环留出 4pt，上下外边距抵消额外的留白。
+              <ScrollArea fade class="min-h-0 shrink -my-1">
+                <View class={`${PX} py-1 gap-3`}>{body()}</View>
+              </ScrollArea>
+            }>
+              <View class={`${PX} min-h-0 shrink gap-3`}>{body()}</View>
+            </If>
           )}
         </If>
         <If when={p.footer && TOUCH}>

@@ -27,3 +27,11 @@ test('切换渐隐时保留滚动区里原生输入框的草稿', async () => {
   await app.press('id:toggle-fade')
   expect(app.value('id:draft')).toBe('待提交')
 })
+
+test('普通滚动区和渐隐滚动区均通知调用方视口的首次布局和尺寸变化', async () => {
+  const app = await open('./fixtures/scroll-draft.tsx', { width: 320, height: 280 })
+  const heights = () => app.accessibility('id:heights')?.name
+  await app.waitUntil(() => heights() === '32 / 96')
+  await app.press('id:toggle-fade')
+  await app.waitUntil(() => heights() === '40 / 112')
+})

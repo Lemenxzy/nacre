@@ -6,7 +6,7 @@ import type { MenuEntry } from '../menu'
 import { Popover } from '../Popover'
 import { MOTION, Presence } from '../motion'
 import type { Leave } from '../motion'
-import { FLOAT_CLASS, FLOAT_INSET, glassControlStyle } from '../surface'
+import { FLOAT_CLASS, FLOAT_INSET, floatStyle, glassControlStyle } from '../surface'
 import { TEXT_SIZE } from '../textSize'
 
 /** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
@@ -23,7 +23,7 @@ export const TOUCH_MENU_TEST_ID = 'touch-menu'
  * 触控菜单的行列表：行高 44（--menu-item-h 在手机皮肤上是 44）、图标 18、正文字号；按下给淡底。
  * 选一项先收起再执行（执行里可能推页面、弹确认，收起在前不压着它们）。勾在行尾固定列，和桌面菜单一致。
  */
-export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: string; onDone: () => void }) {
+export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: string; inverse?: boolean; onDone: () => void }) {
   const iconSlot = () => props.entries.some((item) => !!item.icon || !!item.leading)
   const checkSlot = () => props.entries.some((item) => item.checked !== undefined)
   return (
@@ -33,12 +33,12 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
           <If
             when={item().type === 'separator'}
             else={
-              <If when={item().type !== 'heading'} else={<Text class={`px-3 py-1.5 truncate ${TEXT_SIZE.small} text-muted-foreground`}>{item().label}</Text>}>
-                <TouchMenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} onDone={props.onDone} />
+              <If when={item().type !== 'heading'} else={<Text class={`px-3 py-1.5 truncate ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': !!props.inverse }}>{item().label}</Text>}>
+                <TouchMenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} inverse={!!props.inverse} onDone={props.onDone} />
               </If>
             }
           >
-            <View class="h-px my-1 mx-3 bg-border" />
+            <View class="h-px my-1 mx-3" classList={{ 'bg-border': !props.inverse, 'bg-background/15': !!props.inverse }} />
           </If>
         )}
       </Each>
@@ -46,7 +46,7 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
   )
 }
 
-function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; onDone: () => void }) {
+function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; inverse: boolean; onDone: () => void }) {
   const destructive = () => props.item.destructive === true
   const disabled = () => props.item.disabled === true || !props.item.onSelect
   return (
@@ -61,20 +61,20 @@ function TouchMenuRow(props: { item: MenuEntry; iconSlot: boolean; checkSlot: bo
         run?.()
       }}
       class="h-(--menu-item-h) px-3 rounded-(--r-menu-item) flex-row items-center gap-3"
-      classList={{ 'active:bg-menu-current': !disabled(), 'opacity-40': disabled() }}
+      classList={{ 'active:bg-menu-current': !disabled() && !props.inverse, 'active:bg-background/15': !disabled() && props.inverse, 'opacity-40': disabled() }}
     >
       <If
         when={props.item.leading}
         else={
           <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-4.5 h-4.5" /></If>}>
-            {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : 'foreground'} />}
+            {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : props.inverse ? 'background' : 'foreground'} />}
           </If>
         }
       >
         {/* 行首内容是装饰（读屏读行名就够），对读屏隐藏，免得在线点的名字与行名重复读两遍 */}
         <View accessibilityElementsHidden class="w-4.5 h-4.5 items-center justify-center">{props.item.leading}</View>
       </If>
-      <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
+      <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive() && !props.inverse, 'text-background': !destructive() && props.inverse, 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
       <If when={props.checkSlot}>
@@ -119,6 +119,10 @@ export type LongPressMenuProps = {
   testID?: string
   /** 菜单落在内容哪一侧，默认下（放不下换到上） */
   placement?: 'top' | 'bottom'
+  /** 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 */
+  scrim?: boolean
+  /** 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 */
+  inverse?: boolean
   /**
    * 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`：
    * 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按
@@ -159,17 +163,24 @@ export function LongPressMenu(props: LongPressMenuProps) {
     <View ref={(r) => (host = r)} testID={props.testID} class={props.class} onPress={() => {}} onLongPress={openMenu}>
       {content}
       <Presence when={spot()}>
-        {(at, leave) => <Spotlight spot={at()} entries={entries()} placement={props.placement ?? 'bottom'} leave={leave} onClose={() => spot.set(null)} />}
+        {(at, leave) => <Spotlight spot={at()} entries={entries()} placement={props.placement ?? 'bottom'} scrim={props.scrim ?? true} inverse={!!props.inverse} leave={leave} onClose={() => spot.set(null)} />}
       </Presence>
     </View>
   )
+}
+
+/** 反色菜单面：前景色铺底（90%，配背景模糊透一点底下的内容），环用背景色；模糊与投影同浮层一档（不用 Liquid Glass，去掉玻璃底色，底色走类名），圆角同玻璃菜单 */
+const INVERSE_FLOAT_CLASS = 'rounded-3xl border border-background/10 bg-foreground/90 overflow-hidden'
+function inverseFloatStyle(): Record<string, string> {
+  const { backgroundColor: _glass, ...rest } = floatStyle()
+  return rest
 }
 
 /**
  * 长按菜单的浮层：蒙层是围着内容的四块暗片（内容原地不动、不被压暗，不用复制一份内容浮上来），菜单放在内容下方，放不下换到上方，
  * 内容比屏幕还高（长消息）时压在屏幕内。进场蒙层淡入、菜单从内容那一侧缩放弹出；退场一起淡出。点蒙层收起。
  */
-function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' | 'bottom'; leave: Leave; onClose: () => void }) {
+function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' | 'bottom'; scrim: boolean; inverse: boolean; leave: Leave; onClose: () => void }) {
   const dim = createMotion({ enter: MOTION.fadeIn })
   const panel = createMotion({ enter: MOTION.popIn })
   const panelSize = signal<{ width: number; height: number } | null>(null)
@@ -198,7 +209,8 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
   // 菜单左沿跟内容左沿（整行时内容从 0 起，退到屏幕边距），右边放不下往左让
   const panelLeft = () => Math.min(Math.max(left(), EDGE + safeArea().left), windowSize().width - EDGE - (panelSize()?.width ?? 0))
   const close = () => props.onClose()
-  const DIM = 'absolute bg-black/30'
+  // 不压暗时四块照样铺着接点按（透明），点外面收起菜单、不落到下面的视图
+  const DIM = props.scrim ? 'absolute bg-black/30' : 'absolute'
   return (
     <Overlay class="absolute inset-0" onCancel={close}>
       <View class="absolute inset-0" style={{ ...dim.style, pointerEvents: props.leave.leaving() ? 'none' : 'box-none' }}>
@@ -210,10 +222,10 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
         <View class="absolute" onPress={close} style={{ left: left(), top: top(), width: right() - left(), height: bottom() - top() }} />
       </View>
       <View
-        class={`absolute ${FLOAT_CLASS.replace('rounded-xl', 'rounded-3xl')} ${FLOAT_INSET}`}
+        class={`absolute ${props.inverse ? INVERSE_FLOAT_CLASS : FLOAT_CLASS.replace('rounded-xl', 'rounded-3xl')} ${FLOAT_INSET}`}
         onLayout={(e) => panelSize.set({ width: e.bounds.size.width, height: e.bounds.size.height })}
         style={{
-          ...glassControlStyle(),
+          ...(props.inverse ? inverseFloatStyle() : glassControlStyle()),
           ...panel.style,
           left: panelLeft(),
           top: panelTop(),
@@ -223,7 +235,7 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
           pointerEvents: props.leave.leaving() ? 'none' : 'auto',
         }}
       >
-        <TouchMenuList entries={props.entries} onDone={close} />
+        <TouchMenuList entries={props.entries} inverse={props.inverse} onDone={close} />
       </View>
     </Overlay>
   )

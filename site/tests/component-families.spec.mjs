@@ -46,3 +46,27 @@ test('the query and chat indexes lead to the current workbench examples', async 
     await expect(sample.getByTestId('demo-timeline')).toBeVisible()
   }
 })
+
+for (const mode of ['desktop', 'touch']) {
+  test(`chat usage previews use the full reading width and the ${mode} timeline`, async ({ page }) => {
+    const preview = page.frameLocator('nacre-preview iframe')
+    const threads = [
+      ['chat-message', 'demo-chat', 'demo-chat-time'],
+      ['chat-reply', 'demo-reply-thread', 'demo-reply-time'],
+      ['chat-timeline', 'demo-timeline', 'demo-time'],
+    ]
+    for (const [key, thread, time] of threads) {
+      await page.goto(`/components/${key}/?mode=${mode}`)
+      const sample = preview.getByTestId(thread)
+      await expect(sample).toBeVisible()
+      const box = await sample.evaluate((el) => {
+        const { x, y, width } = el.getBoundingClientRect()
+        return { x, y, width, viewport: document.documentElement.clientWidth }
+      })
+      expect(box.x).toBe(0)
+      expect(box.width).toBe(box.viewport)
+      expect(box.y).toBe(mode === 'touch' ? 62 : 0)
+      await expect(preview.getByTestId(time)).toHaveCount(mode === 'touch' ? 1 : 0)
+    }
+  })
+}

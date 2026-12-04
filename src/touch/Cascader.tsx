@@ -91,7 +91,7 @@ export function TouchCascaderSheet(props: TouchCascaderSheetProps) {
           : undefined
       }
       top={
-        <TouchSearchField surface="card"
+        <TouchSearchField
           testID={`${props.testID}-search`}
           placeholder={props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}
           value={query()}

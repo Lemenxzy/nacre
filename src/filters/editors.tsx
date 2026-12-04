@@ -176,6 +176,7 @@ export function TreeEditor(props: EditorProps) {
         else={<MenuEmpty text={uiText('ui.select.no_options')} />}
       >
         <List
+          smoothWheel
           scrollbar={scrollbarTheme()}
           each={visible()}
           keyExtractor={(o) => o.value}

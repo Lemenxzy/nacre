@@ -361,6 +361,12 @@
       "from": "src/chat/ChatBubble.tsx",
       "entry": "nacre/chat"
     },
+    "ChatTimeDivider": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/chat/ChatTimeline.tsx",
+      "entry": "nacre/chat"
+    },
     "ChatTimelineSkeleton": {
       "status": "experimental",
       "kind": "value",
@@ -3134,6 +3140,18 @@
       "entry": "nacre"
     },
     "TouchSheetAction": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/Sheet.tsx",
+      "entry": "nacre"
+    },
+    "TouchSheetFrame": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/Sheet.tsx",
+      "entry": "nacre"
+    },
+    "TouchSheetFrameProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Sheet.tsx",

@@ -6,8 +6,8 @@ export const doc: ComponentDoc = {
   title: '消息时间线',
   summary: '在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。',
   status: 'experimental',
-  components: ['ChatDatePill', 'ChatSystemPill', 'ChatUnreadDivider', 'ChatJumpToLatestButton', 'ChatTimelineSkeleton'],
-  usage: { fn: 'ChatTimelineUsage', title: '日期与未读分界', description: '桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 放在打开会话时第一条未读客户消息之前。分隔后的消息传 first 和 afterSeparator，显示组首信息并沿用分隔后的间距。', touch: 'ChatDatePill 在手机呈现为居中胶囊。工作台手机消息流自己插入时间分隔，时间间隔达到五分钟或跨天时显示。' },
+  components: ['ChatDatePill', 'ChatTimeDivider', 'ChatSystemPill', 'ChatUnreadDivider', 'ChatJumpToLatestButton', 'ChatTimelineSkeleton'],
+  usage: { wide: true, layout: 'thread', fn: 'ChatTimelineUsage', title: '日期与未读分界', description: '桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 放在打开会话时第一条未读客户消息之前。分隔后的消息传 first 和 afterSeparator，显示组首信息并沿用分隔后的间距。', touch: '手机用 ChatTimeDivider 居中显示时刻。首条消息、距上次显示已过五分钟或跨天时插入；未读分界仍保留。' },
   examples: [
     { fn: 'ChatTimelineLoading', title: '首屏与历史分页', description: '空列表等待首次加载时显示 ChatTimelineSkeleton 的三条交错气泡。已有消息时，向上加载让 variant="earlier" 只在列表顶部占一行。首次加载结束且列表仍空时，应用显示空状态。' },
     { fn: 'ChatTimelineNotice', title: '系统记录', description: 'ChatSystemPill 随文字换行，适合通话转写中的工单记录。需要折叠、显示时刻或打开工单的会话事件由应用另行渲染。' },
@@ -22,7 +22,7 @@ export const doc: ComponentDoc = {
     title: 'Message timeline',
     summary: 'Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.',
     examples: {
-      ChatTimelineUsage: { title: 'Dates and unread boundaries', description: 'On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header with separator spacing.', touch: 'ChatDatePill renders as a centered capsule on touch devices. The mobile workbench inserts its own timestamp when five minutes have elapsed since the last visible time or the day changes.' },
+      ChatTimelineUsage: { title: 'Dates and unread boundaries', description: 'On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header with separator spacing.', touch: 'On touch devices, ChatTimeDivider centers the time above the first message, after five minutes or at a day change. The unread boundary stays in the thread.' },
       ChatTimelineLoading: { title: 'Initial and earlier pages', description: 'Show the three alternating placeholders from ChatTimelineSkeleton while the empty conversation first loads. Use variant="earlier" for a single row above the loaded messages when paging back. If the initial load finishes with no messages, show an empty state.' },
       ChatTimelineNotice: { title: 'System notices', description: 'ChatSystemPill wraps text such as a ticket notice in a call transcript. The workbench renders conversation events separately when they need timestamps, expansion or links to tickets.' },
       ChatTimelineJump: { title: 'Jump to latest', description: 'ChatJumpToLatestButton counts incoming messages while the reader is in history. Returning to the bottom clears the count. Scrolling up again shows just the arrow. If only the messages around an anchor are loaded, the workbench reloads the latest page before scrolling.' },

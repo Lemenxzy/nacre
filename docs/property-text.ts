@@ -13,6 +13,35 @@ const railProps = {
 }
 
 const english: Record<string, Record<string, string>> = {
+  Dialog: {
+    bodyScroll: 'The dialog scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport.',
+  },
+  DialogPanel: {
+    bodyScroll: 'The panel scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport.',
+  },
+  ScrollArea: {
+    fade: 'Mask 24 pt at each edge where more content is available. Defaults to false.',
+    horizontal: 'Scroll horizontally. Defaults to vertical.',
+    scrollbar: 'Set to false to hide the overlay scrollbar. Content still scrolls.',
+    scrollRef: 'Provides the native scroll handle for navigation or restoring a saved position.',
+    scrollEventThrottle: 'Minimum interval between scroll events in milliseconds.',
+    keyboardShouldPersistTaps: 'On touch devices, handled lets a control respond to the first tap while the software keyboard is visible. Use always to keep the keyboard open for every tap.',
+    contentClass: 'Classes for the content container. Horizontal content defaults to flex-row.',
+    focusable: 'Include a text-only viewport in the Tab order and show an inset focus ring. Supply an accessibilityLabel.',
+    accessibilityLabel: 'Accessible name of the scroll area, such as “Customer notes”.',
+    onLayout: 'Receives the position and size of the scroll viewport after layout.',
+    onScroll: 'Receives the viewport size, content size and scroll offset.',
+  },
+  TouchSheetFrame: {
+    title: 'Accessible name for the sheet and its grabber.',
+    open: 'Controls whether the sheet is visible.',
+    onOpenChange: 'Receives the new open state when the sheet opens or closes.',
+    detents: 'Heights at which the sheet can rest.',
+    detent: 'Currently selected height for a controlled sheet.',
+    onDetentChange: 'Receives the new detent when the user drags or activates the grabber.',
+    grabber: 'Show a handle for adjusting the sheet.',
+    children: 'Contents, including navigation, scrolling and safe-area padding.',
+  },
   FilterBar: {
     fields: 'Definitions for keyword fields and filter conditions.',
     values: 'Applied conditions as a map of field keys to string values.',

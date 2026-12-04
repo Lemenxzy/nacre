@@ -79,7 +79,7 @@ import { TextSection } from './TextSection'
 import { TokenSection } from './TokenSection'
 import {
   AvatarDemo, BadgeDemo, ButtonDemo, CascaderDemo, CheckboxDemo, ComboboxDemo, DisclosureDemo, DividerDemo, DropdownMenuDemo, EmptyStateDemo,
-  DialogDemo, FieldDemo, GrowMenuDemo, HighlightDemo, IconButtonDemo, IconDemo, KbdDemo, MotionDemo, PresenceDemo, RadioDemo, ScrollAreaDemo, SearchFieldDemo,
+  DialogDemo, FieldDemo, GrowMenuDemo, HighlightDemo, IconButtonDemo, IconDemo, KbdDemo, MotionDemo, PresenceDemo, RadioDemo, SearchFieldDemo,
   SegmentedDemo, SelectDemo, SkeletonDemo, SliderDemo, SwitchDemo, TextFieldDemo, ToastDemo, TooltipDemo, ButtonTokens, SelectTokens, DropdownMenuTokens, IconButtonTokens, IconVariableCompare, SearchFieldTokens, SegmentedTokens, TextFieldTokens,
 } from './demos'
 
@@ -169,7 +169,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'card', group: '布局与容器', icon: 'copy', label: '卡片 Card', summary: '一块内容装在一个圆角框里；区块标题 SectionHeader 可在卡片外用。', components: ['Card', 'SectionHeader'], dos: ['tile 卡放 plane 上'], donts: ['手写 rounded-* bg-card border'], sections: [], doc: DOCS['card'], examples: cardExamples }),
   page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、13 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
-  page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: '库的覆盖式滚动条；fade 时还能滚的一侧淡出。', components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),
+  page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: DOCS['scroll-area']!.summary, components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),
   page({ key: 'disclosure', group: '布局与容器', icon: 'chevron-down', label: '展开收起 Disclosure', summary: '可收起的分组标题与整行。', components: ['Disclosure', 'DisclosureRow'], dos: ['默认展开最常用的一组'], donts: ['把唯一的内容收起来'], sections: [], doc: DOCS['disclosure'], examples: disclosureExamples }),
 
   // 列表与查询
@@ -204,7 +204,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   page({ key: 'chat-message', group: '聊天', icon: 'chat', label: '聊天消息', summary: DOCS['chat-message']!.summary, components: ['ChatMessage', 'ChatBubble', 'ChatDeliveryIndicator', 'ChatCollapsibleMessage'], dos: ['分组由应用算，传 first'], donts: ['给历史消息播入场'], sections: [], doc: DOCS['chat-message'], examples: chatMessageExamples }),
   page({ key: 'chat-reply', group: '聊天', icon: 'reply', label: '回复引用', summary: DOCS['chat-reply']!.summary, components: ['ChatReplyReference'], dos: ['摘要用纯文本'], donts: ['原消息不可回看时仍可点'], sections: [], doc: DOCS['chat-reply'], examples: chatReplyExamples }),
-  page({ key: 'chat-timeline', group: '聊天', icon: 'history', label: '消息时间线', summary: DOCS['chat-timeline']!.summary, components: ['ChatDatePill', 'ChatSystemPill', 'ChatUnreadDivider', 'ChatJumpToLatestButton', 'ChatTimelineSkeleton'], dos: ['未读分界在打开时拍快照'], donts: ['读者在看历史时自动滚到底'], sections: [], doc: DOCS['chat-timeline'], examples: chatTimelineExamples }),
+  page({ key: 'chat-timeline', group: '聊天', icon: 'history', label: '消息时间线', summary: DOCS['chat-timeline']!.summary, components: ['ChatDatePill', 'ChatTimeDivider', 'ChatSystemPill', 'ChatUnreadDivider', 'ChatJumpToLatestButton', 'ChatTimelineSkeleton'], dos: ['未读分界在打开时拍快照'], donts: ['读者在看历史时自动滚到底'], sections: [], doc: DOCS['chat-timeline'], examples: chatTimelineExamples }),
   page({ key: 'composer', group: '聊天', icon: 'pencil', label: '消息输入区', summary: DOCS['composer']!.summary, components: ['ChatComposerFrame', 'ComposerFrame'], dos: ['保留草稿并校验发送条件'], donts: ['只靠禁用外观拦住发送'], sections: [], doc: DOCS['composer'], examples: composerExamples }),
 ]
 

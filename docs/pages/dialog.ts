@@ -17,7 +17,7 @@ export const doc: ComponentDoc = {
     { keys: 'Esc', action: '关闭（onClose("escape")），焦点在输入框里也一样；dismissible=false 时不关' },
   ],
   a11y: ['role 默认 dialog；确认、警示用 alertdialog，读屏会立刻读出标题与说明。', 'title 是读屏名，description 是读屏描述；自定义 header 时 title 仍要给。', '关闭后焦点回到打开前有焦点的控件；要还给别处时传 returnFocus。', '表单型给第一个字段 autoFocus；不给时打开后焦点在对话框上，按 Tab 进第一个控件。'],
-  dos: ['按钮写动作与后果（「结束会话」而不是「确定」）', '危险动作用 destructive 主按钮', '长表单给 width="lg"，正文自己滚'],
+  dos: ['按钮写动作与后果（「结束会话」而不是「确定」）', '危险动作用 destructive 主按钮', '长表单给 width="lg"，正文自己滚', '正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。'],
   donts: ['用对话框显示纯信息（用 toast 或页内提示）', '对话框里再开对话框', '提交中还允许关闭'],
   related: ['touch-sheet', 'button', 'field', 'toast'],
   en: {
@@ -35,7 +35,7 @@ export const doc: ComponentDoc = {
       'On close the focus goes back to the control focused before it opened; pass returnFocus to send it elsewhere.',
       'Give a form’s first field autoFocus; without it the focus starts on the dialog and Tab enters its first control.',
     ],
-    dos: ['Name the action and its outcome on the button (“End chat”, not “OK”)', 'Use a destructive primary button for dangerous actions', 'Give long forms width="lg" and let the body scroll'],
+    dos: ['Name the action and its outcome on the button (“End chat”, not “OK”)', 'Use a destructive primary button for dangerous actions', 'Give long forms width="lg" and let the body scroll', 'Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.'],
     donts: ['Use a dialog for plain information (use a toast or an inline note)', 'Open a dialog from a dialog', 'Allow closing while submitting'],
   },
 }

@@ -179,6 +179,7 @@ export function DialogWithPresence() {
 - 按钮写动作与后果（「结束会话」而不是「确定」）
 - 危险动作用 destructive 主按钮
 - 长表单给 width="lg"，正文自己滚
+- 正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。
 
 **不该用**
 
@@ -205,6 +206,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 
@@ -226,6 +228,7 @@ export function DialogWithPresence() {
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |

@@ -2,12 +2,12 @@
 
 > Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.
 
-Status: experimental · Components: ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
+Status: experimental · Components: ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton
 
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatTimeDivider, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
 ```
 
 ## Dates and unread boundaries
@@ -16,28 +16,37 @@ On desktop, ChatDatePill places the date between two rules when the day changes.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemPill, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatTimeDivider, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
 
 export function ChatTimelineUsage() {
-  const line = (side: 'incoming' | 'outgoing', s: string, first = false, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} afterSeparator={afterSeparator}>
+  const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
+  const line = (side: 'incoming' | 'outgoing', meta: string, body: string, first = true, afterSeparator = false) => (
+    <ChatMessage side={side} first={first} afterSeparator={afterSeparator} inset={21} meta={meta} author={side === 'incoming' ? customer() : agent()}
+      avatar={first && side === 'incoming' ? <Avatar person size={32} name={customer()} /> : undefined}
+      leading={side === 'outgoing' ? <ChatDeliveryIndicator status="read" label="Read" /> : undefined}>
       <ChatBubble side={side} first={first}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   return (
-    <View testID="demo-timeline" class="w-full max-w-120 pb-3 rounded-lg border border-border bg-background">
-      <ChatDatePill testID="demo-date" label="Yesterday" />
-      {line('incoming', 'When will the funds come back?', true, true)}
-      {line('outgoing', 'Usually 1–3 business days', true)}
-      <ChatDatePill label="Today" />
-      {line('incoming', 'It hasn’t arrived yet', true, true)}
-      <ChatSystemPill testID="demo-system-pill" label="A ticket was created for the customer" />
-      <ChatUnreadDivider testID="demo-unread" label="New messages" />
-      {line('incoming', 'Could you check for me?', true, true)}
-      {line('incoming', 'Reference T0123')}
+    <View testID="demo-timeline" class="w-full pb-4">
+      <If when={TOUCH} else={<ChatDatePill testID="demo-date" label="Yesterday" />}>
+        <ChatTimeDivider testID="demo-time" label="Yesterday 15:20" />
+      </If>
+      {line('incoming', '15:20', 'When will the funds come back?', true, true)}
+      {line('outgoing', '15:21', 'Usually 1–3 business days')}
+      <If when={TOUCH} else={<ChatDatePill label="Today" />}>
+        <ChatTimeDivider label="09:32" />
+      </If>
+      {line('incoming', '09:32', 'It hasn’t arrived yet', true, true)}
+      {line('outgoing', '09:33', 'Please send the transfer reference so I can check its status.')}
+      <ChatUnreadDivider testID="demo-unread" inset={21} label="New messages" />
+      <If when={TOUCH}><ChatTimeDivider label="10:04" /></If>
+      {line('incoming', '10:04', 'Could you check for me?', true, true)}
+      {line('incoming', '10:04', 'Reference T0123', false)}
     </View>
   )
 }
@@ -163,6 +172,15 @@ export function ChatTimelineJump() {
 | `label` * | `string` | — |  |
 | `testID` | `string` | — |  |
 | `inset` | `number` | `16` |  |
+
+\* required
+
+### ChatTimeDivider
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` * | `string` | — |  |
+| `testID` | `string` | — |  |
 
 \* required
 

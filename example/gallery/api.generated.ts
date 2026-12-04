@@ -1136,6 +1136,18 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "ChatTimeDivider": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
   "ChatTimelineSkeleton": [
     {
       "name": "variant",
@@ -2502,6 +2514,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里"
     },
     {
+      "name": "bodyScroll",
+      "type": "boolean",
+      "required": false,
+      "doc": "正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false
@@ -2584,6 +2602,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里"
+    },
+    {
+      "name": "bodyScroll",
+      "type": "boolean",
+      "required": false,
+      "doc": "正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。"
     },
     {
       "name": "testID",
@@ -4073,6 +4097,19 @@ export const API: Record<string, ApiProp[]> = {
       "default": "'bottom'"
     },
     {
+      "name": "scrim",
+      "type": "boolean",
+      "required": false,
+      "doc": "是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起",
+      "default": "true"
+    },
+    {
+      "name": "inverse",
+      "type": "boolean",
+      "required": false,
+      "doc": "菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开"
+    },
+    {
       "name": "children",
       "type": "JSX.Element | ((openMenu: () => void) => JSX.Element)",
       "required": true,
@@ -5186,6 +5223,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "两次滚动事件之间的最短毫秒数。"
     },
     {
+      "name": "keyboardShouldPersistTaps",
+      "type": "ScrollProps['keyboardShouldPersistTaps']",
+      "required": false,
+      "doc": "手机软键盘显示时如何处理内容上的轻点；handled 允许按钮等控件响应第一次轻点。"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false
@@ -5222,6 +5265,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false
+    },
+    {
+      "name": "onLayout",
+      "type": "ScrollProps['onLayout']",
+      "required": false,
+      "doc": "滚动视口完成布局时报告其位置与尺寸。"
     },
     {
       "name": "onScroll",
@@ -7533,7 +7582,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "surface",
       "type": "'secondary' | 'card'",
       "required": false,
-      "doc": "放在 plane 底（弹层、分组页）上时用 card：secondary 与 plane 几乎同色，看不出框"
+      "doc": "页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。"
     }
   ],
   "TouchSheet": [
@@ -7584,6 +7633,50 @@ export const API: Record<string, ApiProp[]> = {
       "type": "number",
       "required": true,
       "doc": "首次显示时的列表高度估算。布局完成后使用实际内容高度，整张面板最高为屏高的 85%。"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false
+    }
+  ],
+  "TouchSheetFrame": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": "面板与拖拽条的读屏名称"
+    },
+    {
+      "name": "detents",
+      "type": "SheetDetent[]",
+      "required": false,
+      "doc": "省略时按内容定高。多档时内容按最大档位布局，调用方安排各档位的滚动视口。"
+    },
+    {
+      "name": "detent",
+      "type": "SheetDetent",
+      "required": false
+    },
+    {
+      "name": "onDetentChange",
+      "type": "(detent: SheetDetent) => void",
+      "required": false
+    },
+    {
+      "name": "grabber",
+      "type": "boolean",
+      "required": false
     },
     {
       "name": "children",
