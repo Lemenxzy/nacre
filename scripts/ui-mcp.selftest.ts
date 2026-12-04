@@ -70,6 +70,10 @@ try {
   check('get_component locale en 取英文页（示例代码是英文字面量）', en.startsWith('# Button') && en.includes('## Import') && en.includes('Save'))
   const enList = await call('list_components', { locale: 'en' })
   check('list_components locale en', enList.startsWith('# Nacre components') && enList.includes('**Dialog**'))
+  for (const [locale, listing] of [['zh-CN', all], ['en', enList]]) {
+    const entries = ['nacre', 'nacre/chat', 'nacre/call']
+    check(`${locale} 的组件目录给出三个公开包入口`, entries.every((entry) => listing.includes(`\`${entry}\``)) && !listing.includes('../../packages/ui'))
+  }
   for (const [locale, file] of [['zh-CN', 'llms.txt'], ['en', 'llms.en.txt']]) {
     const index = readFileSync(join(ROOT, 'docs', file), 'utf8')
     const missing: string[] = []

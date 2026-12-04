@@ -86,12 +86,12 @@ const TOOLS: Tool[] = [
     inputSchema: { type: 'object', properties: { locale: LOCALE_PROP }, additionalProperties: false },
     run: (args) => {
       if (localeOf(args) === 'en') {
-        const out = ['# Nacre components', '', "Import by relative path in the app: `import { Button } from '../../packages/ui'` (examples write `'packages/ui'`).", '']
+        const out = ['# Nacre components', '', 'Import general UI components from `nacre`, chat components from `nacre/chat`, and call components from `nacre/call`.', '']
         for (const p of pages) out.push(`- **${p.titleEn}** (key \`${p.key}\`${p.components.length ? `; ${p.components.map((c) => `\`${c}\``).join(', ')}` : ''}; ${p.status}): ${p.summaryEn}`)
         out.push('', 'Use get_component with locale "en" for a whole page (usage, example code, API, keyboard and accessibility, do / don’t).')
         return out.join('\n')
       }
-      const lines = ['# Nacre 组件', '', '引入：应用内按相对路径 `import { Button } from \'../../packages/ui\'`（文档示例统一写 `\'packages/ui\'`）。', '']
+      const lines = ['# Nacre 组件', '', '通用组件从 `nacre` 导入，会话组件从 `nacre/chat` 导入，电话组件从 `nacre/call` 导入。', '']
       const groups = [...new Set(pages.map((p) => p.group))]
       for (const g of groups) {
         lines.push(`## ${g}`, '')
