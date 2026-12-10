@@ -1,0 +1,10 @@
+# Cloudflare Pages 响应头。带内容哈希的资源长期缓存；其余（HTML、运行时入口）每次回源校验，
+# 避免旧页面引用已被新版本替换掉的资源（本地预览遇到过的跨版本缓存问题）。
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

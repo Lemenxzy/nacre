@@ -1,0 +1,51 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'cascader',
+  title: '级联 Cascader',
+  summary: '树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。',
+  status: 'stable',
+  components: ['Cascader', 'TouchCascader', 'TouchCascaderSheet'],
+  usage: { fn: 'CascaderUsage', title: '用法' },
+  examples: [
+    { fn: 'CascaderTouchPicker', device: 'touch', title: '手机逐级选择', description: 'TouchCascader 自带触发器。已有入口的页面可用 TouchCascaderSheet 控制 open 和 onClose，点叶子提交完整路径。', wide: true },
+    { fn: 'CascaderStates', title: '状态', description: '出错（invalid）与禁用；出错时配 Field 给错误文字。禁用时不弹出，仍显示完整路径。' },
+    { fn: 'CascaderDeep', title: '三级与面包屑', description: '下钻后顶部出面包屑「‹ 分类 / 交易 / 港股」，点任一级回退；重新打开时停在已选叶子所在的那一级。' },
+    { fn: 'CascaderSearchText', title: '多语搜索', description: 'searchText 放三语名称（换行分隔），搜索命中任一语言的叶子，结果显示整条路径。' },
+  ],
+  keyboard: [
+    { keys: 'Space / Return', action: '在触发器上展开' },
+    { keys: '↑ ↓', action: '在当前层的选项间移动，到头回绕' },
+    { keys: '→', action: '进入高亮项的下一级（搜索框为空时）' },
+    { keys: '←', action: '返回上一级，高亮刚才进入的那一项（搜索框为空时）' },
+    { keys: 'Return', action: '有子级时下钻；叶子选中并收起，焦点回到触发器' },
+    { keys: 'Esc', action: '收起' },
+  ],
+  a11y: ['label 必填：是触发器与列表的读屏名，也是面包屑的根。', '可清空时出「清除」钮，读屏名是「清除」。'],
+  dos: ['层级 ≤ 3', '选中后显示完整路径', '多语环境给 searchText'],
+  donts: ['平铺的选项用级联（用选择框或组合框）', '允许选中间节点'],
+  related: ['combobox', 'select', 'field'],
+  en: {
+    title: 'Cascader',
+    summary: 'Drills down a category tree level by level and only selects leaves; the popover has a search field at the top, and the result is the full path. Use it for fixed-depth data such as case and Notes categories.',
+    examples: {
+      CascaderTouchPicker: { title: 'Cascading touch picker', description: 'TouchCascader provides a trigger. Use TouchCascaderSheet with open and onClose for a separate trigger. Selecting a leaf commits the full path.' },
+      CascaderUsage: { title: 'Usage' },
+      CascaderStates: { title: 'States', description: 'Invalid and disabled; pair invalid with Field for the error text. When disabled it doesn’t open, and still shows the full path.' },
+      CascaderDeep: { title: 'Three levels and breadcrumbs', description: 'After drilling down, a breadcrumb “‹ Category / Trading / HK stocks” appears at the top; click any level to go back. Reopening lands on the level of the selected leaf.' },
+      CascaderSearchText: { title: 'Multilingual search', description: 'searchText holds the names in three languages (newline-separated); search matches a leaf in any of them, and results show the full path.' },
+    },
+    keyboard: [
+      'Open from the trigger',
+      'Move between options on the current level, wrapping at the ends',
+      'Go into the next level of the highlighted option (while the search field is empty)',
+      'Go back one level, highlighting the option you came from (while the search field is empty)',
+      'Drill down when there are children; select a leaf, close, and return focus to the trigger',
+      'Close',
+    ],
+    a11y: ['label is required: it names the trigger and list for screen readers, and is the root of the breadcrumb.', 'When clearable, a “Clear” button appears, read as “Clear”.'],
+    dos: ['Keep it to 3 levels or fewer', 'Show the full path once selected', 'Provide searchText in multilingual setups'],
+    donts: ['Use a cascader for flat options (use a select or combobox)', 'Allow selecting intermediate nodes'],
+  },
+}

@@ -1,0 +1,26 @@
+/* 设备外框用硬件颜色（机身、灵动岛、屏幕底），不是界面 token，所以单独成文件，site.css 仍只用组件库 token */
+/* 桌面浏览器里的触控预览：iPhone 17 Pro 外框（屏幕 402×874pt、圆角 55、灵动岛、9:41 状态栏、Home 指示条），
+   与 iOS 模拟器同尺寸；运行时拿到状态栏 62、Home 指示条 34 的安全区（player/host.js）。放不下时整台等比缩小 */
+.preview[data-device=touch] .preview-stage:has(.has-iphone:not([hidden])) { height: clamp(26rem, calc(100dvh - 11rem), 58rem); }
+/* 预览区连同上下栏放得进一屏：整台手机不用滚动就能看全（底部面板在手机下半部） */
+.playground .full-gallery[data-device=touch] .frame-slot.has-iphone,
+.full-gallery[data-device=touch] .frame-slot.has-iphone,
+.frame-slot.has-iphone { inset: 0; width: 100%; height: 100%; left: 0; top: 0; transform: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: hidden; }
+.iphone { position: absolute; left: 50%; top: 50%; width: 426px; height: 898px; box-sizing: border-box; padding: 12px; border-radius: 67px; background: #1c1c1e; box-shadow: inset 0 0 0 1.5px #48484a, inset 0 0 0 4px #0b0b0c, 0 40px 80px -36px rgba(0,0,0,.5); transform: translate(-50%, -50%) scale(var(--iphone-scale, 1)); transform-origin: center; }
+/* 模糊的浮层有独立合成层，给屏幕加遮罩，拖动列表时也沿机身圆角裁切。 */
+.iphone-screen { position: relative; width: 402px; height: 874px; border-radius: 55px; overflow: hidden; isolation: isolate; transform: translateZ(0); mask-image: linear-gradient(#000, #000); background: #fff; }
+:root[data-theme=dark] .iphone-screen { background: #000; }
+.iphone-screen iframe { display: block; width: 402px; height: 874px; border: 0; }
+.iphone-chrome { position: absolute; inset: 0; pointer-events: none; color: #000; }
+:root[data-theme=dark] .iphone-chrome { color: #fff; }
+.iphone-status { position: absolute; left: 0; right: 0; top: 0; height: 54px; padding: 4px 34px 0 52px; display: flex; align-items: center; justify-content: space-between; font: 600 17px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.02em; }
+.iphone-icons { display: flex; align-items: center; gap: 6px; }
+.iphone-icons svg { fill: currentColor; }
+.iphone-island { position: absolute; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: #000; }
+.iphone-home { position: absolute; bottom: 8px; left: 50%; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: currentColor; opacity: .85; }
+
+/* 首页示例运行前的海报：触控模式下显示外框里的整屏截图，桌面模式与真手机仍用原来的小卡片 */
+.poster .poster-iphone { display: none; }
+.poster.has-iphone .poster-iphone { display: block; }
+.poster.has-iphone .poster-device { display: none; }
+.poster-phone-img { display: block; width: 402px; height: 874px; }

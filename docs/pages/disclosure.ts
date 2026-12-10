@@ -1,0 +1,56 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'disclosure',
+  title: '展开收起 Disclosure',
+  summary: '可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。',
+  status: 'stable',
+  components: ['Disclosure', 'DisclosureRow'],
+  usage: { fn: 'DisclosureUsage', title: '用法', description: '受控 expanded + onPress；展开的内容写 pl-4.5，与标题文字对齐。' },
+  examples: [
+    { fn: 'DisclosureGroups', title: '多个分组', description: '每组各自开合；默认展开最常用的一组，条数用 count（不写进标题：窄了标题先截断，条数仍完整，读屏名也带上）；禁用组不可点。' },
+    { fn: 'DisclosureSubtle', title: '次要说明行', description: 'variant="subtle" + chevron="end"：前置图标、常规字重的次要色标题、行尾箭头，放在正文旁边（推理、工具、引用）。工具的状态图标放 trailing，在箭头左边。同一处的几块用同一种外观。' },
+    { fn: 'DisclosureSection', title: '面板分区头', description: 'variant="section" + chevron="end"：图标、标题、紧跟标题的条数（count）、行尾的元信息（trailing，窄时先截断），箭头带悬停底。', touch: 'variant="section" + chevron="end"：图标、标题、条数（count）、行尾元信息（trailing，窄时先截断），整行点按展开。' },
+    { fn: 'DisclosureActions', title: '分组头与独立操作', description: 'variant="group"：列表的分组头，条数用 count（写成「· N」，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。' },
+    { fn: 'DisclosureRows', title: '记录行', description: 'DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、摘要由调用方排，chevron 自己放；一次只展开一条。' },
+    { fn: 'DisclosureLongTitle', title: '长标题', description: '标题单行截断，悬停看全文；放在窄栏里也不折行、不撑高。', touch: '标题单行截断，展开后看全文；窄屏也不折行、不撑高。' },
+  ],
+  keyboard: [
+    { keys: 'Tab', action: '聚焦标题或记录行；有 actions 时下一个 Tab 停在操作上' },
+    { keys: 'Space / Return', action: '切换展开收起' },
+  ],
+  a11y: [
+    'role 是 button，展开态读作 expanded / collapsed。',
+    'Disclosure 的读屏名默认是标题；DisclosureRow 不给 accessibilityLabel 时读行内文字，行里内容多时给一个简短的读屏名。',
+    '禁用项不进 Tab 序列，40% 透明。',
+    'leading、suffix、trailing 在展开按钮里，读屏只念读屏名（count 会自动带进读屏名，自己写在 suffix / trailing 的条数不会）；里面有要单独读的状态（工具失败），把它写进 accessibilityLabel。',
+    'actions 在按钮之外，各自是独立的 Tab 停靠点与读屏元素；不要把可点的控件放进 leading / suffix / trailing。',
+  ],
+  dos: ['默认展开最常用的一组', '展开内容缩进 18 与标题文字对齐', '记录行一次只展开一条', '同一处的几块折叠标题用同一个 variant 和箭头位置', '分组标题上的操作（清空、新建）放 actions'],
+  donts: ['把唯一的内容收起来', '用 Disclosure 做导航（用侧栏或 Tab）', '在 DisclosureRow 里放按钮（展开后的详情里放）', '把按钮、分段控件塞进 suffix / trailing（会嵌在展开按钮里）'],
+  related: ['list', 'card'],
+  en: {
+    title: 'Disclosure',
+    summary: 'Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.',
+    examples: {
+      DisclosureUsage: { title: 'Usage', description: 'Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.' },
+      DisclosureGroups: { title: 'Multiple groups', description: 'Each group opens and closes on its own; expand the most-used group by default, and give the count with count (not in the heading: a narrow heading truncates first, the count stays whole and is read out too); a disabled group can’t be clicked.' },
+      DisclosureSubtle: { title: 'Secondary lines', description: 'variant="subtle" + chevron="end": a leading icon, a regular-weight muted heading and a chevron at the row end, placed beside body text (reasoning, tools, references). Put a tool’s status icon in trailing, left of the chevron. Give the blocks in one place the same look.' },
+      DisclosureSection: { title: 'Panel section heading', description: 'variant="section" + chevron="end": an icon, the heading, a count right after it (count) and meta at the row end (trailing, truncated first when narrow), with a hover background behind the chevron.', touch: 'variant="section" + chevron="end": icon, title, count (count) and trailing meta (truncated first when narrow); tap the row to expand.' },
+      DisclosureActions: { title: 'Group heading with an action', description: 'variant="group": a list’s group heading, with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.' },
+      DisclosureRows: { title: 'Record rows', description: 'DisclosureRow sits in a card as the head of a call record: the caller lays out the time, tag, status and summary, and places the chevron itself; only one row is expanded at a time.' },
+      DisclosureLongTitle: { title: 'Long heading', description: 'The heading truncates to one line, with the full text on hover; even in a narrow column it doesn’t wrap or grow taller.', touch: 'The title truncates to one line and shows in full once expanded; it never wraps or grows taller on narrow screens.' },
+    },
+    keyboard: ['Focus the heading or record row; with actions, the next Tab stops on the action', 'Toggle expanded and collapsed'],
+    a11y: [
+      'The role is button, and the state reads as expanded / collapsed.',
+      'Disclosure’s screen reader name defaults to its heading; without accessibilityLabel, DisclosureRow reads the text in the row, so give a short screen reader name when the row holds a lot.',
+      'Disabled items are not in the Tab order, and are 40% transparent.',
+      'leading, suffix and trailing sit inside the toggle button, and screen readers read only its name (count is added to the name automatically; a count written in suffix or trailing is not); put a state that must be read (a failed tool) into accessibilityLabel.',
+      'actions sit outside the button, each its own Tab stop and screen reader element; don’t put pressable controls in leading, suffix or trailing.',
+    ],
+    dos: ['Expand the most-used group by default', 'Indent expanded content 18 to align with the heading text', 'Expand only one record row at a time', 'Give the collapsible headings in one place the same variant and chevron position', 'Put actions on a group heading (Clear, New) in actions'],
+    donts: ['Collapse the only content there is', 'Use Disclosure for navigation (use the sidebar or tabs)', 'Put buttons in a DisclosureRow (put them in the expanded details)', 'Put buttons or segmented controls in suffix / trailing (they end up inside the toggle button)'],
+  },
+}

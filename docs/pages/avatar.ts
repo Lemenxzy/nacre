@@ -1,0 +1,51 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'avatar',
+  title: '头像 Avatar',
+  summary: '代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。',
+  status: 'stable',
+  components: ['Avatar', 'AvatarCropper'],
+  usage: { fn: 'AvatarUsage', title: '用法' },
+  examples: [
+    { fn: 'AvatarSizes', title: '尺寸', description: 'size 是边长，桌面默认 28、手机默认 40；会话列表 36、行内 24。首字的字号随边长分档：24 及以下 caption，32 及以下 small，40 及以下 body，更大用 title。', touch: '手机上不传 size 时是 40（Ionic、antd-mobile 列表头像）；示例显式写了 24 / 28 / 36 三档。' },
+    { fn: 'AvatarFallback', title: '兜底', description: '没图、加载中或加载失败时露出兜底：显示首字：中日韩名取第一个字（「陈智源」→「陈」，扩展区汉字「𠮷田」→「𠮷」），拉丁字母名取前两个字母大写（「Tencent」→「TE」），多词名取前两个词的首字母（「Chen Zhiyuan」→「CZ」），size ≤ 20 的小头像放不下两个字母，只取第一个，标点、符号不算；名字里一个字母数字都没有（空名、纯符号）时自动露实心人像剪影，不显示「?」（头 + 肩贴底裁在头像的形状里，macOS 通讯录的占位头像）。客户也传名字，不传 person；person 只给还不知道是谁的占位（如未识别的来电），总是露剪影。tone 按身份给底色与前景色，剪影用前景色。' },
+    { fn: 'AvatarShapes', title: '形状', description: '默认 circle 正圆：客户、坐席、侧栏自己的头像、消息流、通知、审批，业务里的头像都用它。shape="rounded" 是圆角方形，圆角随边长分档（约边长五分之一），角标贴外框角；库保留它，业务不传。24 及以下的小头像（图标栏自己的头像）配 PresenceDot size="sm"：8 的点、1.5 的实色描边，锚点沿 45° 线往外推 2pt，不压首字。' },
+    { fn: 'AvatarColors', title: '按人取色', description: 'colorSeed 传人的稳定 id（客户 member_id，坐席 `agent:<agent_id>`），经 toneIndex 取六号色板 letter-bg-N / letter-fg-N 中的一号：同一个人在会话列表、横幅、客户页、转接里同色，消息里的人名色 authorColor(seed) 是同一号。会话内两人撞色时，调用方算好顺延后的号传 colorIndex 覆盖。不传是中性灰。' },
+    { fn: 'AvatarSelf', title: '自己的头像', description: 'self 用主色底（「我的」），和其他坐席的中性灰区分开。' },
+    { fn: 'AvatarWithPresence', title: '叠状态', description: 'badge 放在右下角，topBadge 放在右上角：圆头像上角标的中心落在圆周 45° 处（一半压在圆里、一半在外，贴着圆边，不悬在外框角上），圆角方形上贴外框角。两个插槽可以同时显示，例如上方放带 ring 的 PresenceDot，下方放渠道或提醒。' },
+    { fn: 'AvatarCropperExample', title: '上传前裁剪 AvatarCropper', description: '选好图先进裁剪框：280 见方的区域里图按短边铺满，拖动调位置、滑条放大（1–4 倍，绕中心缩放），圆形遮罩外压暗；右边 64 / 32 两个预览实际显示大小，图拖不出遮罩。确认回调给原图像素里的正方形，交给 renderCrop(src, crop, 600) 出 PNG 再上传；平台画不了离屏画布（无头测试）时 renderCrop reject，调用方退回原图。上传中给 busy：按钮转圈、不能关。' },
+    { fn: 'AvatarPressable', title: '可点头像', description: '给 onPress 就是按钮：点消息里的客户头像打开客户栏。按下降到 80% 透明度、不缩放（同媒体缩略图），Tab 可聚焦、画焦点环；label 是读屏名，打开的是可收起的面板时给 expanded。' },
+  ],
+  a11y: [
+    '头像本身不是读屏节点：名字要在旁边以文字出现。',
+    '叠的 PresenceDot 读它的 label（「在线」）。',
+    '可点头像（给了 onPress）是按钮：读 label（不给读 name），Tab 可达，Enter / 空格触发；给了 expanded 读展开 / 收起。',
+  ],
+  dos: ['业务头像用默认的圆，不传 shape', '按人取色传 colorSeed（客户 member_id、坐席 agent:<id>），不自己拼 tone', '自己用 self 区分', '客户和坐席一样传名字露首字，空名、纯符号名自己会露人形', '状态用 badge 叠 PresenceDot', '可点头像用 onPress，不在外面自己包 role="button"'],
+  donts: ['放 logo 或图标', '只放头像不写名字', '可点头像按下时缩放'],
+  related: ['presence', 'list'],
+  en: {
+    title: 'Avatar',
+    summary: 'Represents a person as a circle by default (a rounded square is available): shows the image when there is one, otherwise the initials of the name (two letters for Latin names, the first character for CJK), and a person glyph when the name has no letter or digit; the top-right and bottom-right corners can display status and badges (on a circle, centered on the edge at 45°).',
+    examples: {
+      AvatarUsage: { title: 'Usage' },
+      AvatarSizes: { title: 'Sizes', description: 'size is the side length, 28 by default on desktop and 40 on phones; 36 in the chat list, 24 inline. The initial steps with the side length: caption up to 24, small up to 32, body up to 40, title above that.', touch: 'On phones an avatar without size is 40 (the list avatar size in Ionic and antd-mobile); the example sets 24 / 28 / 36 explicitly.' },
+      AvatarFallback: { title: 'Fallback', description: 'With no image, while loading, or when loading fails, the fallback shows the initials: CJK names take the first character (“陈智源” → “陈”, including extension characters such as “𠮷田” → “𠮷”), Latin names the first two letters in capitals (“Tencent” → “TE”), multi-word names the first letters of the first two words (“Chen Zhiyuan” → “CZ”); avatars of size 20 or less have no room for two letters and take only the first, and punctuation and symbols do not count. When the name has no letter or digit (empty or symbols only), a solid head-and-shoulders silhouette cropped by the avatar’s shape (the macOS Contacts placeholder) shows instead of “?”. Pass the name for customers too, not person; person is for a placeholder whose identity is unknown (such as an unrecognized caller) and always shows the silhouette. tone sets the fill and foreground colors by role; the silhouette uses the foreground.' },
+      AvatarShapes: { title: 'Shapes', description: 'The default circle is for every avatar in the app: customers, agents, your own avatar in the sidebar, the message stream, notifications, approvals. shape="rounded" is a rounded square whose radius steps with the size (about a fifth of the side), with badges in its corners; the library keeps it, the app does not pass it. Small avatars of 24 and below (your own avatar in the rail) take PresenceDot size="sm": an 8 pt dot with a solid 1.5 pt ring, its anchor pushed 2 pt outward along the 45° line so it stays clear of the initials.' },
+      AvatarColors: { title: 'Color per person', description: 'Pass the person’s stable id as colorSeed (a customer’s member_id, an agent’s `agent:<agent_id>`); toneIndex picks one of six letter-bg-N / letter-fg-N pairs, so a person has the same color in the chat list, banners, customer pages and transfers, and authorColor(seed) gives the matching name color in messages. When two people in one conversation clash, the caller works out the shifted number and passes colorIndex to override. Without either the avatar is neutral gray.' },
+      AvatarSelf: { title: 'Your own avatar', description: 'self uses the primary color fill (“mine”), setting it apart from the neutral gray of other agents.' },
+      AvatarWithPresence: { title: 'With status', description: 'Use badge at the bottom right and topBadge at the top right: on a circle a badge is centered on the edge at 45° (half inside, half outside), not floating at the box corner; on a rounded square it sits in the corner. Both slots can be visible together, for example a ringed PresenceDot above and a channel or notification badge below.' },
+      AvatarCropperExample: { title: 'Crop before upload (AvatarCropper)', description: 'A picked image opens in the cropper first: it fills a 280-point square by its short side; drag to reposition and use the slider to zoom (1–4×, around the center), with everything outside the circular mask dimmed. Two previews on the right show it at 64 and 32, and the image can never leave a gap in the mask. Confirm returns a square in the original image’s pixels; pass it to renderCrop(src, crop, 600) to get a PNG to upload. Where the platform cannot draw an offscreen canvas (headless tests) renderCrop rejects and the caller falls back to the original. Pass busy while uploading: the button spins and the dialog cannot be closed.' },
+      AvatarPressable: { title: 'Pressable avatar', description: 'Passing onPress makes it a button: clicking a customer’s avatar in a message opens the customer panel. Pressing drops it to 80% opacity without scaling (like media thumbnails); it takes Tab focus and draws a focus ring. label is the screen reader name; pass expanded when it opens a collapsible panel.' },
+    },
+    a11y: [
+      'The avatar itself is not a screen reader node: the name must appear as text next to it.',
+      'An overlaid PresenceDot reads its label (“Online”).',
+      'A pressable avatar (with onPress) is a button: it reads label (name if not given), is reachable with Tab, and fires on Enter / Space; with expanded it reads expanded / collapsed.',
+    ],
+    dos: ['Keep the default circle in the app; leave shape out', 'Color a person by passing colorSeed (member_id, agent:<id>) rather than building tone yourself', 'Use self to mark yourself', 'Pass the name for customers too: initials show, and an empty or symbol-only name falls back to the person glyph by itself', 'Show status by overlaying a PresenceDot via badge', 'Use onPress for a clickable avatar instead of wrapping it in your own role="button"'],
+    donts: ['Put a logo or icon in it', 'Show an avatar without the name', 'Scale a pressable avatar on press'],
+  },
+}

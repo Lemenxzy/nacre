@@ -1,0 +1,52 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'stat-card',
+  title: '指标卡 StatCard',
+  summary: '看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。',
+  status: 'stable',
+  components: ['StatCard', 'StatCardGroup', 'StatStrip'],
+  usage: { fn: 'StatCardUsage', title: '用法', wide: true },
+  examples: [
+    { fn: 'StatCardDetail', title: '说明与副指标', description: 'help 在标题旁放问号说明；delta 的 label 由调用方格式化，trend 是方向、tone 是好坏（越低越好的指标由调用方反过来）；extra 是分隔线下的副指标，也可以带 help。', wide: true },
+    { fn: 'StatCardSelectable', title: '可点与选中', description: '给 onPress 就是按钮：悬停加淡描边、按下描边再深一档（不缩放），当前项 selected 加 1pt foreground 描边。', wide: true, touch: '给 onPress 就是按钮：按下描边加深（不缩放），当前项 selected 加 1pt foreground 描边。' },
+    { fn: 'StatCardTrayGroup', title: '托盘式一排 StatCardGroup', description: 'variant="tray"：外层 muted 托盘、里面凸起的卡放标题、数字与环比，副指标落在托盘上。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。', wide: true },
+    { fn: 'StatCardJoinedGroup', title: '拼接式指标条 StatCardGroup joined', description: 'joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。', wide: true },
+    { fn: 'StatStripUsage', title: '统计横条 StatStrip', description: '参照 Panelo dashboard-pages-11 的「Today in numbers」：同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。', wide: true },
+    { fn: 'StatStripInline', title: '行内一行 StatStrip inline', description: 'variant="inline"：不套卡，一行「标签 值」，两段同字号、按中线对齐，muted 的值淡一档。默认 13 号，行高按小号控件留足，跟在 PageIntro 标题下；size="small" 是 12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线」）。', wide: true },
+    { fn: 'StatCardStates', title: '空值与加载', description: 'muted 把值降成占位色，note 写原因；value 不给时数值处是骨架。icon 给每张卡一个视觉锚点，这时环比方向改为数字旁的小箭头。', wide: true },
+  ],
+  keyboard: [
+    { keys: 'Tab', action: '聚焦到可点的卡（有 onPress 时）与说明问号' },
+    { keys: 'Space / Return', action: '按下卡片（切换选中）' },
+  ],
+  a11y: [
+    '读屏名是「标题 数值」；可点时 role 是 button，selected 报选中态。',
+    '环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。',
+  ],
+  dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone）', '一行的卡用同样的结构（都有或都没有副指标）'],
+  donts: ['在白底上直接放', '在卡里放大段文字或图表（迷你图用 viz）'],
+  related: ['card', 'skeleton', 'tooltip'],
+  en: {
+    title: 'StatCard',
+    summary: 'One metric on a dashboard: title, value, change, and secondary metrics below a divider. It can be pressable and selected (press a card to switch the trend chart’s metric). Place it on plane.',
+    examples: {
+      StatCardUsage: { title: 'Usage' },
+      StatCardJoinedGroup: { title: 'Joined stat strip (StatCardGroup joined)', description: 'joined: a row of cards merges into one flat panel (the stat strips in Tessel and Linear Insights) with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.' },
+      StatCardTrayGroup: { title: 'A row of tray cards (StatCardGroup)', description: 'variant="tray": a muted tray holds a raised card with the title, value and change, and the secondary metrics sit on the tray. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.' },
+      StatCardDetail: { title: 'Help and secondary metrics', description: 'help puts a question-mark explanation next to the title; the caller formats delta’s label, trend is the direction and tone is good or bad (the caller flips it for lower-is-better metrics); extra holds the secondary metrics below the divider, which can also carry help.' },
+      StatCardSelectable: { title: 'Pressable and selected', description: 'With onPress the card is a button: a faint border on hover, a slightly stronger border on press (no scaling), and a 1pt foreground border on the selected card.', touch: 'With onPress it is a button: the outline darkens on press (no scaling), and the selected card gets a 1 pt foreground outline.' },
+      StatStripUsage: { title: 'StatStrip', description: 'After Panelo dashboard-pages-11’s “Today in numbers”: a few numbers of the same scope in one row (small label, 20pt number, a quieter note), wrapping when narrow. Separate two groups of different scope with separated, which draws a vertical rule; trailing holds the one number to act on or an action. Hovering a label shows its help. variant="inline" drops the card for one line of “label value” under a PageIntro title (see Page intro on the PaneHeader page).' },
+      StatStripInline: { title: 'Inline StatStrip', description: 'variant="inline": no card, one line of “label value” at the same size, centered on one line, with a muted value one step quieter. It is 13pt by default with the height of a small control, for the line under a PageIntro title; size="small" is 12pt and as tall as its text, for a spot that already has a line height such as a card’s title row (“First online” on the dashboard’s Today card).' },
+      StatCardStates: { title: 'Empty and loading', description: 'muted dims the value to the placeholder color, and note gives the reason; without value, the number area is a skeleton. icon gives each card a visual anchor, and the change direction becomes a small arrow next to the number.' },
+    },
+    keyboard: ['Focus a pressable card (with onPress) and the help question mark', 'Press the card (toggle selection)'],
+    a11y: [
+      'The accessible name is “title value”; a pressable card has role button, and selected announces the selected state.',
+      'Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”).',
+    ],
+    dos: ['Place it on plane', 'Let the metric’s direction decide whether a change is good (tone)', 'Give cards in a row the same structure (all with or all without secondary metrics)'],
+    donts: ['Place it directly on a white background', 'Put long text or charts in the card (use viz for sparklines)'],
+  },
+}

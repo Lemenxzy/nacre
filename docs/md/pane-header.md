@@ -1,0 +1,338 @@
+# 栏头 PaneHeader
+
+> 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
+
+状态：experimental · 组件：PaneHeader、PageIntro、PaneStack
+
+## 引入
+
+```tsx
+import { PaneHeader, PageIntro, PaneStack } from 'nacre'
+```
+
+## 用法
+
+布局里的一栏（右栏、通话信息栏）用默认的 pane：标题 13 medium，与正文同号；detail 放计数这类小元素，actions 放 sm 档的按钮。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Badge, Button, PaneHeader } from 'nacre'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderUsage() {
+  const n = signal(0)
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-pane"
+        title="服务小记"
+        detail={<Badge count={3} />}
+        actions={
+          <Button testID="demo-pane-new" size="sm" variant="secondary" icon="plus" onPress={() => n.set(n() + 1)}>
+            新建
+          </Button>
+        }
+      />
+      <If when={n() > 0}>
+        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground">已新建 {n()}</Text>
+      </If>
+    </Frame>
+  )
+}
+```
+
+## 示例
+
+### 浮层面板
+
+size="panel"：标题 16 medium，同标题条的页面标题。close 给最右的关闭钮，右内边随之收到 8；back 的 variant: "icon" 只显示箭头。下面紧接页签或列表自带上边线时 divider={false}。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Button, PaneHeader } from 'nacre'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderPanel() {
+  const open = signal(true)
+  const view = signal<'recent' | 'history'>('recent')
+  return (
+    <If
+      when={open()}
+      else={
+        <Button testID="demo-panel-reopen" size="sm" variant="secondary" onPress={() => open.set(true)}>
+          重新打开
+        </Button>
+      }
+    >
+      <Frame width={360}>
+        <PaneHeader
+          size="panel"
+          testID="demo-panel"
+          title="下载中心"
+          back={view() === 'history' ? { label: '返回', variant: 'icon', onPress: () => view.set('recent') } : undefined}
+          actions={
+            <If when={view() === 'recent'}>
+              <Button testID="demo-panel-all" variant="ghost" size="xs" onPress={() => view.set('history')}>
+                查看全部
+              </Button>
+            </If>
+          }
+          close={{ label: '关闭', onPress: () => open.set(false) }}
+        />
+      </Frame>
+    </If>
+  )
+}
+```
+
+### 返回上一层
+
+多级面板的「返回 上一层」显示上一层标题，太长时先截断返回、再截断 detail，标题与右侧按钮不被挤出；完整文字在悬停提示与读屏名里。DrawerHeader 就是这样搭在 PaneHeader 上的。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, PaneHeader, Swap } from 'nacre'
+
+export function PaneHeaderBack() {
+  const level = signal(2)
+  // 前进 / 返回换层：整层（栏头 + 内容）用 Swap 按方向滑入，进下一级从右、返回从左，不瞬切（component-standard §7）
+  let direction: 'forward' | 'back' = 'forward'
+  const go = (to: number) => {
+    direction = to > level() ? 'forward' : 'back'
+    level.set(to)
+  }
+  return (
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+      <Swap value={level()} motion={() => direction}>
+        <PaneHeader
+          size="panel"
+          testID="demo-back"
+          title={level() === 2 ? '客诉工单' : '通话详情'}
+          detail={level() === 2 ? 'CS-20261126-0042' : undefined}
+          back={level() === 2 ? { label: '返回 通话详情', onPress: () => go(1) } : undefined}
+          actions={
+            <If when={level() === 1}>
+              <Button testID="demo-back-open" size="xs" variant="ghost" onPress={() => go(2)}>
+                打开工单
+              </Button>
+            </If>
+          }
+        />
+        <Text class="p-(--space-panel) text-body text-muted-foreground">
+          {level() === 2 ? '工单内容' : '通话内容'}
+        </Text>
+      </Swap>
+    </View>
+  )
+}
+```
+
+### 推入下一层 PaneStack
+
+同一块面板里列表 → 详情：value 给上层的值，base 是底层。上层从右缘整页滑入、底层往左退 30%，返回反过来，上层滑出后才卸载；只动位移，约 300ms。底层一直挂着、保持布局（返回不重排），被盖住时不接指针、读屏跳过。上层里重的内容（长正文）等推入播完再挂。只换一小块内容用 Swap。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre'
+
+export function PaneStackUsage() {
+  const items = ['系统维护通知', '节假日排班']
+  const open = signal<string | null>(null)
+  return (
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+      <PaneStack
+        testID="demo-stack"
+        class="flex-1"
+        surfaceClass="bg-background"
+        value={open()}
+        base={
+          <View class="flex-1">
+            <PaneHeader size="panel" testID="demo-stack-list" title="通知中心" />
+            <View class="p-1">
+              {items.map((label, i) => (
+                <ListRow testID={`demo-stack-row-${i}`} onPress={() => open.set(label)} content={<Text class={`${TEXT_SIZE.body} text-foreground`}>{label}</Text>} />
+              ))}
+            </View>
+          </View>
+        }
+      >
+        {(label) => (
+          <View testID="demo-stack-detail" class="flex-1">
+            <PaneHeader size="panel" testID="demo-stack-detail" title={label()} back={{ label: '返回', variant: 'icon', onPress: () => open.set(null) }} />
+            <Text class={`p-(--space-panel) ${TEXT_SIZE.body} text-muted-foreground`}>详情正文</Text>
+          </View>
+        )}
+      </PaneStack>
+    </View>
+  )
+}
+```
+
+### 页面开头 PageIntro
+
+看板这类「打开先看一眼」的页面：内容的第一段就是 21 号标题，后跟淡一档的 detail，右端 aside 放新鲜度，下面最多一行（常配 StatStrip variant="inline"）。不起栏头、不画分隔线、不套卡；列表、详情这类工作页仍用 PaneHeader。
+
+```tsx
+import { Text, View } from 'nsh'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+
+export function PageIntroUsage() {
+  return (
+    <View class="w-160 max-w-full p-6 rounded-xl bg-background">
+      <PageIntro
+        testID="intro-usage"
+        title="下午好，林嘉怡"
+        detail="11月5日周四 · VIP 客服组 · 港股组"
+        aside={
+          <View class="flex-row items-center gap-1.5">
+            <View class="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>每 15 秒更新</Text>
+          </View>
+        }
+      >
+        <StatStrip
+          variant="inline"
+          testID="intro-usage-stats"
+          items={[
+            { label: '首次在线', value: '09:02' },
+            { label: '工作时长', value: '5h 12m' },
+            { label: '小休', value: '22m' },
+          ]}
+          trailing={<Button size="sm" variant="primary">回复等最久的</Button>}
+        />
+      </PageIntro>
+    </View>
+  )
+}
+```
+
+### 自定义标题区
+
+不给 title 时 children 占标题区：会话列表栏的搜索框、会话头的头像与身份。高度、内边和分隔线仍由栏头给。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { PaneHeader, SearchField } from 'nacre'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderCustom() {
+  const q = signal('')
+  return (
+    <Frame width={264}>
+      <PaneHeader>
+        <SearchField testID="demo-custom-search" class="flex-1" value={q()} onChange={(v) => q.set(v)} />
+      </PaneHeader>
+    </Frame>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab | 依次到返回、动作、关闭；标题不可聚焦 |
+
+## 无障碍
+
+- 返回与关闭都是带读屏名的按钮，只显示箭头的返回（variant: "icon"）读屏名就是 label。
+- 标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。
+
+## 该用 / 不该用
+
+**该用**
+
+- 一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致
+- 布局里的栏用 pane，浮层与抽屉用 panel
+- 关闭用 close，不放进 actions
+- testID 给前缀，部件是 -bar（整行）、-return、-title、-detail、-close
+
+**不该用**
+
+- 自己写 h-12 px-(--space-panel) border-b 的标题行
+- 同一层级的栏一处 13 号、一处 16 号
+- 在 actions 里放两个以上的主要按钮（收进更多菜单）
+- 用它做卡片里的小节标题（用 SectionHeader）
+
+## API
+
+### PaneHeader
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
+| `size` | `PaneHeaderSize` | — |  |
+| `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
+| `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
+| `back` | `PaneHeaderBack` | — |  |
+| `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
+| `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
+| `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
+| `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
+| `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
+| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+
+\* 必填
+
+### PageIntro
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
+| `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
+| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
+| `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起 |
+| `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+### PaneStack
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` * | `T \| null \| undefined` | — | 推上来的那一层的值；null / undefined 是只剩底层 |
+| `base` * | `JSX.Element` | — | 底层（列表）：一直挂着，推上去时只是藏起来，返回不用重建 |
+| `children` * | `(value: Accessor<T>, settled: Accessor<boolean>) => JSX.Element` | — | 上层（详情），按 value 画；返回时退场动画播完才卸载。 settled 在推入播完后变 true：重的内容（长正文、Markdown）等它再挂，滑入那一帧只建骨架 |
+| `surfaceClass` | `string` | `'bg-popover'` | 上层的底色，默认 bg-popover（浮层里）；放在内容区时给 bg-background |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+## 相关
+
+- 抽屉 Drawer（drawer）
+- 卡片 Card（card）
+- 浮层 Popover（popover）

@@ -1,0 +1,9 @@
+Nacre
+Copyright 2026 Nacre contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes icons derived from Lucide (https://lucide.dev),
+adapted to a 1.5px stroke and, for some icons, redrawn. Lucide is distributed
+under the ISC License; portions are from Feather (MIT). The full notice is in
+assets/LICENSE-lucide.txt and applies to assets/icons and assets/icons-vw.

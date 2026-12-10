@@ -1,0 +1,54 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'button',
+  title: '按钮 Button',
+  summary: '触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。',
+  status: 'stable',
+  components: ['Button'],
+  usage: { fn: 'ButtonUsage', title: '用法' },
+  examples: [
+    { fn: 'ButtonVariants', title: '外观', description: 'primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接；accent 是主题色文字、没有底和内边距，区块标题行尾的「全部 ›」这类去往别处的入口（配 trailingIcon="chevron-right"）。' },
+    { fn: 'ButtonTones', title: '色调', description: 'tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 配 primary 是红色实底（挂断），配其它变体同 variant="destructive"（旧名 danger 仍可用）。只有这两种，不开放任意颜色类。' },
+    { fn: 'ButtonSizes', title: '尺寸', description: 'xs / sm（默认）/ md / lg。数字是当前风格和平台下的实际高度，同一行的控件用同一档。' },
+    { fn: 'ButtonWithIcon', title: '带图标', description: 'icon 放文字前，trailingIcon 放文字后（展开类的 chevron）。图标尺寸跟尺寸档。' },
+    { fn: 'ButtonCustomIcon', title: '自带图标', description: 'icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档、变体与色调）交给它，放应用自己的图标集。children 里可以再嵌一段 Text（计时器淡一档）。文字一律等宽数字：计时、倒计时每秒在变，比例数字会让按钮宽度和文字位置跟着跳；被 class 收窄（flex-1 min-w-0）时截断，而不是把一行撑破、把旁边的控件挤出去。align="start" 让被撑宽的按钮内容靠左，文字长短变化时起点不动。' },
+    { fn: 'ButtonLoading', title: '提交中', description: 'loading 时文字前转 loader，期间不可再点；按钮宽度不变。' },
+    { fn: 'ButtonDisabled', title: '禁用', description: '禁用的按钮不响应悬停，提示出不来：为什么不能点要写在旁边（Dialog 的 footerHint）。', touch: '禁用的按钮压到 40% 且不响应点按；为什么不能点写在旁边的说明里。' },
+  ],
+  keyboard: [
+    { keys: 'Tab', action: '聚焦到按钮，显示焦点环' },
+    { keys: 'Space / Return', action: '按下' },
+  ],
+  a11y: [
+    '读屏名是按钮文字；只有图标时用 IconButton（label 必填）。',
+    'loading 读作 busy；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。',
+    '禁用的按钮不进 Tab 序列。',
+  ],
+  dos: ['每个视图 1–2 个主按钮', '危险操作用 destructive，并二次确认', '按钮文字写动作（「保存」「转派」）'],
+  donts: ['用 primary 做普通操作', '用 link 做页面内动作', '同一行混用不同尺寸档'],
+  related: ['icon-button', 'toolbar-button', 'dialog'],
+  en: {
+    title: 'Button',
+    summary: 'Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.',
+    examples: {
+      ButtonUsage: { title: 'Usage' },
+      ButtonVariants: { title: 'Variants', description: 'primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right").' },
+      ButtonTones: { title: 'Tones', description: 'tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive with primary is a solid red fill (hang up), and with other variants matches variant="destructive" (the old name danger still works). Only these two; arbitrary color classes are not open.' },
+      ButtonSizes: { title: 'Sizes', description: 'xs / sm (default) / md / lg. Each label shows its height for the active style and platform. Use one size per row.' },
+      ButtonWithIcon: { title: 'With an icon', description: 'icon goes before the text, trailingIcon after it (the chevron of a disclosure). The icon size follows the button size.' },
+      ButtonCustomIcon: { title: 'Custom icon', description: 'icon can also be a render function: the button hands it the size and color to use (following the size, variant and tone), for the app’s own icon set. children can nest another Text (a dimmer timer). The label always uses tabular numbers: timers and countdowns change every second, and proportional digits would make the button width and text position jump; when class narrows the button (flex-1 min-w-0) the label truncates instead of overflowing the row and pushing its neighbors out. align="start" puts the content of a stretched button on the left, so the text start stays put as its length changes.' },
+      ButtonLoading: { title: 'Submitting', description: 'While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change.' },
+      ButtonDisabled: { title: 'Disabled', description: 'A disabled button takes no hover, so no tooltip shows: say why it is disabled next to it (Dialog’s footerHint).', touch: 'A disabled button drops to 40% and ignores taps; explain why next to it.' },
+    },
+    keyboard: ['Focus the button and show the focus ring', 'Press'],
+    a11y: [
+      'Screen readers read the button text; an icon-only button is an IconButton (label required).',
+      'loading reads as busy; a disclosure button passes expanded, read as expanded / collapsed.',
+      'A disabled button is not in the Tab order.',
+    ],
+    dos: ['One or two primary buttons per view', 'Use destructive for dangerous actions, and confirm them', 'Name the action on the button (“Save”, “Reassign”)'],
+    donts: ['Use primary for ordinary actions', 'Use link for in-page actions', 'Mix size steps in one row'],
+  },
+}

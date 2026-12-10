@@ -1,0 +1,163 @@
+---
+import Preview from './Preview.astro'
+import { localized, pages } from '../catalog.mjs'
+import '../styles/home.css'
+const en = Astro.locals.starlightRoute.lang === 'en'
+const samples = [
+  { key: 'select', name: 'SelectMenu', detail: en ? 'Anchored menu or bottom sheet' : '桌面菜单与触控底部面板' },
+  { key: 'segmented', name: 'Segmented', detail: en ? 'Selection that follows the keyboard' : '用方向键移动选中项' },
+  { key: 'button', name: 'Button', detail: en ? 'Press, activate and count' : '试试按压反馈与计数' },
+]
+const componentPages = pages.filter((page) => page.kind === 'component')
+const names = [...new Set(componentPages.flatMap((page) => page.components))]
+const half = Math.ceil(names.length / 2)
+const rows = [names.slice(0, half), names.slice(half)]
+const screens = [
+  { key: 'chat', label: en ? 'Conversations' : '会话', alt: en ? 'Support app conversation screen: conversation list, message thread and customer profile' : '客服应用会话页：会话列表、消息流与客户资料',
+    components: [['sidebar', 'Sidebar'], ['list', 'ListRow'], ['chat-message', 'ChatMessage'], ['chat-timeline', 'ChatDatePill'], ['chat-system-line', 'ChatSystemLine'], ['composer', 'ComposerFrame'], ['avatar', 'Avatar'], ['badge', 'Badge'], ['disclosure', 'Disclosure'], ['search-field', 'SearchField']] },
+  { key: 'dashboard', label: en ? 'Dashboard' : '工作看板', alt: en ? 'Support app dashboard: agent summary, KPI cards and satisfaction charts' : '客服应用看板：坐席概况、指标卡与满意度图表',
+    components: [['stat-card', 'StatCard'], ['segmented', 'Segmented'], ['tag', 'Tag'], ['card', 'Card'], ['tooltip', 'HelpTip'], ['avatar', 'Avatar']] },
+  { key: 'records-list', label: en ? 'Records' : '会话记录', alt: en ? 'Support app conversation records: filter bar, data table and pagination' : '客服应用会话记录：筛选栏、数据表与分页',
+    components: [['filter', 'FilterBar'], ['table', 'QueryTable'], ['table', 'Pager'], ['select', 'SelectTrigger'], ['filter', 'KeywordSearch']] },
+]
+const heights: Record<string, number> = { chat: 888, dashboard: 888, 'records-list': 888 }
+const stats = [
+  { value: String(names.length), label: en ? 'components' : '个组件' },
+  { value: '2', label: en ? 'input models' : '种输入方式' },
+  { value: '4', label: en ? 'locales' : '种语言' },
+  { value: '2', label: en ? 'themes' : '套主题' },
+]
+---
+<div class="nacre-hub nacre-home">
+  <section class="nacre-hero" aria-labelledby="_top">
+    <canvas class="hero-shader" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-layout">
+      <a class="hero-kind" href={localized(en, 'guides/intro')} data-reveal>
+        <span class="kind-orb" aria-hidden="true"></span>
+        <span>{en ? 'Native UI for NSH' : 'NSH 原生组件库'}</span>
+        <span class="kind-sep" aria-hidden="true"></span>
+        <span class="kind-more">{en ? `${names.length} components` : `${names.length} 个组件`} <span aria-hidden="true">→</span></span>
+      </a>
+      <h1 id="_top" lang="en" data-reveal><span class="hero-word">Nacre</span></h1>
+      <p class="hero-summary" data-reveal>{en ? 'One TSX library for desktop and touch. Explore the controls, try them live, and take the code with you.' : '一套 TSX 组件，为桌面与触控而生。\n在浏览器里试用原生控件，把代码带进你的应用。'}</p>
+      <div class="hero-actions" data-reveal>
+        <a class="hero-primary" href={localized(en, 'components')}>{en ? 'Browse components' : '浏览组件'} <span aria-hidden="true">↗</span></a>
+        <a class="hero-secondary" href={localized(en, 'guides/quick-start')}>{en ? 'Get started' : '快速开始'} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <a class="hero-scroll" href="#workbench" aria-label={en ? 'Jump to the component lab' : '跳到组件实验台'}><span aria-hidden="true"></span></a>
+  </section>
+
+  <div class="home-marquee" aria-hidden="true">
+    {rows.map((row, index) => <div class:list={['marquee-row', index && 'reverse']}>
+      <div class="marquee-track">{[...row, ...row].map((name) => <span lang="en">{name}</span>)}</div>
+    </div>)}
+  </div>
+
+  <section class="home-bento" aria-labelledby="bento-title">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">{en ? 'Why Nacre' : '为什么是 Nacre'}</p>
+      <h2 id="bento-title">{en ? 'Native feel, from one source.' : '一份源码，两种原生手感。'}</h2>
+    </header>
+    <div class="bento-grid">
+      <article class="bento-card span-4 tall" data-spot data-reveal>
+        <div class="card-copy">
+          <h3>{en ? 'Desktop and touch, same TSX' : '桌面与触控，同一份 TSX'}</h3>
+          <p>{en ? 'A Select opens an anchored menu with a pointer and a bottom sheet under a finger. Your code does not branch.' : '指针下是锚定菜单，手指下是底部面板。业务代码不用分端判断。'}</p>
+        </div>
+        <div class="art-devices" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-field">{en ? 'English' : '简体中文'}<span>⌄</span></div>
+            <div class="mock-menu"><b class="on">{en ? 'English' : '简体中文'}</b><b>繁體中文</b><b>日本語</b></div>
+          </div>
+          <div class="mock-phone">
+            <div class="mock-field">{en ? 'English' : '简体中文'}<span>⌄</span></div>
+            <div class="mock-sheet"><i></i><b class="on">{en ? 'English' : '简体中文'}</b><b>繁體中文</b><b>日本語</b></div>
+          </div>
+        </div>
+      </article>
+      <article class="bento-card span-2" data-spot data-reveal>
+        <div class="art-tokens" aria-hidden="true">
+          <span style="--c:var(--n-background);--d:var(--n-foreground)"></span><span style="--c:var(--n-brand);--d:var(--n-brand-subtle)"></span><span style="--c:var(--n-muted);--d:var(--n-muted-foreground)"></span><span style="--c:var(--n-primary);--d:var(--n-primary-foreground)"></span>
+        </div>
+        <div class="card-copy">
+          <h3>{en ? 'Semantic tokens' : '语义 token'}</h3>
+          <p>{en ? 'Light and dark change together. Nothing hard-coded.' : '浅色与深色一起改，颜色不写死。'}</p>
+        </div>
+      </article>
+      <article class="bento-card span-2" data-spot data-reveal>
+        <div class="art-keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd><kbd class="pulse">↓</kbd><kbd>esc</kbd></div>
+        <div class="card-copy">
+          <h3>{en ? 'Keyboard first' : '键盘优先'}</h3>
+          <p>{en ? 'Visible focus, arrow keys and names a screen reader can read.' : '焦点看得见，方向键可用，读屏读得出名字。'}</p>
+        </div>
+      </article>
+      <article class="bento-card span-3" data-spot data-reveal>
+        <div class="art-locales" aria-hidden="true"><span>简体</span><span>繁體</span><span lang="en">EN</span><span lang="ja">日本語</span></div>
+        <div class="card-copy">
+          <h3>{en ? 'Four locales built in' : '内置四种语言'}</h3>
+          <p>{en ? 'zh-CN, zh-HK, English and Japanese ship with every component.' : '简体、繁体、英文与日文随组件一起发布。'}</p>
+        </div>
+      </article>
+      <article class="bento-card span-3" data-spot data-reveal>
+        <pre class="art-code" aria-hidden="true"><code><i>// MCP · csp-ui</i>
+<b>search_components</b>(<s>"select"</s>)
+<b>get_component</b>(<s>"SelectMenu"</s>)
+<em>→ props · examples · rules</em></code></pre>
+        <div class="card-copy">
+          <h3>{en ? 'Docs your agent can read' : '给 Agent 读的文档'}</h3>
+          <p>{en ? 'An MCP server and llms.txt describe the same API you read here.' : 'MCP 与 llms.txt 提供与本站一致的 API。'}</p>
+        </div>
+      </article>
+    </div>
+    <dl class="home-stats" data-reveal>
+      {stats.map(({value, label}) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="home-lab" id="workbench" aria-labelledby="lab-title">
+    <div class="lab-picker" data-reveal>
+      <p class="eyebrow">{en ? 'Try it live' : '现场试用'}</p>
+      <h2 id="lab-title">{en ? 'Component lab' : '组件实验台'}</h2>
+      <p class="lab-intro">{en ? 'Pick a control. Try the same example on desktop and touch.' : '选一个控件，试试它在桌面和触控上的手感。'}</p>
+      <fieldset class="sample-list" disabled>
+        <legend class="sr-only">{en ? 'Choose a live example' : '选择交互示例'}</legend>
+        {samples.map(({key, name, detail}, index) => <label class="sample-option">
+          <input type="radio" name="sample" value={key} checked={index === 0} data-name={name} data-doc={localized(en, 'components/' + key)} />
+          <span class="sample-mark" aria-hidden="true"></span><span><strong lang="en">{name}</strong><small>{detail}</small></span>
+        </label>)}
+      </fieldset>
+    </div>
+    <div class="lab-frame" data-reveal><Preview en={en} scene="sample" /></div>
+  </section>
+
+  <section class="home-showcase" aria-labelledby="showcase-title">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">{en ? 'In production' : '实际在用'}</p>
+      <h2 id="showcase-title">{en ? 'A customer support desktop app built with Nacre.' : '一款客服桌面应用，就是用 Nacre 搭的。'}</h2>
+      <p class="showcase-intro">{en ? 'Real screens from the macOS app, in its default violet skin. Every control below links to its page.' : '下面是这款 macOS 应用的真实界面，用的是默认的紫色皮肤。每个界面下列出它用到的组件，点进去看文档。'}</p>
+    </header>
+    <div class="showcase" data-reveal>
+      <fieldset class="showcase-tabs">
+        <legend class="sr-only">{en ? 'Choose a screen' : '选择界面'}</legend>
+        {screens.map(({ key, label }, index) => <label><input type="radio" name="showcase" value={key} checked={index === 0} /><span>{label}</span></label>)}
+      </fieldset>
+      {screens.map(({ key, label, alt, components }) => <figure class="showcase-screen" data-screen={key}>
+        <div class="showcase-window">
+          <img class="shot-light" src={`/showcase/${key}-light-1440.webp`} srcset={`/showcase/${key}-light-960.webp 960w, /showcase/${key}-light-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height={heights[key]} alt={alt} loading="lazy" decoding="async" />
+          <img class="shot-dark" src={`/showcase/${key}-dark-1440.webp`} srcset={`/showcase/${key}-dark-960.webp 960w, /showcase/${key}-dark-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height={heights[key]} alt={alt} loading="lazy" decoding="async" />
+        </div>
+        <figcaption>
+          <span>{en ? `Used in ${label}` : `${label}用到`}</span>
+          <ul>{components.map(([page, name]) => <li><a href={localized(en, 'components/' + page)} lang="en">{name}</a></li>)}</ul>
+        </figcaption>
+      </figure>)}
+    </div>
+    <div class="showcase-next" data-reveal>
+      <a class="hero-primary" href={localized(en, 'guides/quick-start')}>{en ? 'Get started' : '快速开始'} <span aria-hidden="true">→</span></a>
+      <a class="hero-secondary" href={localized(en, 'playground')}>{en ? 'Open playground' : '打开交互画廊'} <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</div>
+<script src="../home.ts"></script>

@@ -1,0 +1,103 @@
+// 侧栏的方向键（SidebarItem arrowActivates / navGroup）与收起后的角标；组件覆盖登记在 sidebar-account.test.tsx
+import { expect, open, test } from 'nsh/test'
+import { openPage } from './gallery'
+
+test('侧栏 ↑↓：点过一项后方向键按显示顺序切页，Home / End 到首尾，到头停住', async () => {
+  const app = await openPage('button')
+  await app.press('id:gallery-go-button')
+  await app.keyboard.press('down')
+  await app.waitFor('id:gallery-page-icon-button')
+  await app.keyboard.press('up')
+  await app.waitFor('id:gallery-page-button')
+  // 跨分组：按钮之前是「基础」的最后一页
+  await app.keyboard.press('up')
+  await app.waitFor('id:gallery-page-motion')
+  await app.keyboard.press('end')
+  await app.waitFor('id:gallery-page-composer')
+  await app.keyboard.press('down')
+  await app.wait(200)
+  expect(app.shows('id:gallery-page-composer')).toBe(true)
+  await app.keyboard.press('home')
+  await app.waitFor('id:gallery-page-intro')
+})
+
+test('侧栏 ↑↓：搜索过滤后只在剩下的项之间走；焦点不在侧栏时不接管方向键', async () => {
+  const app = await openPage('button')
+  await app.type('id:gallery-nav-search', 'chat')
+  await app.waitFor('id:gallery-go-chat-message')
+  await app.press('id:gallery-go-chat-message')
+  await app.keyboard.press('down')
+  await app.waitFor('id:gallery-page-chat-reply')
+  // 焦点回到搜索框（再敲一个空格，过滤去首尾空白、结果不变）：↓ 归输入框，不切页
+  await app.type('id:gallery-nav-search', ' ')
+  await app.keyboard.press('down')
+  await app.wait(200)
+  expect(app.shows('id:gallery-page-chat-reply')).toBe(true)
+})
+
+test('侧栏 ↑↓：按住连按时焦点立刻跟着走，停下后只切一次页', async () => {
+  const app = await openPage('button')
+  await app.press('id:gallery-go-button')
+  const t0 = Date.now()
+  for (let i = 0; i < 6; i++) await app.keyboard.press('down')
+  const typed = Date.now() - t0
+  // 图标钮、工具栏按钮、命令面板，然后跨组到输入框、搜索框、表单字段。
+  await app.waitFor('id:gallery-page-field')
+  console.log(`KEYS 6 presses ${typed}ms, settled ${Date.now() - t0}ms`)
+  expect(app.shows('id:gallery-page-search-field')).toBe(false)
+})
+
+test('图标栏：计数叠在图标右上角只亮一个 8pt 点，条数在读屏名里', async () => {
+  const app = await openPage('sidebar')
+  await app.waitFor('id:demo-rail-badge')
+  const dot = app.layout('id:demo-rail-badge')!
+  expect(Math.round(dot.width)).toBe(8)
+  expect(Math.round(dot.height)).toBe(8)
+  expect(app.accessibility('id:demo-rail-badge')?.label).toBe('3 条未读')
+})
+
+test('Sidebar collapsed：收成一列图标，宽 48，项照样能点，名字在读屏名里；再点展开回到原宽', async () => {
+  const app = await openPage('sidebar')
+  await app.waitFor('id:demo-collapsible')
+  const wide = app.layout('id:demo-collapsible')!.width
+  expect(wide).toBeGreaterThan(200)
+  await app.press('id:demo-collapsible-toggle')
+  await app.waitUntil(() => app.layout('id:demo-collapsible')?.width === 48)
+  expect(app.accessibility('id:demo-collapsible-sound')?.label).toBe('声音提醒')
+  await app.press('id:demo-collapsible-sound')
+  expect(app.accessibility('id:demo-collapsible-toggle')?.label).toBe('展开导航')
+  await app.press('id:demo-collapsible-toggle')
+  await app.waitUntil(() => app.layout('id:demo-collapsible')?.width === wide)
+})
+
+test('SidebarItem 当前项：selected 与已弃用的 active 一样标出当前项（500 字重），两者都给时以 selected 为准；非当前项是常规字重', async () => {
+  const app = await open('./fixtures/sidebar-selected.tsx', { platform: 'macos', width: 320, height: 280 })
+  expect(app.spanStyle('text:会话').fontWeight).toBe(500)
+  expect(app.spanStyle('text:资料').fontWeight).toBe(500)
+  expect(app.spanStyle('text:通知').fontWeight).toBe(400)
+  // selected={false} 压过 active：不是当前项
+  expect(app.spanStyle('text:档案').fontWeight).toBe(400)
+  // 读屏：都是以 label 为名的 button，不报 selected（当前项走 accessibilityState.current='page'；
+  // nsh/test 的读屏节点还读不到 current，FINDINGS 151，上游补上后改断言 current）
+  for (const [id, name] of [['item-selected', '会话'], ['item-legacy', '资料'], ['item-override', '档案']] as const) {
+    const node = app.accessibility(`id:${id}`)
+    expect(node?.role).toBe('button')
+    expect(node?.name).toBe(name)
+    expect(node?.selected).toBe(false)
+  }
+})
+
+test('SidebarItem 弹层触发器展开：只报 expanded、不当成当前项；鼠标停在上面时按下底不被悬停底盖掉', async () => {
+  const app = await open('./fixtures/sidebar-selected.tsx', { platform: 'macos', width: 320, height: 280 })
+  const node = app.accessibility('id:item-expanded')
+  expect(node?.expanded).toBe(true)
+  expect(node?.selected).toBe(false)
+  expect(app.spanStyle('text:提醒').fontWeight).toBe(400)
+  // 按下底与当前项的选中底同为 chrome-press；悬停底（chrome-hover）从普通项上量
+  const press = app.viewStyle('id:item-selected-selection')?.backgroundColor
+  await app.hover('id:item-plain')
+  const hover = app.viewStyle('id:item-plain')?.backgroundColor
+  expect(hover).not.toBe(press)
+  await app.hover('id:item-expanded')
+  expect(app.viewStyle('id:item-expanded')?.backgroundColor).toBe(press)
+})

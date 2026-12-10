@@ -1,0 +1,171 @@
+import { Text, View, signal } from 'nsh'
+import { Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre'
+import type { IconTabItem, TabItem } from 'nacre'
+import { tx } from '../i18n'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: tx('客户资料', 'Profile', '顧客情報', '客戶資料') },
+  { value: 'assets', label: tx('资产', 'Assets', '資産', '資產') },
+  { value: 'trading', label: tx('交易流水', 'Trading', '取引履歴', '交易流水') },
+  { value: 'access', label: tx('账户与权限', 'Accounts', '口座と権限', '賬戶與權限') },
+  { value: 'marketing', label: tx('营销', 'Marketing', 'マーケティング', '營銷') },
+  { value: 'service', label: tx('服务', 'Service', 'サービス', '服務') },
+]
+
+export function TabsUsage() {
+  const section = signal<Section>('profile')
+  return (
+    <View class="rounded-lg border border-border overflow-hidden bg-card">
+      <Tabs
+        testID="tabs-usage"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={sections()}
+        value={section()}
+        onChange={(value) => section.set(value)}
+        class="px-2"
+      />
+      <View class={TOUCH ? 'px-5 py-4' : 'p-4'}>
+        <Text testID="tabs-usage-current" class={`${TEXT_SIZE.body} text-foreground`}>
+          {sections().find((s) => s.value === section())?.label ?? ''}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+export function TabsOverflow() {
+  const section = signal<Section>('profile')
+  return (
+    <View class="w-60 rounded-lg border border-border bg-card">
+      <Tabs
+        testID="tabs-overflow"
+        size="md"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={sections()}
+        value={section()}
+        onChange={(value) => section.set(value)}
+        class="px-2"
+      />
+      <View class={TOUCH ? 'px-5 py-4' : 'p-4'}>
+        <Text testID="tabs-overflow-current" class={`${TEXT_SIZE.body} text-foreground`}>
+          {sections().find((s) => s.value === section())?.label ?? ''}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+function NoteDraft() {
+  const draft = signal('')
+  return (
+    <TextField
+      testID="tabs-note-draft"
+      accessibilityLabel={tx('备注草稿', 'Draft note', 'メモの下書き', '備註草稿')}
+      placeholder={tx('写备注', 'Write a note', 'メモを書く', '寫備註')}
+      value={draft()}
+      onChange={(value) => draft.set(value)}
+    />
+  )
+}
+
+export function TabsWithPanels() {
+  const active = signal<'profile' | 'note'>('profile')
+  const items = () => [
+    { value: 'profile' as const, label: tx('客户资料', 'Profile', '顧客情報', '客戶資料') },
+    { value: 'note' as const, label: tx('备注', 'Notes', 'メモ', '備註') },
+  ]
+  return (
+    <View class="rounded-lg border border-border bg-card">
+      <Tabs
+        testID="tabs-panels"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={items()}
+        value={active()}
+        onChange={(value) => active.set(value)}
+        class="px-2"
+      />
+      <Each of={items()} key={(item) => item.value}>
+        {(item) => (
+          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+            <If
+              when={item().value === 'note'}
+              else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('林嘉怡', 'Casey Lin', '林 嘉怡', '林嘉怡')}</Text>}
+            >
+              <NoteDraft />
+            </If>
+          </TabPanel>
+        )}
+      </Each>
+    </View>
+  )
+}
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: tx('客户资料', 'Customer info', '顧客情報', '客戶資料'), shortLabel: tx('资料', 'Info', '顧客', '資料'), icon: 'user' },
+  { value: 'copilot', label: tx('智能回答', 'AI answers', 'AI 回答', '智能回答'), shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: tx('服务小记', 'Service notes', '対応メモ', '服務小記'), shortLabel: tx('小记', 'Notes', 'メモ', '小記'), icon: 'pencil' },
+  { value: 'quickReply', label: tx('快捷语', 'Quick replies', '定型文', '快捷語'), shortLabel: tx('快捷语', 'Replies', '定型文', '快捷語'), icon: 'zap' },
+]
+
+export function TabsRail() {
+  const panel = signal<Panel | null>('member')
+  const current = () => panels().find((p) => p.value === panel())
+  return (
+    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+      <View class="flex-1 p-3 bg-card">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('会话区', 'Conversation', '会話エリア', '會話區')}</Text>
+      </View>
+      {/* 面板开合：轨道页签在收起 / 打开前自己配好布局动画，面板宽度 0 ↔ 180 顺滑过去；面板之间切换用 Swap 换内容 */}
+      <If when={current()}>
+        {(item) => (
+          <View testID="rail-tabs-usage-panel" class="w-45 p-3 border-l border-border bg-card overflow-hidden">
+            <Swap value={item().value}>
+              <Text testID="rail-tabs-usage-current" class="text-body font-medium text-foreground">{item().label}</Text>
+            </Swap>
+          </View>
+        )}
+      </If>
+      <View class="w-15 items-center py-2 border-l border-border bg-background">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-usage"
+          accessibilityLabel={tx('面板', 'Panels', 'パネル', '面板')}
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+          collapsible
+        />
+      </View>
+    </View>
+  )
+}
+
+export function TabsRailLayouts() {
+  const panel = signal<Panel | null>('copilot')
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-fixed"
+        accessibilityLabel={tx('面板（不可收起）', 'Panels (always open)', 'パネル（常に表示）', '面板（不可收起）')}
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+      <Tabs
+        variant="rail"
+        testID="rail-tabs-row"
+        orientation="horizontal"
+        size="sm"
+        accessibilityLabel={tx('面板（横排）', 'Panels (row)', 'パネル（横並び）', '面板（橫排）')}
+        items={panels()}
+        value={panel()}
+        onChange={(value) => panel.set(value)}
+      />
+    </View>
+  )
+}

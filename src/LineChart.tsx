@@ -1,0 +1,242 @@
+import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
+import { columnLabelStep } from './ColumnChart'
+import { estimateTextWidth } from './HelpTip'
+import { TEXT_SIZE } from './textSize'
+import { CHART_DOT, chartColor, chartInk, createDrawIn, linePath, niceMax, segments } from './chartKit'
+import type { ChartTone, Point } from './chartKit'
+
+export type LineSeries = {
+  /** 稳定的键 */
+  key: string
+  /** 图例与读屏里的名称 */
+  label: string
+  /** 与 labels 一一对应；null 是这一格没有数据，线在这里断开（不连成 0） */
+  values: readonly (number | null)[]
+  /** 默认第一条品牌色、其余按 chart-2…5 */
+  tone?: ChartTone
+}
+
+export type LineChartProps = {
+  /** 横轴每一格的标签（「14:00」「11-28」），格数即点数 */
+  labels: readonly string[]
+  series: readonly LineSeries[]
+  /** 线下铺一层同色淡底（面积图）；多条线时只建议给一条 */
+  area?: boolean
+  /** 平滑曲线（单调插值，不画出比实际更高的峰），默认 true；离散的读数传 false 画折线 */
+  smooth?: boolean
+  /** 纵轴上限；默认取数据最大值向上取整到 1 / 2 / 2.5 / 5 × 10ⁿ */
+  max?: number
+  /** 当前这一格（这个小时、今天）：线上画一个点、标签加粗，且标签总显示 */
+  current?: number
+  /** 纵轴刻度与读屏的数值写法；默认原样 */
+  formatValue?: (value: number) => string
+  /** 左侧纵轴刻度，默认显示；放进小卡、只看走势时传 false */
+  yAxis?: boolean
+  /** 图例（色点 + 名称），默认多于一条线时显示 */
+  legend?: boolean
+  /** 读屏里每一格的说法；整张图读成「名称：第一格；第二格…」 */
+  describe: (index: number) => string
+  accessibilityLabel: string
+  /** 指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳） */
+  onActiveChange?: (index: number | null) => void
+  /** 布局类（高度、flex）；默认 flex-1 */
+  class?: string
+  testID?: string
+}
+
+/** 点与描边不贴着画布左右、上缘被裁掉 */
+const PAD_X = 4
+const PAD_TOP = 6
+const PAD_BOTTOM = 1
+/** 横轴一个标签连同两侧留白（同 ColumnChart） */
+const LABEL_SLOT = 40
+const DEFAULT_TONES: ChartTone[] = ['brand', 'chart-2', 'chart-3', 'chart-4', 'chart-5']
+
+const toneOf = (series: readonly LineSeries[], i: number): ChartTone => series[i].tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]
+
+/**
+ * 折线 / 面积图：横轴是时间（每小时、每天），纵轴从 0 起。一条线默认品牌色，几条并列时按 chart-2…5，图例在上方。
+ * 网格只有三条发丝线（0、一半、上限），刻度在左侧；指向时一条竖线连着各条线上的点，调用方用 onActiveChange 把图上方的读数行换成这一格。
+ * 第一次出现时线从左往右描出来（原生动画，600ms 软落定），之后换数据直接重画；减少动态效果时直接画完。
+ * 只读：整张图是一个读屏元素，读出每一格；不进键盘焦点
+ */
+export function LineChart(props: LineChartProps) {
+  const size = signal({ width: 0, height: 0 })
+  const active = signal<number | null>(null)
+  const drawIn = createDrawIn()
+  const count = () => props.labels.length
+  const format = (value: number) => props.formatValue?.(value) ?? String(Math.round(value * 100) / 100)
+  const top = () => props.max ?? niceMax(Math.max(0, ...props.series.flatMap((s) => s.values.filter((v): v is number => typeof v === 'number'))))
+  const ticks = () => [0, top() / 2, top()]
+  const showAxis = () => props.yAxis !== false
+  // 估宽按 13 号算（数字实际比 0.55 字宽略宽），再留 4 的余量与 8 的间距，刻度不被截成「…」。
+  // 只长不缩：换一组数据（会话量 ↔ 满意度）时刻度栏宽不变，图区不变宽、画布不重建（重建一次 20ms+，过不了 120fps）
+  let widest = 0
+  const gutter = computed(() => {
+    if (!showAxis()) return 0
+    widest = Math.max(widest, Math.ceil(Math.max(...ticks().map((v) => estimateTextWidth(format(v), 13)))) + 12)
+    return widest
+  })
+  const showLegend = () => props.legend ?? props.series.length > 1
+  const xOf = (i: number, width: number) => (count() <= 1 ? width / 2 : PAD_X + (i * (width - PAD_X * 2)) / (count() - 1))
+  const yOf = (value: number, height: number) => PAD_TOP + (1 - Math.min(1, Math.max(0, value / top()))) * (height - PAD_TOP - PAD_BOTTOM)
+  const step = () => columnLabelStep(count(), size().width)
+  const setActive = (index: number | null) => {
+    if (untracked(active) === index) return
+    active.set(index)
+    props.onActiveChange?.(index)
+  }
+  effect(() => {
+    if (size().width > 0 && count() > 0) untracked(drawIn.start)
+  })
+  const label = () => `${props.accessibilityLabel}：${props.labels.map((_, i) => props.describe(i)).join('；')}`
+
+  return (
+    <View testID={props.testID} accessible role="text" accessibilityLabel={label()} class={`gap-3 ${props.class ?? 'flex-1'}`}>
+      <If when={showLegend()}>
+        <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+          <Each of={props.series} key={(s) => s.key}>
+            {(series, index) => (
+              <View class="flex-row items-center gap-1.5">
+                <View class={`w-2 h-2 rounded-full ${CHART_DOT[toneOf(props.series, index())]}`} />
+                <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{series().label}</Text>
+              </View>
+            )}
+          </Each>
+        </View>
+      </If>
+      <View class="flex-1 min-h-0 flex-row">
+        <If when={showAxis()}>
+          {/* 刻度文字右对齐、竖直居中在网格线上 */}
+          <View class="relative" style={{ width: gutter() }}>
+            {/* 按位置作键：三格刻度只换字和位置，不随数据整组重建 */}
+            <Each of={ticks()} key="index">
+              {(value) => (
+                <Text
+                  class={`absolute ${TEXT_SIZE.caption} text-muted-foreground tabular-nums text-right`}
+                  style={{ left: 0, right: 8, top: yOf(value(), size().height) - 7, numberOfLines: 1 }}
+                >
+                  {format(value())}
+                </Text>
+              )}
+            </Each>
+          </View>
+        </If>
+        <View
+          testID={props.testID ? `${props.testID}-plot` : undefined}
+          class="flex-1 min-w-0 relative"
+          onLayout={(e) => size.set({ width: e.bounds.size.width, height: e.bounds.size.height })}
+          onMouseMove={(e) => {
+            const width = size().width
+            if (width <= 0 || count() === 0) return
+            const i = count() <= 1 ? 0 : Math.round(((e.position.x - PAD_X) / (width - PAD_X * 2)) * (count() - 1))
+            setActive(Math.max(0, Math.min(count() - 1, i)))
+          }}
+          onMouseLeave={() => setActive(null)}
+        >
+          <Canvas
+            accessible={false}
+            class="absolute inset-0"
+            draw={(cx, canvas) => {
+              const width = canvas.width
+              const height = canvas.height
+              if (width <= 0 || height <= 0) return
+              // 网格：三条发丝线落在整像素上
+              cx.lineWidth = 1
+              cx.strokeStyle = chartInk('border')
+              cx.beginPath()
+              for (const value of ticks()) {
+                const y = Math.round(yOf(value, height)) + 0.5
+                cx.moveTo(0, y)
+                cx.lineTo(width, y)
+              }
+              cx.stroke()
+              // 描线：只露出进度以左的部分
+              cx.save()
+              cx.beginPath()
+              cx.rect(0, 0, drawIn.progress.mul(width), height)
+              cx.clip()
+              props.series.forEach((series, si) => {
+                const color = chartColor(toneOf(props.series, si))
+                for (const run of segments(series.values)) {
+                  const points: Point[] = run.map((p) => ({ x: xOf(p.index, width), y: yOf(p.value, height) }))
+                  if (props.area === true && points.length > 1) {
+                    cx.beginPath()
+                    linePath(cx, points, props.smooth !== false)
+                    const base = yOf(0, height)
+                    cx.lineTo(points[points.length - 1].x, base)
+                    cx.lineTo(points[0].x, base)
+                    cx.closePath()
+                    cx.globalAlpha = 0.12
+                    cx.fillStyle = color
+                    cx.fill()
+                    cx.globalAlpha = 1
+                  }
+                  cx.beginPath()
+                  if (points.length === 1) cx.arc(points[0].x, points[0].y, 2, 0, Math.PI * 2)
+                  else linePath(cx, points, props.smooth !== false)
+                  cx.lineWidth = 2
+                  cx.lineJoin = 'round'
+                  cx.lineCap = 'round'
+                  cx.strokeStyle = color
+                  cx.stroke()
+                }
+              })
+              cx.restore()
+              // 当前格与指向的格：竖线 + 各条线上的空心点（卡底填心、线色描边）
+              const marks = [props.current, active()].filter((i): i is number => typeof i === 'number' && i >= 0 && i < count())
+              const hovered = active()
+              if (hovered !== null && hovered >= 0 && hovered < count()) {
+                const x = Math.round(xOf(hovered, width)) + 0.5
+                cx.beginPath()
+                cx.moveTo(x, PAD_TOP)
+                cx.lineTo(x, height)
+                cx.lineWidth = 1
+                cx.strokeStyle = chartInk('muted-foreground')
+                cx.globalAlpha = 0.4
+                cx.stroke()
+                cx.globalAlpha = 1
+              }
+              for (const i of marks) {
+                props.series.forEach((series, si) => {
+                  const value = series.values[i]
+                  if (value === null || value === undefined) return
+                  cx.beginPath()
+                  cx.arc(xOf(i, width), yOf(value, height), 3.5, 0, Math.PI * 2)
+                  cx.fillStyle = chartInk('card')
+                  cx.fill()
+                  cx.lineWidth = 2
+                  cx.strokeStyle = chartColor(toneOf(props.series, si))
+                  cx.stroke()
+                })
+              }
+            }}
+          />
+        </View>
+      </View>
+      {/* 横轴标签：居中压在点下，隔几格标一个（同 ColumnChart 的步长）；当前格总标，邻近的让位 */}
+      <View class="h-4 relative" style={{ marginLeft: gutter(), marginTop: -4 }}>
+        <Each of={props.labels} key={(_, i) => String(i)}>
+          {(text, index) => {
+            const shown = () => {
+              const i = index()
+              const current = props.current
+              if (current === i) return true
+              if (i % step() !== 0) return false
+              return current === undefined || current < 0 || Math.abs(i - current) >= step()
+            }
+            return (
+              <Text
+                class={`absolute top-0 text-center ${TEXT_SIZE.caption} tabular-nums`}
+                classList={{ 'font-semibold text-foreground': props.current === index(), 'text-muted-foreground': props.current !== index() }}
+                style={{ left: Math.max(-gutter(), Math.min(size().width - LABEL_SLOT, xOf(index(), size().width) - LABEL_SLOT / 2)), width: LABEL_SLOT, numberOfLines: 1 }}
+              >
+                {shown() ? text() : ''}
+              </Text>
+            )
+          }}
+        </Each>
+      </View>
+    </View>
+  )
+}

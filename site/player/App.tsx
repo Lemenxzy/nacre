@@ -1,0 +1,103 @@
+import { canonicalPageKey } from '../../docs/page-aliases'
+import { Scroll, Text, View, effect, host, mount, safeArea } from 'nsh'
+import { TEXT_SIZE, TOUCH } from 'nacre'
+import { examplesForDevice } from '../../docs/types'
+import type { DocExample } from '../../docs/types'
+import { SelectUsage } from '../../docs/pages/select.examples'
+import { ButtonUsage } from '../../docs/pages/button.examples'
+import { SegmentedUsage } from '../../docs/pages/segmented.examples'
+import { Gallery } from '../../example/Gallery'
+import { TouchGallery } from '../../example/gallery/TouchGallery'
+import { hasTouchPage } from '../../example/gallery/TouchCatalog'
+import { setGalleryLocale } from '../../example/gallery/lang'
+import { DESKTOP_PAGES, PAGES } from '../../example/gallery/pages'
+import { PRESETS, applyInitialTheme, applyPreset, applyScheme, preset } from '../../example/gallery/themes'
+import type { PresetKey } from '../../example/gallery/themes'
+
+const params = host.params
+const key = canonicalPageKey(typeof params.component === 'string' ? params.component : '')
+const start = TOUCH ? (hasTouchPage(key) ? key : 'catalog') : (DESKTOP_PAGES.some((p) => p.key === key) ? key : 'overview')
+const scheme = params.scheme === 'dark' ? 'dark' : 'light'
+const navigate = (page: string) => host.post('nacre.page', page)
+applyInitialTheme()
+// 站点顶栏的配色：未指定时用站点默认的紫色，与外壳一致
+const palette = (value: unknown): PresetKey | undefined => PRESETS.find((p) => p.key === value)?.key
+// 站点发来的色板记在 synced 里，只把画廊里用户自己换的品牌回传给站点，避免两边互相回声
+let synced: PresetKey = palette(params.palette) ?? 'whale'
+host.on('nacre.palette', (value) => {
+  const key = palette(value)
+  if (!key) return
+  synced = key
+  if (key !== preset()) applyPreset(key)
+})
+setGalleryLocale(params.lang === 'en' ? 'en' : 'zh-CN')
+applyScheme(scheme)
+host.on('nacre.scheme', (value) => {
+  if (value === 'dark' || value === 'light') applyScheme(value)
+})
+
+mount(() => {
+  if (params.doc) {
+    // 组件文档页：只跑这一页的示例，不加载整个画廊（标题、简介、API 在文档页上）
+    const page = PAGES.find((p) => p.key === key)
+    const doc = page?.doc?.kind === 'component' ? page.doc : undefined
+    const available = doc ? examplesForDevice(doc, TOUCH ? 'touch' : 'desktop') : []
+    const titleOf = (example: DocExample) => (params.lang === 'en' ? doc?.en?.examples[example.fn]?.title : undefined) ?? example.title
+    const render = (example: DocExample) => {
+      const Example = page?.examples?.[example.fn]
+      return Example ? <Example /> : null
+    }
+    // 正文里每个示例各跑一份：按内容高，量到的高度报给站点，站点把 iframe 撑到这个高
+    if (params.inline) {
+      const example = available.find((item) => item.fn === params.example) ?? available[0]
+      return (
+        <View testID={`site-${key}-inline-${example?.fn ?? ''}`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
+          <View class="p-6" classList={{ 'items-start': !TOUCH && !example?.wide }} onLayout={(e) => host.post('nacre.size', Math.ceil(e.bounds.size.height))}>
+            {example ? render(example) : null}
+          </View>
+        </View>
+      )
+    }
+    // 页首预览是这一页的画廊：全部示例一屏铺开，每块上面一行示例名；表格这类宽示例占整行，其余按内容宽并排
+    return (
+      <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
+        <View class={`py-6 gap-x-4 gap-y-8 ${TOUCH ? '' : 'flex-row flex-wrap items-start'}`}>
+          <Each of={available} key={(example) => example.fn}>
+            {(example) => {
+              // 消息流示例沿用消息行自己的边距，贴满预览宽度；其余示例四周留 24
+              const thread = example().layout === 'thread'
+              return (
+                <View testID={`site-${key}-tile-${example().fn}`} class="gap-3 max-w-full" classList={{ 'px-6': !thread, 'w-full': TOUCH || thread || example().wide === true }}>
+                  <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'px-6': thread }}>{titleOf(example())}</Text>
+                  {render(example())}
+                </View>
+              )
+            }}
+          </Each>
+        </View>
+      </Scroll>
+    )
+  }
+  if (params.sample) {
+    const Sample = key === 'button' ? ButtonUsage : key === 'segmented' ? SegmentedUsage : SelectUsage
+    // 桌面：贴上方留 48；手机：让开状态栏与 Home 指示条后垂直居中（底部面板从下方弹出，触发器在屏幕中部）
+    return (
+      <View testID={`site-${key}-sample`} class={`flex-1 items-center bg-background ${TOUCH ? 'justify-center px-6' : 'pt-12'}`} style={TOUCH ? { paddingTop: safeArea().top, paddingBottom: safeArea().bottom } : undefined}>
+        <Sample />
+      </View>
+    )
+  }
+  return TOUCH ? <TouchGallery initialPage={start} onNavigate={navigate} /> : <Gallery initialPage={start} onNavigate={navigate} scheme={scheme} embedded autoFocus={params.autofocus === true} onOpenDoc={(page) => host.post('nacre.doc', page)} />
+})
+// 入口第一轮里的 setTheme 会被随后到达的打包主题盖掉（FINDINGS 115）：下一轮再套品牌
+// 套上之后才开始回传画廊里的品牌切换，免得把初始的「中性」发给站点
+setTimeout(() => {
+  applyPreset(synced)
+  effect(() => {
+    const key = preset()
+    if (key === synced) return
+    synced = key
+    host.post('nacre.palette', key)
+  })
+}, 0)
+host.post('nacre.ready', params.doc ? key : start)

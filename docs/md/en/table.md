@@ -1,0 +1,526 @@
+# QueryTable
+
+> QueryTable displays results on desktop records pages. FilterBar edits the conditions, the caller updates the rows, total and page, and QueryTable renders the results, row actions and pager. Tables in customer profile cards can size to content.
+
+Status: stable · Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu
+
+## Import
+
+```tsx
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre'
+```
+
+## Usage
+
+Minimal usage: column definitions plus row data. Numeric columns are right-aligned and tabular.
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableUsage() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Row and batch actions
+
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). Pass selection to enable checkboxes. Batch actions receive only the checked records.
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableRowActions() {
+  const last = signal('')
+  const data = rows().slice(0, 5)
+  const assign = 'Assign'
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### Filtering, paging and empty results
+
+Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdrawn returns no rows. Supply onClearFilters when clearing a condition can restore results. Clear filters brings back all 23 tickets. Cells with their own render read the row’s data and follow a page change.
+
+```tsx
+import { Text, View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable, TEXT_SIZE } from 'nacre'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TablePaged() {
+  const page = signal(1)
+  const pageSize = 10
+  const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: 'Status',
+    options: [
+      { value: 'open', label: 'In progress' },
+      { value: 'closed', label: 'Closed' },
+      { value: 'withdrawn', label: 'Withdrawn' },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
+  return (
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
+      <QueryTable
+        columns={[
+          ...columns(),
+          // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
+          { key: 'summary', title: 'Summary', width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+        ]}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
+        testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+```
+
+### Column settings and tables in cards
+
+Toggle columns and row density in settings. The ID column stays visible. Use sizing="content" for a card that scrolls with its container and keyboard={false} to leave page-level arrow keys to the surrounding view. The caller owns column settings and density.
+
+```tsx
+import { View, signal } from 'nsh'
+import { ColumnSettingsButton, QueryTable } from 'nacre'
+import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensityValue>('compact')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
+    </View>
+  )
+}
+```
+
+### Totals row
+
+footer gives the content of a last row by column key: it comes after the last data row, lines up with the columns and scrolls sideways with them; it cannot be selected and does not change on hover.
+
+```tsx
+import { View } from 'nsh'
+import { QueryTable } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableFooter() {
+  const data = rows().slice(1, 5)
+  const total = data.reduce((sum, row) => sum + row.minutes, 0)
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        density="compact"
+        columns={columns()}
+        rows={data}
+        footer={(key) => (key === 'id' ? 'Total' : key === 'minutes' ? String(total) : undefined)}
+        testID="doc-table-footer"
+      />
+    </View>
+  )
+}
+```
+
+### Expanded row
+
+expanded names the row and renderExpanded gives the content below it (details, a status trail); the content spans the table’s width and does not scroll sideways with the columns. Only with sizing="content"; wire opening to a row action or a row press (onOpen).
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { QueryTable, TEXT_SIZE } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableExpanded() {
+  const expanded = signal<number | null>(null)
+  const toggle = (index: number) => expanded.set(expanded() === index ? null : index)
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        density="compact"
+        columns={columns()}
+        rows={rows().slice(0, 4)}
+        opened={expanded()}
+        onOpen={(_row, index) => toggle(index)}
+        rowActions={(_row, index) => [{ key: 'detail', label: expanded() === index ? 'Hide' : 'Details', run: () => toggle(index) }]}
+        expanded={expanded()}
+        renderExpanded={(row) => (
+          <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 created → 09:20 assigned → 09:47 first reply</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Handling time ${row.minutes}m`}</Text>
+          </View>
+        )}
+        testID="doc-table-expanded"
+      />
+    </View>
+  )
+}
+```
+
+### Fit to content
+
+An autoFit column is as wide as its widest text; a column with its own render names the text to measure with fitText, and fitPadding adds the width of an avatar or icon, and fitSize names the text size when the cell text is not the size of the table text. When the columns are narrower than the table, the last one still takes the width left over.
+
+```tsx
+import { Text, View } from 'nsh'
+import { Avatar, QueryTable, TEXT_SIZE } from 'nacre'
+import type { QueryColumn } from 'nacre'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+const HOLDINGS = [
+  { code: '700.HK', name: 'Tencent Holdings', quantity: '1,200', exchange: 'HKEX' },
+  { code: 'BRK.B', name: 'Berkshire Hathaway Inc. Class B', quantity: '35', exchange: 'NYSE' },
+  { code: 'AAPL.US', name: 'Apple', quantity: '410', exchange: 'NASDAQ' },
+]
+
+export function TableAutoFit() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        columns={[
+          {
+            key: 'symbol',
+            title: 'Symbol',
+            autoFit: true,
+            fitText: (row) => row.name,
+            // 头像 28 + 与文字的间距 8
+            fitPadding: 36,
+            lines: 2,
+            render: (row) => (
+              <View class="flex-row items-center gap-2 min-w-0">
+                <Avatar name={row.code} size={28} />
+                <View class="min-w-0">
+                  <Text class={`${TEXT_SIZE.body} font-medium text-foreground`}>{row.code}</Text>
+                  <Text testID={`doc-table-fit-name-${row.code}`} class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>{row.name}</Text>
+                </View>
+              </View>
+            ),
+          },
+          { key: 'quantity', title: 'Quantity', width: 120, numeric: true },
+          { key: 'exchange', title: 'Exchange', autoFit: true },
+        ]}
+        rows={HOLDINGS}
+        rowActions={() => [{ key: 'detail', label: 'Details', run: () => {} }]}
+        testID="doc-table-fit"
+      />
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move forward or backward through header controls, the table body and row controls. Tabbing into the body makes the first row current (or returns to the row you left). |
+| ↑ ↓ | Move the current row. While the table has focus the current row has a soft brand fill, turning neutral gray once focus leaves; no outlines or focus frame. |
+| Return | Open the current row (onOpen) |
+| Space | Toggle the focused checkbox or activate a sort or paging button |
+
+## Accessibility
+
+- The table name includes the number of records on this page and the number of data columns.
+- Sort buttons announce their column and sort direction and retain focus after activation.
+- Pagination identifies the current page. The row menu button is named “More actions”.
+
+## Do / Don’t
+
+**Do**
+
+- Mark numeric columns numeric (right-aligned, tabular)
+- Keep the “Actions” column always visible
+- Offer “Clear filters” on empty results
+
+**Don’t**
+
+- Flash the whole table white while loading (show loading; keep the header still)
+- Put long text in cells (lines is at most 3)
+
+## API
+
+### QueryTable
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` * | `QueryColumn<Row>[]` | — |  |
+| `rows` * | `Row[]` | — |  |
+| `state` | `QueryTableState` | — |  |
+| `loading` | `boolean` | — |  |
+| `replacing` | `boolean` | — | 这次加载的是另一份结果（换了分段、筛选、翻页、排序），旧行不再有看的意义：加载一开始行区就盖上骨架， 新行换完再淡出。不给（或原页重查）时加载态是半透明淡化，旧结果照样看得见、滚得动 |
+| `density` | `'default' \| 'compact' \| 'dense'` | — | default 表头 40 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 |
+| `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
+| `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
+| `sort` | `QuerySort \| null` | — |  |
+| `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
+| `onColumnMove` | `(order: string[]) => void` | — |  |
+| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
+| `onOpen` | `(row: Row, index: number) => void` | — | 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击也只选中）；详情并排开着时换行即换详情 |
+| `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，打开只走回车与行操作；默认 true |
+| `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
+| `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
+| `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3 |
+| `expanded` | `number \| null` | `-1` | 行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度按内容取整到行高的倍数。 只在 `sizing="content"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上 |
+| `renderExpanded` | `(row: Row, index: number) => JSX.Element` | — |  |
+| `footer` | `(key: string) => JSX.Element \| string \| undefined` | — | 表尾合计行：排在最后一行数据之后，按列键给内容（字符串按列的对齐排成 500 字重；不给的列留空）。 列与表体对齐、随表横向滚动；不可选、不进勾选与行操作，悬停不变色。没有数据时不画 |
+| `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
+| `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
+| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
+| `pager` | `PagerProps` | — |  |
+| `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
+| `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
+| `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |
+| `onClearFilters` | `() => void` | — | 有筛选条件时给：空结果换成「当前筛选无结果」+ 说明 +「清空筛选」按钮，和本来没有数据分开 |
+| `sizing` | `'fill' \| 'content'` | — | fill（默认）：撑满父级，行多了表内竖向滚动（查询页）。 content：高度跟内容走（表头 + 各行，空表是紧凑的空态，加分页条），嵌在卡片、抽屉里由外层滚动；横向溢出时底部再让出滚动条的高度， 覆盖式滚动条不压最后一行 |
+| `borderTop` | `boolean` | — | 顶部 1pt 分隔线，默认有（接在筛选栏下面）；放在自带描边的卡片里时关掉 |
+| `keyboard` | `boolean` | — | 收不收全局的 ↑↓⏎（默认收）：页面被保活隐藏、或表格嵌在别的面板里时关掉，免得抢走前台的按键 |
+| `focusRef` | `(focus: () => boolean) => void` | — | 拿到一个「把键盘焦点交给表格」的函数（焦点区域的入口、F6 落点）：没有当前行时落在第一行。 表格没有行（加载中、空、失败）时它返回 false、不动焦点，调用方据此跳过这个区域 |
+| `testID` | `string` | `'record'` | testID 前缀，默认 record |
+
+\* required
+
+### Pager
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `page` * | `number` | — |  |
+| `pageSize` * | `number` | — |  |
+| `pageSizes` | `readonly number[]` | — |  |
+| `total` | `number` | `0` | 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 |
+| `hasNext` | `boolean` | — |  |
+| `onPage` * | `(page: number) => void` | — |  |
+| `onPageSize` | `(size: number) => void` | — |  |
+| `variant` | `'default' \| 'minimal'` | `'default'` | default 完整形态：每页条数、范围与总数、上一页「N / M」下一页，窄于 600 时自动折成 minimal； minimal 不论宽窄只留上一页 / 页码 / 下一页（右栏这类窄处） |
+| `compact` | `boolean` | — | 已弃用，改用 `variant="minimal"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。 |
+| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
+| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
+| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
+| `testID` | `string` | `'record'` |  |
+
+\* required
+
+### ColumnSettingsButton
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` * | `readonly ColumnInfo[]` | — |  |
+| `value` * | `ColumnSettings` | — |  |
+| `locked` | `readonly string[]` | — |  |
+| `onChange` * | `(next: ColumnSettings) => void` | — |  |
+| `onReset` * | `() => void` | — |  |
+| `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（compact），持久化由调用方做；切换只回调 default / compact |
+| `onDensity` | `(next: TableDensityValue) => void` | — | 只回调规范值 default / compact，不会给出旧名 dense |
+
+\* required
+
+### RowActionsCell
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `inline` | `number` | — |  |
+| `row` | `unknown` | — | 这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记 |
+| `testID` * | `string` | — |  |
+
+\* required
+
+### SelectionBar
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `actions` * | `RowAction[]` | — |  |
+| `count` * | `number` | — |  |
+| `onClear` * | `() => void` | — |  |
+| `testID` | `string` | `'record-batch'` |  |
+
+\* required
+
+### SortMenu
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` * | `readonly SortMenuColumn[]` | — | 能排序的列（QueryColumn 里 sortable 的那些），按表头顺序 |
+| `sort` * | `QuerySort \| null` | — | 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 |
+| `onChange` * | `(sort: QuerySort \| null) => void` | — |  |
+| `testID` | `string` | `'table-sort'` |  |
+
+\* required
+
+## Related
+
+- FilterBar / FilterChip (filter)
+- List (list)
+- EmptyState (empty-state)

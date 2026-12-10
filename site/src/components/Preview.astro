@@ -1,0 +1,28 @@
+---
+import { localized } from '../catalog.mjs'
+import type { PreviewDevice } from '../../../docs/types'
+interface Props { en: boolean; scene: 'sample' | 'gallery' | 'doc'; component?: string; title?: string; device?: PreviewDevice }
+const { en, scene, component, title, device } = Astro.props
+const sample = scene === 'sample'
+const doc = scene === 'doc'
+---
+<nacre-preview class:list={['preview', sample ? 'specimen' : doc ? 'doc-preview' : 'full-gallery']} data-scene={scene} data-lang={en ? 'en' : 'zh-CN'} data-component={component} data-only-device={device}>
+  <div class="preview-bar">
+    <strong data-preview-name>{sample ? 'SelectMenu' : doc ? title : en ? 'Playground' : '交互画廊'}</strong>
+    <div class="mode-switch" role="group" aria-label={en ? 'Preview device' : '预览设备'}>
+      <button type="button" disabled data-mode="desktop" aria-pressed={device !== 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.5"/><path d="M10 14v2.5m-4 0h8"/></svg>{en ? 'Desktop' : '桌面'}</button>
+      <button type="button" disabled data-mode="touch" aria-pressed={device === 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>{en ? 'Touch' : '触控'}</button>
+    </div>
+  </div>
+  <div class="preview-stage">
+    {sample && <div class="poster" aria-hidden="true"><div class="pearl-lines"></div><div class="poster-device"><img class="poster-img" alt="" width="312" height="250" src={'/specimens/' + (en ? 'en' : 'zh') + '-desktop-light.webp'} /></div></div>}
+    {doc && <div class="doc-poster" aria-hidden="true"><div class="pearl-lines"></div></div>}
+    <div class="frame-slot"></div>
+    <noscript>{en ? 'Enable JavaScript to run this interactive example.' : '启用 JavaScript 后即可运行交互示例。'}</noscript>
+  </div>
+  <div class="preview-foot"><div><i aria-hidden="true"></i><span class="preview-status" role="status">{sample ? en ? 'Desktop · anchored menu' : '桌面 · 锚定菜单' : doc ? en ? 'Runs the real component in your browser.' : '在浏览器里运行真实组件。' : en ? 'Loading gallery…' : '正在加载画廊…'}</span></div>
+  <div>{sample && <a class="specimen-doc" href={localized(en, 'components/select')}>{en ? 'Read API' : '查看 API'} ↗</a>}
+    <button class="run" type="button" disabled hidden={!sample && !doc}>{sample || doc ? en ? 'Run example' : '运行示例' : en ? 'Retry' : '重试'}</button>
+  </div></div>
+</nacre-preview>
+<script src="../preview.ts"></script>

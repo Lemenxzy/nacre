@@ -1,0 +1,21 @@
+---
+import Preview from './Preview.astro'
+const en = Astro.locals.starlightRoute.lang === 'en'
+---
+<div class="nacre-hub playground">
+  <h1 id="_top" class="sr-only">{en ? 'Playground' : '交互画廊'}</h1>
+  <Preview en={en} scene="gallery" />
+</div>
+<script>
+  // 宽屏把设备切换挪进站点顶栏，省掉一整行；按钮和监听都随节点一起走
+  const bar = document.querySelector<HTMLElement>('.playground .preview-bar')
+  const nav = document.querySelector<HTMLElement>('.nacre-nav')
+  const palette = nav?.querySelector('.nacre-palette')
+  if (bar && nav && palette) {
+    const home = bar.parentElement!
+    const wide = matchMedia('(min-width: 78rem)')
+    const place = () => { if (wide.matches) nav.insertBefore(bar, palette); else home.prepend(bar) }
+    wide.addEventListener('change', place)
+    place()
+  }
+</script>

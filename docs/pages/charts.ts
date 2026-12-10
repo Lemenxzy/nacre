@@ -1,0 +1,53 @@
+import type { ComponentDoc } from '../types'
+
+export const doc: ComponentDoc = {
+  kind: 'component',
+  key: 'charts',
+  title: '图表 Charts',
+  summary: '看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色只走主题 token，第一次出现时由原生动画画出来，减少动态效果时直接画完。',
+  status: 'experimental',
+  components: ['ColumnChart', 'BarList', 'LineChart', 'Sparkline', 'DonutChart', 'ChartLegend', 'ProgressRing'],
+  usage: { fn: 'ColumnChartUsage', title: '柱图', description: '参照 Panelo dashboard-pages-16 的 Sprint hours。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。', wide: true },
+  examples: [
+    { fn: 'ColumnChartDaily', title: '多格与全部强调', description: '格多了间距收窄、标签按 1 / 2 / 3 / 4 / 6 / 8 / 12 隔格标；emphasis="all" 时全部用品牌色（一个序列、没有「当前」时）。', wide: true },
+    { fn: 'LineChartUsage', title: '折线 / 面积图', description: '看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。', wide: true },
+    { fn: 'LineChartCompare', title: '两条线对比', description: '和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0。', wide: true },
+    { fn: 'SparklineUsage', title: '迷你趋势线', description: '放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。' },
+    { fn: 'DonutUsage', title: '环形图', description: '几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。' },
+    { fn: 'ProgressRingUsage', title: '进度环', description: '一个比例（解决率、目标完成度）。换值时从原位置过渡 300ms；小环不放字，大环圆心写百分比。' },
+    { fn: 'BarListUsage', title: '横条列表', description: '参照 Panelo dashboard-pages-16 的 Delivery。每行名称、底轨上的条、条末端的数值、行尾一列。数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了，条右侧留了放数值的位置，到 100% 也放得下。tone：要强调的那一档 brand，其余 neutral，不好的档 warning / destructive。', wide: true },
+  ],
+  a11y: [
+    '只读：ColumnChart 整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说）；BarList 每行一个读屏元素（「满意 30.8% 4」）。都不进键盘焦点。',
+    '指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。',
+    '柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。',
+    'LineChart、DonutChart 同样整张图一个读屏元素（describe 说每一格 / 每一段）；Sparkline、ProgressRing 只读 accessibilityLabel，数值要写进去。',
+    '折线描出、圆环长出用原生动画值驱动 Canvas，描线时 JS 不重画；减少动态效果时直接画完。',
+  ],
+  dos: ['图上方放一行固定高度的读数，说出最值得看的一格', '只有一格要强调时用 current（这个小时、今天）', '比例和数值由调用方算好、格式化好'],
+  donts: ['柱图上叠第二根纵轴的折线（读的人要来回对两根轴，换成读数行里的数）', '用品牌色画所有类别（品牌色只给要强调的那一档）', '自己用 View 拼底轨或进度条当图'],
+  related: ['stat-card', 'progress'],
+  en: {
+    title: 'Charts',
+    summary: 'Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Colors come from theme tokens only; they draw in with a native animation on first show, or at once with reduced motion.',
+    examples: {
+      ColumnChartUsage: { title: 'Column chart', description: 'After Panelo dashboard-pages-16’s Sprint hours. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).' },
+      ColumnChartDaily: { title: 'Many columns, all emphasized', description: 'With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12; emphasis="all" puts every bar in the brand color (one series with no “current”).' },
+      LineChartUsage: { title: 'Line / area chart', description: 'For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.' },
+      LineChartCompare: { title: 'Two lines compared', description: 'Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0.' },
+      SparklineUsage: { title: 'Sparkline', description: 'Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it.' },
+      DonutUsage: { title: 'Donut chart', description: 'Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”.' },
+      ProgressRingUsage: { title: 'Progress ring', description: 'One ratio (resolution rate, progress to a goal). A new value moves from where it was over 300ms; small rings carry no text, large ones the percentage in the middle.' },
+      BarListUsage: { title: 'Bar list', description: 'After Panelo dashboard-pages-16’s Delivery. Each row has a name, a bar on a track, its value at the bar’s end and a trailing column. The value always sits outside the bar in the foreground color: text inside the bar cannot keep its contrast on every skin’s brand color, so the track leaves room on the right and the value fits even at 100%. tone: brand for the one to emphasize, neutral for the rest, warning / destructive for the bad ones.' },
+    },
+    a11y: [
+      'Read-only: a ColumnChart is one screen-reader element reading “name: first column; second…” (each told by describe); each BarList row is one element (“Satisfied 30.8% 4”). Neither takes keyboard focus.',
+      'Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.',
+      'Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.',
+      'LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.',
+      'Lines draw in and rings grow through a native animated value the Canvas reads, so JS does not redraw while they move; with reduced motion they appear complete.',
+    ],
+    dos: ['Put a fixed-height readout above the chart naming the column worth reading', 'Use current for the one column to emphasize (this hour, today)', 'Compute and format ratios and values in the caller'],
+    donts: ['Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)', 'Paint every category in the brand color (it is for the one to emphasize)', 'Build tracks or bars out of Views yourself'],
+  },
+}

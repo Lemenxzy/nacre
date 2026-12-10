@@ -1,0 +1,182 @@
+import { Text, View, signal } from 'nsh'
+import { Button, Disclosure, DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { tx } from '../i18n'
+
+export function DisclosureUsage() {
+  const open = signal(true)
+  return (
+    <View class="w-80 max-w-full gap-2">
+      <Disclosure title={tx('质检结果', 'QA results', '品質チェック結果', '質檢結果')} expanded={open()} onPress={() => open.update((v) => !v)} />
+      <If when={open()}>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('服务态度 5 分 · 问题已解决 · 无违规用语', 'Service attitude 5 · Issue resolved · No prohibited language', '対応態度 5 点 · 問題解決済み · 不適切な表現なし', '服務態度 5 分 · 問題已解決 · 無違規用語')}</Text>
+      </If>
+    </View>
+  )
+}
+
+export function DisclosureGroups() {
+  const result = signal(true)
+  const hits = signal(false)
+  return (
+    <View class="w-80 max-w-full gap-2">
+      <Disclosure title={tx('整体结果', 'Overall result', '総合結果', '整體結果')} expanded={result()} onPress={() => result.update((v) => !v)} />
+      <If when={result()}>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('本次会话满意度 4.8，首次响应 12 秒', 'Chat satisfaction 4.8, first response in 12 s', 'このチャットの満足度 4.8、初回応答 12 秒', '本次會話滿意度 4.8，首次回應 12 秒')}</Text>
+      </If>
+      <Disclosure title={tx('实时命中', 'Live matches', 'リアルタイム検出', '即時命中')} count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
+      <If when={hits()}>
+        <View class="pl-4.5 gap-1">
+          {[tx('开户', 'Account opening', '口座開設', '開戶'), tx('出金', 'Withdrawal', '出金', '出金'), tx('投诉', 'Complaint', '苦情', '投訴')].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('命中关键词：', 'Matched keyword: ', '検出キーワード：', '命中關鍵詞：')}${word}`}</Text>)}
+        </View>
+      </If>
+      <Disclosure title={tx('禁用的分组', 'Disabled group', '無効なグループ', '停用的分組')} expanded={false} disabled onPress={() => {}} />
+    </View>
+  )
+}
+
+const calls = () => [
+  { id: 'c1', time: tx('今天 14:05', 'Today 14:05', '今日 14:05', '今天 14:05'), direction: tx('呼入', 'Inbound', '着信', '呼入'), status: tx('已接通', 'Connected', '通話済み', '已接通'), summary: tx('3 分 12 秒 · 林嘉怡 · 开户 / 资料补充', '3 min 12 s · Lin Jiayi · Account opening / Additional documents', '3 分 12 秒 · Lin Jiayi · 口座開設 / 書類追加', '3 分 12 秒 · 林嘉怡 · 開戶 / 資料補充') },
+  { id: 'c2', time: tx('昨天 09:40', 'Yesterday 09:40', '昨日 09:40', '昨天 09:40'), direction: tx('呼出', 'Outbound', '発信', '呼出'), status: tx('未接通', 'Not connected', '未応答', '未接通'), summary: tx('回访 · 陈智源 · 出金未到账', 'Follow-up · Chen Zhiyuan · Withdrawal not received', '折り返し · Chen Zhiyuan · 出金未着', '回訪 · 陈智源 · 出金未到帳') },
+]
+
+export function DisclosureRows() {
+  const open = signal<string | null>(null)
+  return (
+    <View class="w-80 max-w-full gap-1.5">
+      {calls().map((call) => (
+        <View class="rounded-lg bg-card border border-border">
+          <DisclosureRow
+            testID={`call-row-${call.id}`}
+            accessibilityLabel={`${call.time} · ${call.direction} · ${call.status}`}
+            expanded={open() === call.id}
+            onPress={() => open.set(open() === call.id ? null : call.id)}
+          >
+            <View class="flex-row items-center gap-1.5">
+              <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{call.time}</Text>
+              <Tag label={call.direction} />
+              <View class="flex-1" />
+              <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
+              <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
+            </View>
+            <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.summary}</Text>
+          </DisclosureRow>
+          <If when={open() === call.id}>
+            <View class="px-2.5 pb-2.5">
+              <Text class={`${TEXT_SIZE.small} text-text-secondary`}>{tx('小记：客户已补交地址证明，待审核后回电。', 'Notes: The customer has submitted proof of address; call back after review.', 'メモ：顧客は住所証明を追加提出済み。審査後に折り返し連絡。', '小記：客戶已補交地址證明，待審核後回電。')}</Text>
+            </View>
+          </If>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+export function DisclosureLongTitle() {
+  const open = signal(false)
+  return (
+    <View class="w-50 max-w-full gap-2">
+      <Disclosure title={tx('港股开户 · 未解决 · 近 30 天 · 二线支持', 'HK stock account opening · Unresolved · Last 30 days · Tier 2 support', '香港株口座開設 · 未解決 · 過去 30 日 · 二次サポート', '港股開戶 · 未解決 · 近 30 天 · 二線支援')} expanded={open()} onPress={() => open.update((v) => !v)} />
+      <If when={open()}>
+        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text>
+      </If>
+    </View>
+  )
+}
+
+export function DisclosureSubtle() {
+  const reasoning = signal(false)
+  const tool = signal(false)
+  const sources = signal(false)
+  return (
+    <View class="w-80 max-w-full gap-1">
+      <Disclosure
+        testID="subtle-reasoning"
+        variant="subtle"
+        chevron="end"
+        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        title={tx('思考 4 秒', 'Thought for 4 s', '4 秒間思考', '思考 4 秒')}
+        expanded={reasoning()}
+        onPress={() => reasoning.update((v) => !v)}
+      />
+      <If when={reasoning()}>
+        <Text class={`pl-3 ml-1.5 border-l border-border ${TEXT_SIZE.small} text-muted-foreground`}>{tx('先查客户的开户进度，再看资料是否齐全。', 'Check the account opening progress first, then whether the documents are complete.', 'まず口座開設の進捗を確認し、次に書類が揃っているかを見る。', '先查客戶的開戶進度，再看資料是否齊全。')}</Text>
+      </If>
+      <Disclosure
+        testID="subtle-tool"
+        variant="subtle"
+        chevron="end"
+        leading={<Icon name="wrench" size={13} color="muted-foreground" />}
+        title="query_account_status"
+        trailing={<Icon name="check" size={13} color="muted-foreground" />}
+        expanded={tool()}
+        onPress={() => tool.update((v) => !v)}
+      />
+      <Disclosure
+        testID="subtle-sources"
+        variant="subtle"
+        chevron="end"
+        leading={<Icon name="file" size={13} color="muted-foreground" />}
+        title={tx('引用 3 条资料', 'Used 3 sources', '3 件の資料を参照', '引用 3 條資料')}
+        expanded={sources()}
+        onPress={() => sources.update((v) => !v)}
+      />
+    </View>
+  )
+}
+
+export function DisclosureSection() {
+  const open = signal(true)
+  return (
+    <View class="w-80 max-w-full gap-2">
+      <Disclosure
+        testID="section-remark"
+        variant="section"
+        chevron="end"
+        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        title={tx('服务小记', 'Service notes', 'サービスメモ', '服務小記')}
+        count={3}
+        trailing={<Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{tx('林嘉怡 · 11-24 14:05', 'Lin Jiayi · 11-24 14:05', 'Lin Jiayi · 11-24 14:05', '林嘉怡 · 11-24 14:05')}</Text>}
+        expanded={open()}
+        onPress={() => open.update((v) => !v)}
+      />
+      <If when={open()}>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('客户已补交地址证明，待审核后回电。', 'The customer has submitted proof of address; call back after review.', '顧客は住所証明を追加提出済み。審査後に折り返し連絡。', '客戶已補交地址證明，待審核後回電。')}</Text>
+      </If>
+    </View>
+  )
+}
+
+export function DisclosureActions() {
+  const active = signal(true)
+  const ended = signal(true)
+  const endedCount = signal(12)
+  return (
+    <View class="w-80 max-w-full">
+      <Disclosure
+        testID="group-active"
+        variant="group"
+        class="h-7 px-1.5 rounded-md"
+        title={tx('进行中', 'Active', '対応中', '進行中')}
+        count={5}
+        expanded={active()}
+        onPress={() => active.update((v) => !v)}
+      />
+      <Disclosure
+        testID="group-ended"
+        variant="group"
+        class="h-7 px-1.5 rounded-md"
+        title={tx('已结束', 'Ended', '終了', '已結束')}
+        count={endedCount()}
+        actions={
+          <If when={endedCount() > 0}>
+            <Button testID="group-ended-clear" variant="subtle" size="xs" onPress={() => endedCount.set(0)}>
+              {tx('清空', 'Clear', 'クリア', '清空')}
+            </Button>
+          </If>
+        }
+        expanded={ended()}
+        onPress={() => ended.update((v) => !v)}
+      />
+    </View>
+  )
+}

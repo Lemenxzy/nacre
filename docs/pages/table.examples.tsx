@@ -1,0 +1,196 @@
+import { Text, View, computed, signal, token } from 'nsh'
+import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState } from 'nacre'
+import type { ColumnSettings, FilterField, FilterValues, QueryColumn, TableDensityValue } from 'nacre'
+import { tx } from '../i18n'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `${tx('客户', 'Customer', '顧客', '客戶')} ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? tx('已完结', 'Closed', '完了', '已完結') : tx('处理中', 'In progress', '対応中', '處理中'),
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: tx('工单号', 'Ticket no.', 'チケット番号', '工單號'), width: 96 },
+  { key: 'customer', title: tx('客户', 'Customer', '顧客', '客戶'), width: 140 },
+  { key: 'status', title: tx('状态', 'Status', 'ステータス', '狀態'), width: 96 },
+  { key: 'minutes', title: tx('时长（分）', 'Duration (min)', '時間（分）', '時長（分）'), width: 96, numeric: true },
+]
+
+export function TableUsage() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 5)} testID="doc-table-usage" />
+    </View>
+  )
+}
+
+export function TableRowActions() {
+  const last = signal('')
+  const data = rows().slice(0, 5)
+  const assign = tx('分配', 'Assign', '割り当て', '分配')
+  return (
+    <View class="gap-2">
+      <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+        <QueryTable
+          columns={columns()}
+          rows={data}
+          rowActions={(row) => [
+            { key: 'detail', label: tx('详情', 'Details', '詳細', '詳情'), run: () => last.set(`${tx('详情', 'Details', '詳細', '詳情')} ${row.id}`) },
+            { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
+          ]}
+          inlineActions={1}
+          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          testID="doc-table-actions"
+        />
+      </View>
+      <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+
+export function TablePaged() {
+  const page = signal(1)
+  const pageSize = 10
+  const data = rows()
+  const fields: FilterField[] = [{
+    key: 'status', type: 'select', label: tx('状态', 'Status', 'ステータス', '狀態'),
+    options: [
+      { value: 'open', label: tx('处理中', 'In progress', '対応中', '處理中') },
+      { value: 'closed', label: tx('已完结', 'Closed', '完了', '已完結') },
+      { value: 'withdrawn', label: tx('已撤回', 'Withdrawn', '取り下げ', '已撤回') },
+    ],
+  }]
+  const values = signal<FilterValues>({})
+  const filtered = computed(() => data.filter((row) => !values().status || row.statusKey === values().status))
+  const setFilters = (next: FilterValues) => {
+    values.set(next)
+    page.set(1)
+  }
+  return (
+    <View class="h-105 rounded-xl border border-border overflow-hidden">
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={setFilters} />
+      <QueryTable
+        columns={[
+          ...columns(),
+          // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
+          { key: 'summary', title: tx('摘要', 'Summary', '概要', '摘要'), width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+        ]}
+        rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
+        pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
+        onClearFilters={values().status ? () => setFilters({}) : undefined}
+        testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+
+export function TableColumnSettings() {
+  const all = columns()
+  const settings = signal<ColumnSettings>({})
+  const density = signal<TableDensityValue>('compact')
+  return (
+    <View class="gap-2">
+      <View class="flex-row justify-end">
+        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
+          onReset={() => settings.set({})} density={density} onDensity={density.set} />
+      </View>
+      <View class="rounded-xl border border-border overflow-hidden">
+        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
+      </View>
+    </View>
+  )
+}
+
+export function TableFooter() {
+  const data = rows().slice(1, 5)
+  const total = data.reduce((sum, row) => sum + row.minutes, 0)
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        density="compact"
+        columns={columns()}
+        rows={data}
+        footer={(key) => (key === 'id' ? tx('合计', 'Total', '合計', '合計') : key === 'minutes' ? String(total) : undefined)}
+        testID="doc-table-footer"
+      />
+    </View>
+  )
+}
+
+export function TableExpanded() {
+  const expanded = signal<number | null>(null)
+  const toggle = (index: number) => expanded.set(expanded() === index ? null : index)
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        density="compact"
+        columns={columns()}
+        rows={rows().slice(0, 4)}
+        opened={expanded()}
+        onOpen={(_row, index) => toggle(index)}
+        rowActions={(_row, index) => [{ key: 'detail', label: expanded() === index ? tx('收起', 'Hide', '閉じる', '收起') : tx('明细', 'Details', '明細', '明細'), run: () => toggle(index) }]}
+        expanded={expanded()}
+        renderExpanded={(row) => (
+          <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
+            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('09:12 创建 → 09:20 分配 → 09:47 首次回复', '09:12 created → 09:20 assigned → 09:47 first reply', '09:12 作成 → 09:20 割り当て → 09:47 初回返信', '09:12 建立 → 09:20 分配 → 09:47 首次回覆')}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('处理时长', 'Handling time', '対応時間', '處理時長')} ${row.minutes}m`}</Text>
+          </View>
+        )}
+        testID="doc-table-expanded"
+      />
+    </View>
+  )
+}
+
+const HOLDINGS = [
+  { code: '700.HK', name: tx('腾讯控股', 'Tencent Holdings', 'テンセント', '騰訊控股'), quantity: '1,200', exchange: 'HKEX' },
+  { code: 'BRK.B', name: 'Berkshire Hathaway Inc. Class B', quantity: '35', exchange: 'NYSE' },
+  { code: 'AAPL.US', name: 'Apple', quantity: '410', exchange: 'NASDAQ' },
+]
+
+export function TableAutoFit() {
+  return (
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable
+        sizing="content"
+        borderTop={false}
+        columns={[
+          {
+            key: 'symbol',
+            title: tx('标的', 'Symbol', '銘柄', '標的'),
+            autoFit: true,
+            fitText: (row) => row.name,
+            // 头像 28 + 与文字的间距 8
+            fitPadding: 36,
+            lines: 2,
+            render: (row) => (
+              <View class="flex-row items-center gap-2 min-w-0">
+                <Avatar name={row.code} size={28} />
+                <View class="min-w-0">
+                  <Text class={`${TEXT_SIZE.body} font-medium text-foreground`}>{row.code}</Text>
+                  <Text testID={`doc-table-fit-name-${row.code}`} class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>{row.name}</Text>
+                </View>
+              </View>
+            ),
+          },
+          { key: 'quantity', title: tx('持仓数量', 'Quantity', '保有数量', '持倉數量'), width: 120, numeric: true },
+          { key: 'exchange', title: tx('交易所', 'Exchange', '取引所', '交易所'), autoFit: true },
+        ]}
+        rows={HOLDINGS}
+        rowActions={() => [{ key: 'detail', label: tx('明细', 'Details', '明細', '明細'), run: () => {} }]}
+        testID="doc-table-fit"
+      />
+    </View>
+  )
+}
