@@ -149,8 +149,8 @@ test('gallery baseline: every screen, light and dark, focused input', async () =
 }, 90_000)
 
 // 宽 1140：画廊的壳是内容卡 + 卡内导航（ADR 0029），正文比原来窄约 20，1100 时筛选栏的第三枚芯片会被收进「更多」
-const openTall = async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1140, height: 1400 })
+const openTall = async (clock = false) => {
+  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1140, height: 1400, clock: clock ? {} : null })
   await app.press('id:gallery-go-baseline')
   return app
 }
@@ -181,14 +181,17 @@ test('QueryTable: pages, selection bar shares the footer with the pager, actions
 })
 
 test('QueryTable: 没有行的加载态过 SKELETON_DELAY 才出骨架，之前表体留白；数据回来骨架收起', async () => {
-  const app = await openTall()
+  // 假时钟：延迟由测试推进，慢机器上渲染再久也不会提前越过 SKELETON_DELAY
+  const app = await openTall(true)
   await app.waitFor('id:demo-data-table')
   await app.press('id:gallery-table-loading')
   await app.waitUntil(() => !app.texts().includes('T001'))
   expect(app.shows('id:demo-table-loading')).toBe(false)
   expect(app.shows('id:demo-empty')).toBe(false)
-  await app.wait(SKELETON_DELAY + 100)
-  expect(app.shows('id:demo-table-loading')).toBe(true)
+  await app.clock!.runFor(SKELETON_DELAY - 50)
+  expect(app.shows('id:demo-table-loading')).toBe(false)
+  await app.clock!.runFor(150)
+  await app.waitFor('id:demo-table-loading')
   await app.press('id:gallery-table-loading')
   await app.waitUntil(() => app.texts().includes('T001'))
   expect(app.shows('id:demo-table-loading')).toBe(false)
