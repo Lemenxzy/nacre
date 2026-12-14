@@ -2,6 +2,8 @@ import { Radio, RadioGroup, Tab, Tabs } from 'nsh/base'
 import { Text, View, createMotion, effect, platform, reduceMotion, signal, untracked } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { segmentedShadow } from './surface'
+import { ACTION_RADIUS, choiceHeight, controlGap, controlPadding } from './controlMetrics'
+import { touchSlopForHeight } from './style'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 
 import { FOCUS_RING_COMPACT, POINTER } from './motion'
@@ -45,6 +47,12 @@ export type SegmentedProps<T extends string> = {
  * 240ms ease-in-out 的定时动画、不过冲；位置走 translateX，宽度差走左对齐的 scaleX（NSH 的 width 不能绑动画值）；首次与尺寸变化直接落位。
  * 2026-12-02 用户定回滑动（中间一版改成原地淡入）
  */
+const INNER_RADIUS = {
+  xs: 'rounded-(--r-control-inner-xs)',
+  sm: 'rounded-(--r-control-inner-sm)',
+  md: 'rounded-(--r-control-inner-md)',
+}
+
 type Frame = { x: number; width: number }
 
 export function Segmented<T extends string>(props: SegmentedProps<T>) {
@@ -54,21 +62,20 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   const baseWidth = signal(0)
   let placed = false
   const size = () => props.size ?? 'sm'
-  // 手机档照 iOS UISegmentedControl（Ionic iOS、HIG 同值）：默认 sm 高 32、外圆角 9、内缩 2、选中块圆角 7；
-  // xs 28、md 40 三档分得开。原来 sm / xs 都撑到 44，像一排按钮，也和尺寸示例对不上（2026-11-27 手机组件评审）
-  const track = () => ({
-    // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
-    'h-(--control-h-md) p-[3px] gap-[3px] rounded-(--r-control-md)': !TOUCH && size() === 'md',
-    // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
-    'h-(--control-h-sm) p-[3px] gap-[3px] rounded-(--r-control-sm)': !TOUCH && size() === 'sm',
-    'h-(--control-h-xs) p-0.5 gap-0.5 rounded-(--r-control-xs)': !TOUCH && size() === 'xs',
-    // 手机分段照 iOS 26 是胶囊：轨道与选中块都全圆角
-    'h-10 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'md',
-    'h-8 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'sm',
-    'h-7 p-0.5 gap-0.5 rounded-full': TOUCH && size() === 'xs',
-  })
+  // 触控 sm、md 的轨道比同档按钮矮 4，保留原有的 28 / 32 / 40 三档。命中区按实际选项高度补足。
+  const height = () => choiceHeight(size())
+  const inset = () => TOUCH || size() === 'xs' ? 2 : 3
+  // 触控的轨道和滑块是胶囊；选项的按下底与焦点环仍用内圆角，和改动前一致
+  const thumbRadius = () => TOUCH ? 'rounded-(--r-pill)' : INNER_RADIUS[size()]
+  const innerRadius = () => INNER_RADIUS[size()]
+  const track = () => ({ height: height(), padding: inset(), gap: inset() })
   const tabs = untracked(() => props.tabs === true)
   const fill = untracked(() => props.fill === true)
+  // 同一组标签和单选项共享内边距。铺满时给窄屏文字让出两点。
+  const itemSpace = () => ({
+    paddingHorizontal: controlPadding(size(), size() === 'md' ? 12 : size() === 'sm' && !fill ? 10 : 8),
+    gap: controlGap(size(), size() === 'md' ? 6 : 4),
+  })
   const select = (value: T) => {
     if (platform.desktop) radios.get(value)?.focus()
     if (!props.disabled && props.value !== value) props.onChange(value)
@@ -105,12 +112,8 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   const thumb = () => (
       <View
         // 选中块靠与轨道的明度差区分，焦点内环由当前项负责。
-        class="absolute left-0 bg-selection-raised origin-left"
-        classList={TOUCH
-          ? { 'top-0.5 bottom-0.5 rounded-full': true }
-          // scale-allow: 分段内缩 3，与 --r-control-inner-* 同源（style.ts BASE.inset）
-          : { 'top-[3px] bottom-[3px] rounded-(--r-control-inner-md)': size() === 'md', 'top-[3px] bottom-[3px] rounded-(--r-control-inner-sm)': size() === 'sm', 'top-0.5 bottom-0.5 rounded-(--r-control-inner-xs)': size() === 'xs' }}
-        style={{ width: baseWidth(), pointerEvents: 'none', boxShadow: segmentedShadow(), ...motion.style }}
+        class={`absolute left-0 bg-selection-raised origin-left ${thumbRadius()}`}
+        style={{ width: baseWidth(), top: inset(), bottom: inset(), pointerEvents: 'none', boxShadow: segmentedShadow(), ...motion.style }}
       />
   )
   // 各项：单选 / 页签两种语义共用
@@ -153,8 +156,9 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
                 if (untracked(selected)) place(false)
               }}
               // 手机：铺满整条时各项平分多出来的宽（iOS 分段等宽）；页签语义的 Tab 不收 hitSlop，点击区靠轨道外的留白
-              class={`group relative h-full ${TOUCH || fill ? 'grow' : ''} shrink min-w-0 flex-row items-center justify-center ${props.disabled ? '' : 'disabled:opacity-40'} ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
-              classList={{ 'px-3 gap-1.5 rounded-(--r-control-inner-md)': size() === 'md', 'px-2.5 gap-1 rounded-(--r-control-inner-sm)': size() === 'sm' && !fill, 'px-2 gap-1 rounded-(--r-control-inner-sm)': size() === 'sm' && fill, 'px-2 gap-1 rounded-(--r-control-inner-xs)': size() === 'xs', 'hover:bg-segmented-item-hover active:bg-segmented-item-pressed': !selected() && props.disabled !== true }}
+              class={`group relative h-full ${innerRadius()} ${TOUCH || fill ? 'grow' : ''} shrink min-w-0 flex-row items-center justify-center ${props.disabled ? '' : 'disabled:opacity-40'} ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
+              style={itemSpace()}
+              classList={{ 'hover:bg-segmented-item-hover active:bg-segmented-item-pressed': !selected() && props.disabled !== true }}
             >
               {content()}
             </Tab>
@@ -174,10 +178,11 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
                 frames.set(option().value, { x: e.bounds.origin.x, width: e.bounds.size.width })
                 if (untracked(selected)) place(false)
               }}
-              // 手机：选项可见 28（轨道 32 内缩 2），上下各补 8 到 44 的点击区；铺满整条时各项平分多出来的宽（iOS 分段等宽）
-              hitSlop={TOUCH ? { top: 8, bottom: 8 } : undefined}
-              class={`group relative h-full ${TOUCH || fill ? 'grow' : ''} shrink min-w-0 flex-row items-center justify-center ${props.disabled ? '' : 'disabled:opacity-40'} ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
-              classList={{ 'px-3 gap-1.5 rounded-(--r-control-inner-md)': size() === 'md', 'px-2.5 gap-1 rounded-(--r-control-inner-sm)': size() === 'sm' && !fill, 'px-2 gap-1 rounded-(--r-control-inner-sm)': size() === 'sm' && fill, 'px-2 gap-1 rounded-(--r-control-inner-xs)': size() === 'xs', 'hover:bg-segmented-item-hover active:bg-segmented-item-pressed': !selected() && props.disabled !== true }}
+              // 触控端命中区补足到 44，按选项高度扣除上下内缩。
+              hitSlop={TOUCH ? touchSlopForHeight(height() - 2 * inset()) : undefined}
+              class={`group relative h-full ${innerRadius()} ${TOUCH || fill ? 'grow' : ''} shrink min-w-0 flex-row items-center justify-center ${props.disabled ? '' : 'disabled:opacity-40'} ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
+              style={itemSpace()}
+              classList={{ 'hover:bg-segmented-item-hover active:bg-segmented-item-pressed': !selected() && props.disabled !== true }}
             >
               {content()}
             </Radio>
@@ -196,9 +201,9 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       orientation="horizontal"
-      class={`min-w-0 max-w-full shrink flex-row bg-segmented-track ${TOUCH || fill ? 'grow' : ''}`}
+      class={`min-w-0 max-w-full shrink flex-row bg-segmented-track ${ACTION_RADIUS[size()]} ${TOUCH || fill ? 'grow' : ''}`}
       // 高与圆角由结构 token 决定（ADR 0015）；内层圆角 r-control-inner-* = 外圆角 − 轨道内缩，换圆角种子仍同心
-      classList={track()}
+      style={track()}
     >
       {thumb()}
       {items()}
@@ -207,9 +212,9 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
     <RadioGroup
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
-      class={`min-w-0 max-w-full shrink flex-row bg-segmented-track ${TOUCH || fill ? 'grow' : ''}`}
+      class={`min-w-0 max-w-full shrink flex-row bg-segmented-track ${ACTION_RADIUS[size()]} ${TOUCH || fill ? 'grow' : ''}`}
       // 高与圆角由结构 token 决定（ADR 0015）；内层圆角 r-control-inner-* = 外圆角 − 轨道内缩，换圆角种子仍同心
-      classList={track()}
+      style={track()}
     >
       {thumb()}
       {items()}

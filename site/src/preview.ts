@@ -1,3 +1,5 @@
+import { language } from './language'
+import { tokenPanel } from './token-panel'
 import { pageAliases } from './catalog.mjs'
 type Mode = 'desktop' | 'touch'
 
@@ -34,14 +36,13 @@ const validPage = (value: unknown): value is string => typeof value === 'string'
 
 class NacrePreview extends HTMLElement {
   connectedCallback() {
-    const en = this.dataset.lang === 'en'
+    const { t, specimen, url: route } = language(this.dataset.lang!)
     const sample = this.dataset.scene === 'sample'
     const doc = this.dataset.scene === 'doc'
     const slot = this.querySelector<HTMLElement>('.frame-slot')!
     const status = this.querySelector<HTMLElement>('.preview-status')!
     const run = this.querySelector<HTMLButtonElement>('.run')!
     const name = this.querySelector<HTMLElement>('[data-preview-name]')!
-    const documentation = this.querySelector<HTMLAnchorElement>('.specimen-doc')
     const poster = this.querySelector<HTMLImageElement>('.poster-img')
     // 首页示例运行前的海报：桌面浏览器的触控模式换成 iPhone 外框里的整屏截图（scripts/touch-specimens.mjs 生成），与运行后同一台手机
     const posterBox = this.querySelector<HTMLElement>('.poster')
@@ -81,18 +82,35 @@ class NacrePreview extends HTMLElement {
     let ready = false
     let focusOnReady = false
     let timer = 0
+    const panel = this.closest('.home-lab')?.querySelector<HTMLElement>('.token-panel')
+    const tokens = panel && tokenPanel(panel, () => {
+      if (!frame) open()
+      else syncTokens()
+    })
+    function syncTokens() {
+      if (ready && tokens) {
+        frame?.contentWindow?.postMessage({ type: 'nacre.tokens', theme: tokens.theme }, location.origin)
+      }
+    }
     const caption = () => {
-      if (key === 'select') return mode === 'touch' ? (en ? 'Touch · bottom sheet' : '触控 · 底部面板') : (en ? 'Desktop · anchored menu' : '桌面 · 锚定菜单')
-      return name.textContent + ' · ' + (mode === 'touch' ? (en ? 'Touch' : '触控') : (en ? 'Desktop' : '桌面'))
+      if (sample) return ready ? t('运行中', 'Running', '実行中', '執行中') : ''
+      const device = mode === 'touch' ? t('触控', 'Touch', 'タッチ', '觸控') : t('桌面', 'Desktop', 'デスクトップ', '桌面')
+      return name.textContent + ' · ' + device
     }
     const update = () => {
       this.dataset.device = mode
+      tokens?.setDevice(mode)
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
-      if (poster && key === 'select') poster.src = '/specimens/' + (en ? 'en' : 'zh') + '-' + mode + '-' + scheme() + '.webp'
-      if (posterPhone && key === 'select' && framed()) posterPhone.src = '/specimens/' + (en ? 'en' : 'zh') + '-iphone-' + scheme() + '.webp'
+      if (poster && key === 'select') poster.src = '/specimens/' + specimen + '-' + mode + '-' + scheme() + '.webp'
+      if (posterPhone && key === 'select' && framed()) posterPhone.src = '/specimens/' + specimen + '-iphone-' + scheme() + '.webp'
       posterBox?.classList.toggle('has-iphone', !!posterPhone && framed())
       slot.setAttribute('aria-busy', String(!!frame && !ready))
-      status.textContent = frame && !ready ? (en ? 'Loading…' : '正在加载…') : sample || (doc && frame) ? caption() : doc ? (en ? 'Runs the real component in your browser.' : '在浏览器里运行真实组件。') : (en ? 'Gallery ready' : '画廊已就绪')
+      if (sample) this.dataset.ready = String(ready)
+      this.dataset.running = String(ready || (sample && key !== 'select'))
+      if (frame && !ready) status.textContent = t('正在加载…', 'Loading…', '読み込み中…', '正在載入…')
+      else if (sample || (doc && frame)) status.textContent = caption()
+      else if (doc) status.textContent = t('在浏览器里运行真实组件。', 'Runs the real component in your browser.', 'ブラウザーで実際に操作できます。', '在瀏覽器中執行真實元件。')
+      else status.textContent = t('画廊已就绪', 'Gallery ready', '準備完了', '畫廊已就緒')
     }
     const address = () => {
       if (doc) return
@@ -113,19 +131,22 @@ class NacrePreview extends HTMLElement {
       frame = undefined
       ready = false
       this.dataset.failed = 'true'
-      this.dataset.running = String(key !== 'select' || !sample)
+      this.dataset.running = String(sample && key !== 'select')
       slot.setAttribute('aria-busy', 'false')
-      status.textContent = en ? 'Could not load the example.' : '示例加载失败。'
-      run.textContent = en ? 'Retry' : '重试'
+      status.textContent = t('示例加载失败。', 'Could not load the example.', '読み込めませんでした。', '範例載入失敗。')
+      run.textContent = t('重试', 'Retry', '再試行', '重試')
       run.removeAttribute('aria-disabled')
       run.hidden = false
     }
-    const open = (transferFocus = false) => {
+    const open = (intent: 'auto' | 'switch' | 'run' = 'auto') => {
+      const transferFocus = intent === 'run'
       clearTimeout(timer)
       const url = new URL('/runtime/', location.origin)
       url.search = new URLSearchParams({ nacre: '1', scene: this.dataset.scene!, mode, component: key, lang: this.dataset.lang!, scheme: scheme(), palette: palette(), ...(this.dataset.scene === 'gallery' ? { autofocus: '1' } : {}), ...(framed() ? { device: 'iphone' } : {}) }).toString()
       frame = document.createElement('iframe')
-      frame.title = sample || doc ? (en ? 'Interactive ' + name.textContent : name.textContent + ' 交互示例') : (en ? 'Nacre gallery' : 'Nacre 组件画廊')
+      frame.title = sample || doc
+        ? t(name.textContent + ' 交互示例', 'Interactive ' + name.textContent, name.textContent + ' デモ', name.textContent + ' 互動範例')
+        : t('Nacre 组件画廊', 'Nacre gallery', 'Nacre ギャラリー', 'Nacre 元件畫廊')
       frame.allow = 'clipboard-write'
       frame.src = url.href
       const pending = frame
@@ -138,49 +159,62 @@ class NacrePreview extends HTMLElement {
       ready = false
       focusOnReady = transferFocus
       this.dataset.failed = 'false'
-      this.dataset.running = 'true'
       fit?.disconnect()
       if (framed()) {
         const device = iphone(frame)
         slot.replaceChildren(device)
         fit = fitDevice(device, slot)
       } else slot.replaceChildren(frame)
+      this.style.removeProperty('--sample-height')
       slot.classList.toggle('has-iphone', framed())
       run.hidden = !transferFocus
       // Keep keyboard focus on the initiating button until the player can receive it.
       run.setAttribute('aria-disabled', 'true')
       timer = window.setTimeout(failed, 15000)
       update()
+      // 手动运行时让卡片连同菜单展开区域进入视口。自动加载不能改变阅读位置。
+      if (sample && intent !== 'auto') slot.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     }
     for (const button of buttons) button.addEventListener('click', () => {
       const next = button.dataset.mode as Mode
       if (next === mode) return
       mode = next
       address()
-      if (frame || this.dataset.failed === 'true') open()
+      if (frame || this.dataset.failed === 'true') open('switch')
       else update()
     })
     const showChoice = (choice: HTMLInputElement) => {
       choice.checked = true
       key = choice.value
       name.textContent = choice.dataset.name!
-      if (documentation) documentation.href = choice.dataset.doc!
+      for (const pane of this.closest('.home-lab')!.querySelectorAll<HTMLElement>('[data-code-sample], [data-sample-hint]')) {
+        pane.hidden = (pane.dataset.codeSample ?? pane.dataset.sampleHint) !== key
+      }
     }
     for (const choice of choices) {
       choice.addEventListener('change', () => {
         if (!choice.checked) return
         showChoice(choice)
         address()
-        open()
+        open('switch')
       })
     }
-    run.addEventListener('click', () => { if (!frame || ready) open(true) })
+    run.addEventListener('click', () => { if (!frame || ready) open('run') })
+    // 也允许直接点预览图启动。键盘和读屏沿用「运行示例」入口。
+    posterBox?.addEventListener('click', () => {
+      run.focus({ preventScroll: true })
+      run.click()
+    })
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return
+      if (sample && !framed() && event.data?.type === 'nacre.size' && typeof event.data.key === 'number') {
+        this.style.setProperty('--sample-height', event.data.key + 'px')
+      }
       if (event.data?.type === 'nacre.ready') {
         clearTimeout(timer)
         ready = true
         update()
+        syncTokens()
         // 整页画廊：页面上还没有别的焦点（刚打开、刚刷新）时把键盘交给画廊，直接按 ↑↓ 就能选组件
         if (this.dataset.scene === 'gallery' && (document.activeElement === document.body || document.activeElement === null)) frame.focus({ preventScroll: true })
         if (focusOnReady && document.activeElement === run) {
@@ -191,7 +225,7 @@ class NacrePreview extends HTMLElement {
         run.hidden = true
         run.removeAttribute('aria-disabled')
         if (!sample && key && key !== event.data.key)
-          status.textContent = en ? 'This page is unavailable on this device. Showing the catalog.' : '此设备没有该页面，已打开画廊目录。'
+          status.textContent = t('此设备没有该页面，已打开画廊目录。', 'This page is unavailable on this device. Showing the catalog.', 'この端末では利用できないため、一覧を表示しています。', '此裝置沒有該頁面，已開啟畫廊目錄。')
       }
       if (event.data?.type === 'nacre.palette' && typeof event.data.key === 'string' && event.data.key !== palette()) {
         const known = document.querySelector<HTMLInputElement>(`.nacre-palette input[value="${CSS.escape(event.data.key)}"]`)
@@ -203,7 +237,7 @@ class NacrePreview extends HTMLElement {
       }
       // 画廊精简组件页的「查看文档」：整页跳到站点的组件文档页（引入、API、键盘与无障碍在那里）
       if (event.data?.type === 'nacre.doc' && validPage(event.data.key) && !event.data.key.startsWith('category/')) {
-        location.assign((en ? '/en' : '') + '/components/' + event.data.key + '/')
+        location.assign(route('components/' + event.data.key))
         return
       }
       if (!sample && event.data?.type === 'nacre.page' && validPage(event.data.key) && key !== event.data.key) {
@@ -230,18 +264,28 @@ class NacrePreview extends HTMLElement {
     if (picker) picker.disabled = false
     const initialChoice = choices.find((choice) => choice.value === key)
     if (initialChoice) showChoice(initialChoice)
-    if (sample && key === 'select') update()
-    else if (doc) {
+    if ((sample && key === 'select') || doc) {
       update()
-      // 组件页滚到预览时自动跑这个组件的用法示例（运行时首次下载后有缓存）；省流量模式下仍点「运行示例」
+      // 首页先呈现静态卡片。用户往下阅读、直达示例或手动运行时才需要下载运行时。
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
       if (!saveData && key) {
         const seen = new IntersectionObserver((entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return
           seen.disconnect()
           if (!frame && this.dataset.failed !== 'true') open()
-        }, { rootMargin: '200px' })
-        seen.observe(this)
+        }, { rootMargin: sample ? '0px' : '200px' })
+        if (!sample || location.hash === '#workbench') seen.observe(this)
+        else {
+          const intent = new AbortController()
+          const readOn = () => {
+            intent.abort()
+            if (!frame) seen.observe(this)
+          }
+          const options = { signal: intent.signal, passive: true }
+          window.addEventListener('wheel', readOn, options)
+          window.addEventListener('touchmove', readOn, options)
+          window.addEventListener('hashchange', () => { if (location.hash === '#workbench') readOn() }, options)
+        }
       }
     } else open()
   }
@@ -254,7 +298,7 @@ customElements.define('nacre-preview', NacrePreview)
  */
 class NacreExample extends HTMLElement {
   connectedCallback() {
-    const en = this.dataset.lang === 'en'
+    const { t } = language(this.dataset.lang!)
     // 没限定设备的示例跟页首预览同一套默认：触屏（coarse 指针）跑触控版
     const mode: Mode = this.dataset.device === 'touch' || this.dataset.device === 'desktop' ? this.dataset.device : matchMedia('(pointer: coarse)').matches ? 'touch' : 'desktop'
     // 省流量模式同页首预览：不自动起运行时，点「运行示例」才跑
@@ -264,13 +308,17 @@ class NacreExample extends HTMLElement {
     const palette = () => document.documentElement.dataset.palette ?? 'whale'
     let frame: HTMLIFrameElement | undefined
     let measured = 0
-    const fit = () => { if (frame) frame.style.height = Math.max(measured, floor, 64) + 'px' }
+    const height = () => Math.max(measured, floor, 64) + 'px'
+    // Reserve the iframe's content height before lazy mounting. Otherwise clicking
+    // “View code” can land in the example as it enters the observer's margin.
+    if (!saveData) this.style.minHeight = height()
+    const fit = () => { if (frame) frame.style.height = height() }
     const mount = () => {
       if (frame) return
       const url = new URL('/runtime/', location.origin)
-      url.search = new URLSearchParams({ nacre: '1', scene: 'doc', inline: '1', mode, component: this.dataset.component!, example: this.dataset.example!, lang: en ? 'en' : 'zh-CN', scheme: scheme(), palette: palette() }).toString()
+      url.search = new URLSearchParams({ nacre: '1', scene: 'doc', inline: '1', mode, component: this.dataset.component!, example: this.dataset.example!, lang: this.dataset.lang!, scheme: scheme(), palette: palette() }).toString()
       frame = document.createElement('iframe')
-      frame.title = (this.dataset.title ?? '') + (en ? ' example' : ' 示例')
+      frame.title = (this.dataset.title ?? '') + (t(' 示例', ' example', ' の使用例', ' 範例'))
       frame.allow = 'clipboard-write'
       frame.src = url.href
       fit()
@@ -287,7 +335,7 @@ class NacreExample extends HTMLElement {
       const run = document.createElement('button')
       run.type = 'button'
       run.className = 'run'
-      run.textContent = en ? 'Run example' : '运行示例'
+      run.textContent = t('运行示例', 'Run example', '実行', '執行範例')
       run.addEventListener('click', mount)
       this.replaceChildren(run)
     }

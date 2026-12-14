@@ -71,6 +71,37 @@ test('Tabs：整组一个 Tab 停点，← → 在可见项间切换，Home / En
   await app.waitUntil(() => selectedOf(app, 'id:tabs-usage-service') === true)
 })
 
+test('Tabs pill：项高 24、点选切换', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-pill-profile')
+  expect(app.accessibility('id:tabs-pill')?.role).toBe('tablist')
+  expect(selectedOf(app, 'id:tabs-pill-profile')).toBe(true)
+  expect(app.layout('id:tabs-pill-profile')?.height).toBe(24)
+  expect(app.layout('id:tabs-pill-bar')?.height).toBe(24)
+  await app.press('id:tabs-pill-assets')
+  expect(selectedOf(app, 'id:tabs-pill-assets')).toBe(true)
+  expect(selectedOf(app, 'id:tabs-pill-profile')).toBe(false)
+  expect(app.texts()).toContain('资产')
+})
+
+test('Tabs pill：放不下的收进「更多」，← → 与 Home / End 切换', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-pill-more')
+  const bar = app.layout('id:tabs-pill-bar')!
+  const more = app.layout('id:tabs-pill-more')!
+  expect(more.x + more.width).toBeLessThanOrEqual(bar.x + bar.width)
+  expect(more.height).toBe(24)
+  expect(app.shows('id:tabs-pill-service')).toBe(false)
+  for (let i = 0; i < 3; i++) await app.keyboard.press('f6')
+  for (let i = 0; i < 7; i++) await app.keyboard.press("tab")
+  await app.keyboard.press('right')
+  await app.waitUntil(() => selectedOf(app, 'id:tabs-pill-assets') === true)
+  await app.keyboard.press('home')
+  await app.waitUntil(() => selectedOf(app, 'id:tabs-pill-profile') === true)
+  await app.keyboard.press('end')
+  await app.waitUntil(() => selectedOf(app, 'id:tabs-pill-profile') === false)
+})
+
 for (const platform of ['macos', 'ios'] as const) {
   test(`Tabs：${platform} 切换外观后沿用受控选中项与对应的读屏名`, async () => {
     const app = await open('./fixtures/tab-variants.tsx', { platform, width: 400, height: 480 })

@@ -1,6 +1,6 @@
-import { cleanup, createMotion, effect, keymap, signal, Text, View } from 'nsh'
+import { cleanup, createMotion, effect, signal, Text, View } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { whenActive } from './Activity'
+import { useWindowKeymap, whenActive } from './Activity'
 import { Dialog as ModalLayer } from 'nsh/base'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
@@ -95,7 +95,8 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
   // 模态层开着时，底下记录表的页面级方向键与回车要让给对话框。
   whenActive(holdPopup)
   // 焦点在输入框里时 Esc 归输入框，到不了模态层的取消：开着期间自己接 Esc（随组件卸载解绑，所在页面隐藏时也解绑）
-  whenActive(() => keymap.bind('escape', () => close('escape'), { when: 'always' }))
+  const keys = useWindowKeymap()
+  whenActive(() => keys.bind('escape', () => close('escape'), { when: 'always' }))
   // 宽度是上限：窄屏（手机 390）里留出两侧 16 的边距后收窄
   // 手机：确认 / 警示类（sm 或 alertdialog）是 300 宽的居中提示框（iOS UIAlertController 270、antd-mobile / Vant 300–320），
   // 标题说明居中、按钮整宽竖排（主操作在上）；表单类仍按宽度上限铺到屏宽减两侧 16

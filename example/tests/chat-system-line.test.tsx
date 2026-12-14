@@ -3,7 +3,7 @@ import { expect, test } from 'nsh/test'
 import { chooseContextMenuItem, rightClickMenu } from 'nacre/testing'
 import { openPage } from './gallery'
 
-test('ChatSystemLine：在消息流里居中；定位时整行铺底，右键打开应用给的菜单', async () => {
+test('ChatSystemLine：在消息流里居中；定位时文字外画描边、整行不铺底，右键打开应用给的菜单', async () => {
   const app = await openPage('chat-system-line')
   await app.waitFor('id:demo-system-line')
   const thread = app.layout('id:demo-system-thread')!
@@ -13,7 +13,9 @@ test('ChatSystemLine：在消息流里居中；定位时整行铺底，右键打
   expect(text.width).toBeLessThanOrEqual(thread.width * 0.7 + 1)
   const before = app.viewStyle('id:demo-system-line')?.backgroundColor
   await app.press('id:demo-system-locate')
-  await app.waitUntil(() => app.viewStyle('id:demo-system-line')?.backgroundColor !== before)
+  await app.waitFor('id:demo-system-line-locate')
+  expect(app.viewStyle('id:demo-system-line')?.backgroundColor).toEqual(before)
+  expect(app.layout('id:demo-system-line-locate')!.width).toBeGreaterThan(text.width)
   await rightClickMenu(app, 'id:demo-system-line')
   await chooseContextMenuItem(app, '复制')
   await app.waitUntil(() => app.texts().includes('已复制'))

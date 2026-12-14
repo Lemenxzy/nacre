@@ -112,6 +112,60 @@ try {
   const missingTools = nodeCommands.filter((script) => !existsSync(join(ROOT, script)))
   check('独立包中可找到 get_rules 推荐的 Node 工具', nodeCommands.length > 0 && missingTools.length === 0, missingTools.join('、'))
 
+  const read = async (uri: string) => (await request('resources/read', { uri })).result?.contents?.[0]
+  const resources = (await request('resources/list')).result?.resources
+  const templates = (await request('resources/templates/list')).result?.resourceTemplates
+  check('声明静态资源与文档、JSON、示例模板', !!init.result?.capabilities.resources && resources.length >= 5 && templates.length === 3)
+  for (const resource of resources) {
+    const content = await read(resource.uri)
+    check(`可读 ${resource.uri}`, content?.mimeType === resource.mimeType && content?.text.length > 0)
+  }
+  check('规则与工具同源', (await read('nacre://rules')).text === rules)
+  check('英文资源与画廊 Markdown 一致', (await read('nacre://docs/en/button')).text === en && en === readFileSync(join(ROOT, 'docs/md/en/button.md'), 'utf8'))
+  check('旧地址资源也能访问', (await read('nacre://docs/zh-CN/menu-content')).text === byKey)
+  check('英文目录与磁盘一致', (await read('nacre://index/en')).text === readFileSync(join(ROOT, 'docs/llms.en.txt'), 'utf8'))
+  const data = (await request('tools/call', { name: 'get_component', arguments: { name: 'Field', format: 'json', locale: 'en' } })).result!
+  const field = data.structuredContent
+  check('JSON 工具、文本兼容层与资源一致', field?.key === 'field' && JSON.stringify(field) === data.content[0].text && data.content[0].text === (await read('nacre://components/en/field')).text)
+  check('组件 JSON 有引入、API 与选型依据', field.imports.includes("'nacre'") && field.api.Field.length && field.dos.length && field.donts.length && field.a11y.length)
+  const ex = field.examples.find((item: { fn: string }) => item.fn === 'FieldHorizontal')
+  const source = await call('get_component', { name: 'field', locale: 'en', example: ex.fn })
+  check('单例与整页 TSX 同源', source.includes('function FieldHorizontal') && source === ex.code && source === (await read(ex.uri)).text && (await read(field.uri)).text.includes(source.trim()))
+  const api = await call('get_component', { name: 'field', part: 'api' })
+  check('仅查询 API', api.includes('### Field') && !api.includes('FieldUsage'))
+  const advice = await call('get_component', { name: 'Field', part: 'guidance' })
+  check('可单独读取选型和无障碍说明', advice.includes('## 该用 / 不该用') && advice.includes('## 无障碍') && !advice.includes('## API'))
+  const catalog = JSON.parse((await read('nacre://catalog')).text)
+  for (const locale of ['zh-CN', 'en']) {
+    const inconsistent: string[] = []
+    for (const { key, kind } of catalog.pages) {
+      const page = JSON.parse((await read(`nacre://components/${locale}/${key}`)).text)
+      const md = (await read(page.uri)).text
+      if (kind === 'guide') {
+        if (page.markdown !== md) inconsistent.push(key)
+        continue
+      }
+      const notes = await call('get_component', { name: key, locale, part: 'guidance' })
+      if (!md.includes(notes) || !md.includes(page.imports) || !page.components.every((name: string) => Array.isArray(page.api[name]))) inconsistent.push(key)
+      for (const ex of page.examples) {
+        if ((await read(ex.uri)).text !== ex.code || !md.includes(ex.code.trimEnd())) inconsistent.push(ex.uri)
+      }
+    }
+    check(`${locale} 每一页的选型、引入、API 和示例都和文档一致`, !inconsistent.length, inconsistent.slice(0, 6).join(', '))
+  }
+  const actions = await call('list_components', { group: 'Actions', locale: 'en' })
+  check('按分类列举', actions.includes('## Actions') && !actions.includes('## Inputs'))
+  const selected = JSON.parse(await call('get_tokens', { format: 'json', kind: 'color', theme: 'whale', query: 'selection-indicator' }))
+  check('JSON 颜色含两种外观并按名称过滤', selected.theme === 'whale' && selected.colors['selection-indicator'].light && selected.colors['selection-indicator'].dark && !selected.colors.background && !selected.structure)
+  const compact = await call('get_tokens', { preset: 'compact', query: 'control-h', kind: 'structure' })
+  check('按预设和名称查 token', compact.includes('--control-h-sm') && !compact.includes('--field-px') && compact !== await call('get_tokens', { preset: 'standard', query: 'control-h', kind: 'structure' }))
+  for (const uri of ['nacre://docs/en/../../exports', 'nacre://examples/en/field/missing', 'nacre://tokens/missing']) {
+    check('未知资源返回 -32002', (await request('resources/read', { uri })).error?.code === -32002)
+  }
+  for (const [name, args] of [['get_tokens', { theme: '../exports' }], ['get_component', { name: 'field', example: 'missing' }], ['get_component', {}], ['get_rules', { foo: true }]]) {
+    check(`${name} 拒绝非法参数`, (await request('tools/call', { name, arguments: args })).result?.isError)
+  }
+
   const bad = await request('tools/call', { name: 'nope', arguments: {} })
   check('未知工具返回 JSON-RPC 错误', bad.error?.code === -32602)
 } catch (error) {

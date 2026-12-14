@@ -4,12 +4,20 @@
       "key": "call-panel-header",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "软电话 · 来电与拨号表头 CallPanelHeader",
       "en": "Softphone call panel header",
+      "summary": "来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。",
+      "summaryEn": "The header of the incoming-call and dialer panels: a title, the hotline or caller ID, and optional actions such as close. It shares the panel surface and is separated from the content by a divider.",
       "components": [
         "CallPanelHeader"
       ],
       "status": "experimental",
+      "related": [
+        "sidebar-status-entry",
+        "toolbar-button",
+        "popover"
+      ],
       "examples": [
         {
           "fn": "CallPanelHeaderExample",
@@ -22,13 +30,20 @@
       "key": "sidebar-status-entry",
       "kind": "component",
       "group": "导航",
+      "groupEn": "Navigation",
       "title": "侧栏状态入口 SidebarStatusEntry",
       "en": "SidebarStatusEntry",
+      "summary": "侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。",
+      "summaryEn": "A sidebar entry that carries a status (phone): expanded it is a 36pt row shaped like a nav item, ending in status text and one persistent action; collapsed it is a 36pt icon with a status dot. Pressing it grows a GrowMenu in place.",
       "components": [
         "SidebarStatusEntry"
       ],
       "status": "experimental",
       "device": "desktop",
+      "related": [
+        "sidebar",
+        "grow-menu"
+      ],
       "examples": [
         {
           "fn": "SidebarStatusEntryUsage",
@@ -46,8 +61,11 @@
       "key": "inline-action",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "行内动作 InlineAction",
       "en": "InlineAction",
+      "summary": "行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。",
+      "summaryEn": "Use InlineAction for commands and InlineLink for destinations in prose.",
       "components": [
         "InlineAction",
         "InlineLink"
@@ -70,44 +88,75 @@
       "key": "intro",
       "kind": "guide",
       "group": "开始",
+      "groupEn": "Getting started",
       "title": "介绍",
       "en": "Introduction",
+      "summary": "Nacre 为 NSH 原生 TSX 应用提供通用控件、可切换主题，以及可单独导入的会话和电话组件。",
+      "summaryEn": "Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.",
       "components": []
     },
     {
       "key": "quick-start",
       "kind": "guide",
       "group": "开始",
+      "groupEn": "Getting started",
       "title": "快速开始",
       "en": "Quick start",
+      "summary": "在应用里引入组件、套主题、写第一个界面；以及改组件库要遵守的规则。",
+      "summaryEn": "Import components into the app, apply a theme, build a first screen; and the rules for changing the library.",
+      "components": []
+    },
+    {
+      "key": "ai",
+      "kind": "guide",
+      "group": "开始",
+      "groupEn": "Getting started",
+      "title": "AI 接入",
+      "en": "AI integration",
+      "summary": "从画廊复制示例，或让编程助手通过 csp-ui MCP 查询组件、用法和主题。",
+      "summaryEn": "Copy examples from the gallery or let your coding assistant look up components and themes with csp-ui MCP.",
       "components": []
     },
     {
       "key": "i18n",
       "kind": "guide",
       "group": "开始",
+      "groupEn": "Getting started",
       "title": "多语言",
       "en": "Internationalization",
+      "summary": "组件库自带四语文案（简中、繁中、英文、日文），跟随应用的语言；文档有中英两份，示例数据随画廊语言切换。",
+      "summaryEn": "The library ships its own text in four languages (Simplified Chinese, Traditional Chinese, English, Japanese) and follows the app’s language; the docs exist in Chinese and English, and example data switches with the gallery’s language.",
       "components": []
     },
     {
       "key": "typography",
       "kind": "guide",
       "group": "开始",
+      "groupEn": "Getting started",
       "title": "字阶与正文排版",
       "en": "Type scale and prose",
+      "summary": "字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。",
+      "summaryEn": "Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.",
       "components": []
     },
     {
       "key": "button",
       "kind": "component",
       "group": "操作",
+      "groupEn": "Actions",
       "title": "按钮 Button",
       "en": "Button",
+      "summary": "触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。",
+      "summaryEn": "Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.",
       "components": [
         "Button"
       ],
       "status": "stable",
+      "related": [
+        "icon-button",
+        "toolbar-button",
+        "dialog"
+      ],
       "examples": [
         {
           "fn": "ButtonUsage",
@@ -148,6 +197,11 @@
           "fn": "ButtonDisabled",
           "title": "禁用",
           "en": "Disabled"
+        },
+        {
+          "fn": "ReplyEditor",
+          "title": "编辑欢迎语",
+          "en": "Edit a welcome message"
         }
       ]
     },
@@ -155,14 +209,21 @@
       "key": "checkbox",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "勾选 Checkbox",
       "en": "Checkbox",
+      "summary": "多选与开关式确认，支持半选。框用 CheckBox，带说明文字、整行可点的用 CheckRow；回调统一 onChange(checked)。",
+      "summaryEn": "Multiple selection and confirm-style toggles, with a mixed state. Use CheckBox for the box alone, and CheckRow for a fully clickable row with text; both call back with onChange(checked).",
       "components": [
         "CheckBox",
         "CheckRow",
         "CheckMark"
       ],
       "status": "stable",
+      "related": [
+        "switch",
+        "radio"
+      ],
       "examples": [
         {
           "fn": "CheckboxUsage",
@@ -190,12 +251,20 @@
       "key": "choice-chip",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "选择芯片 ChoiceChip",
       "en": "ChoiceChip",
+      "summary": "一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。",
+      "summaryEn": "A set of short options where several can be picked, drawn as rounded chips: feedback reasons, interest tags. Reads as a checkbox and toggles with Space; the checked chip shows a checkmark on a subtle tint, and pressing only changes the fill, without scaling.",
       "components": [
         "ChoiceChip"
       ],
       "status": "experimental",
+      "related": [
+        "checkbox",
+        "tag",
+        "filter"
+      ],
       "examples": [
         {
           "fn": "ChoiceChipUsage",
@@ -213,13 +282,21 @@
       "key": "select",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "选择 Select",
       "en": "Select",
+      "summary": "从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。",
+      "summaryEn": "Picks one option from a set. SelectMenu owns the popup and the options (nsh/base Select; the list opens below the trigger, not over it), SelectTrigger is the trigger in a form; more than 10 options get a search row that filters by title.",
       "components": [
         "SelectTrigger",
         "SelectMenu"
       ],
       "status": "stable",
+      "related": [
+        "combobox",
+        "segmented",
+        "field"
+      ],
       "examples": [
         {
           "fn": "SelectUsage",
@@ -245,6 +322,11 @@
           "fn": "SelectSizes",
           "title": "尺寸",
           "en": "Sizes"
+        },
+        {
+          "fn": "InviteCard",
+          "title": "邀请成员",
+          "en": "Invite a member"
         }
       ]
     },
@@ -252,13 +334,20 @@
       "key": "icon",
       "kind": "component",
       "group": "基础",
+      "groupEn": "Foundations",
       "title": "图标 Icon",
       "en": "Icon",
+      "summary": "线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。",
+      "summaryEn": "Line icons in five sizes (12 / 14 / 16 / 18 / 20, 16 by default); pass a token name for the color. Valid names are the keys of ICONS (IconName). Use IconBadge for leading type indicators. For icon buttons use IconButton, which requires a name.",
       "components": [
         "Icon",
         "IconBadge"
       ],
       "status": "stable",
+      "related": [
+        "icon-button",
+        "button"
+      ],
       "examples": [
         {
           "fn": "IconUsage",
@@ -291,8 +380,11 @@
       "key": "motion",
       "kind": "component",
       "group": "基础",
+      "groupEn": "Foundations",
       "title": "动效",
       "en": "Motion",
+      "summary": "动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。",
+      "summaryEn": "Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.",
       "components": [
         "ContentSwap",
         "Enter",
@@ -304,6 +396,11 @@
         "Shimmer"
       ],
       "status": "experimental",
+      "related": [
+        "disclosure",
+        "dialog",
+        "toast"
+      ],
       "examples": [
         {
           "fn": "MotionEnter",
@@ -356,12 +453,22 @@
       "key": "icon-button",
       "kind": "component",
       "group": "操作",
+      "groupEn": "Actions",
       "title": "图标钮 IconButton",
       "en": "IconButton",
+      "summary": "只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。",
+      "summaryEn": "An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.",
       "components": [
         "IconButton"
       ],
       "status": "stable",
+      "related": [
+        "button",
+        "toolbar-button",
+        "icon",
+        "tooltip",
+        "badge"
+      ],
       "examples": [
         {
           "fn": "IconButtonUsage",
@@ -404,12 +511,20 @@
       "key": "toolbar-button",
       "kind": "component",
       "group": "操作",
+      "groupEn": "Actions",
       "title": "工具栏按钮 ToolbarButton",
       "en": "ToolbarButton",
+      "summary": "工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态、文字后带快捷键提示。只有图标且不在工具栏里时用 IconButton；独立的提交动作用 Button。",
+      "summaryEn": "An icon + text button for toolbars (the composer toolbar, call controls): it can collapse to an icon, has a toggle state, and shows a shortcut hint after the text. Icon-only buttons outside a toolbar are IconButtons; standalone submit actions are Buttons.",
       "components": [
         "ToolbarButton"
       ],
       "status": "experimental",
+      "related": [
+        "icon-button",
+        "button",
+        "tooltip"
+      ],
       "examples": [
         {
           "fn": "ToolbarButtonUsage",
@@ -457,14 +572,23 @@
       "key": "command-palette",
       "kind": "component",
       "group": "操作",
+      "groupEn": "Actions",
       "title": "命令面板 CommandPalette",
       "en": "CommandPalette",
+      "summary": "⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。",
+      "summaryEn": "A modal search field over grouped commands, opened with ⌘K: it filters by label and keywords, shows each command’s shortcut at the end of its row and says so when nothing matches; CommandTrigger is the entry point that looks like a search field. Where the commands come from and what they do stay in the app.",
       "components": [
         "CommandPalette",
         "CommandTrigger"
       ],
       "status": "experimental",
       "device": "desktop",
+      "related": [
+        "dialog",
+        "combobox",
+        "search-field",
+        "kbd"
+      ],
       "examples": [
         {
           "fn": "CommandPaletteUsage",
@@ -487,13 +611,21 @@
       "key": "text-field",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "输入框 TextField",
       "en": "TextField",
+      "summary": "单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。",
+      "summaryEn": "Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.",
       "components": [
         "TextField",
         "TouchComposer"
       ],
       "status": "stable",
+      "related": [
+        "field",
+        "search-field",
+        "select"
+      ],
       "examples": [
         {
           "fn": "TextFieldUsage",
@@ -543,12 +675,19 @@
       "key": "search-field",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "搜索框 SearchField",
       "en": "SearchField",
+      "summary": "放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。",
+      "summaryEn": "A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). For a search across a choice of fields, see KeywordSearch in the FilterBar family.",
       "components": [
         "SearchField"
       ],
       "status": "stable",
+      "related": [
+        "text-field",
+        "filter"
+      ],
       "examples": [
         {
           "fn": "SearchFieldUsage",
@@ -581,13 +720,21 @@
       "key": "field",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "表单字段 Field",
       "en": "Field",
+      "summary": "标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。",
+      "summaryEn": "One container for the label, required asterisk, description and error text; every form in the app is laid out with it. Vertical in dialogs and the right panel, horizontal on settings pages.",
       "components": [
         "Field",
         "FormActions"
       ],
       "status": "stable",
+      "related": [
+        "text-field",
+        "select",
+        "switch"
+      ],
       "examples": [
         {
           "fn": "FieldUsage",
@@ -625,12 +772,19 @@
       "key": "segmented",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "分段 Segmented",
       "en": "Segmented",
+      "summary": "在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。",
+      "summaryEn": "Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).",
       "components": [
         "Segmented"
       ],
       "status": "stable",
+      "related": [
+        "select",
+        "radio"
+      ],
       "examples": [
         {
           "fn": "SegmentedUsage",
@@ -656,6 +810,11 @@
           "fn": "SegmentedDisabled",
           "title": "禁用",
           "en": "Disabled"
+        },
+        {
+          "fn": "TrafficReport",
+          "title": "会话统计",
+          "en": "Conversation volume"
         }
       ]
     },
@@ -663,13 +822,22 @@
       "key": "tabs",
       "kind": "component",
       "group": "导航",
+      "groupEn": "Navigation",
       "title": "页签 Tabs",
       "en": "Tabs",
+      "summary": "用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant=\"pill\" 是无分隔线的胶囊文字页签，给二级视图。variant=\"rail\" 用图标切换检查器面板，支持收起与紧凑横排。",
+      "summaryEn": "Switch content panes with a controlled value and onChange. The default underline variant marks the current section with a 2 pt underline and moves overflow into More on desktop. Use variant=\"pill\" for borderless pill tabs that switch second-level views. Set variant=\"rail\" for an icon rail in an inspector. The rail supports collapsing and compact horizontal layouts.",
       "components": [
         "Tabs",
         "TabPanel"
       ],
       "status": "experimental",
+      "related": [
+        "segmented",
+        "touch-navigation",
+        "sidebar",
+        "dropdown-menu"
+      ],
       "examples": [
         {
           "fn": "TabsUsage",
@@ -680,6 +848,12 @@
           "fn": "TabsOverflow",
           "title": "放不下时",
           "en": "When tabs don’t fit"
+        },
+        {
+          "fn": "TabsPill",
+          "title": "胶囊页签",
+          "en": "Pill tabs",
+          "device": "desktop"
         },
         {
           "fn": "TabsWithPanels",
@@ -704,14 +878,20 @@
       "key": "touch-navigation",
       "kind": "component",
       "group": "导航",
+      "groupEn": "Navigation",
       "title": "标题栏与底部导航",
       "en": "Title and tab bars",
+      "summary": "手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。",
+      "summaryEn": "Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.",
       "components": [
         "TouchNavigationBar",
         "TouchTabBar"
       ],
       "status": "experimental",
       "device": "touch",
+      "related": [
+        "tabs"
+      ],
       "examples": [
         {
           "fn": "TouchNavigationUsage",
@@ -724,12 +904,19 @@
       "key": "media-button",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "媒体按钮 MediaButton",
       "en": "MediaButton",
+      "summary": "图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。",
+      "summaryEn": "The pressable surface for images and videos: images in messages, album thumbnails, video covers and the viewer’s filmstrip. Pressing drops it to 80% opacity without scaling, the focus ring is drawn inside the image (two-tone, visible on any picture), and the selected item is outlined and read as selected.",
       "components": [
         "MediaButton"
       ],
       "status": "experimental",
+      "related": [
+        "icon-button",
+        "motion"
+      ],
       "examples": [
         {
           "fn": "MediaButtonUsage",
@@ -757,12 +944,19 @@
       "key": "media-viewer",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "媒体查看器 MediaViewer",
       "en": "MediaViewer",
+      "summary": "一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。",
+      "summaryEn": "A full-window viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it follows macOS Quick Look: a top bar with the title and zoom, side buttons and a filmstrip. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.",
       "components": [
         "MediaViewer"
       ],
       "status": "experimental",
+      "related": [
+        "media-button",
+        "motion"
+      ],
       "examples": [
         {
           "fn": "MediaViewerUsage",
@@ -775,8 +969,11 @@
       "key": "combobox",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "组合框 Combobox",
       "en": "Combobox",
+      "summary": "可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。",
+      "summaryEn": "Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (nsh/base Select, which searches titles only; use ComboboxPopover to search by alias); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.",
       "components": [
         "Combobox",
         "SelectMenu",
@@ -785,6 +982,11 @@
         "TouchValueRow"
       ],
       "status": "experimental",
+      "related": [
+        "select",
+        "cascader",
+        "filter"
+      ],
       "examples": [
         {
           "fn": "ComboboxUsage",
@@ -834,14 +1036,22 @@
       "key": "cascader",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "级联 Cascader",
       "en": "Cascader",
+      "summary": "树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。",
+      "summaryEn": "Drills down a category tree level by level and only selects leaves; the popover has a search field at the top, and the result is the full path. Use it for fixed-depth data such as case and Notes categories.",
       "components": [
         "Cascader",
         "TouchCascader",
         "TouchCascaderSheet"
       ],
       "status": "stable",
+      "related": [
+        "combobox",
+        "select",
+        "field"
+      ],
       "examples": [
         {
           "fn": "CascaderUsage",
@@ -875,8 +1085,11 @@
       "key": "radio",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "单选 Radio",
       "en": "Radio",
+      "summary": "在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant=\"inline\" 横排，项需要说明时用整行。",
+      "summaryEn": "Picks one of a few mutually exclusive options, all visible at a glance. RadioRow goes in the library’s RadioGroup; use variant=\"inline\" for “Yes / No”, and full rows when options need a description.",
       "components": [
         "RadioGroup",
         "RadioRow",
@@ -885,6 +1098,11 @@
         "SwatchPicker"
       ],
       "status": "stable",
+      "related": [
+        "checkbox",
+        "segmented",
+        "select"
+      ],
       "examples": [
         {
           "fn": "RadioUsage",
@@ -922,12 +1140,20 @@
       "key": "switch",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "开关 Switch",
       "en": "Switch",
+      "summary": "立即生效的二选一设置；要点保存才生效的用勾选。默认轨道在桌面为 32 × 18，手机为 64 × 28。轨道与滑块跟随 sm 档的高度和圆角，手机按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。",
+      "summaryEn": "A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track defaults to 32 × 18 on desktop and 64 × 28 on touch. The track and thumb follow the sm height and radius tokens. The thumb grows while held on touch. The on state uses the brand color and the thumb slides on a spring in one continuous move.",
       "components": [
         "Switch"
       ],
       "status": "stable",
+      "related": [
+        "checkbox",
+        "field",
+        "slider"
+      ],
       "examples": [
         {
           "fn": "SwitchUsage",
@@ -955,12 +1181,20 @@
       "key": "slider",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "滑条 Slider",
       "en": "Slider",
+      "summary": "在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。",
+      "summaryEn": "Drags out a continuous value within a range: volume, recording playback position. Use onChange while dragging; actions like seek that should happen only on release go in onChangeEnd.",
       "components": [
         "Slider"
       ],
       "status": "stable",
+      "related": [
+        "switch",
+        "segmented",
+        "text-field"
+      ],
       "examples": [
         {
           "fn": "SliderUsage",
@@ -988,12 +1222,19 @@
       "key": "time-field",
       "kind": "component",
       "group": "输入与选择",
+      "groupEn": "Inputs",
       "title": "时间输入 TimeField",
       "en": "TimeField",
+      "summary": "以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。",
+      "summaryEn": "Edit hours and minutes in 24-hour time. Used for quiet hours and date filters.",
       "components": [
         "TimeField"
       ],
       "status": "experimental",
+      "related": [
+        "select",
+        "filter"
+      ],
       "examples": [
         {
           "fn": "TimeFieldUsage",
@@ -1011,13 +1252,21 @@
       "key": "tag",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "标签 Tag",
       "en": "Tag",
+      "summary": "状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。",
+      "summaryEn": "A small square-cornered label for status and markers. Each tag uses one channel only (fill, text color, dot or icon): dot for status, text for levels and warnings, soft for a fully tinted tag (neutral is a gray fill for categories), and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.",
       "components": [
         "Tag",
         "ToneDot"
       ],
       "status": "stable",
+      "related": [
+        "presence",
+        "badge",
+        "button"
+      ],
       "examples": [
         {
           "fn": "TagUsage",
@@ -1050,12 +1299,21 @@
       "key": "badge",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "徽标 Badge",
       "en": "Badge",
+      "summary": "未读与待处理的计数：0 不显示，超过 99 显示 99+；dot 支持 8pt 提醒点和 6pt 录音或通话状态点。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。",
+      "summaryEn": "A count of unread and pending items: 0 shows nothing, and anything over 99 shows 99+; dot supports 8pt attention indicators and 6pt recording and live-call indicators. When you only need the formatted text (window title, Dock badge), use formatBadge(count).",
       "components": [
         "Badge"
       ],
       "status": "stable",
+      "related": [
+        "icon-button",
+        "tag",
+        "sidebar",
+        "presence"
+      ],
       "examples": [
         {
           "fn": "BadgeUsage",
@@ -1088,13 +1346,20 @@
       "key": "presence",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "在线状态",
       "en": "Presence",
+      "summary": "坐席的在线 / 小休 / 离线：PresenceDot 是 8pt 圆点（可叠在头像上），Pill 是圆点 + 文字的胶囊；不带状态的 Pill 是纯文字的分组、技能标签。",
+      "summaryEn": "An agent’s Online / Break / Offline status: PresenceDot is an 8pt dot (it can sit on an avatar), and Pill is a capsule with a dot and text; a Pill without a status is a plain-text group or skill tag.",
       "components": [
         "PresenceDot",
         "Pill"
       ],
       "status": "stable",
+      "related": [
+        "avatar",
+        "tag"
+      ],
       "examples": [
         {
           "fn": "PresenceUsage",
@@ -1127,13 +1392,20 @@
       "key": "avatar",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "头像 Avatar",
       "en": "Avatar",
+      "summary": "代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。",
+      "summaryEn": "Represents a person as a circle by default (a rounded square is available): shows the image when there is one, otherwise the initials of the name (two letters for Latin names, the first character for CJK), and a person glyph when the name has no letter or digit; the top-right and bottom-right corners can display status and badges (on a circle, centered on the edge at 45°).",
       "components": [
         "Avatar",
         "AvatarCropper"
       ],
       "status": "stable",
+      "related": [
+        "presence",
+        "list"
+      ],
       "examples": [
         {
           "fn": "AvatarUsage",
@@ -1186,14 +1458,22 @@
       "key": "stat-card",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "指标卡 StatCard",
       "en": "StatCard",
+      "summary": "看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。",
+      "summaryEn": "One metric on a dashboard: title, value, change, and secondary metrics below a divider. It can be pressable and selected (press a card to switch the trend chart’s metric). Place it on plane.",
       "components": [
         "StatCard",
         "StatCardGroup",
         "StatStrip"
       ],
       "status": "stable",
+      "related": [
+        "card",
+        "skeleton",
+        "tooltip"
+      ],
       "examples": [
         {
           "fn": "StatCardUsage",
@@ -1226,6 +1506,11 @@
           "en": "StatStrip"
         },
         {
+          "fn": "StatStripPressable",
+          "title": "可点、平分整行 StatStrip",
+          "en": "Pressable, full-width StatStrip"
+        },
+        {
           "fn": "StatStripInline",
           "title": "行内一行 StatStrip inline",
           "en": "Inline StatStrip"
@@ -1241,8 +1526,11 @@
       "key": "charts",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "图表 Charts",
       "en": "Charts",
+      "summary": "看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。",
+      "summaryEn": "Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.",
       "components": [
         "ColumnChart",
         "BarList",
@@ -1253,6 +1541,10 @@
         "ProgressRing"
       ],
       "status": "experimental",
+      "related": [
+        "stat-card",
+        "progress"
+      ],
       "examples": [
         {
           "fn": "ColumnChartUsage",
@@ -1300,8 +1592,11 @@
       "key": "description-list",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "描述列表 DescriptionList",
       "en": "DescriptionList",
+      "summary": "只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。",
+      "summaryEn": "Read-only label / value rows: customer profile in the right panel, ticket details, call info, merge previews. Labels sit in a fixed-width gray column, values are 12pt and wrap, and can carry a copy button; empty values show a placeholder. Not a form field: use Field for editable values.",
       "components": [
         "DescriptionList",
         "DescriptionItem",
@@ -1310,6 +1605,12 @@
         "CopyText"
       ],
       "status": "experimental",
+      "related": [
+        "field",
+        "timeline",
+        "tag",
+        "icon-button"
+      ],
       "examples": [
         {
           "fn": "DescriptionListUsage",
@@ -1357,12 +1658,19 @@
       "key": "timeline",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "时间轴 Timeline",
       "en": "Timeline",
+      "summary": "一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation=\"horizontal\" 排成从左到右的步骤条（开户、转仓进度）。",
+      "summaryEn": "A column of nodes in time order: ticket activity, the stages of a call. It only draws the dots and connectors (none after the last item, a ring around the current node); the caller supplies the content and the order (newest first or last). orientation=\"horizontal\" lays it out as steps from left to right (account opening, transfer progress).",
       "components": [
         "Timeline"
       ],
       "status": "experimental",
+      "related": [
+        "description-list",
+        "chat-timeline"
+      ],
       "examples": [
         {
           "fn": "TimelineUsage",
@@ -1405,12 +1713,19 @@
       "key": "highlight",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "高亮 Highlight",
       "en": "Highlight",
+      "summary": "搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。",
+      "summaryEn": "Gives the parts of a search result that match the keyword the brand text color (brand-text) at weight 500, with no background; single line, truncated when it doesn’t fit.",
       "components": [
         "Highlight"
       ],
       "status": "stable",
+      "related": [
+        "search-field",
+        "list"
+      ],
       "examples": [
         {
           "fn": "HighlightUsage",
@@ -1433,13 +1748,21 @@
       "key": "kbd",
       "kind": "component",
       "group": "展示",
+      "groupEn": "Display",
       "title": "键帽 Kbd",
       "en": "Kbd",
+      "summary": "在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。",
+      "summaryEn": "Shows a shortcut in tooltips, help and empty states: a gray keycap 20 tall and at least 20 wide. Icon buttons and menu items use their own shortcut; don’t assemble one by hand.",
       "components": [
         "Kbd"
       ],
       "status": "stable",
       "device": "desktop",
+      "related": [
+        "icon-button",
+        "dropdown-menu",
+        "tooltip"
+      ],
       "examples": [
         {
           "fn": "KbdUsage",
@@ -1467,13 +1790,21 @@
       "key": "card",
       "kind": "component",
       "group": "布局与容器",
+      "groupEn": "Layout",
       "title": "卡片 Card",
       "en": "Card",
+      "summary": "把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。",
+      "summaryEn": "The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.",
       "components": [
         "Card",
         "SectionHeader"
       ],
       "status": "stable",
+      "related": [
+        "surface",
+        "stat-card",
+        "divider"
+      ],
       "examples": [
         {
           "fn": "CardUsage",
@@ -1511,12 +1842,19 @@
       "key": "divider",
       "kind": "component",
       "group": "布局与容器",
+      "groupEn": "Layout",
       "title": "分隔线 Divider",
       "en": "Divider",
+      "summary": "1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。",
+      "summaryEn": "A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.",
       "components": [
         "Divider"
       ],
       "status": "stable",
+      "related": [
+        "card",
+        "list"
+      ],
       "examples": [
         {
           "fn": "DividerUsage",
@@ -1544,12 +1882,19 @@
       "key": "scroll-area",
       "kind": "component",
       "group": "布局与容器",
+      "groupEn": "Layout",
       "title": "滚动区 ScrollArea",
       "en": "ScrollArea",
+      "summary": "内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。",
+      "summaryEn": "Content scrolls when it overflows. Each mouse-wheel notch glides over 100–200 ms on native desktops. Trackpads follow the gesture. The web gallery uses browser scrolling, and phones use system scrolling.",
       "components": [
         "ScrollArea"
       ],
       "status": "stable",
+      "related": [
+        "list",
+        "dialog"
+      ],
       "examples": [
         {
           "fn": "ScrollAreaUsage",
@@ -1577,13 +1922,20 @@
       "key": "disclosure",
       "kind": "component",
       "group": "布局与容器",
+      "groupEn": "Layout",
       "title": "展开收起 Disclosure",
       "en": "Disclosure",
+      "summary": "可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。",
+      "summaryEn": "Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.",
       "components": [
         "Disclosure",
         "DisclosureRow"
       ],
       "status": "stable",
+      "related": [
+        "list",
+        "card"
+      ],
       "examples": [
         {
           "fn": "DisclosureUsage",
@@ -1623,17 +1975,56 @@
       ]
     },
     {
+      "key": "record-disclosure",
+      "kind": "component",
+      "group": "布局与容器",
+      "groupEn": "Layout",
+      "title": "记录条 RecordDisclosure",
+      "en": "RecordDisclosure",
+      "summary": "记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。",
+      "summaryEn": "One expandable item in a record list (calls, voicemails, chats, tickets): no card, a hairline between items; the head is a main line + a trailing status + a chevron, with an optional meta line and summary line, and the content mounts on first expand.",
+      "components": [
+        "RecordDisclosure",
+        "joinRecordParts"
+      ],
+      "status": "experimental",
+      "related": [
+        "disclosure",
+        "divider"
+      ],
+      "examples": [
+        {
+          "fn": "RecordDisclosureUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "RecordDisclosurePending",
+          "title": "等数据再展开",
+          "en": "Wait for data"
+        }
+      ]
+    },
+    {
       "key": "pane-header",
       "kind": "component",
       "group": "布局与容器",
+      "groupEn": "Layout",
       "title": "栏头 PaneHeader",
       "en": "PaneHeader",
+      "summary": "一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。",
+      "summaryEn": "The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).",
       "components": [
         "PaneHeader",
         "PageIntro",
         "PaneStack"
       ],
       "status": "experimental",
+      "related": [
+        "drawer",
+        "card",
+        "popover"
+      ],
       "examples": [
         {
           "fn": "PaneHeaderUsage",
@@ -1671,8 +2062,11 @@
       "key": "list",
       "kind": "component",
       "group": "列表与查询",
+      "groupEn": "Lists and queries",
       "title": "列表 List",
       "en": "List",
+      "summary": "选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。",
+      "summaryEn": "Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox.",
       "components": [
         "ListRow",
         "ListBox",
@@ -1683,6 +2077,12 @@
         "TouchRow"
       ],
       "status": "stable",
+      "related": [
+        "filter",
+        "table",
+        "disclosure",
+        "scroll-area"
+      ],
       "examples": [
         {
           "fn": "ListUsage",
@@ -1757,8 +2157,11 @@
       "key": "filter",
       "kind": "component",
       "group": "列表与查询",
+      "groupEn": "Lists and queries",
       "title": "筛选栏与条件 FilterBar / FilterChip",
       "en": "FilterBar / FilterChip",
+      "summary": "记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。",
+      "summaryEn": "Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.",
       "components": [
         "FilterBar",
         "FilterChip",
@@ -1771,6 +2174,12 @@
         "SkinnedCalendar"
       ],
       "status": "stable",
+      "related": [
+        "table",
+        "list",
+        "search-field",
+        "choice-chip"
+      ],
       "examples": [
         {
           "fn": "FilterBarCollapsed",
@@ -1813,8 +2222,11 @@
       "key": "table",
       "kind": "component",
       "group": "列表与查询",
+      "groupEn": "Lists and queries",
       "title": "查询表格 QueryTable",
       "en": "QueryTable",
+      "summary": "桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。",
+      "summaryEn": "QueryTable displays results on desktop records pages. FilterBar edits the conditions, the caller updates the rows, total and page, and QueryTable renders the results, row actions and pager. Tables in customer profile cards can size to content.",
       "components": [
         "QueryTable",
         "Pager",
@@ -1825,6 +2237,11 @@
       ],
       "status": "stable",
       "device": "desktop",
+      "related": [
+        "filter",
+        "list",
+        "empty-state"
+      ],
       "examples": [
         {
           "fn": "TableUsage",
@@ -1867,8 +2284,11 @@
       "key": "sidebar",
       "kind": "component",
       "group": "导航",
+      "groupEn": "Navigation",
       "title": "侧栏 Sidebar",
       "en": "Sidebar",
+      "summary": "应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。",
+      "summaryEn": "The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).",
       "components": [
         "Sidebar",
         "SidebarGroup",
@@ -1878,6 +2298,11 @@
       ],
       "status": "stable",
       "device": "desktop",
+      "related": [
+        "grow-menu",
+        "avatar",
+        "badge"
+      ],
       "examples": [
         {
           "fn": "SidebarUsage",
@@ -1910,8 +2335,11 @@
       "key": "dropdown-menu",
       "kind": "component",
       "group": "菜单",
+      "groupEn": "Menus",
       "title": "下拉菜单 DropdownMenu",
       "en": "DropdownMenu",
+      "summary": "DropdownMenu 提供从按钮打开、选完收起的动作菜单。长按或右键可使用同一组动作。需要把菜单行嵌入已有 Popover，或在多次勾选后才关闭时，使用实验性 MenuContent。",
+      "summaryEn": "DropdownMenu opens a set of actions from a button and closes after a choice. The same actions can appear in a long-press or context menu. Use the experimental MenuContent to embed rows in an existing popover or keep it open while making several choices.",
       "components": [
         "DropdownMenu",
         "MenuContent",
@@ -1919,6 +2347,13 @@
         "ContextMenuHost"
       ],
       "status": "stable",
+      "related": [
+        "select",
+        "popover",
+        "grow-menu",
+        "icon-button",
+        "button"
+      ],
       "examples": [
         {
           "fn": "DropdownMenuUsage",
@@ -1976,8 +2411,11 @@
       "key": "grow-menu",
       "kind": "component",
       "group": "菜单",
+      "groupEn": "Menus",
       "title": "账号菜单 GrowMenu",
       "en": "GrowMenu",
+      "summary": "侧栏底部的账号或状态菜单。GrowMenu 放置菜单项与子菜单，GrowMenuFooter 是收起行。带状态、计时的入口用 GrowMenuTrigger，并与底行共用内容。",
+      "summaryEn": "An account or status menu at the foot of a sidebar. GrowMenu holds actions and submenus, and GrowMenuFooter closes the panel. Use GrowMenuTrigger to show a status or timer in both the entry and the footer.",
       "components": [
         "GrowMenu",
         "GrowMenuFooter",
@@ -1986,6 +2424,11 @@
       ],
       "status": "experimental",
       "device": "desktop",
+      "related": [
+        "dropdown-menu",
+        "sidebar",
+        "avatar"
+      ],
       "examples": [
         {
           "fn": "GrowMenuUsage",
@@ -2008,8 +2451,11 @@
       "key": "popover",
       "kind": "component",
       "group": "浮层",
+      "groupEn": "Overlays",
       "title": "浮层 Popover",
       "en": "Popover",
+      "summary": "有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。",
+      "summaryEn": "Use Popover for a form or calendar with a trigger and HoverPreview for a hover preview. Use FloatingLayer for selection actions or a panel docked to the window. Its caller controls dismissal.",
       "components": [
         "Popover",
         "ConfirmPopover",
@@ -2017,6 +2463,13 @@
         "FloatingLayer"
       ],
       "status": "experimental",
+      "related": [
+        "dropdown-menu",
+        "select",
+        "combobox",
+        "dialog",
+        "tooltip"
+      ],
       "examples": [
         {
           "fn": "PopoverUsage",
@@ -2069,13 +2522,22 @@
       "key": "dialog",
       "kind": "component",
       "group": "浮层",
+      "groupEn": "Overlays",
       "title": "对话框 Dialog",
       "en": "Dialog",
+      "summary": "要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。",
+      "summaryEn": "Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.",
       "components": [
         "Dialog",
         "DialogPanel"
       ],
       "status": "stable",
+      "related": [
+        "touch-sheet",
+        "button",
+        "field",
+        "toast"
+      ],
       "examples": [
         {
           "fn": "DialogConfirm",
@@ -2098,14 +2560,21 @@
       "key": "drawer",
       "kind": "component",
       "group": "浮层",
+      "groupEn": "Overlays",
       "title": "抽屉 Drawer",
       "en": "Drawer",
+      "summary": "浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。",
+      "summaryEn": "A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.",
       "components": [
         "Drawer",
         "DrawerHeader"
       ],
       "status": "experimental",
       "device": "desktop",
+      "related": [
+        "dialog",
+        "card"
+      ],
       "examples": [
         {
           "fn": "DrawerUsage",
@@ -2138,8 +2607,11 @@
       "key": "touch-sheet",
       "kind": "component",
       "group": "浮层",
+      "groupEn": "Overlays",
       "title": "底部面板 TouchSheet",
       "en": "Bottom sheet · TouchSheet",
+      "summary": "在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。",
+      "summaryEn": "Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.",
       "components": [
         "TouchSheet",
         "TouchSheetFrame",
@@ -2148,6 +2620,11 @@
       ],
       "status": "experimental",
       "device": "touch",
+      "related": [
+        "dialog",
+        "select",
+        "combobox"
+      ],
       "examples": [
         {
           "fn": "TouchSheetSearch",
@@ -2160,12 +2637,19 @@
       "key": "toast",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "通知 Toast",
       "en": "Toast",
+      "summary": "操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。",
+      "summaryEn": "A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.",
       "components": [
         "ToastHost"
       ],
       "status": "stable",
+      "related": [
+        "dialog",
+        "empty-state"
+      ],
       "examples": [
         {
           "fn": "ToastUsage",
@@ -2193,12 +2677,20 @@
       "key": "alert",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "提示条 Alert",
       "en": "Alert",
+      "summary": "放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，可带操作按钮、可关闭；不浮起、不自动消失。",
+      "summaryEn": "A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with an icon and text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.",
       "components": [
         "Alert"
       ],
       "status": "experimental",
+      "related": [
+        "toast",
+        "empty-state",
+        "tag"
+      ],
       "examples": [
         {
           "fn": "AlertUsage",
@@ -2241,14 +2733,22 @@
       "key": "tooltip",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "提示 Tooltip",
       "en": "Tooltip",
+      "summary": "悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。",
+      "summaryEn": "A one-sentence explanation on hover or keyboard focus. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.",
       "components": [
         "HelpTip",
         "TooltipLabel"
       ],
       "status": "stable",
       "device": "desktop",
+      "related": [
+        "button",
+        "icon-button",
+        "kbd"
+      ],
       "examples": [
         {
           "fn": "TooltipUsage",
@@ -2281,8 +2781,11 @@
       "key": "chat-message",
       "kind": "component",
       "group": "聊天",
+      "groupEn": "Chat",
       "title": "聊天消息",
       "en": "Chat messages",
+      "summary": "用 ChatMessage 排列双方的消息行（对方在左、我方在右的气泡，两端一致），用 ChatBubble 包裹正文。ChatDeliveryIndicator 显示我方消息的送达或重试状态，ChatCollapsibleMessage 按排版后的高度折叠长正文。",
+      "summaryEn": "Lay out incoming and outgoing rows with ChatMessage (incoming bubbles on the left, outgoing on the right, on every platform) and wrap their contents in ChatBubble. ChatDeliveryIndicator shows delivery and retry states. ChatCollapsibleMessage folds long text based on its rendered height.",
       "components": [
         "ChatMessage",
         "ChatBubble",
@@ -2290,6 +2793,11 @@
         "ChatCollapsibleMessage"
       ],
       "status": "experimental",
+      "related": [
+        "chat-reply",
+        "chat-timeline",
+        "avatar"
+      ],
       "examples": [
         {
           "fn": "ChatMessageUsage",
@@ -2322,12 +2830,20 @@
       "key": "chat-reply",
       "kind": "component",
       "group": "聊天",
+      "groupEn": "Chat",
       "title": "回复引用",
       "en": "Reply references",
+      "summary": "ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。",
+      "summaryEn": "ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.",
       "components": [
         "ChatReplyReference"
       ],
       "status": "experimental",
+      "related": [
+        "chat-message",
+        "composer",
+        "chat-timeline"
+      ],
       "examples": [
         {
           "fn": "ChatReplyUsage",
@@ -2350,8 +2866,11 @@
       "key": "chat-timeline",
       "kind": "component",
       "group": "聊天",
+      "groupEn": "Chat",
       "title": "消息时间线",
       "en": "Message timeline",
+      "summary": "在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。",
+      "summaryEn": "Separate days, unread messages and system notices, keep history readable during pagination, and let the reader jump to the latest message. The app owns ordering, paging, unread boundaries and scrolling.",
       "components": [
         "ChatDatePill",
         "ChatSystemPill",
@@ -2360,6 +2879,12 @@
         "ChatTimelineSkeleton"
       ],
       "status": "experimental",
+      "related": [
+        "chat-message",
+        "chat-reply",
+        "skeleton",
+        "empty-state"
+      ],
       "examples": [
         {
           "fn": "ChatTimelineUsage",
@@ -2387,12 +2912,19 @@
       "key": "chat-system-line",
       "kind": "component",
       "group": "聊天",
+      "groupEn": "Chat",
       "title": "居中系统行",
       "en": "Centered system line",
+      "summary": "ChatSystemLine 在消息流里居中放一行不属于对话任何一方的内容，例如系统发的文字消息和撤回提示。它不画气泡，但仍是消息流里的一项：可被定位闪烁、搜索命中时整行铺底，右键或长按打开应用给的菜单。",
+      "summaryEn": "ChatSystemLine centers a line that belongs to neither side of the conversation, such as a text message sent by the system or a recall notice. It draws no bubble but stays an item in the thread: it can be located and flashed, gets the same tint as a message when search matches it, and opens the app’s menu on right-click or long press.",
       "components": [
         "ChatSystemLine"
       ],
       "status": "experimental",
+      "related": [
+        "chat-message",
+        "chat-timeline"
+      ],
       "examples": [
         {
           "fn": "ChatSystemLineUsage",
@@ -2405,12 +2937,20 @@
       "key": "composer",
       "kind": "component",
       "group": "聊天",
+      "groupEn": "Chat",
       "title": "消息输入区",
       "en": "Message composer",
+      "summary": "ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（stacked 竖排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。",
+      "summaryEn": "ComposerFrame is the frame of a conversation composer. With your own editor, pass it as children, quotes and attachments in header, and tools and Send in footer (stacked). Without children it provides a controlled multiline input with reference chips, Send and Stop.",
       "components": [
         "ComposerFrame"
       ],
       "status": "experimental",
+      "related": [
+        "chat-message",
+        "chat-reply",
+        "text-field"
+      ],
       "examples": [
         {
           "fn": "ComposerEditorUsage",
@@ -2438,13 +2978,21 @@
       "key": "skeleton",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "骨架 Skeleton",
       "en": "Skeleton",
+      "summary": "首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。",
+      "summaryEn": "A placeholder block for first-load content (muted fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.",
       "components": [
         "Skeleton",
         "SkeletonRows"
       ],
       "status": "stable",
+      "related": [
+        "empty-state",
+        "table",
+        "stat-card"
+      ],
       "examples": [
         {
           "fn": "SkeletonUsage",
@@ -2487,14 +3035,22 @@
       "key": "progress",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "进度条 Progress",
       "en": "Progress",
+      "summary": "Progress 表示任务进度。额度、评分分布等只读占比用 RatioBar。",
+      "summaryEn": "Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.",
       "components": [
         "Progress",
         "RatioBar",
         "SegmentBar"
       ],
       "status": "experimental",
+      "related": [
+        "skeleton",
+        "button",
+        "dialog"
+      ],
       "examples": [
         {
           "fn": "ProgressUsage",
@@ -2527,14 +3083,23 @@
       "key": "empty-state",
       "kind": "component",
       "group": "反馈",
+      "groupEn": "Feedback",
       "title": "空态 EmptyState",
       "en": "EmptyState",
+      "summary": "整块内容为空时，EmptyState 用标题、说明和可选动作给出下一步。仅一部分加载失败时，用 RetryRow 在列表或详情里原位重试。",
+      "summaryEn": "EmptyState gives an empty area a title, a short explanation and an optional action. Use RetryRow when part of a list or detail panel fails to load.",
       "components": [
         "EmptyState",
+        "PanelLoading",
         "RetryRow",
         "LoadMore"
       ],
       "status": "stable",
+      "related": [
+        "skeleton",
+        "table",
+        "list"
+      ],
       "examples": [
         {
           "fn": "EmptyStateUsage",
@@ -2555,6 +3120,11 @@
           "fn": "EmptyStateError",
           "title": "加载失败",
           "en": "Failed to load"
+        },
+        {
+          "fn": "PanelLoadingExample",
+          "title": "分区加载中",
+          "en": "Loading a section"
         },
         {
           "fn": "RetryRowExample",
@@ -2581,5 +3151,6 @@
     "grow-menu-trigger": "grow-menu",
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
-  }
+  },
+  "componentCount": 159
 }

@@ -1,6 +1,7 @@
 import { Canvas, View, createAnimatedValue, effect, reduceMotion, untracked } from 'nsh'
 import type { JSX } from 'nsh'
-import { chartColor, chartInk, createDrawIn, DRAW_IN } from './chartKit'
+import { controlRadius, densityStep } from './controlMetrics'
+import { chartColor, chartGap, chartInk, createDrawIn, DRAW_IN } from './chartKit'
 import type { ChartTone } from './chartKit'
 import { DURATION, EASE } from './motionTokens'
 
@@ -15,9 +16,15 @@ export type DonutSegment = {
 export type DonutChartProps = {
   /** 按显示顺序（从 12 点钟方向顺时针）排的各段；值为 0 的段不画 */
   segments: readonly DonutSegment[]
-  /** 直径，默认 120 */
+  /**
+   * 直径，标准密度为 120，随密度变化。传入数值可固定直径。
+   * @default 120
+   */
   size?: number
-  /** 环的粗细，默认 12 */
+  /**
+   * 环的粗细，标准密度为 12，随密度变化。传入数值可固定线宽。
+   * @default 12
+   */
   thickness?: number
   /** 圆心里的内容（总数、占比），调用方排版 */
   children?: JSX.Element
@@ -29,8 +36,8 @@ export type DonutChartProps = {
 
 const TOP = -Math.PI / 2
 const TAU = Math.PI * 2
-/** 相邻两段之间留的缝（弧度），环上读成分开的几段 */
-const GAP = 0.04
+/** 常规间距 6pt 对应 0.04 弧度。只缩放分隔缝，不改变各段起止点代表的占比。 */
+const segmentGap = () => 0.04 * chartGap() / 6
 
 /**
  * 环形图：几段占比围成一圈，圆心放总数或要说的那个比例。底下有一圈淡色底轨，全为 0 时只剩底轨。
@@ -38,8 +45,8 @@ const GAP = 0.04
  * 段数超过 5 段读不清，把小的合成「其他」；占比的数值与图例由调用方放在旁边（BarList 或几行文字）
  */
 export function DonutChart(props: DonutChartProps) {
-  const diameter = () => props.size ?? 120
-  const thickness = () => props.thickness ?? 12
+  const diameter = () => props.size ?? 120 + densityStep() * 4
+  const thickness = () => props.thickness ?? Math.min(diameter() / 2, 12 + densityStep())
   const drawIn = createDrawIn()
   drawIn.start()
   const total = () => props.segments.reduce((sum, s) => sum + Math.max(0, s.value), 0)
@@ -69,7 +76,7 @@ export function DonutChart(props: DonutChartProps) {
           const sum = total()
           if (sum <= 0) return
           const shown = props.segments.filter((s) => s.value > 0)
-          const gap = shown.length > 1 ? GAP : 0
+          const gap = shown.length > 1 ? segmentGap() : 0
           let from = 0
           for (const s of shown) {
             const sweep = (s.value / sum) * TAU
@@ -94,9 +101,15 @@ export type ProgressRingProps = {
   value: number
   /** 默认品牌色；没达标给 warning */
   tone?: ChartTone
-  /** 直径，默认 40 */
+  /**
+   * 直径，标准密度为 40，随密度变化。传入数值可固定直径。
+   * @default 40
+   */
   size?: number
-  /** 环的粗细，默认 4 */
+  /**
+   * 环的粗细，标准密度为 4，随密度变化。传入数值可固定线宽。
+   * @default 4
+   */
   thickness?: number
   /** 圆心里的内容（百分比），调用方排版；小环一般不放 */
   children?: JSX.Element
@@ -113,8 +126,8 @@ const MOVE = { duration: DURATION.layoutBudget, easing: [...EASE.soft] as [numbe
  * 第一次出现时从 0 长到值（600ms），之后换值从原位置过渡（300ms），都是原生动画；减少动态效果时直接到位
  */
 export function ProgressRing(props: ProgressRingProps) {
-  const diameter = () => props.size ?? 40
-  const thickness = () => props.thickness ?? 4
+  const diameter = () => props.size ?? 40 + densityStep() * 4
+  const thickness = () => props.thickness ?? Math.min(diameter() / 2, 4 + densityStep() / 2)
   const clamp = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0))
   const shown = createAnimatedValue(reduceMotion() ? clamp(untracked(() => props.value)) : 0)
   let first = true
@@ -149,7 +162,7 @@ export function ProgressRing(props: ProgressRingProps) {
           cx.stroke()
           // 值为 0 时不画（圆头的零长弧会留一个点）
           if (clamp(props.value) <= 0) return
-          cx.lineCap = 'round'
+          cx.lineCap = controlRadius('sm') > 0 ? 'round' : 'butt'
           cx.beginPath()
           cx.arc(c, c, r, TOP, shown.mul(TAU).add(TOP))
           cx.strokeStyle = chartColor(props.tone)

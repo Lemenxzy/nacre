@@ -21,7 +21,7 @@ export function TimeField(props: TimeFieldProps) {
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.value)}
       class={`flex-row items-center h-(--control-h-sm) px-(--field-inset-sm) disabled:opacity-40 ${FIELD_BOX}`}
-      segmentClass={`${TEXT_SIZE.small} tabular-nums text-foreground rounded-sm px-px focus:bg-menu-current`}
+      segmentClass={`${TEXT_SIZE.small} tabular-nums text-foreground rounded-(--r-detail-sm) px-px focus:bg-menu-current`}
       separatorClass={`${TEXT_SIZE.small} text-muted-foreground`}
     />
   )

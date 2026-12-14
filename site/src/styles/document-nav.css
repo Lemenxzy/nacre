@@ -1,0 +1,157 @@
+/* Document navigation lives in the reading column and the existing Starlight pane. */
+.doc-path ol, .doc-path li {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-path ol { flex-wrap: wrap; font: 400 var(--type-control)/1.4 var(--sl-font); }
+.doc-path li + li::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  margin-inline: .25rem;
+  background: var(--muted);
+  mask: url('../../../assets/icons/chevron-right.svg') center / contain no-repeat;
+}
+.doc-path a, .doc-path span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--n-control-h-sm);
+  text-decoration: none;
+  color: var(--muted);
+}
+.doc-path li:last-child :is(a, span) { color: var(--n-text-secondary); }
+.doc-path li a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.doc-path + .doc-title { margin-block-start: .5rem; }
+.doc-title h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* 页尾沿用目录字阶，空的编辑信息栏不再占一整行。 */
+footer:has(> .pagination-links) { margin-block-start: 2rem; }
+footer:has(> .pagination-links) > .meta:not(:has(> *)) { display: none; }
+footer .pagination-links {
+  gap: .75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pagination-links a {
+  min-width: 0;
+  gap: .65rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--n-radius) * 1.2);
+  box-shadow: none;
+  color: var(--muted);
+  font: 400 var(--type-caption)/1.35 var(--sl-font);
+  text-decoration: none;
+}
+.pagination-links a[rel=next] { grid-column: 2; }
+.pagination-links a > span { display: grid; gap: .2rem; min-width: 0; }
+.pagination-links br { display: none; }
+.pagination-links .link-title {
+  color: var(--ink);
+  font: 500 var(--type-label)/1.45 var(--sl-font);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.pagination-links a svg { width: 1rem; height: 1rem; }
+.pagination-links a:hover { background: var(--n-hover-tint); border-color: var(--n-input); }
+.pagination-links a:is(:hover, :focus-visible) :is(svg, .link-title) { color: var(--accent); }
+.pagination-links a:focus-visible { outline: 2px solid var(--n-ring); outline-offset: 2px; }
+@media (max-width: 29rem) {
+  footer:has(> .pagination-links) { margin-block-start: 1.5rem; }
+  footer .pagination-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pagination-links a { flex: 1 1 max-content; max-width: 100%; padding: .625rem; gap: .325rem; }
+}
+
+nav.sidebar .sidebar-pane {
+  background: var(--water);
+  scrollbar-width: thin;
+}
+nav.sidebar .sidebar-content {
+  padding: .875rem .75rem 1rem;
+}
+nav.sidebar .top-level li {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+nav.sidebar .top-level > li:has(> a[href$="/components/"]) {
+  border-top: 1px solid var(--line);
+  margin-block-start: .625rem;
+  padding-block-start: .625rem;
+}
+nav.sidebar .top-level :is(summary, a) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .625rem;
+  min-height: var(--n-control-h-md);
+  border-radius: var(--n-r-control-sm);
+  font: 500 var(--type-control)/1.45 var(--sl-font);
+  color: var(--n-text-secondary);
+}
+nav.sidebar .top-level .large { font: inherit; color: inherit; }
+nav.sidebar .top-level > li > a.large,
+nav.sidebar .top-level > li:first-child summary {
+  min-height: var(--n-control-h-lg);
+  color: var(--ink);
+  font-size: var(--type-label);
+  font-weight: 600;
+}
+nav.sidebar .top-level summary { justify-content: space-between; }
+nav.sidebar .top-level > li:not(:first-child) summary { justify-content: flex-start; }
+nav.sidebar .top-level > li:not(:first-child) .caret { order: -1; }
+nav.sidebar .top-level details[open] > summary { color: var(--ink); }
+nav.sidebar .top-level .caret { width: 1rem; height: 1rem; color: var(--muted); }
+nav.sidebar .top-level ul a {
+  padding-inline-start: 3.125rem;
+  font-weight: 400;
+  min-height: var(--n-control-h-sm);
+  overflow-wrap: anywhere;
+  gap: .4rem;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+nav.sidebar .top-level > li:first-child ul a { padding-inline-start: 2.125rem; }
+nav.sidebar .top-level .component-name {
+  font: 400 var(--type-caption)/1.45 var(--sl-font);
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 0;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+nav.sidebar .top-level > li > a::before,
+nav.sidebar .top-level > li:first-child .group-label::before {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: url('../../../assets/icons/file.svg') center / contain no-repeat;
+}
+nav.sidebar .top-level > li:first-child .group-label { display: flex; align-items: center; gap: .5rem; }
+nav.sidebar .top-level a[href$="/guides/ai/"]::before { mask-image: url('../../../assets/icons/sparkles.svg'); }
+nav.sidebar .top-level a[href$="/components/"]::before { mask-image: url('../../../assets/icons/dashboard.svg'); }
+nav.sidebar .top-level :is(summary, a):hover { color: var(--ink); background: var(--n-hover-tint); }
+nav.sidebar .top-level a[aria-current=page],
+nav.sidebar .top-level a[aria-current=page]:hover {
+  color: var(--accent);
+  background: var(--n-brand-subtle);
+  font-weight: 500;
+}
+nav.sidebar .top-level [aria-current=page] .component-name { color: inherit; }
+nav.sidebar .top-level :is(summary, a):focus-visible, .doc-path a:focus-visible {
+  outline: 2px solid var(--n-ring);
+  outline-offset: 1px;
+}
+@media (max-width: 49.99rem), (pointer: coarse) {
+  nav.sidebar .top-level :is(summary, a), nav.sidebar .top-level > li > a.large, nav.sidebar .top-level > li:first-child summary, .doc-path :is(a, span) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.sidebar .top-level .caret { transition: none; }
+}

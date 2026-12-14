@@ -1,6 +1,6 @@
 # 图表 Charts
 
-> 看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色只走主题 token，第一次出现时由原生动画画出来，减少动态效果时直接画完。
+> 看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
 
 状态：experimental · 组件：ColumnChart、BarList、LineChart、Sparkline、DonutChart、ChartLegend、ProgressRing
 
@@ -12,7 +12,7 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 
 ## 柱图
 
-参照 Panelo dashboard-pages-16 的 Sprint hours。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
+调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
 import { Button, ColumnChart, TEXT_SIZE } from 'nacre'
@@ -306,7 +306,7 @@ export function BarListUsage() {
 | `accessibilityLabel` * | `string` | — |  |
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
 | `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
-| `class` | `string` | `'flex-1'` | 布局类（高度、flex）；默认 flex-1 撑满父容器 |
+| `class` | `string` | `'flex-1'` | 布局类（高度、flex），默认撑满父容器 |
 | `testID` | `string` | — |  |
 
 \* 必填
@@ -354,7 +354,7 @@ export function BarListUsage() {
 | `min` | `number` | — | 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） |
 | `max` | `number` | — |  |
 | `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」），图没有别的读屏内容 |
-| `class` | `string` | — | 尺寸类，默认 w-20 h-8 |
+| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
 | `testID` | `string` | — |  |
 
 \* 必填
@@ -364,8 +364,8 @@ export function BarListUsage() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `segments` * | `readonly DonutSegment[]` | — | 按显示顺序（从 12 点钟方向顺时针）排的各段；值为 0 的段不画 |
-| `size` | `number` | `120` | 直径，默认 120 |
-| `thickness` | `number` | `12` | 环的粗细，默认 12 |
+| `size` | `number` | `120` | 直径，标准密度为 120，随密度变化。传入数值可固定直径。 |
+| `thickness` | `number` | `12` | 环的粗细，标准密度为 12，随密度变化。传入数值可固定线宽。 |
 | `children` | `JSX.Element` | — | 圆心里的内容（总数、占比），调用方排版 |
 | `describe` | `(segment: DonutSegment) => string` | — | 读屏里每一段的说法，默认「名称 值」；整张图读成「名称：第一段；第二段…」 |
 | `accessibilityLabel` * | `string` | — |  |
@@ -388,8 +388,8 @@ export function BarListUsage() {
 |---|---|---|---|
 | `value` * | `number` | — | 0 到 1；超出的截掉 |
 | `tone` | `ChartTone` | — | 默认品牌色；没达标给 warning |
-| `size` | `number` | — | 直径，默认 40 |
-| `thickness` | `number` | — | 环的粗细，默认 4 |
+| `size` | `number` | `40` | 直径，标准密度为 40，随密度变化。传入数值可固定直径。 |
+| `thickness` | `number` | `4` | 环的粗细，标准密度为 4，随密度变化。传入数值可固定线宽。 |
 | `children` | `JSX.Element` | — | 圆心里的内容（百分比），调用方排版；小环一般不放 |
 | `accessibilityLabel` * | `string` | — | 读屏名，连数值一起说（「解决率 82%」） |
 | `testID` | `string` | — |  |

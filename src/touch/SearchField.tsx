@@ -1,6 +1,7 @@
 import { View } from 'nsh'
 import type { InputRef } from 'nsh'
 import { Input } from 'nsh/base'
+import { controlHitSlop, fieldPadding } from '../controlMetrics'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { uiText } from '../../text'
@@ -19,7 +20,7 @@ export type TouchSearchFieldProps = {
 }
 
 /**
- * 手机搜索框（iOS UISearchBar 惯例，Ionic iOS、antd-mobile 同值）：可见高 36、圆角 10、16 字、16 放大镜，
+ * 手机搜索框（iOS UISearchBar 惯例，Ionic iOS、antd-mobile 同值）：可见默认高 36、圆角 12、16 字、16 放大镜，
  * 有字时右侧圆形清除钮。框上下各补 4 的点击区（点在框外缘也聚焦输入），整体仍够 44 的触控目标。
  * 桌面仍用 packages/ui 的 SearchField（28 高、12 字），这里只在手机路径上用（触控选择面板、会话列表、转接）。
  */
@@ -27,8 +28,9 @@ export function TouchSearchField(props: TouchSearchFieldProps) {
   const sheet = TouchSheetSurface()
   let input: InputRef | undefined
   return (
-    <View hitSlop={{ top: 4, bottom: 4 }} onPress={() => input?.focus()} focusable={false}
-      class="h-9 pl-3 pr-0.5 rounded-full flex-row items-center gap-1.5 border border-transparent focus-within:border-ring"
+    <View hitSlop={controlHitSlop('sm')} onPress={() => input?.focus()} focusable={false}
+      style={{ paddingLeft: fieldPadding('sm', 12) }}
+      class="h-(--control-h-sm) pr-0.5 rounded-(--r-pill) flex-row items-center gap-(--control-gap-sm) border border-transparent focus-within:border-ring"
       classList={{ 'bg-card': !sheet && props.surface === 'card', 'bg-muted': sheet || props.surface !== 'card' }}>
       <Icon name="search" size={16} color="muted-foreground" />
       <Input

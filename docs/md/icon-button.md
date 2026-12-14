@@ -215,7 +215,7 @@ export function IconButtonShortcut() {
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `testID` | `string` | — |  |
 | `dot` | `boolean` | — | 右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge |
-| `size` | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 32 / 44 / 48 / 52。手机小图标按钮向外补足 44pt 点击区 |
+| `size` | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区 |
 | `focusable` | `boolean` | — | 不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮） |
 | `viewRef` | `(node: ViewRef) => void` | — |  |
 | `onFocus` | `() => void` | — |  |

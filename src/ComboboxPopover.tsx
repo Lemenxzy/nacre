@@ -1,4 +1,4 @@
-import { computed, effect, inputModality, signal, untracked, windowSize } from 'nsh'
+import { computed, effect, inputModality, signal, token, untracked, windowSize } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { Popover } from 'nsh/base'
 import type { OpenChangeReason } from 'nsh/base'
@@ -6,7 +6,9 @@ import { COMBOBOX_POPUP_CLASS, COMBOBOX_SEARCH_THRESHOLD, Combobox } from './Com
 import type { ComboboxProps } from './Combobox'
 import { createDropdownFit, labelWidth, readableWidth } from './dropdownFit'
 import type { DropdownPlacement } from './dropdownFit'
+import { ComboFieldMenu, fieldMenu, fieldTextInset } from './fieldMenu'
 import { withTriggerAnchor } from './selectAnchor'
+import { PopoverOpen } from './Popover'
 import { uiText } from '../text'
 import { popupMotion } from './motion'
 import { floatStyle } from './surface'
@@ -100,6 +102,8 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   // 触发器更宽（整行的字段）时与它同宽、两条竖边都对齐。内容宽量不到时（见 content）才按 222 起。
   // 右边放不下先收窄，收到选项要截断还放不下改成右沿对齐（dropdownFit.ts），不停在两边都不齐的位置
   const edge = createDropdownFit()
+  let textInset = fieldTextInset
+  const menu = fieldMenu(() => textInset())
   // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进
   // 收窄的下限（浮层外宽）：最长选项 + 行内边距 24 + 勾 24 + 描边 2（+ 状态点）。滚动条落在勾右边的行区内缩 + 行内边距里，不占标签的宽。
   // 行首附加（leading）、行尾附加（trailing）、文字后缀（suffix）与自定义行（renderOption）的宽由调用方定、量不到：有它们就不收窄，放不下直接右沿对齐保持整宽。
@@ -111,7 +115,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
     if (props.leading || props.trailing || props.suffix || props.renderOption) return Infinity
     const options = props.options
     if (memo?.options !== options) memo = { options, width: readableWidth(options) + 2 }
-    return Math.max(memo.width, props.multiple && !props.live ? footerWidth() : 0)
+    return Math.max(memo.width + menu.extra(), props.multiple && !props.live ? footerWidth() : 0)
   }
   /**
    * 内容要的浮层外宽：最长选项读得全（保守估宽，同 readable；覆盖式滚动条落在勾右边，不另加）+ 行首附加（给了 leadingWidth 时按它）；出搜索行时搜索提示也要放下（图标与内边距 46）。
@@ -146,13 +150,13 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
     const need = () => (once ??= readable())
     const natural = rowsWidth()
     // 触发器更宽（整行的字段）时与它同宽、两条竖边都对齐，不封顶在 322；按内容定的宽最多 322
-    const desired = Math.max(anchor, Math.min(322, natural ?? 222))
+    const desired = Math.max(anchor, Math.min(322, natural === undefined ? 222 : natural + menu.extra()))
     // 下限只在右边确实不够宽时才估（placeDropdown 里求值）
     last = edge.place(desired, anchor, () => Math.min(desired, Math.max(120, need())))
     return last
   })
   /** 非即时多选底栏两枚 sm 按钮（「清空」「应用」）要的浮层外宽：文字 + 左右内边距 20 + 两钮间距 8 + 底栏内边距 16 + 描边 2 */
-  const footerWidth = () => Math.ceil(labelWidth(uiText('ui.common.clear')) + labelWidth(uiText('ui.common.apply')) + 20 * 2 + 8 + 16 + 2)
+  const footerWidth = () => Math.ceil(labelWidth(uiText('ui.common.clear')) + labelWidth(uiText('ui.common.apply')) + 4 * Number(token('control-px-sm')) + 8 + 16 + 2)
   // 触发器插槽缓存成当前值（slot.ts）：调用方换触发器时跟着换、只建一次；量的是当前挂着的那个触发器（它是一个 View 时），
   // Popover 宿主在纵向容器里会撑满整行、比触发器宽，量它只作兜底
   // SelectTrigger 按这份约定：值前留状态点列（选项带色时）、报上自己的宽（宿主定宽、窗口没变时触发器自己变宽变窄也重新量）
@@ -161,6 +165,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
       {
         open,
         onWidth: () => remeasure(),
+        onField: (_, inset) => { textInset = inset },
         // 多选的触发器写的是首项（「首项 +N」），点取首项的色（同筛选芯片）
         tone: () => props.options.find((o) => o.value === props.value[0])?.tone,
         toned: () => props.options.some((o) => o.tone),
@@ -218,35 +223,44 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
       popupEndingClass={popupMotion('menu').ending}
       trigger={trigger() as JSX.Element}
     >
-      <Combobox
-        testID={props.testID}
-        options={props.options}
-        value={props.value}
-        multiple={props.multiple}
-        searchable={props.searchable}
-        searchPlaceholder={props.searchPlaceholder}
-        accessibilityLabel={props.accessibilityLabel}
-        leading={props.leading}
-        leadingWidth={props.leadingWidth}
-        trailing={props.trailing}
-        suffix={props.suffix}
-        live={props.live}
-        onSearch={props.onSearch}
-        loading={props.loading}
-        status={props.status}
-        renderOption={props.renderOption}
-        rowHeight={props.rowHeight}
-        // 组合框宽 = 浮层外宽 − 描边 2（描边只在这里扣一次）；不给 anchorWidth 时 Combobox 的宽正好取 minWidth
-        minWidth={placed().width - 2}
-        onChange={handOff}
-        onDone={close}
-        focusRef={(focus) => {
-          focusList = focus
-        }}
-      />
+      <ComboFieldMenu.Provider value={menu}>
+        <Combobox
+          testID={props.testID}
+          options={props.options}
+          value={props.value}
+          multiple={props.multiple}
+          searchable={props.searchable}
+          searchPlaceholder={props.searchPlaceholder}
+          accessibilityLabel={props.accessibilityLabel}
+          leading={props.leading}
+          leadingWidth={props.leadingWidth}
+          trailing={props.trailing}
+          suffix={props.suffix}
+          live={props.live}
+          onSearch={props.onSearch}
+          loading={props.loading}
+          status={props.status}
+          renderOption={props.renderOption}
+          rowHeight={props.rowHeight}
+          // 组合框宽 = 浮层外宽 − 描边 2（描边只在这里扣一次）；不给 anchorWidth 时 Combobox 的宽正好取 minWidth
+          minWidth={placed().width - 2}
+          onChange={handOff}
+          onDone={close}
+          focusRef={(focus) => {
+            focusList = focus
+          }}
+        />
+      </ComboFieldMenu.Provider>
     </Popover>
   )
   if (props.defaultOpen) openMeasured()
+  // 外层浮层收起时跟着收起（FINDINGS 168）
+  const parentOpen = PopoverOpen()
+  if (parentOpen) {
+    effect(() => {
+      if (!parentOpen() && untracked(open)) open.set(false)
+    })
+  }
   return popover
 }
 

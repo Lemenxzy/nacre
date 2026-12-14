@@ -91,6 +91,28 @@ const cases: Case[] = [
   { name: '扩展引用不存在的 token', source: source(), extensions: extensions({ tokens: { a: { note: 'a', light: { from: 'nope' }, dark: '#000000' } } }), ok: false, output: '引用的 token nope 不存在' },
   { name: '对比度不足', source: source({ light: { ...baseColors, foreground: '#cccccc' } }), extensions: extensions(), ok: false, output: '对比度 olo light foreground / background' },
   {
+    name: '危险实心钮白字对比度不足',
+    source: source(),
+    extensions: extensions({ tokens: { ...BRAND,
+      'destructive-solid': { note: '危险实心', light: '#f87171', dark: '#b91c1c' },
+      'destructive-solid-foreground': { note: '危险实心上的字', light: '#ffffff', dark: '#ffffff' },
+    } }),
+    ok: false,
+    output: '对比度 olo light destructive-solid-foreground / destructive-solid',
+  },
+  {
+    // 单看 warning-text / background 达标（≈5:1），叠上选中行底与 10% 的 warning 后不到 4.5
+    name: '选中行里的浅底标签：叠色后对比度不足',
+    source: source(),
+    extensions: extensions({ tokens: { ...BRAND,
+      'row-selected': { note: '选中行', light: '#d4d4d4', dark: '#262626' },
+      warning: { note: '警示', light: '#f59e0b', dark: '#f59e0b' },
+      'warning-text': { note: '警示字', light: '#b45309', dark: '#fbbf24' },
+    } }),
+    ok: false,
+    output: '叠在 background（选中行里的浅底标签）',
+  },
+  {
     name: '多余的豁免要删',
     source: source(),
     extensions: extensions({ contrastWaivers: [{ fg: 'foreground', bg: 'background', mode: 'light', min: 3, reason: 'x' }] }),
@@ -100,6 +122,9 @@ const cases: Case[] = [
   { name: 'format 不是 1', source: source(), extensions: extensions({ format: 2 }), ok: false, output: 'format 必须是 1' },
   { name: '皮肤生成完整主题', source: source(), extensions: extensions(), skin: skin(), ok: true, output: 'theme/violet.json' },
   { name: '皮肤改非品牌 token 被拒', source: source(), extensions: extensions(), skin: skin({ cssVars: pair({ brand: '#4b2bb8', background: '#000000' }, { brand: '#c9c2ff', background: '#ffffff' }) }), ok: false, output: '皮肤只能改品牌层' },
+  { name: 'scope full 的皮肤可改灰阶与状态色（ADR 0048）', source: source(), extensions: extensions(), skin: skin({ scope: 'full', cssVars: pair({ brand: '#4b2bb8', foreground: '#111111' }, { brand: '#c9c2ff', foreground: '#f5f5f5' }) }), ok: true, output: 'violet.json' },
+  { name: 'scope full 也不能借原型链上的名字混进新 token', source: source(), extensions: extensions(), skin: skin({ scope: 'full', cssVars: pair({ brand: '#4b2bb8', constructor: '#123456' }, { brand: '#c9c2ff', constructor: '#123456' }) }), ok: false, output: '默认主题里没有这个 token' },
+  { name: 'scope 只能是 brand 或 full', source: source(), extensions: extensions(), skin: skin({ scope: 'all' }), ok: false, output: 'scope 只能是 brand 或 full' },
   { name: '皮肤可改主色 primary（品牌层，ADR 0014）', source: source(), extensions: extensions(), skin: skin({ cssVars: pair({ brand: '#4b2bb8', primary: '#0b6b61' }, { brand: '#c9c2ff', primary: '#5ed9cc' }) }), ok: true, output: 'violet.json' },
   { name: '皮肤带脚本字段被拒', source: source(), extensions: extensions(), skin: skin({ script: 'alert(1)' }), ok: false, output: '不认识的字段 script' },
   { name: '皮肤 base 不是 olo', source: source(), extensions: extensions(), skin: skin({ base: 'other' }), ok: false, output: 'base 只能是 olo' },
@@ -222,6 +247,17 @@ function testAppTheme(): void {
     write(join(app, 'themes/app.json'), palette)
     run(0)
     assert.equal(read(join(app, 'nsh.json')).tailwind.radius.sm, 6)
+
+    // 应用层同名皮肤：brand 皮肤只能改品牌层；对应皮肤声明 scope full 时可以改灰阶（ADR 0048）
+    const greyOverride = { ...palette, skins: { violet: { ...palette.skins.violet, foreground: { light: '#121212', dark: '#f0f0f0' } } } }
+    write(join(app, 'themes/app.json'), greyOverride)
+    assert.match(run(1), /皮肤只能改共享主题的品牌层，不能改 foreground/)
+    write(join(pkg, 'theme/src/violet.skin.json'), skin({ scope: 'full' }))
+    run(0)
+    assert.equal(read(join(app, 'themes/violet.json')).cssVars.light.foreground, '#121212')
+    write(join(pkg, 'theme/src/violet.skin.json'), skin())
+    write(join(app, 'themes/app.json'), palette)
+    run(0)
 
     const missingKeys = [
       [join(pkg, 'theme.json'), 'light', 'primary'],

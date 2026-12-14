@@ -15,6 +15,11 @@ function inside(app: App, container: string, selector: string) {
 for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
   test(`手机示例在 ${width}pt 保留完整的消息、引用和发送操作`, async () => {
     const app = await open('../MobilePreview.tsx', { platform: 'macos', width, height: 780, colorScheme: scheme })
+    // 「对话」一类在目录末尾、被底部标签栏压住一截（NSH 0.9 按下被盖住的点直接报错）：先把它滚到标签栏上方
+    const category = app.layout('id:touch-category-chat')!
+    const tabs = app.layout('id:touch-tab-form')!
+    const overlap = category.y + category.height - tabs.y
+    if (overlap > 0) await app.scroll('id:touch-category-chat', overlap + 16)
     await app.press('id:touch-category-chat')
     await app.press('id:touch-go-chat-message')
     await app.waitFor('id:demo-chat-out-2')

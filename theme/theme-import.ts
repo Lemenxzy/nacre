@@ -59,6 +59,8 @@ const CONTRAST_PAIRS: Array<[string, string]> = [
   ['accent-foreground', 'accent'],
   ['primary-foreground', 'primary'],
   ['destructive-foreground', 'destructive'],
+  ['destructive-solid-foreground', 'destructive-solid'],
+  ['destructive-foreground', 'destructive-hover'],
   ['sidebar-foreground', 'sidebar'],
   // 点缀色（设计规范 §4.3）：链接与排队等待时间、未读数白字、自己的气泡；bg-brand 只做图表色块，不放字
   ['brand-text', 'background'],
@@ -118,13 +120,22 @@ const GLASS_WORST: Record<Mode, string> = { light: '#000000', dark: '#ffffff' }
 const GLASS_PAIRS: Array<[string, string]> = [['menu-indicator', 'popover-glass']]
 
 /**
+ * 组件里叠出来的底：按 layers 依次叠在 ground 上（每层乘给定透明度），文字要过 4.5:1。
+ * 只列组件真实会叠出的组合：选中会话行里的浅底标签（ListRow row-selected + Tag soft 10%）
+ */
+type StackedPair = { fg: string; ground: string; layers: Array<[string, number]>; where: string }
+const STACKED_PAIRS: StackedPair[] = [
+  ...['warning', 'destructive', 'success', 'info'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.1]], where: '选中行里的浅底标签' })),
+]
+
+/**
  * 皮肤能改的 token（ADR 0005 第 4 条）：点缀色 brand*、自己的气泡 bubble-self*、壳底左侧光晕 wash-a。
  * 中性阶梯、sidebar*（除 sidebar-primary* / sidebar-ring）、状态色、圆角、字号都不随皮肤变；主色 primary* 属于品牌层（ADR 0016）。
  * bubble-self 在 extensions.json 里 from brand-subtle，皮肤改 brand-subtle 它就跟着变，不用单独写。
  */
 // 主色 primary*（主按钮、勾选、开关、半选）也在品牌层（ADR 0014 / 0016）：主色跟品牌走，青、紫、琥珀是品牌色，中性皮肤是近黑
 const SKIN_KEYS = /^(brand(-.+)?|bubble-self(-.+)?|wash-a|(sidebar-)?ring|(sidebar-)?primary(-.+)?|highlight|selection(-.+)?|menu-current(-foreground)?|menu-indicator)$/
-const SKIN_FIELDS = new Set(['format', 'name', 'base', 'source', 'cssVars', 'derived', 'contrastWaivers'])
+const SKIN_FIELDS = new Set(['format', 'name', 'base', 'source', 'scope', 'cssVars', 'derived', 'contrastWaivers'])
 
 type Value = string | { from: string }
 type Extension = { note: string; light: Value; dark: Value }
@@ -146,6 +157,11 @@ type SkinSource = {
   name: string
   base: string
   source: { repo: string; ref: string; commit: string; files: string[] }
+  /**
+   * brand（默认）：只换品牌层（SKIN_KEYS）；full：皮肤对应一份完整的设计规范（灰阶、状态色、图表色都按那份规范），
+   * 可以改默认主题里的任何颜色 token（ADR 0048）
+   */
+  scope?: 'brand' | 'full'
   cssVars: Partial<Overrides>
   derived?: { note: string; light?: string[]; dark?: string[] }
   contrastWaivers?: Waiver[]
@@ -484,6 +500,22 @@ function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inh
       else notices.add(`对比度豁免 ${label} ${mode} ${fg} / ${bg} = ${shown}：${waiver.reason}`)
     }
   }
+  for (const mode of MODES) {
+    const tokens = vars[mode]
+    for (const pair of STACKED_PAIRS) {
+      const names = [pair.fg, pair.ground, ...pair.layers.map(([name]) => name)]
+      if (!names.every((name) => Object.hasOwn(tokens, name))) continue
+      let ground = parseColor(tokens[pair.ground])
+      for (const [name, alpha] of pair.layers) {
+        const layer = parseColor(tokens[name])
+        ground = over([layer[0], layer[1], layer[2], layer[3] * alpha], ground)
+      }
+      const ink = over(parseColor(tokens[pair.fg]), ground)
+      const [hi, lo] = [luminance(ink), luminance(ground)].sort((x, y) => y - x)
+      const ratio = (hi + 0.05) / (lo + 0.05)
+      if (ratio < AA) fail(`对比度 ${label} ${mode} ${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（${pair.where}） = ${(Math.floor(ratio * 100) / 100).toFixed(2)}，低于 ${AA}`)
+    }
+  }
   for (const waiver of own) {
     if (!used.has(waiver)) fail(`${label} contrastWaivers: ${waiver.mode} ${waiver.fg} / ${waiver.bg} 已达标或不在检查范围，删掉这条豁免`)
   }
@@ -502,6 +534,8 @@ function loadSkins(base: Theme['cssVars'], ext: Extensions): Skin[] {
     const overrides: Overrides = { light: {}, dark: {} }
     for (const key of Object.keys(data)) if (!SKIN_FIELDS.has(key)) fail(`${path}: 不认识的字段 ${key}（主题包只能含 token 值与来源说明）`)
     if (data.format !== 1) fail(`${path}: format 必须是 1，实际是 ${String(data.format)}`)
+    if (data.scope !== undefined && data.scope !== 'brand' && data.scope !== 'full') fail(`${path}: scope 只能是 brand 或 full，实际是 ${String(data.scope)}`)
+    const full = data.scope === 'full'
     const expected = file.slice(0, -SKIN_SUFFIX.length)
     if (data.name !== expected) fail(`${path}: name 必须与文件名一致（${expected}），实际是 ${String(data.name)}`)
     if (data.name === BASE_NAME) fail(`${path}: 皮肤不能叫 ${BASE_NAME}，那是默认主题`)
@@ -518,17 +552,17 @@ function loadSkins(base: Theme['cssVars'], ext: Extensions): Skin[] {
       }
       for (const [key, value] of Object.entries(block)) {
         const where = `${path} cssVars.${mode}.${key}`
-        if (!SKIN_KEYS.test(key)) fail(`${where}: 皮肤只能改品牌层（brand*、primary*、sidebar-primary*、bubble-self*、wash-a、ring、sidebar-ring、highlight、selection*、menu-current*、menu-indicator，ADR 0005 / 0010 / 0014 / 0016）`)
-        else if (!(key in base[mode]) && !(key in ext.tokens)) fail(`${where}: 默认主题里没有这个 token`)
+        if (!full && !SKIN_KEYS.test(key)) fail(`${where}: 皮肤只能改品牌层（brand*、primary*、sidebar-primary*、bubble-self*、wash-a、ring、sidebar-ring、highlight、selection*、menu-current*、menu-indicator，ADR 0005 / 0010 / 0014 / 0016）`)
+        else if (!Object.hasOwn(base[mode], key) && !Object.hasOwn(ext.tokens, key)) fail(`${where}: 默认主题里没有这个 token`)
         else if (checkColor(where, value)) overrides[mode][key] = value
       }
       for (const key of data.derived?.[mode] ?? []) {
-        if (!(key in block)) fail(`${path} derived.${mode}: ${key} 不在 cssVars.${mode} 里`)
+        if (!Object.hasOwn(block, key)) fail(`${path} derived.${mode}: ${key} 不在 cssVars.${mode} 里`)
       }
     }
     if (data.derived && !data.derived.note?.trim()) fail(`${path}: derived 要写 note，说明推导方法`)
-    for (const key of Object.keys(overrides.light)) if (!(key in overrides.dark)) fail(`${path}: ${key} 只有 light，没有 dark`)
-    for (const key of Object.keys(overrides.dark)) if (!(key in overrides.light)) fail(`${path}: ${key} 只有 dark，没有 light`)
+    for (const key of Object.keys(overrides.light)) if (!Object.hasOwn(overrides.dark, key)) fail(`${path}: ${key} 只有 light，没有 dark`)
+    for (const key of Object.keys(overrides.dark)) if (!Object.hasOwn(overrides.light, key)) fail(`${path}: ${key} 只有 dark，没有 light`)
     return { file: path, data, overrides }
   })
 }
@@ -697,9 +731,11 @@ const appSkins = new Map<string, Overrides>()
 for (const [name, palette] of Object.entries(app?.skins ?? {})) {
   if (!skins.some((skin) => skin.data.name === name)) fail(`themes/app.json skins: 未知皮肤 ${name}`)
   const overrides = appColors(palette, `themes/app.json skins.${name}`)
+  // 对应的组件库皮肤声明了 scope: full 时，应用层同名皮肤也可以改非品牌层（ADR 0048）
+  const fullSkin = skins.find((skin) => skin.data.name === name)?.data.scope === 'full'
   for (const key of Object.keys(overrides.light)) {
-    if (key in vars.light && !SKIN_KEYS.test(key)) fail(`themes/app.json skins.${name}: 皮肤只能改共享主题的品牌层，不能改 ${key}`)
-    if (!(key in vars.light) && !(key in (colors?.light ?? {}))) fail(`themes/app.json skins.${name}: 默认主题缺少 ${key}`)
+    if (Object.hasOwn(vars.light, key) && !fullSkin && !SKIN_KEYS.test(key)) fail(`themes/app.json skins.${name}: 皮肤只能改共享主题的品牌层，不能改 ${key}`)
+    if (!Object.hasOwn(vars.light, key) && !Object.hasOwn(colors?.light ?? {}, key)) fail(`themes/app.json skins.${name}: 默认主题缺少 ${key}`)
   }
   appSkins.set(name, overrides)
 }

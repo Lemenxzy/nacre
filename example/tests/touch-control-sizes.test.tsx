@@ -38,7 +38,7 @@ test('可删除标签的选择区和删除区独立，点删除保留其他标�
   await app.waitFor(remove)
   const body = app.layout(label)!
   const end = app.layout(remove)!
-  // 可操作的标签是 32 高的胶囊，点击区由 hitSlop 上下各补 6；删除钮可见 20、四周 hitSlop 12，点击区 44
+  // 默认触控主题下，可操作标签为 32pt 高的胶囊。标签上下各补 6pt，20pt 删除钮四周各补 12pt，点击区均为 44pt。
   expect(body.height).toBe(32)
   expect(body.width).toBeGreaterThanOrEqual(32)
   expect(end.width).toBe(20)

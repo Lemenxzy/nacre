@@ -1,4 +1,5 @@
 import { View } from 'nsh'
+import { controlHeight, controlIcon, themedRadius } from './controlMetrics'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 
@@ -26,20 +27,23 @@ const COLORS: Record<IconBadgeTone, { fill: string; icon: ColorToken }> = {
   destructive: { fill: 'bg-destructive/10', icon: 'destructive-text' },
 }
 
-const SIZES = { xs: 'w-6 h-6', md: 'w-8 h-8', lg: 'w-9 h-9' } as const
+const SIZES = { xs: 24, md: 32, lg: 36 } as const
 /** 旧名 sm 归到 xs */
 const sizeOf = (size: IconBadgeProps['size']): keyof typeof SIZES => (size === 'sm' ? 'xs' : size ?? 'md')
 
 /** 列表行首的类型图标。父行负责交互，徽记本身不进入键盘焦点序列。 */
 export function IconBadge(props: IconBadgeProps) {
+  const size = () => sizeOf(props.size)
+  const side = () => controlHeight(size(), SIZES[size()])
   const colors = () => COLORS[props.tone ?? 'neutral']
   const glyph = {
-    get size() { return sizeOf(props.size) === 'xs' ? 14 : 16 },
+    get size() { return controlIcon(size(), size() === 'xs' ? 14 : 16) },
     get color() { return colors().icon },
   }
   return (
     <View testID={props.testID} accessible={props.label !== undefined} accessibilityLabel={props.label}
-      class={`shrink-0 items-center justify-center ${SIZES[sizeOf(props.size)]} ${props.round ? 'rounded-full' : 'rounded-lg'} ${colors().fill} ${props.class ?? ''}`}>
+      style={{ width: side(), height: side(), borderRadius: props.round ? undefined : themedRadius(10, size()) }}
+      class={`shrink-0 items-center justify-center ${props.round ? 'rounded-full' : ''} ${colors().fill} ${props.class ?? ''}`}>
       <If when={typeof props.icon === 'string' ? props.icon : undefined}>{(name) => <Icon name={name()} size={glyph.size} color={glyph.color} />}</If>
       <If when={typeof props.icon === 'function' ? props.icon : undefined}>{(render) => render()(glyph)}</If>
     </View>

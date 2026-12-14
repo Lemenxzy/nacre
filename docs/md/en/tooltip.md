@@ -171,7 +171,7 @@ export function TooltipPlacement() {
 | `label` * | `string` | — |  |
 | `tooltip` * | `string` | — |  |
 | `placement` | `'top' \| 'bottom'` | — |  |
-| `size` | `'sm' \| 'md'` | — | sm 适配 20pt 的紧凑元信息行。 |
+| `size` | `'sm' \| 'md'` | `'md'` | sm 适配 20pt 的紧凑元信息行。 |
 | `shortcut` | `string` | — |  |
 | `viewRef` | `(node: ViewRef) => void` | — | 把键盘焦点交给这段文字时，聚焦提示本身。 |
 | `testID` | `string` | — |  |

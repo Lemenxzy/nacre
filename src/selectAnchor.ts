@@ -16,7 +16,7 @@ export type TriggerAnchor = {
   /** 选项里有状态色：菜单每行文字前留一列点位，触发器显示值时也留同一列，两边文字仍左对齐（下拉对齐铁规） */
   toned?: () => boolean
   /** 触发器是字段式（凸起、上下箭头）：行尾勾要对着箭头，浮层与触发器同宽（触发器宽度被版面定死时宁可截断、悬停看全文，也不比它宽出去） */
-  onField?: (field: boolean) => void
+  onField?: (field: boolean, textInset: () => number) => void
 }
 
 let pending: TriggerAnchor | undefined

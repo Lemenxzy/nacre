@@ -26,6 +26,8 @@ export type RevealableValueProps = {
   textClass?: string
   testID?: string
   copyTestID?: string
+  /** 复制成功的文案（手机 toast、桌面读屏名），默认「已复制」 */
+  copiedLabel?: string
 }
 
 export function RevealableValue(props: RevealableValueProps) {
@@ -56,7 +58,7 @@ export function RevealableValue(props: RevealableValueProps) {
           label={props.toggleLabel ?? uiText(props.masked ? 'ui.common.expand' : 'ui.common.collapse')} testID={props.testID ? `${props.testID}-reveal` : undefined} onPress={() => toggle()()} />}
       </If>
       <If when={!copyOnText && props.copyable && !props.masked && !!props.value}>
-        <CopyButton value={props.value} reveal={props.hoverCopy} testID={props.copyTestID} />
+        <CopyButton value={props.value} reveal={props.hoverCopy} copiedLabel={props.copiedLabel} testID={props.copyTestID} />
       </If>
     </View>
   )

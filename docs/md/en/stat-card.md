@@ -184,6 +184,35 @@ export function StatStripUsage() {
 }
 ```
 
+### Pressable, full-width StatStrip
+
+Give a figure onPress and it becomes a button that opens the work behind the number: a faint fill on hover, one step darker on press, a focus ring, with the fill reaching 8 outward so the number does not move. fill spreads the figures evenly across the row, so a strip spanning the page does not bunch up at the left (“On my plate” on the dashboard). Mark zero counts muted; empty placeholders use the regular weight.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { StatStrip, TEXT_SIZE } from 'nacre'
+
+export function StatStripPressable() {
+  const opened = signal('')
+  const cells = [
+    { key: 'chatting', label: 'Active chats', value: '3' },
+    { key: 'pending', label: 'To-do chats', value: '2' },
+    { key: 'comments', label: 'Pending comments', value: '0' },
+  ]
+  return (
+    <View class="gap-2">
+      <StatStrip
+        testID="strip-press"
+        fill
+        accessibilityLabel="On my plate"
+        items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
+      />
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `$Opened: ${opened()}` : ' '}</Text>
+    </View>
+  )
+}
+```
+
 ### Inline StatStrip
 
 variant="inline": no card, one line of “label value” at the same size, centered on one line, with a muted value one step quieter. It is 13pt by default with the height of a small control, for the line under a PageIntro title; size="small" is 12pt and as tall as its text, for a spot that already has a line height such as a card’s title row (“First online” on the dashboard’s Today card).
@@ -296,6 +325,7 @@ export function StatCardStates() {
 | `items` * | `readonly StatFigure[]` | — |  |
 | `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
 | `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
+| `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
 | `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
 | `accessibilityLabel` | `string` | — | 整条的读屏名（「今天」） |
 | `testID` | `string` | — |  |

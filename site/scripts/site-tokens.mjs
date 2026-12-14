@@ -24,11 +24,12 @@ const COLORS = [
   'primary', 'primary-foreground', 'primary-hover', 'secondary', 'secondary-foreground', 'secondary-hover',
   'muted', 'muted-foreground', 'text-secondary', 'text-tertiary', 'border', 'input', 'ring', 'separator',
   'brand', 'brand-strong', 'brand-foreground', 'brand-text', 'brand-text-chrome', 'brand-subtle', 'brand-subtle-border',
-  'selection', 'selection-foreground', 'selection-indicator', 'highlight', 'hover-tint', 'fill-subtle', 'fill-strong',
+  'selection', 'selection-raised', 'selection-foreground', 'selection-indicator', 'highlight', 'hover-tint', 'fill-subtle', 'fill-strong',
   'plane', 'surface', 'raised', 'field', 'scrim',
   'success', 'success-text', 'warning', 'warning-text', 'info', 'info-text', 'destructive', 'destructive-text',
 ]
-const THEME = ['radius']
+const THEME = ['radius', 'control-h-sm', 'r-control-sm', 'r-control-inner-sm', 'control-h-md', 'r-control-md', 'r-control-inner-md',
+  'control-h-lg', 'control-px-lg', 'control-gap-lg', 'control-icon-lg', 'r-control-lg']
 
 /** 顶栏色板圆点用的品牌色（浅色值） */
 export const swatches = () => Object.fromEntries(palettes.map((palette) => [palette.key, palette.theme.cssVars.light.brand]))
@@ -49,7 +50,7 @@ export function render() {
   const parts = ['/* 由 scripts/site-tokens.mjs 从组件库色源生成，不要手改。 */']
   for (const [index, palette] of palettes.entries()) {
     const { cssVars } = palette.theme
-    const own = `:root[data-palette='${palette.key}']`
+    const own = `:is(:root, .feature-stage)[data-palette='${palette.key}']`
     // Starlight：无 data-theme 或 dark 为深色，data-theme=light 为浅色。默认色板也挂在裸 :root 上，脚本未执行时同样有值。
     const dark = index === 0 ? `:root, ${own}:not([data-theme='light'])` : `${own}:not([data-theme='light'])`
     const light = index === 0 ? `:root[data-theme='light'], ${own}[data-theme='light']` : `${own}[data-theme='light']`

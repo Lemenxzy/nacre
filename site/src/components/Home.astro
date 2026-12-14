@@ -1,163 +1,231 @@
 ---
+import { language } from '../language'
+import { Code } from 'astro:components'
+import samples from '../content/docs/_samples.json'
+import CopyButton from './CopyButton.astro'
+import Featured from './Featured.astro'
+import TokenPanel from './TokenPanel.astro'
 import Preview from './Preview.astro'
-import { localized, pages } from '../catalog.mjs'
+import { componentCount, groups, pages, pageAliases, pagePath } from '../catalog.mjs'
 import '../styles/home.css'
-const en = Astro.locals.starlightRoute.lang === 'en'
-const samples = [
-  { key: 'select', name: 'SelectMenu', detail: en ? 'Anchored menu or bottom sheet' : '桌面菜单与触控底部面板' },
-  { key: 'segmented', name: 'Segmented', detail: en ? 'Selection that follows the keyboard' : '用方向键移动选中项' },
-  { key: 'button', name: 'Button', detail: en ? 'Press, activate and count' : '试试按压反馈与计数' },
-]
+const { en, lang, t, url, groupName } = language(Astro.locals.starlightRoute.lang)
 const componentPages = pages.filter((page) => page.kind === 'component')
-const names = [...new Set(componentPages.flatMap((page) => page.components))]
-const half = Math.ceil(names.length / 2)
-const rows = [names.slice(0, half), names.slice(half)]
+const labels: Record<string, { name: string; detail: string }> = {
+  select: { name: 'SelectMenu', detail: t('搜索团队，选好成员权限，再创建一份本地邀请。', 'Search for a team, choose a role and create a local invitation.', 'チームを検索して権限を選び、ローカルで招待を作成できます。', '搜尋團隊、選擇成員權限，再建立本機邀請。') },
+  segmented: { name: 'Segmented', detail: t('切换统计周期，按渠道查看会话总量和高峰时段。', 'Switch date ranges and filter by channel to see when conversations peak.', '期間とチャネルを切り替えて、会話数やピーク時間を確認できます。', '切換統計週期，按渠道查看對話總量和高峰時段。') },
+  button: { name: 'Button', detail: t('编辑欢迎语，看看客户会收到什么。保存后可以撤销。', 'Edit the welcome message, preview it as a customer, then save or undo changes.', 'あいさつを編集し、お客様に届く内容を確認できます。保存後も元に戻せます。', '編輯歡迎語，看看客戶會收到甚麼。儲存後可以復原。') },
+}
+const apiLabel = t('查看 API', 'Read API', 'API を見る', '查看 API')
+const total = componentCount
 const screens = [
-  { key: 'chat', label: en ? 'Conversations' : '会话', alt: en ? 'Support app conversation screen: conversation list, message thread and customer profile' : '客服应用会话页：会话列表、消息流与客户资料',
+  { key: 'chat', label: t('会话', 'Conversations', '会話', '對話'), alt: t('客服应用会话页：会话列表、消息流与客户资料', 'Support app conversation screen: conversation list, message thread and customer profile', '会話一覧、メッセージ、顧客情報', '客服應用對話頁，包含對話列表、訊息和客戶資料'),
     components: [['sidebar', 'Sidebar'], ['list', 'ListRow'], ['chat-message', 'ChatMessage'], ['chat-timeline', 'ChatDatePill'], ['chat-system-line', 'ChatSystemLine'], ['composer', 'ComposerFrame'], ['avatar', 'Avatar'], ['badge', 'Badge'], ['disclosure', 'Disclosure'], ['search-field', 'SearchField']] },
-  { key: 'dashboard', label: en ? 'Dashboard' : '工作看板', alt: en ? 'Support app dashboard: agent summary, KPI cards and satisfaction charts' : '客服应用看板：坐席概况、指标卡与满意度图表',
+  { key: 'dashboard', label: t('工作看板', 'Dashboard', 'ダッシュボード', '工作看板'), alt: t('客服应用看板：坐席概况、指标卡与满意度图表', 'Support app dashboard: agent summary, KPI cards and satisfaction charts', 'ダッシュボードの担当者、指標、満足度グラフ', '客服應用看板，包含客服概況、指標卡和滿意度圖表'),
     components: [['stat-card', 'StatCard'], ['segmented', 'Segmented'], ['tag', 'Tag'], ['card', 'Card'], ['tooltip', 'HelpTip'], ['avatar', 'Avatar']] },
-  { key: 'records-list', label: en ? 'Records' : '会话记录', alt: en ? 'Support app conversation records: filter bar, data table and pagination' : '客服应用会话记录：筛选栏、数据表与分页',
+  { key: 'records-list', label: t('会话记录', 'Records', '会話履歴', '對話記錄'), alt: t('客服应用会话记录：筛选栏、数据表与分页', 'Support app conversation records: filter bar, data table and pagination', '履歴画面のフィルター、データ表、ページ切替', '客服應用對話記錄，包含篩選欄、資料表和分頁'),
     components: [['filter', 'FilterBar'], ['table', 'QueryTable'], ['table', 'Pager'], ['select', 'SelectTrigger'], ['filter', 'KeywordSearch']] },
 ]
-const heights: Record<string, number> = { chat: 888, dashboard: 888, 'records-list': 888 }
-const stats = [
-  { value: String(names.length), label: en ? 'components' : '个组件' },
-  { value: '2', label: en ? 'input models' : '种输入方式' },
-  { value: '4', label: en ? 'locales' : '种语言' },
-  { value: '2', label: en ? 'themes' : '套主题' },
-]
+const icons: Record<string, string> = {
+  基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
+  列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat',
+}
+const svg = import.meta.glob<string>('../../../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
+const sections = Object.entries(groups).map(([group, title]) => ({
+  group, title: groupName(group, title),
+  icon: svg[`../../../assets/icons/${icons[group]}.svg`],
+  items: componentPages.filter((page) => page.group === group).map((page) => {
+    const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
+    const search = [group, groupName(group, title), page.key, page.title, page.en, ...page.components, ...aliases, ...page.examples.map((item) => item.fn)]
+    return { page, search: search.join(' ').toLowerCase() }
+  }),
+})).filter((section) => section.items.length)
+const examples = componentPages.reduce((count, page) => count + page.examples.length, 0)
+const index = en ? '/llms.en.txt' : '/llms.txt'
 ---
 <div class="nacre-hub nacre-home">
-  <section class="nacre-hero" aria-labelledby="_top">
-    <canvas class="hero-shader" aria-hidden="true"></canvas>
-    <div class="hero-veil" aria-hidden="true"></div>
-    <div class="hero-layout">
-      <a class="hero-kind" href={localized(en, 'guides/intro')} data-reveal>
-        <span class="kind-orb" aria-hidden="true"></span>
-        <span>{en ? 'Native UI for NSH' : 'NSH 原生组件库'}</span>
-        <span class="kind-sep" aria-hidden="true"></span>
-        <span class="kind-more">{en ? `${names.length} components` : `${names.length} 个组件`} <span aria-hidden="true">→</span></span>
-      </a>
-      <h1 id="_top" lang="en" data-reveal><span class="hero-word">Nacre</span></h1>
-      <p class="hero-summary" data-reveal>{en ? 'One TSX library for desktop and touch. Explore the controls, try them live, and take the code with you.' : '一套 TSX 组件，为桌面与触控而生。\n在浏览器里试用原生控件，把代码带进你的应用。'}</p>
-      <div class="hero-actions" data-reveal>
-        <a class="hero-primary" href={localized(en, 'components')}>{en ? 'Browse components' : '浏览组件'} <span aria-hidden="true">↗</span></a>
-        <a class="hero-secondary" href={localized(en, 'guides/quick-start')}>{en ? 'Get started' : '快速开始'} <span aria-hidden="true">→</span></a>
+  <section class="nacre-hero" aria-labelledby="_top" data-shader="pending">
+    <noscript><style>.nacre-hero canvas { background: url('/nacre-shell.webp') center / contain no-repeat; }</style></noscript>
+    <div class="hero-intro">
+      <h1 id="_top">
+        <span class="hero-word" lang="en">Nacre</span>
+        <span class="hero-pitch">
+          <span>{t('用 TSX 写组件，', 'Write components in TSX.', 'TSX で書くコンポーネント。', '用 TSX 寫元件，')}</span><span>{t('Rust 驱动原生体验', ' Native UI powered by Rust.', 'Rust が支えるネイティブ体験。', 'Rust 驅動原生體驗')}</span>
+        </span>
+      </h1>
+      <p class="hero-summary">
+        <span>{t('适配 NSH 桌面与触控应用。', 'For desktop and touch apps built with NSH.', 'NSH のデスクトップとタッチに対応。', '適配 NSH 桌面與觸控應用。')}</span>
+        <span>{t(`${total} 个组件，${examples} 个可运行示例。`, `${total} components and ${examples} live examples.`, `${total} 個のコンポーネントと ${examples} 個の使用例。`, `${total} 個元件，${examples} 個可執行範例。`)}</span>
+      </p>
+      <div class="hero-actions">
+        <a class="hero-primary" href={url('playground')}>{t('打开画廊', 'Open playground', 'ギャラリーを開く', '開啟畫廊')} <span aria-hidden="true" set:html={svg['../../../assets/icons/arrow-right.svg']} /></a>
+        <a class="hero-secondary" href={url('guides/quick-start')}>{t('快速开始', 'Quick start', 'クイックスタート', '快速開始')}</a>
       </div>
+      <nav class="ai-links" aria-label={t('AI 资源', 'AI resources', 'AI リソース', 'AI 資源')}>
+        <a href={url('guides/ai')}>
+          <span aria-hidden="true" set:html={svg['../../../assets/icons/sparkles.svg']} />
+          {t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP')}
+        </a>
+        <a href={index}>llms.txt</a>
+        <a href="/generated/catalog.json">{t('组件 JSON', 'Component JSON', 'JSON', '元件 JSON')}</a>
+      </nav>
     </div>
-    <a class="hero-scroll" href="#workbench" aria-label={en ? 'Jump to the component lab' : '跳到组件实验台'}><span aria-hidden="true"></span></a>
+
+    <div class="shell-stage">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" data-motion hidden data-play={t('播放动画', 'Play animation', '再生', '播放動畫')} data-pause={t('暂停动画', 'Pause animation', '一時停止', '暫停動畫')}>
+        <span aria-hidden="true" class="pause" set:html={svg['../../../assets/icons/pause.svg']} />
+        <span aria-hidden="true" class="play" set:html={svg['../../../assets/icons/play.svg']} />
+      </button>
+    </div>
   </section>
 
-  <div class="home-marquee" aria-hidden="true">
-    {rows.map((row, index) => <div class:list={['marquee-row', index && 'reverse']}>
-      <div class="marquee-track">{[...row, ...row].map((name) => <span lang="en">{name}</span>)}</div>
-    </div>)}
-  </div>
+  <Featured />
 
-  <section class="home-bento" aria-labelledby="bento-title">
-    <header class="section-head" data-reveal>
-      <p class="eyebrow">{en ? 'Why Nacre' : '为什么是 Nacre'}</p>
-      <h2 id="bento-title">{en ? 'Native feel, from one source.' : '一份源码，两种原生手感。'}</h2>
-    </header>
-    <div class="bento-grid">
-      <article class="bento-card span-4 tall" data-spot data-reveal>
-        <div class="card-copy">
-          <h3>{en ? 'Desktop and touch, same TSX' : '桌面与触控，同一份 TSX'}</h3>
-          <p>{en ? 'A Select opens an anchored menu with a pointer and a bottom sheet under a finger. Your code does not branch.' : '指针下是锚定菜单，手指下是底部面板。业务代码不用分端判断。'}</p>
-        </div>
-        <div class="art-devices" aria-hidden="true">
-          <div class="mock-window">
-            <div class="mock-field">{en ? 'English' : '简体中文'}<span>⌄</span></div>
-            <div class="mock-menu"><b class="on">{en ? 'English' : '简体中文'}</b><b>繁體中文</b><b>日本語</b></div>
-          </div>
-          <div class="mock-phone">
-            <div class="mock-field">{en ? 'English' : '简体中文'}<span>⌄</span></div>
-            <div class="mock-sheet"><i></i><b class="on">{en ? 'English' : '简体中文'}</b><b>繁體中文</b><b>日本語</b></div>
-          </div>
-        </div>
-      </article>
-      <article class="bento-card span-2" data-spot data-reveal>
-        <div class="art-tokens" aria-hidden="true">
-          <span style="--c:var(--n-background);--d:var(--n-foreground)"></span><span style="--c:var(--n-brand);--d:var(--n-brand-subtle)"></span><span style="--c:var(--n-muted);--d:var(--n-muted-foreground)"></span><span style="--c:var(--n-primary);--d:var(--n-primary-foreground)"></span>
-        </div>
-        <div class="card-copy">
-          <h3>{en ? 'Semantic tokens' : '语义 token'}</h3>
-          <p>{en ? 'Light and dark change together. Nothing hard-coded.' : '浅色与深色一起改，颜色不写死。'}</p>
-        </div>
-      </article>
-      <article class="bento-card span-2" data-spot data-reveal>
-        <div class="art-keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd><kbd class="pulse">↓</kbd><kbd>esc</kbd></div>
-        <div class="card-copy">
-          <h3>{en ? 'Keyboard first' : '键盘优先'}</h3>
-          <p>{en ? 'Visible focus, arrow keys and names a screen reader can read.' : '焦点看得见，方向键可用，读屏读得出名字。'}</p>
-        </div>
-      </article>
-      <article class="bento-card span-3" data-spot data-reveal>
-        <div class="art-locales" aria-hidden="true"><span>简体</span><span>繁體</span><span lang="en">EN</span><span lang="ja">日本語</span></div>
-        <div class="card-copy">
-          <h3>{en ? 'Four locales built in' : '内置四种语言'}</h3>
-          <p>{en ? 'zh-CN, zh-HK, English and Japanese ship with every component.' : '简体、繁体、英文与日文随组件一起发布。'}</p>
-        </div>
-      </article>
-      <article class="bento-card span-3" data-spot data-reveal>
-        <pre class="art-code" aria-hidden="true"><code><i>// MCP · csp-ui</i>
-<b>search_components</b>(<s>"select"</s>)
-<b>get_component</b>(<s>"SelectMenu"</s>)
-<em>→ props · examples · rules</em></code></pre>
-        <div class="card-copy">
-          <h3>{en ? 'Docs your agent can read' : '给 Agent 读的文档'}</h3>
-          <p>{en ? 'An MCP server and llms.txt describe the same API you read here.' : 'MCP 与 llms.txt 提供与本站一致的 API。'}</p>
-        </div>
-      </article>
-    </div>
-    <dl class="home-stats" data-reveal>
-      {stats.map(({value, label}) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
-  </section>
-
-  <section class="home-lab" id="workbench" aria-labelledby="lab-title">
-    <div class="lab-picker" data-reveal>
-      <p class="eyebrow">{en ? 'Try it live' : '现场试用'}</p>
-      <h2 id="lab-title">{en ? 'Component lab' : '组件实验台'}</h2>
-      <p class="lab-intro">{en ? 'Pick a control. Try the same example on desktop and touch.' : '选一个控件，试试它在桌面和触控上的手感。'}</p>
-      <fieldset class="sample-list" disabled>
-        <legend class="sr-only">{en ? 'Choose a live example' : '选择交互示例'}</legend>
-        {samples.map(({key, name, detail}, index) => <label class="sample-option">
-          <input type="radio" name="sample" value={key} checked={index === 0} data-name={name} data-doc={localized(en, 'components/' + key)} />
-          <span class="sample-mark" aria-hidden="true"></span><span><strong lang="en">{name}</strong><small>{detail}</small></span>
+  <section class="home-lab" id="workbench" aria-labelledby="workbench-title">
+    <header class="home-section-head lab-heading">
+      <h2 id="workbench-title">{t('一份 TSX，多种外观', 'One TSX file, different looks', '1 つの TSX で変わる外観', '一份 TSX，多種外觀')}</h2>
+      <fieldset class="sample-list nacre-segments" disabled>
+        <legend class="sr-only">{t('选择交互示例', 'Choose a live example', '使用例を選択', '選擇互動範例')}</legend>
+        {samples.map(({key}, index) => <label>
+          <input type="radio" name="sample" value={key} checked={index === 0} data-name={labels[key]!.name} />
+          <span lang="en">{labels[key]!.name}</span>
         </label>)}
       </fieldset>
+    </header>
+    <div class="lab-hint" aria-live="polite">
+      {samples.map(({key}, index) => <p data-sample-hint={key} hidden={index !== 0}>{labels[key]!.detail}</p>)}
     </div>
-    <div class="lab-frame" data-reveal><Preview en={en} scene="sample" /></div>
+    <div class="lab-panes">
+      <div class="lab-code">
+        <header>
+          <div class="lab-file">
+            <fieldset class="lab-view nacre-segments">
+              <legend class="sr-only">{t('示例视图', 'Example view', '表示内容', '範例檢視')}</legend>
+              <label><input type="radio" name="view" value="tokens" checked />
+                <span>{t('主题参数', 'Tokens', 'トークン', '主題參數')}</span></label>
+              <label><input type="radio" name="view" value="tsx" /><span>TSX</span></label>
+            </fieldset>
+            <CopyButton kind="code" />
+          </div>
+          {samples.map(({key}, index) => (
+            <div class="lab-actions" data-code-sample={key} hidden={index !== 0}>
+              <a class="specimen-doc" href={url('components/' + key)} aria-label={apiLabel}>
+                <span class="full-api">{apiLabel}</span><span class="short-api">API</span><span aria-hidden="true">↗</span>
+              </a>
+              <CopyButton kind="document" pageKey={key} />
+            </div>
+          ))}
+        </header>
+        <TokenPanel />
+        {samples.map(({key, code: sources}, index) => {
+          const code = sources[lang].trimEnd()
+          const start = code.split('\n').findIndex(line => line.startsWith('export function'))
+          return <div class="lab-source" data-code-sample={key} hidden={index !== 0}>
+            {start > 0 && <button type="button" class="lab-imports" aria-expanded="false" hidden>
+              <span aria-hidden="true" set:html={svg['../../../assets/icons/chevron-right.svg']} />
+              {start > 3 ? t('导入与数据', 'Imports and data', 'インポートとデータ', '匯入與資料') : t('导入', 'Imports', 'インポート', '匯入')}
+            </button>}
+            <Code code={code} lang="tsx" themes={{light: 'github-light', dark: 'github-dark'}}
+              transformers={[{ line(node, number) { if (number <= start) node.properties['data-setup'] = '' } }]} />
+          </div>
+        })}
+      </div>
+      <Preview scene="sample" />
+    </div>
   </section>
 
   <section class="home-showcase" aria-labelledby="showcase-title">
-    <header class="section-head" data-reveal>
-      <p class="eyebrow">{en ? 'In production' : '实际在用'}</p>
-      <h2 id="showcase-title">{en ? 'A customer support desktop app built with Nacre.' : '一款客服桌面应用，就是用 Nacre 搭的。'}</h2>
-      <p class="showcase-intro">{en ? 'Real screens from the macOS app, in its default violet skin. Every control below links to its page.' : '下面是这款 macOS 应用的真实界面，用的是默认的紫色皮肤。每个界面下列出它用到的组件，点进去看文档。'}</p>
-    </header>
-    <div class="showcase" data-reveal>
-      <fieldset class="showcase-tabs">
-        <legend class="sr-only">{en ? 'Choose a screen' : '选择界面'}</legend>
+    <header class="home-section-head">
+      <h2 id="showcase-title">{t('从组件到工作台', 'Inside the workspace', 'アプリでの使用例', '從元件到工作台')}</h2>
+      <fieldset class="showcase-tabs nacre-segments">
+        <legend class="sr-only">{t('选择界面', 'Choose a screen', '画面を選択', '選擇介面')}</legend>
         {screens.map(({ key, label }, index) => <label><input type="radio" name="showcase" value={key} checked={index === 0} /><span>{label}</span></label>)}
       </fieldset>
+    </header>
+    <div class="showcase">
       {screens.map(({ key, label, alt, components }) => <figure class="showcase-screen" data-screen={key}>
         <div class="showcase-window">
-          <img class="shot-light" src={`/showcase/${key}-light-1440.webp`} srcset={`/showcase/${key}-light-960.webp 960w, /showcase/${key}-light-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height={heights[key]} alt={alt} loading="lazy" decoding="async" />
-          <img class="shot-dark" src={`/showcase/${key}-dark-1440.webp`} srcset={`/showcase/${key}-dark-960.webp 960w, /showcase/${key}-dark-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height={heights[key]} alt={alt} loading="lazy" decoding="async" />
+          <img class="shot-light" src={`/showcase/${key}-light-1440.webp`} srcset={`/showcase/${key}-light-960.webp 960w, /showcase/${key}-light-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height="888" alt={alt} loading="lazy" decoding="async" />
+          <img class="shot-dark" src={`/showcase/${key}-dark-1440.webp`} srcset={`/showcase/${key}-dark-960.webp 960w, /showcase/${key}-dark-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height="888" alt={alt} loading="lazy" decoding="async" />
         </div>
         <figcaption>
-          <span>{en ? `Used in ${label}` : `${label}用到`}</span>
-          <ul>{components.map(([page, name]) => <li><a href={localized(en, 'components/' + page)} lang="en">{name}</a></li>)}</ul>
+          <span>{t('相关组件', `Used in ${label}`, '使用コンポーネント', '相關元件')}</span>
+          <ul>{components.map(([page, name]) => <li><a href={url('components/' + page)} lang="en">{name}</a></li>)}</ul>
         </figcaption>
       </figure>)}
     </div>
-    <div class="showcase-next" data-reveal>
-      <a class="hero-primary" href={localized(en, 'guides/quick-start')}>{en ? 'Get started' : '快速开始'} <span aria-hidden="true">→</span></a>
-      <a class="hero-secondary" href={localized(en, 'playground')}>{en ? 'Open playground' : '打开交互画廊'} <span aria-hidden="true">↗</span></a>
-    </div>
+  </section>
+
+  <section class="home-catalog" aria-labelledby="catalog-title">
+    <header class="home-section-head">
+      <h2 id="catalog-title">{t('按分类浏览', 'Browse by category', 'カテゴリー別', '按分類瀏覽')}</h2>
+      <label class="home-filter" hidden>
+        <span aria-hidden="true" set:html={svg['../../../assets/icons/search.svg']} />
+        <input type="search" aria-label={t('筛选组件', 'Filter components', '絞り込み', '篩選元件')} placeholder={t('查找组件或示例', 'Find a component or example', 'コンポーネントや使用例を検索', '搜尋元件或範例')} />
+      </label>
+    </header>
+    <ul class="category-grid">
+      {sections.map(({ group, title, icon, items }) => <li>
+        <a class="category-link" href={url('components') + '#' + encodeURIComponent(group)}>
+          <span aria-hidden="true" set:html={icon} />
+          <strong>{title}</strong>
+          <small>{items.length}</small>
+          <span class="category-arrow" aria-hidden="true" set:html={svg['../../../assets/icons/chevron-right.svg']} />
+        </a>
+        <div class="marquee-track" hidden>
+          {items.map(({ page, search }) => <a lang="en" data-search={search} data-components={page.components.join(' ')} href={url(pagePath(page))}>{page.components[0]}</a>)}
+        </div>
+      </li>)}
+    </ul>
+    <p class="filter-empty" role="status" hidden>{t('没有匹配项，换个组件名或示例名试试。', 'No matches. Try another component or example.', '該当する項目がありません。別の名前をお試しください。', '找不到結果，請試試其他元件或範例名稱。')}</p>
+  </section>
+
+  <section class="home-end" aria-label={t('资源', 'Resources', 'リソース', '資源')}>
+    <nav>
+      <a href={url('guides/quick-start')}>{t('快速开始', 'Quick start', 'クイックスタート', '快速開始')}</a>
+      <a href={url('components')}>{t('组件文档', 'Component docs', 'ドキュメント', '元件文件')}</a>
+      <a href={url('guides/ai')}>MCP</a>
+      <a href={index}>llms.txt</a>
+      <a href="#_top">{t('回到顶部', 'Back to top', 'ページ上部へ', '回到頂部')} ↑</a>
+    </nav>
   </section>
 </div>
-<script src="../home.ts"></script>
+
+<script>
+  import '../art/pearl'
+  for (const disclosure of document.querySelectorAll<HTMLButtonElement>('.lab-imports')) {
+    disclosure.hidden = false
+    disclosure.addEventListener('click', () => {
+      disclosure.setAttribute('aria-expanded', String(disclosure.getAttribute('aria-expanded') !== 'true'))
+    })
+  }
+  const filter = document.querySelector<HTMLLabelElement>('.home-filter')
+  if (filter) {
+    const input = filter.querySelector('input')!
+    const empty = document.querySelector<HTMLElement>('.filter-empty')!
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.category-grid li'), (group) => ({
+      group, track: group.querySelector<HTMLElement>('.marquee-track')!, items: Array.from(group.querySelectorAll<HTMLAnchorElement>('[data-search]')),
+    }))
+    const apply = () => {
+      const query = input.value.trim().toLowerCase()
+      input.closest('.home-catalog')!.classList.toggle('filtering', !!query)
+      for (const { group, items, track } of groups) {
+        track.hidden = !query
+        let matches = 0
+        items.forEach(item => {
+          item.hidden = !item.dataset.search!.includes(query)
+          if (item.hidden) return
+          matches++
+          const names = item.dataset.components!.split(' ')
+          item.textContent = names.find((name) => name.toLowerCase().includes(query)) ?? names[0]!
+        })
+        group.hidden = matches === 0
+        group.querySelector('small')!.textContent = String(query ? matches : items.length)
+      }
+      empty.hidden = groups.some(({ group }) => !group.hidden)
+    }
+    filter.hidden = false
+    input.addEventListener('input', apply)
+    apply()
+  }
+</script>

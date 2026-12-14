@@ -29,11 +29,19 @@ export function createHost(player) {
     })
     document.head.append(params)
     window.addEventListener('message', (event) => {
-      if (event.origin === location.origin && event.source === parent && event.data?.type === 'nacre.scheme') {
-        player.hostEvent('nacre.scheme', event.data.scheme)
-      }
-      if (event.origin === location.origin && event.source === parent && event.data?.type === 'nacre.palette') {
-        player.hostEvent('nacre.palette', event.data.palette)
+      if (event.origin !== location.origin || event.source !== parent) return
+      const data = event.data
+      if (data?.type === 'nacre.scheme') player.hostEvent('nacre.scheme', data.scheme)
+      if (data?.type === 'nacre.palette') player.hostEvent('nacre.palette', data.palette)
+      if (data?.type === 'nacre.tokens' && query.get('scene') === 'sample') {
+        const keys = ['r-control-sm', 'r-control-inner-sm', 'r-pill', 'r-detail-sm', 'r-detail-md', 'r-detail-lg', 'control-h-sm', 'control-gap-sm', 'field-px-sm', 'field-inset-sm']
+        const tokens = {}
+        for (const key of keys) {
+          const value = data.theme?.[key]
+          if (typeof value !== 'string' || (!/^\d{1,2}px$/.test(value) && !(key === 'r-pill' && value === '9999px'))) return
+          tokens[key] = value
+        }
+        player.hostEvent('nacre.tokens', tokens)
       }
     })
   }

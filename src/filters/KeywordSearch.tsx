@@ -1,6 +1,8 @@
 import { Text, View, computed, effect, signal, token, untracked } from 'nsh'
 import type { Tokens } from 'nsh'
 import type { InputRef } from 'nsh'
+import { controlHeight, fieldPadding } from '../controlMetrics'
+import { touchSlopForHeight } from '../style'
 import { Icon } from '../Icon'
 import { SearchField } from '../SearchField'
 import { SelectMenu } from '../SelectMenu'
@@ -93,9 +95,9 @@ export function KeywordSearch(props: KeywordSearchProps) {
                 // 对齐（设计四原则）：这一段从搜索框的内缘开始（负外边距抵消搜索框的左内边距 field-inset），字段名再离段左缘 field-px——
                 // 弹层贴着这一段的左缘弹出，选项文字离弹层左缘也是 13（边 1 + 行区内缩 4 + 行内边距 8），所以字段名与展开后的选项文字在同一条竖线上；
                 // 字号与选项同为正文 13。分隔线和按下底色不压到搜索框的边框
-                hitSlop={TOUCH ? { top: 5, bottom: 5 } : undefined}
-                style={TOUCH ? undefined : { marginLeft: -fieldInset(), paddingLeft: fieldPx() }}
-                class={`${TOUCH ? 'h-8.5 -ml-2 pl-2.5' : ''} ${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-sm border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                hitSlop={TOUCH ? touchSlopForHeight(controlHeight('sm') - 2) : undefined}
+                style={{ marginLeft: TOUCH ? -fieldPadding('sm', 8) : -fieldInset(), paddingLeft: fieldPx() }}
+                class={`${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-(--r-detail-sm) border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
               >
                 <Text class={`${TOUCH ? 'max-w-20' : 'max-w-24'} truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
                 <Icon name="chevron-down" size={12} color="muted-foreground" />

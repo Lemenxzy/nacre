@@ -428,8 +428,8 @@ export function TableAutoFit() {
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — |  |
 | `onColumnMove` | `(order: string[]) => void` | — |  |
 | `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
-| `onOpen` | `(row: Row, index: number) => void` | — | 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击也只选中）；详情并排开着时换行即换详情 |
-| `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，打开只走回车与行操作；默认 true |
+| `onOpen` | `(row: Row, index: number) => void` | — | 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情 |
+| `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，双击或回车才打开；默认 true |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
 | `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
 | `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3 |
@@ -440,6 +440,8 @@ export function TableAutoFit() {
 | `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
 | `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
 | `pager` | `PagerProps` | — |  |
+| `loadMore` | `LoadMoreProps` | — | 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清 |
+| `resetKey` | `string \| number` | — | 换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走 |
 | `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
 | `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
 | `emptyDescription` | `string` | — | 本来没有数据时标题下的一句说明 |

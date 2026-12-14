@@ -280,10 +280,10 @@ export function CopyButtonUsage() {
 |---|---|---|---|
 | `value` * | `string` | — | 写进剪贴板的值；空串不复制 |
 | `label` | `string` | — | 读屏名与悬停提示，默认「复制」 |
-| `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名，默认「已复制」 |
+| `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名，手机也是成功 toast 的文案；默认「已复制」 |
 | `onError` | `(error: unknown) => void` | — | 复制失败时通知调用方；不会显示成功对勾 |
 | `testID` | `string` | — |  |
-| `size` | `'2xs' \| 'sm'` | `'2xs'` | 2xs（默认）嵌在一行小字里；sm 与工具栏、页签行里的 IconButton 并排时用，悬停底与它一致。手机一律 sm |
+| `size` | `'2xs' \| 'sm'` | `'2xs'` | 2xs（默认）嵌在一行小字里；sm 与工具栏、页签行里的 IconButton 并排时用，悬停底与它一致。手机同样按这里取，2xs 的点击区由 hitSlop 补足 44 |
 | `reveal` | `boolean` | — | 桌面端所在 `group` 悬停或自己聚焦时出现；复制后的对勾保持可见。手机一直显示 |
 
 \* 必填
@@ -305,6 +305,7 @@ export function CopyButtonUsage() {
 | `textClass` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `copyTestID` | `string` | — |  |
+| `copiedLabel` | `string` | — | 复制成功的文案（手机 toast、桌面读屏名），默认「已复制」 |
 
 \* 必填
 

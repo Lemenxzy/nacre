@@ -50,7 +50,7 @@ export function SidebarUsage() {
 
 ### 图标栏
 
-rail：宽 64 的一列图标，没有展开态，名字在悬停提示里（弹在右侧）；项、组给 collapsed。计数叠在图标右上角只亮一个点，条数在读屏名里。应用的全局导航用它（ADR 0029）。
+rail：宽 64 的一列 36 见方的格、图标 20，没有展开态，名字在悬停提示里（弹在右侧）；当前页换实心图标（有 -filled 版本时），底仍是中性；项、组给 collapsed。计数叠在图标右上角只亮一个点，条数在读屏名里。应用的全局导航用它（ADR 0029）。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -304,7 +304,7 @@ export function SidebarAccountMenu() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
 | `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |

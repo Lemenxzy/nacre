@@ -11,6 +11,27 @@
 | 尺寸 | `src/style.ts` 的 `structureTokens` 按密度和圆角生成控件尺寸。触控目标叠加 `touchStructureTokens()`。密度挪高度和按钮内边距，不挪输入类 sm / md / lg 的左右内边距 `field-px`（固定 13，同菜单行左右内边距），好让输入框、选择框、搜索框里的值与展开后的选项文字在任何密度下同一竖线（下拉对齐铁规）。代价是紧凑 / 宽松档的输入框左右内边距不再 −2 / +2；`field-px-xs`（6）不参与下拉对齐，仍随密度变。`field-px` 是值离控件外缘的距离：选择框的描边是阴影、不占布局，直接用它作左内边距；输入框、搜索框、时间框、筛选编辑器里的输入是 1pt 真描边，用 `field-inset`（sm–lg = `field-px` − 1 = 12，xs 同 `field-px-xs`）作左右内边距，值离外缘同为 13。手机端（`touchStructureTokens`）同一规则：`field-px` sm / md / lg = 10 / 12 / 14，`field-inset` = 9 / 11 / 13（各少 1，xs 同为 8），手机输入框的值离外缘与手机选择框的值一样，sm 档都是 10。 |
 | 动效 | 按钮按压、浮层进出、内容更替和面板收展使用 `src/motion.tsx`、`src/motionTokens.ts` 提供的配方。位移与缩放响应系统减少动效设置。 |
 
+### 自定义控件尺寸
+
+- `control-h-sm` 决定同档按钮、选择框和单行输入框的高度。多行框按行数或显式高度保留编辑区，只调整上下留白。触控分段的 sm、md 轨道比同档按钮矮 4pt，点击区仍补足 44pt。开关的轨道与滑块共同调整，保持两端等距。
+- `r-control-sm` 决定控件圆角，显式 `round` 保留圆形。分段选中块用 `r-control-inner-sm`，从外圆角减去桌面 3pt 或触控 2pt 的内缩，最小为 0。
+- `field-px-sm` 决定字段内容离外缘的距离。带描边的单行、多行和搜索框用 `field-inset-sm` 扣掉 1pt。桌面 SelectMenu 的搜索栏与选项跟随触发器的左内边距，勾与箭头始终对齐。
+- `control-gap-sm` 控制同档控件的元素间距。卡片默认保留内容间距与控件间距的差值，显式传入 `gap` 的卡片保留指定值。`control-icon-*` 调整对应尺寸的图标，图标按钮保留相对文字按钮的尺寸差。
+- `menu-item-h` 同时决定菜单行高、虚拟列表估高和滚动预留。`r-menu-item` 用于当前行。选择框、组合框、级联和筛选共用左侧留白的算法，修改字段内边距不会推走右侧的勾。
+- 触控主题也可通过 `touchStructureTokens(seed)` 应用密度和圆角预设。普通触控目标用命中区补足 44pt，菜单行本身至少 44pt。
+
+### 图表与读数
+
+| 组件 | 调整主题后的效果 |
+| --- | --- |
+| `ColumnChart` | `r-control-sm` 同时改变柱子、底轨和当前格外圈。`control-gap-sm` 改变柱间距，超过 16 格时缩小间距，狭窄时至少留一半槽宽给柱子。密度改变横轴留白。 |
+| `BarList`、`ChartLegend` | 横条行高取 `control-h-sm`，底轨和填充共用 `r-control-sm`，行距跟随 `control-gap-sm`。 |
+| `LineChart`、`Sparkline` | 密度调整线宽、标记和边缘留白。坐标轴、网格和悬停读数使用相同的绘图范围。 |
+| `DonutChart`、`ProgressRing` | 密度调整默认直径和线宽，显式传入的 `size` 和 `thickness` 各自优先。 |
+| `RatioBar`、`SegmentBar`、`Progress` | 轨道厚度跟随密度，端部圆角跟随 `r-control-sm`。 |
+
+密度按 `control-h-sm` 相对本端默认高度的变化计算，每 4pt 一档。数据值、占比、图表宿主的显式高度保持不变。圆形单选标记、头像、状态点和显式的 `round` 保留各自的形状。
+
 修改共享色源后运行 `node theme/theme-import.ts`，在消费应用运行同一命令并加 `--app <目录>`。生成器校验颜色对比度、派生色和各皮肤的结构，再同步 Tailwind 预设。CI 加 `--check` 逐键核对。
 
 [组件标准的动效章节](component-standard.md#7-动效)规定时长选择、输入反馈和打断行为。[画廊动效示例](md/motion.md)提供可运行代码。

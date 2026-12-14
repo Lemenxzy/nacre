@@ -40,6 +40,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "divider": "import { Divider } from 'nacre'",
   "scroll-area": "import { ScrollArea } from 'nacre'",
   "disclosure": "import { Disclosure, DisclosureRow } from 'nacre'",
+  "record-disclosure": "import { RecordDisclosure, joinRecordParts } from 'nacre'",
   "pane-header": "import { PaneHeader, PageIntro, PaneStack } from 'nacre'",
   "list": "import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'",
   "filter": "import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'",
@@ -61,5 +62,5 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "composer": "import { ComposerFrame } from 'nacre/chat'",
   "skeleton": "import { Skeleton, SkeletonRows } from 'nacre'",
   "progress": "import { Progress, RatioBar, SegmentBar } from 'nacre'",
-  "empty-state": "import { EmptyState, RetryRow, LoadMore } from 'nacre'"
+  "empty-state": "import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'"
 }

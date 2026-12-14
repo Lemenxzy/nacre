@@ -45,8 +45,8 @@ test('单行输入从默认值开始计数，编辑、清空后同步更新', as
   expect(app.value(field)).toBe('😀'.repeat(12))
 })
 
-test('总览输入的读屏名称在输入和清空后保持稳定', async () => {
-  const app = await openPage('overview')
+test('组件基线输入的读屏名称在输入和清空后保持稳定', async () => {
+  const app = await openPage('baseline')
   const name = () => app.accessibility('id:field-live')?.name
   expect(name()).toBe('客户姓名')
   await app.type('id:field-live', '林嘉怡')

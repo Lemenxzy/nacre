@@ -1,0 +1,544 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+for (const en of [false, true]) {
+  const prefix = en ? '/en' : ''
+  const locale = en ? 'en' : 'zh-CN'
+  test(`${locale} 首页可直达画廊、组件分类和 AI 资料`, async ({ page, request }) => {
+    await page.goto(prefix + '/')
+    await expect(page.locator('h1 .hero-pitch')).toHaveText(en ? /components in TSX.*powered by Rust/i : /TSX 写组件.*Rust 驱动原生体验/)
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /TSX.*Rust/)
+    await expect(page.locator('.hero-primary')).toHaveAttribute('href', prefix + '/playground/')
+    await expect(page.locator('.ai-links a').first()).toHaveAttribute('href', prefix + '/guides/ai/')
+    const index = en ? 'llms.en.txt' : 'llms.txt'
+    for (const file of [index, 'generated/catalog.json']) {
+      await expect(page.locator(`.ai-links a[href="/${file}"]`)).toBeVisible()
+      expect(await (await request.get('/' + file)).text()).toBe(readFileSync('../docs/' + file, 'utf8'))
+    }
+    await page.locator('.category-link').first().click()
+    await expect(page.locator('.catalog-layout section:target')).toBeVisible()
+  })
+
+  test(`${locale} Web 文档复制的是整页 Markdown，含实际示例与 API`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    for (const [route, key] of [['components/field', 'field'], ['guides/ai', 'ai']]) {
+      await page.goto(`${prefix}/${route}/`)
+      await page.getByRole('button', { name: en ? 'Copy for AI' : '复制给 AI' }).click()
+      const md = readFileSync(`../docs/md${prefix}/${key}.md`, 'utf8')
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(md)
+    }
+  })
+}
+
+test('点击首页预览图即可运行真实控件', async ({ page }) => {
+  await page.goto('/')
+  let resume
+  const loading = new Promise(resolve => { resume = resolve })
+  await page.route('**/runtime/?**', async route => {
+    await loading
+    await route.continue()
+  })
+  await page.locator('.poster-img').click()
+  try {
+    await expect(page.locator('.home-lab iframe')).toHaveCount(1)
+    await expect(page.locator('.poster-img')).toBeVisible()
+  } finally { resume() }
+  await expect(page.frameLocator('.home-lab iframe').getByTestId('site-select-sample')).toBeVisible()
+  await expect(page.locator('.home-lab .poster')).toBeHidden()
+})
+
+test('滚动到示例即可填写邀请，重置和提交都会清空邮箱', async ({ page }) => {
+  await page.goto('/')
+  const lab = page.locator('.home-lab')
+  await expect(lab.locator('iframe')).toHaveCount(0)
+  await page.mouse.wheel(0, await lab.evaluate(el => el.offsetTop - 80))
+  const card = lab.frameLocator('iframe')
+  const email = card.getByRole('textbox', { name: '邮箱' })
+  const submit = card.getByRole('button', { name: '创建邀请' })
+  await expect(submit).toBeDisabled()
+  await email.fill('alex@')
+  await expect(submit).toBeDisabled()
+  await email.fill('alex@example.com')
+  await expect(submit).toBeEnabled()
+  await card.getByRole('button', { name: '重置' }).click()
+  await expect(email).toHaveValue('')
+  await email.fill('alex@example.com')
+  await submit.click()
+  await expect(card.getByRole('heading', { name: '邀请已创建' })).toBeVisible()
+  await expect(email).toHaveValue('')
+  await expect(submit).toBeDisabled()
+  await lab.getByRole('radio', { name: 'TSX' }).check()
+  const imports = lab.getByRole('button', { name: '导入与数据' })
+  await imports.click()
+  await expect(lab.getByText('const LANGS = [', { exact: true })).toBeVisible()
+  await imports.click()
+  await expect(lab.getByText('const LANGS = [', { exact: true })).toBeHidden()
+})
+
+test('邀请卡可搜索团队、核对权限和邀请摘要，重置后恢复默认值', async ({ page }) => {
+  await page.goto('/en/#workbench')
+  const card = page.frameLocator('.home-lab iframe')
+  const team = card.getByRole('combobox', { name: 'Team' })
+  await team.click()
+  await card.getByRole('textbox', { name: 'Team' }).fill('Res')
+  await expect(card.getByRole('option')).toHaveCount(1)
+  await card.getByRole('option', { name: 'Research' }).click()
+  await card.getByRole('radio', { name: 'Admin' }).click()
+  await expect(card.getByText('Can manage members and permissions.')).toBeVisible()
+  await card.getByRole('switch').click()
+  const email = card.getByRole('textbox', { name: 'Email' })
+  await email.fill('lee@')
+  await email.press('Tab')
+  await expect(card.getByText('Enter a valid email address.')).toBeVisible()
+  await email.fill('lee@example.com')
+  await card.getByRole('button', { name: 'Create invitation' }).click()
+  const summary = card.getByText('lee@example.com · Research · Admin · 简体中文 · No expiry')
+  await expect(summary).toBeVisible()
+  await card.getByRole('button', { name: 'Reset' }).click()
+  await expect(summary).toBeHidden()
+  await team.click()
+  await expect(card.getByRole('option', { name: 'Support', selected: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(card.getByRole('radio', { name: 'Member' })).toBeChecked()
+  await expect(card.getByRole('switch')).toBeChecked()
+})
+
+test('统计按周期和渠道联动，主题调节保留筛选并应用到下一张卡', async ({ page }) => {
+  await page.goto('/en/?sample=segmented#workbench')
+  const lab = page.locator('.home-lab')
+  const card = lab.frameLocator('iframe')
+  const height = lab.getByRole('slider', { name: 'Control height' })
+  const channel = card.getByRole('combobox', { name: 'Channel' })
+  await expect(card.getByText('261', { exact: true })).toBeVisible()
+  await card.getByRole('radio', { name: 'This week' }).click()
+  await expect(card.getByText('2127', { exact: true })).toBeVisible()
+  await channel.click()
+  await card.getByRole('option', { name: 'Email' }).click()
+  await expect(card.getByText('425', { exact: true })).toBeVisible()
+  const initial = (await channel.boundingBox()).height
+  await height.press('End')
+  await expect.poll(async () => (await channel.boundingBox()).height).toBeGreaterThan(initial)
+  await card.getByRole('radio', { name: 'Today' }).click()
+  await expect(card.getByText('53', { exact: true })).toBeVisible()
+  await lab.getByRole('radio', { name: 'Button', exact: true }).check()
+  await expect(height).toHaveValue('44')
+  const save = card.getByRole('button', { name: 'Save', exact: true })
+  await expect(save).toBeVisible()
+  await expect.poll(async () => (await save.boundingBox()).height).toBe(44)
+})
+
+for (const mode of ['desktop', 'touch']) {
+  test(`${mode} 邀请卡和欢迎语的控件间距随滑块变化并可还原`, async ({ browser, baseURL }) => {
+    const touch = mode === 'touch'
+    const page = await browser.newPage({ baseURL, hasTouch: touch })
+    await page.goto(`/?mode=${mode}#workbench`)
+    const lab = page.locator('.home-lab')
+    const card = lab.frameLocator('iframe')
+    const space = lab.getByRole('slider', { name: '元素间距' })
+    const button = name => card.getByRole('button', { name, exact: true })
+    const field = name => card.getByRole(touch ? 'button' : 'combobox', { name })
+    const distance = (first, second, vertical = false) => async () => {
+      const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()])
+      return Math.round(vertical ? b.y - a.y - a.height : b.x - a.x - a.width)
+    }
+    const fields = distance(field('语言'), field('团队'))
+    const actions = touch ? distance(button('创建邀请'), button('重置'), true) : distance(button('重置'), button('创建邀请'))
+    await expect(button('重置')).toBeVisible()
+    await space.press('Home')
+    await expect.poll(fields).toBe(4)
+    await expect.poll(actions).toBe(touch ? 8 : 4)
+    await space.press('End')
+    await expect.poll(fields).toBe(24)
+    await expect.poll(actions).toBe(14)
+    await lab.getByRole('radio', { name: 'Button', exact: true }).check()
+    await expect(button('保存')).toBeVisible()
+    const editor = distance(button('撤销'), button('保存'))
+    await expect.poll(editor).toBe(14)
+    await lab.getByRole('button', { name: '还原默认值' }).click()
+    await expect.poll(editor).toBe(8)
+    await page.close()
+  })
+
+  test(`${mode} 柱形和底轨随主题变化，保留周期、数值和命中位置`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, hasTouch: mode === 'touch' })
+    await page.goto(`/?mode=${mode}&sample=segmented#workbench`)
+    const lab = page.locator('.home-lab')
+    const card = lab.frameLocator('iframe')
+    const first = card.getByTestId('report-chart-column-0')
+    const next = card.getByTestId('report-chart-column-1')
+    const bar = card.getByTestId('report-chart-column-0-bar')
+    const gap = async () => {
+      const a = await first.boundingBox()
+      return Math.round((await next.boundingBox()).x - a.x - a.width)
+    }
+    const radius = lab.getByRole('slider', { name: '控件圆角' })
+    const space = lab.getByRole('slider', { name: '元素间距' })
+    await card.getByRole('radio', { name: '本周' }).click()
+    await expect(card.getByText('2127', { exact: true })).toBeVisible()
+    await expect.poll(gap).toBe(6)
+    await space.press('End')
+    await expect.poll(gap).toBe(12)
+    await radius.press('Home')
+    await expect(bar).toHaveCSS('border-top-left-radius', '0px')
+    await expect(bar.locator('..')).toHaveCSS('border-top-left-radius', '0px')
+    await space.press('Home')
+    await expect.poll(gap).toBe(2)
+    await radius.press('End')
+    await expect(bar).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '22px' : '15px')
+    await expect(bar.locator('..')).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '22px' : '15px')
+    if (mode === 'desktop') {
+      await next.hover()
+      await expect(card.getByText('23日 · 278')).toBeVisible()
+    }
+    await lab.getByRole('button', { name: '还原默认值' }).click()
+    await expect.poll(gap).toBe(6)
+    await expect(bar).toHaveCSS('border-top-left-radius', '8px')
+    await expect(card.getByRole('radio', { name: '本周' })).toBeChecked()
+    await expect(card.getByText('2127', { exact: true })).toBeVisible()
+    await page.close()
+  })
+}
+
+test('欢迎语实时预览，撤销区分当前草稿和已保存版本', async ({ page }) => {
+  await page.goto('/en/?sample=button#workbench')
+  const card = page.frameLocator('.home-lab iframe')
+  const message = card.getByRole('textbox', { name: 'Message', exact: true })
+  const agent = card.getByRole('textbox', { name: 'Agent name' })
+  const save = card.getByRole('button', { name: 'Save', exact: true })
+  const undo = card.getByRole('button', { name: 'Undo' })
+  await expect(undo).toBeDisabled()
+  await message.fill('  ')
+  await expect(save).toBeDisabled()
+  await message.fill('Hello there!')
+  await expect(card.getByText('Hello there!', { exact: true })).toBeVisible()
+  await save.click()
+  await expect(save).toBeDisabled()
+  await agent.fill('Iris')
+  await message.fill('Welcome aboard.')
+  await save.click()
+  await expect(card.getByTestId('site-button-sample').getByText('2', { exact: true })).toBeVisible()
+  await message.fill('Draft')
+  await undo.click()
+  await expect(message).toHaveValue('Welcome aboard.')
+  await expect(agent).toHaveValue('Iris')
+  await undo.click()
+  await expect(message).toHaveValue('Hello there!')
+  await expect(agent).toHaveValue('Maya')
+  await expect(save).toBeDisabled()
+})
+
+test('窄屏邀请卡换行后标题和重置按钮都在预览范围内', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 320, height: 860 }, isMobile: true, hasTouch: true })
+  await page.goto('/en/#workbench')
+  const frame = page.locator('.home-lab iframe')
+  const card = frame.contentFrame()
+  const title = card.getByRole('heading', { name: 'Invite a member' })
+  const reset = card.getByRole('button', { name: 'Reset' })
+  await expect(reset).toBeVisible()
+  await expect.poll(async () => {
+    const box = await frame.boundingBox()
+    const last = await reset.boundingBox()
+    return (await title.boundingBox()).y >= box.y && last.y + last.height <= box.y + box.height
+  }).toBe(true)
+  await page.close()
+})
+
+test('直达示例时遵循省流量设置，按需加载邀请卡', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
+  await page.goto('/en/#workbench')
+  await expect(page.locator('.poster-img')).toBeInViewport()
+  await expect(page.locator('.home-lab iframe')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Run example' }).click()
+  await expect(page.frameLocator('iframe').getByRole('textbox', { name: 'Email' })).toBeVisible()
+})
+
+for (const en of [false, true]) {
+  const prefix = en ? '/en' : ''
+  test(`${en ? 'en' : 'zh-CN'} 切示例后可独立复制 TSX、整页文档和 MCP 地址`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto(prefix + '/')
+    const lab = page.locator('.home-lab')
+    await lab.getByRole('radio', { name: 'TSX' }).check()
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+    for (const [key, name] of [['select', 'SelectMenu'], ['segmented', 'Segmented'], ['button', 'Button']]) {
+      await lab.getByRole('radio', { name, exact: true }).check()
+      const md = readFileSync(`../docs/md${prefix}/${key}.md`, 'utf8')
+      const source = await lab.locator('pre:visible').textContent()
+      expect(source).toContain("from 'nacre'")
+      expect(md).toContain(source)
+      const code = lab.getByRole('button', { name: en ? 'Copy code' : '复制代码' })
+      await code.click()
+      await expect.poll(clipboard).toBe(source + '\n')
+      await expect(lab.getByRole('button', { name: en ? 'Copied' : '已复制' })).toBeVisible()
+      await lab.getByRole('button', { name: en ? 'Copy for AI' : '复制给 AI' }).click()
+      await expect.poll(clipboard).toBe(md)
+    }
+    await lab.getByRole('link', { name: /Read API|查看 API/ }).click()
+    await page.getByRole('button', { name: en ? 'Copy MCP URI' : '复制 MCP 地址' }).click()
+    await expect.poll(clipboard).toBe(`nacre://docs/${en ? 'en' : 'zh-CN'}/button`)
+  })
+}
+
+test('剪贴板拒绝写入时保留代码与复制入口，可手动复制', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('Denied'))
+  })
+  await page.goto('/')
+  await page.getByRole('radio', { name: 'TSX' }).check()
+  const copy = page.getByRole('button', { name: '复制代码' })
+  await copy.click()
+  await expect(page.getByText(/未能写入剪贴板/)).toBeVisible()
+  await expect(copy).toBeEnabled()
+  expect(await page.evaluate(() => getSelection()?.toString())).toContain('function InviteCard')
+})
+
+test('组件索引按组件、示例与旧名查找，清空时恢复分类', async ({ page }) => {
+  await page.goto('/')
+  const filter = page.getByRole('searchbox', { name: '筛选组件' })
+  for (const [query, key] of [['selectmenu', 'select'], ['ButtonUsage', 'button'], ['chat-composer', 'composer']]) {
+    await filter.fill(query)
+    const result = page.locator(`.category-grid a[href="/components/${key}/"]`)
+    await expect(result).toBeVisible()
+    if (key === 'select') await expect(result).toHaveText('SelectMenu')
+  }
+  await filter.fill('missing-xyz')
+  await expect(page.getByText(/没有匹配项/)).toBeVisible()
+  await filter.clear()
+  await expect(page.locator('.category-link').first()).toBeVisible()
+})
+
+test('慢帧下光流与贝壳能暂停、恢复，搜索和减少动态效果时停绘', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    if (!window.WebGL2RenderingContext) return
+    // 放大帧间隔触发降级，避免依赖测试机的显卡速度。保留真实渲染，只统计封面绘制。
+    const raf = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) => raf((now) => callback(now * 10))
+    window.heroDraws = { drawArrays: 0, drawElements: 0 }
+    for (const method of ['drawArrays', 'drawElements']) {
+      const draw = WebGL2RenderingContext.prototype[method]
+      WebGL2RenderingContext.prototype[method] = function (...args) {
+        if (this.canvas.closest?.('.nacre-hero')) window.heroDraws[method]++
+        return draw.apply(this, args)
+      }
+    }
+  })
+  await page.goto('/')
+  if (!await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('[data-motion]')).toBeHidden()
+    return
+  }
+  const pause = page.getByRole('button', { name: '暂停动画' })
+  const play = page.getByRole('button', { name: '播放动画' })
+  const paints = () => page.evaluate(async () => {
+    // 切换状态时允许一次静态重绘，只观察之后的连续帧。
+    await new Promise(requestAnimationFrame)
+    const { drawArrays, drawElements } = window.heroDraws
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame)
+    return [window.heroDraws.drawArrays - drawArrays, window.heroDraws.drawElements - drawElements]
+  })
+  const expectPlaying = () => expect.poll(async () => Math.min(...(await paints()))).toBeGreaterThan(1)
+  await expectPlaying()
+  await pause.click()
+  await expect(play).toBeVisible()
+  expect(await paints()).toEqual([0, 0])
+  await play.click()
+  await expect(pause).toBeVisible()
+  await expectPlaying()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(page.locator('site-search input')).toBeVisible()
+  expect(await paints()).toEqual([0, 0])
+  await page.keyboard.press('Escape')
+  await expectPlaying()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(play).toBeVisible()
+  expect(await paints()).toEqual([0, 0])
+})
+
+test('浏览器没有 WebGL 时显示静态封面，文档和代码仍可使用', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : original.call(this, type, ...args)
+    }
+  })
+  await page.goto('/')
+  await expect(page.locator('[data-motion]')).toBeHidden()
+  await expect(page.locator('.nacre-hero canvas')).toHaveCSS('background-image', /nacre-shell\.webp/)
+  await page.getByRole('radio', { name: 'TSX' }).check()
+  await expect(page.locator('.lab-code:visible pre:visible')).toContainText('InviteCard')
+  await expect(page.locator('.home-lab').getByRole('link', { name: '查看 API' })).toHaveAttribute('href', '/components/select/')
+})
+
+test('精选折线图随指针更新，点流光直接到对应示例', async ({ page }) => {
+  await page.goto('/')
+  const featured = page.locator('.home-featured')
+  const hour = featured.locator('.plot-readout text').first()
+  await expect(hour).toHaveText('15:00')
+  await featured.locator('.volume-plot').hover({ position: { x: 2, y: 50 } })
+  await expect(hour).toHaveText('00:00')
+  await expect(featured.locator('[data-ratio]')).toHaveText('61 / 82')
+  await featured.locator('.volume-plot').press('ArrowRight')
+  await expect(hour).toHaveText('01:00')
+  await expect(featured.locator('[data-volume]')).toHaveText('104')
+  await expect(featured.locator('.insight-value b')).toHaveText('23')
+  await featured.getByRole('link', { name: /Shimmer/ }).click()
+  await expect(page.locator('h3:target')).toContainText('Shimmer')
+})
+
+test('减少动态效果时演示默认静止，手动播放后可用键盘接管', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const plot = page.getByRole('slider', { name: '按小时查看会话量' })
+  await plot.scrollIntoViewIfNeeded()
+  await expect(plot).toHaveAttribute('aria-valuenow', '15')
+  await page.getByRole('button', { name: '播放演示' }).click()
+  await expect(page.getByRole('button', { name: '暂停演示' })).toBeVisible()
+  await plot.press('End')
+  await expect(plot).toHaveAttribute('aria-valuetext', '23:00, 282')
+  await expect(page.getByRole('button', { name: '播放演示' })).toBeVisible()
+})
+
+test('主题参数即时改变组件，切换视图、外观和重置都保留输入', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/#workbench')
+  const lab = page.locator('.home-lab')
+  const card = lab.frameLocator('iframe')
+  const email = card.getByRole('textbox', { name: '邮箱' })
+  const create = card.getByRole('button', { name: '创建邀请' })
+  const height = lab.getByRole('slider', { name: '控件高度' })
+  await email.fill('lee@example.com')
+  await card.getByRole('radio', { name: '访客' }).click()
+  const initial = (await create.boundingBox()).height
+  await height.press('End')
+  await expect.poll(async () => (await create.boundingBox()).height).toBeGreaterThan(initial)
+  await lab.getByRole('slider', { name: '控件圆角' }).press('Home')
+  await lab.getByRole('slider', { name: '元素间距' }).press('End')
+  await lab.getByRole('slider', { name: '输入框内边距' }).press('End')
+  await lab.getByRole('button', { name: '复制主题参数' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('cssVars')
+  const json = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))
+  expect(json.cssVars.theme).toEqual({
+    'r-control-sm': '0px', 'r-control-inner-sm': '0px', 'r-pill': '0px', 'control-h-sm': '44px',
+    'r-detail-sm': '0px', 'r-detail-md': '0px', 'r-detail-lg': '0px',
+    'control-gap-sm': '12px', 'field-px-sm': '24px', 'field-inset-sm': '23px',
+  })
+  await lab.getByRole('radio', { name: 'TSX' }).check()
+  await expect(lab.locator('pre:visible')).toContainText('function InviteCard')
+  await lab.getByRole('radio', { name: '主题参数' }).check()
+  await page.locator('.nav-theme input[value=dark]').check()
+  await expect(email).toHaveValue('lee@example.com')
+  await expect(card.getByRole('radio', { name: '访客' })).toHaveAttribute('aria-checked', 'true')
+  await lab.getByRole('button', { name: '还原默认值' }).click()
+  await expect.poll(async () => (await create.boundingBox()).height).toEqual(initial)
+  await expect(email).toHaveValue('lee@example.com')
+})
+
+test('触控主题同时改变分段、开关、表单按钮和多行输入，重置不影响内容', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true })
+  await page.goto('/?mode=touch#workbench')
+  const lab = page.locator('.home-lab')
+  const card = lab.frameLocator('iframe')
+  const slider = name => lab.getByRole('slider', { name })
+  const submit = card.getByRole('button', { name: '创建邀请' })
+  const role = card.getByRole('radiogroup', { name: '角色' })
+  const expiry = card.getByRole('switch')
+  const height = async node => (await node.boundingBox()).height
+  const width = async node => (await node.boundingBox()).width
+  await expect(submit).toBeVisible()
+  await expect.poll(() => height(submit)).toBe(36)
+  await expiry.click()
+  await slider('控件高度').press('End')
+  await slider('控件圆角').press('Home')
+  await expect.poll(() => height(submit)).toBe(44)
+  await expect.poll(() => height(role)).toBe(40)
+  await expect.poll(() => width(expiry)).toBe(72)
+  for (const control of [submit, role, expiry]) await expect(control).toHaveCSS('border-top-left-radius', '0px')
+  await expect(expiry).not.toBeChecked()
+  await lab.getByRole('radio', { name: 'Button', exact: true }).check()
+  const message = card.getByRole('textbox', { name: '消息内容' })
+  const name = card.getByRole('textbox', { name: '客服昵称' })
+  const save = card.getByRole('button', { name: '保存', exact: true })
+  await message.fill('保留这条欢迎语')
+  await expect(save).toHaveCSS('border-top-left-radius', '0px')
+  const original = await width(message)
+  await slider('输入框内边距').press('Home')
+  await expect.poll(() => width(message)).toBe(original + 8)
+  const before = await width(message)
+  const nameBefore = await width(name)
+  await slider('输入框内边距').press('End')
+  await expect.poll(() => width(message)).toBe(before - 36)
+  await expect.poll(() => width(name)).toBe(nameBefore - 36)
+  await lab.getByRole('button', { name: '还原默认值' }).click()
+  await expect(save).toHaveCSS('border-top-left-radius', '9999px')
+  await expect.poll(() => height(save)).toBe(36)
+  await expect(message).toHaveValue('保留这条欢迎语')
+  await page.close()
+})
+
+test('触控与桌面各自保存主题值，未加载时拖动也能启动真实预览', async ({ page }) => {
+  await page.goto('/en/')
+  const lab = page.locator('.home-lab')
+  const height = lab.getByRole('slider', { name: 'Control height' })
+  await expect(lab.locator('iframe')).toHaveCount(0)
+  await height.press('End')
+  const submit = lab.frameLocator('iframe').getByRole('button', { name: 'Create invitation' })
+  await expect(submit).toBeVisible()
+  const changed = (await submit.boundingBox()).height
+  await lab.getByRole('button', { name: 'Touch', exact: true }).click()
+  await expect(height).toHaveValue('36')
+  await height.press('ArrowRight')
+  await expect(height).toHaveValue('37')
+  await lab.getByRole('button', { name: 'Desktop', exact: true }).click()
+  await expect(height).toHaveValue('44')
+  await expect.poll(async () => (await submit.boundingBox())?.height).toEqual(changed)
+  await lab.getByRole('button', { name: 'Touch', exact: true }).click()
+  await expect(height).toHaveValue('37')
+})
+
+test('精选演示在时间轴尽头往返，点击折线不抢焦点，暂停后保持当前小时', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const plot = page.getByRole('slider', { name: '按小时查看会话量' })
+  const dock = page.locator('.feature-dock')
+  await plot.scrollIntoViewIfNeeded()
+  await expect(dock.getByRole('button', { name: '暂停演示' })).toBeVisible()
+  await plot.click()
+  await expect(plot).not.toBeFocused()
+  await plot.press('End')
+  await expect(plot).toHaveAttribute('aria-valuenow', '23')
+  await dock.getByRole('button', { name: '播放演示' }).click()
+  await expect(plot).toHaveAttribute('aria-valuenow', /^(22|21)$/)
+  await expect(plot).toHaveAttribute('aria-valuenow', /^(14|13)$/)
+  await dock.getByRole('button', { name: '暂停演示' }).click()
+  const hour = await plot.getAttribute('aria-valuenow')
+  await dock.getByRole('button', { name: '直角', exact: true }).click()
+  await expect(page.locator('.insight-bars i').first()).toHaveCSS('border-top-left-radius', '0px')
+  await expect(page.locator('.plot-readout rect')).toHaveCSS('rx', '0px')
+  await expect(page.locator('.feature-rate circle').last()).toHaveCSS('stroke-linecap', 'butt')
+  await dock.getByRole('button', { name: '深色预览' }).click()
+  await dock.getByRole('button', { name: '琥珀' }).click()
+  await expect(dock.getByRole('button', { name: '琥珀' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette', 'amber')
+  await page.mouse.wheel(0, 1600)
+  await expect(plot).not.toBeInViewport()
+  await plot.scrollIntoViewIfNeeded()
+  await expect(dock.getByRole('button', { name: '播放演示' })).toBeVisible()
+  await expect(plot).toHaveAttribute('aria-valuenow', hour)
+})
+
+test('窄屏仍可独立点按所有演示选项和三张卡片', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/en/')
+  for (const button of await page.locator('.feature-dock button').all()) {
+    await button.tap()
+    if (await button.getAttribute('aria-pressed')) await expect(button).toHaveAttribute('aria-pressed', 'true')
+  }
+  for (const [name, target] of [['Avatar', 'avatar/'], ['ProgressRing', 'charts/#progress-ring'], ['Shimmer', 'motion/#shimmer']]) {
+    await page.locator('.home-featured').getByRole('link', { name: new RegExp(name) }).tap()
+    await expect(page).toHaveURL(baseURL + '/en/components/' + target)
+    await page.goBack()
+  }
+  await context.close()
+})

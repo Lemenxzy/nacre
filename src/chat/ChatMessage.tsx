@@ -1,6 +1,7 @@
 import { View, createMotion, signal, untracked } from 'nsh'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { LocateRing } from './LocateRing'
 import { TouchChatMessage } from '../touch/ChatMessage'
 import { TOUCH } from '../textSize'
 import { AVATAR_GAP, BUBBLE_CAP } from './bubbleMetrics'
@@ -49,8 +50,8 @@ export type ChatMessageProps = {
   footer?: JSX.Element
   /** 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 */
   pending?: boolean
-  /** 定位闪烁（flash）或搜索命中（hit）的整行底色 */
-  highlighted?: 'flash' | 'hit' | null
+  /** 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 */
+  highlighted?: 'flash' | 'current' | 'hit' | null
   /** 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 */
   animate?: boolean
   /** 左右内边距，默认 16（与输入区对齐时由应用给） */
@@ -137,7 +138,7 @@ export function ChatMessage(props: ChatMessageProps) {
         // 分隔（日期、未读线、居中的系统行）自己带上方留白，紧跟其后的消息只补 6，和系统行下沿的 6 合成 12
         'pt-1.5': props.first === true && props.afterSeparator === true,
         'pt-0.5': props.first !== true,
-        'bg-selected-tint': props.highlighted === 'flash',
+        'bg-selected-tint': props.highlighted === 'current',
         'bg-hover-tint': props.highlighted === 'hit',
       }}
     >
@@ -145,8 +146,11 @@ export function ChatMessage(props: ChatMessageProps) {
       <View style={{ maxWidth: BUBBLE_MAX }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
         <View class="relative max-w-full flex-row items-end gap-1.5">
           {props.leading}
-          <View class="shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
+          <View class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
             {props.children}
+            <If when={props.highlighted === 'flash'}>
+              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-3xl" hug />
+            </If>
           </View>
           <If when={props.last === true && avatarSize() > 0 ? props.avatar : undefined}>
             {/* 头像底边贴这条气泡的底边，浮在留好的边距里 */}

@@ -1,5 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import { noteFieldBlur, noteFieldFocus } from './focusMemory'
+import { themedGap, themedRadius } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
@@ -101,7 +102,8 @@ export function ComposerFrame(props: ComposerFrameProps) {
   return (
     <View // ui-detail-allow pressable-pointer: 点外框只是把焦点交给输入框，不是动作；输入区是 I 形
       testID={props.testID}
-      class={`rounded-xl border ${props.class ?? ''}`}
+      class={`border ${props.class ?? ''}`}
+      style={{ borderRadius: themedRadius(14) }}
       classList={{
         'bg-card': !disabled(),
         'bg-secondary border-transparent': disabled(),
@@ -114,10 +116,10 @@ export function ComposerFrame(props: ComposerFrameProps) {
     >
       {props.overlay}
       <If when={(props.chips?.length ?? 0) > 0}>
-        <View testID={sub('chips')} class="items-start gap-1.5 pl-3.5 pr-1.5 pt-2.5">
+        <View testID={sub('chips')} class="items-start gap-(--control-gap-sm) pl-3.5 pr-1.5 pt-2.5">
           <Each of={props.chips ?? []} key={(chip) => chip.id}>
             {(chip) => (
-              <View testID={sub('chip')} class="max-w-full flex-row items-center gap-1.5 rounded-md border border-border bg-card py-1 pl-2.5 pr-1">
+              <View testID={sub('chip')} class="max-w-full flex-row items-center gap-(--control-gap-sm) rounded-(--r-detail-md) border border-border bg-card py-1 pl-2.5 pr-1">
                 <Icon name={chip().icon ?? 'chat'} size={12} color="muted-foreground" />
                 <Text class={`shrink ${TEXT_SIZE.small} text-muted-foreground truncate`} tooltip={textTooltip(chip().text)}>
                   {chip().text}
@@ -192,7 +194,7 @@ export function ComposerFrame(props: ComposerFrameProps) {
         </If>
       </View>
       <If when={!inline() && present(footer())}>
-        <View class="flex-row items-center gap-1 px-2.5 pt-1 pb-2.5" onLayout={(e) => props.onFooterWidth?.(e.bounds.size.width)}>
+        <View class="flex-row items-center px-2.5 pt-1 pb-2.5" style={{ gap: themedGap(4, 2) }} onLayout={(e) => props.onFooterWidth?.(e.bounds.size.width)}>
           {footer() as JSX.Element}
         </View>
       </If>

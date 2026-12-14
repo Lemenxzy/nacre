@@ -1,5 +1,6 @@
 import { View } from 'nsh'
 import { Checkbox } from 'nsh/base'
+import { controlRadius } from './controlMetrics'
 import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TOUCH } from './textSize'
@@ -10,7 +11,8 @@ export function CheckMark(props: { checked: boolean; mixed?: boolean }) {
   const on = () => props.checked || props.mixed === true
   return (
     <View
-      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full border-[1.5px]' : 'w-4 h-4 rounded-xs border'} shrink-0 items-center justify-center ${TRANSITION.state}`}
+      style={TOUCH ? undefined : { borderRadius: Math.min(8, controlRadius('sm') / 2) }}
+      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full border-[1.5px]' : 'w-4 h-4 border'} shrink-0 items-center justify-center ${TRANSITION.state}`}
       classList={{ [TOUCH ? 'bg-primary-solid border-primary-solid' : 'bg-primary border-primary']: on(), 'bg-field border-input': !on() }}
     >
       <If when={on()}>
@@ -44,7 +46,7 @@ export function CheckBox(props: CheckBoxProps) {
       disabled={props.disabled}
       onChange={(e) => props.onChange(props.mixed === true ? true : e.checked)}
       hitSlop={TOUCH ? 11 : undefined}
-      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full' : 'w-6 h-6 rounded-md'} shrink-0 items-center justify-center disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+      class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full' : 'w-6 h-6 rounded-(--r-control-sm)'} shrink-0 items-center justify-center disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
       indicator={<CheckMark checked={props.checked} mixed={props.mixed} />}
     />
   )

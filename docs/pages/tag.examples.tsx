@@ -18,16 +18,18 @@ export function TagVariants() {
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" label={tx('处理中', 'In progress', '対応中', '處理中')} />
-        <Tag variant="text" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
+        <Tag variant="text" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} />
+        <Tag variant="soft" tone="neutral" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
         <Tag variant="soft" tone="destructive" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label={tx('添加标签', 'Add tag', 'タグを追加', '添加標籤')} />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" size="md" label={tx('处理中', 'In progress', '対応中', '處理中')} />
-        <Tag testID="demo-dot-uncolored" variant="dot-plain" size="md" label={tx('未设置', 'Unspecified', '未設定', '未設定')} />
-        <Tag testID="demo-dot-plain" variant="dot-plain" tone="warning" size="md" label={tx('待授权', 'Awaiting authorization', '承認待ち', '待授權')} />
-        <Tag variant="text" size="md" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
+        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label={tx('未设置', 'Unspecified', '未設定', '未設定')} />
+        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label={tx('待授权', 'Awaiting authorization', '承認待ち', '待授權')} />
+        <Tag variant="text" tone="destructive" size="md" label={tx('重大', 'Major', '重大', '重大')} />
+        <Tag variant="soft" tone="neutral" size="md" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
         <Tag variant="soft" tone="destructive" size="md" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
       </View>
     </View>

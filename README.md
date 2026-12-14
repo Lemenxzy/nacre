@@ -8,7 +8,7 @@ Native TSX components for [NSH](https://nsh.dev) apps on desktop and touch: butt
 
 **Contributing.** This repository is a one-way mirror: Nacre is developed inside an upstream app repository and synced here with `scripts/sync-nacre.ts`. Issues and pull requests are welcome. Pull requests are reviewed here; an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
 
-Nacre 是用于 NSH 原生 TSX 应用的组件库。它提供按钮、输入框、筛选、表格、弹层和触控控件，另有会话和电话组件。0.2.0 已在 NSH 0.8.0 nightly `decbf68` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+Nacre 是用于 NSH 原生 TSX 应用的组件库。它提供按钮、输入框、筛选、表格、弹层和触控控件，另有会话和电话组件。0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 
@@ -52,6 +52,12 @@ mount(() => {
 
 站点源码在 `site/`，真实示例来自 Nacre 画廊。自行构建需要 Node.js 22.23.4+ 和与本仓库固定版本一致、已安装 Web 组件的 NSH CLI。在 `site/` 运行 `npm ci`、`npm run build`。本地浏览用 `npm run preview`，浏览器回归用 `npx playwright install chromium` 和 `npm test`。测试会将从文档复制的代码保存为 `test-results/select-consumer.tsx`，可用 `node scripts/check-example.mjs test-results/select-consumer.tsx` 在临时应用里验证。部署到有项目成员鉴权的 HTTPS 域名时，可在构建前用 `NACRE_SITE_ORIGIN` 指定站点源地址。
 
+用 `nsh run example` 打开原生桌面画廊。首页的会话看板可以暂停，点击指标可跳到对应示例。在「一份 TSX，多种外观」里调整圆角、高度、间距和输入框内边距，复制主题参数或源码。离开首页会还原临时参数。
+
+「组件画廊」按分类或收藏筛选，⌘K / Ctrl+K 搜索组件和示例。进入文档后，F6 在侧栏、工具栏、正文和本页目录之间移动。需要集中检查所有基础控件时，打开侧栏「组件基线」。
+
+桌面画廊与站点共用 `docs/gallery.json` 的精选顺序和看板数据。品牌图和工作台截图放在 `example/assets/site/`，站点构建时会同步到原有公开路径。
+
 在组件库根目录运行以下命令。画廊通过自己的锁文件引用父目录的 Nacre。
 
 ```sh
@@ -66,6 +72,8 @@ node scripts/ui-docs.ts --check
 ```
 
 `scripts/test-consumer.ts` 创建目录外的独立应用，安装、生成并检查主题，然后通过六个入口完成构建与运行时验证。在 macOS 可追加 `--target macos` 运行真实窗口测试。
+
+编程助手可通过 [csp-ui MCP 接入指南](docs/md/ai.md)配置本地服务。用 `search_components` 查找组件，用 `get_component` 按需读取示例、属性或完整文档。支持资源的客户端还可以直接读 `nacre://catalog` 和 `nacre://docs/zh-CN/field`。离线索引见[组件 JSON](docs/generated/catalog.json)。
 
 组件开发与验收见[组件标准](docs/component-standard.md)，颜色、结构与动效规则见[设计 token](docs/tokens.md)。平台限制、绕法和源码中的历史编号可查阅[兼容性说明](FINDINGS.md)。具体 API 和可复制示例见[组件目录](docs/llms.txt)及[英文目录](docs/llms.en.txt)。每个导出的入口和稳定性记录在[导出清单](exports.json)。在 0.x 期间，stable API 的破坏性变更进入次版本。
 

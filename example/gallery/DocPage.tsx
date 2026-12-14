@@ -1,13 +1,14 @@
 import { Clipboard, Scroll, Text, View, cleanup, keymap, signal, windowSize } from 'nsh'
 import type { JSX, ScrollRef, ViewRef } from 'nsh'
 import { TextView } from 'nsh/base'
-import { Button, Card, Divider, FOCUS_RING, FocusRegion, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast } from 'nacre'
+import { Button, Card, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast } from 'nacre'
 import manifest from '../../exports.json'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n'
 import { PAGE_MARKDOWN } from '../../docs/generated/markdown'
 import { PAGE_MARKDOWN_EN } from '../../docs/generated/markdown-en'
 import { chromeOf, localizeDoc, proseIsEnglish } from '../../docs/locale'
+import { tx } from '../../docs/i18n'
 import { g, galleryLocale } from './lang'
 import { PAGE_IMPORTS } from '../../docs/generated/imports'
 import type { ComponentDoc, DocExample, GuideDoc } from '../../docs/types'
@@ -21,7 +22,7 @@ import type { ReadingNav } from './ReadingPane'
  */
 export type DocNav = { label: string; key: string } | null
 
-type Anchor = { id: string; title: string }
+type Anchor = { id: string; title: string; nested?: boolean }
 
 const CODE_CLASSES = {
   root: 'text-small text-foreground',
@@ -47,15 +48,14 @@ const PROSE_CLASSES = {
   heading3: 'text-body font-semibold',
 }
 
-/**
- * 代码块：复制钮用库里的 IconButton 常驻右上角（TextView 的 codeBlockActions 能拿到 Tab 焦点却不画焦点，也不显示自己，FINDINGS 73）
- */
-function CodeBlock(props: { code: string; lang?: string; testID?: string; phone?: boolean }) {
-  const copy = async () => {
-    await Clipboard.writeText(props.code.trimEnd())
-    // 手机上成功提示默认不弹（toastStore）；复制没有别的可见结果，这条是必须的反馈
-    toast.show({ tone: 'success', message: c().codeCopied, essential: true })
-  }
+export async function copySource(code: string) {
+  await Clipboard.writeText(code.trimEnd())
+  toast.show({ tone: 'success', message: c().codeCopied, essential: true })
+}
+
+/** 示例源码与预览共用工具行，独立代码块保留右上角的复制按钮。 */
+export function CodeBlock(props: { code: string; lang?: string; testID?: string; phone?: boolean; embedded?: boolean }) {
+  const copy = () => copySource(props.code)
   if (props.phone) {
     return <View testID={props.testID}>
       <View class="flex-row items-center justify-between pl-4">
@@ -64,6 +64,12 @@ function CodeBlock(props: { code: string; lang?: string; testID?: string; phone?
       </View>
       <TextView document={{ blocks: [{ type: 'codeBlock', language: props.lang ?? 'tsx', code: props.code.trimEnd(), wrap: true }] }}
         classes={PHONE_CODE_CLASSES} selectable />
+    </View>
+  }
+  if (props.embedded) {
+    return <View testID={props.testID}>
+      <TextView markdown={'```tsx\n' + props.code.trimEnd() + '\n```'}
+        classes={{ ...CODE_CLASSES, codeBlock: 'bg-surface border-0 rounded-none' }} selectable />
     </View>
   }
   return (
@@ -121,12 +127,16 @@ export function phoneText(text: string | undefined): string | undefined {
  */
 export type PhoneLayout = 'padded' | 'flush' | 'framed' | 'bare'
 
+export function exampleSource(key: string) {
+  return EXAMPLE_CODE_I18N[galleryLocale()]?.[key] ?? EXAMPLE_CODE[key] ?? ''
+}
+
 /** 一个示例：标题、说明、预览 / 代码切换 */
-export function ExampleBlock(props: { pageKey: string; example: DocExample; phone?: boolean; phoneLayout?: PhoneLayout; render?: () => JSX.Element; showTitle?: boolean; focusRef?: (focus: () => void) => void }) {
+export function ExampleBlock(props: { pageKey: string; example: DocExample; phone?: boolean; phoneLayout?: PhoneLayout; mark?: (id: string, y: number) => void; render?: () => JSX.Element; showTitle?: boolean; focusRef?: (focus: () => void) => void }) {
   const tab = signal<'preview' | 'code'>('preview')
   const key = `${props.pageKey}/${props.example.fn}`
-  const code = () => EXAMPLE_CODE_I18N[galleryLocale()]?.[key] ?? EXAMPLE_CODE[key] ?? ''
-  const Render = props.render ?? (() => <Text class="text-small text-muted-foreground">示例缺失</Text>)
+  const code = () => exampleSource(key)
+  const Render = props.render ?? (() => <Text class="text-small text-muted-foreground">{tx('示例缺失', 'Example unavailable', '使用例なし', '缺少範例')}</Text>)
   if (props.phone) {
     // 手机示例照 iOS 分组列表与 antd-mobile / Vant 的演示页：灰底页上，组标题是小号次要字、行尾一个「代码」切换，
     // 示例放在无描边的白卡里（mx-4、圆角 12、内边距 16），说明是卡下的脚注。卡里不再套卡，标题不和示例抢层级。
@@ -160,14 +170,24 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
       <If when={props.example.touch ?? phoneText(props.example.description)}>{(text) => <Text class="px-8 pt-0.5 text-m-caption text-muted-foreground">{text()}</Text>}</If>
     </View>
   }
+  // 和触控画廊一样，切换到代码时保留表单输入和控件状态。
+  const preview = (
+    <View class="min-h-[128px] bg-background" classList={{
+      'justify-center p-6': props.example.layout !== 'thread',
+      'items-center': props.example.wide !== true && props.example.layout !== 'thread' && windowSize().width >= 720,
+      'items-start': props.example.wide !== true && windowSize().width < 720,
+    }}>
+      <Render />
+    </View>
+  )
   return (
-    <View testID={`example-${props.example.fn}`} class="gap-2">
+    <View testID={`example-${props.example.fn}`} class="gap-2" onLayout={(e) => props.mark?.(props.example.fn, e.bounds.origin.y)}>
       <If when={props.showTitle !== false}>
         <Text class="text-body font-semibold text-foreground">{props.example.title}</Text>
       </If>
       <If when={props.example.description}>{(text) => <Text class="text-small text-muted-foreground">{text()}</Text>}</If>
-      <View class="rounded-xl border border-border overflow-hidden">
-        <View class="h-10 px-3 flex-row items-center border-b border-border bg-plane">
+      <View class="rounded-lg border border-border overflow-hidden">
+        <View class="h-10 px-3 flex-row items-center justify-between border-b border-border bg-plane">
           <Segmented
             testID={`example-${props.example.fn}-tab`}
             // 切的是示例的内容面板：页签语义，方向键切到哪个就显示哪个
@@ -182,9 +202,12 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
               { value: 'code', label: c().code },
             ]}
           />
+          {/* 预览态 Tab 直达示例。切到代码后 Tab 进入复制按钮。 */}
+          <IconButton icon="copy" size="xs" label={c().copyCode} focusable={tab() === 'code'}
+            testID={`example-${props.example.fn}-${tab()}-copy`} onPress={() => copySource(code())} />
         </View>
-        <If when={tab() === 'preview'} else={<View class="p-3"><CodeBlock code={code()} testID={`example-${props.example.fn}-code`} /></View>}>
-          <View class="min-h-[120px] bg-background" classList={{ 'justify-center p-6': props.example.layout !== 'thread', 'items-start': props.example.wide !== true }}><Render /></View>
+        <If when={tab() === 'preview'} else={<CodeBlock embedded code={code()} testID={`example-${props.example.fn}-code`} />}>
+          {preview}
         </If>
       </View>
     </View>
@@ -208,29 +231,40 @@ function StatusTag(props: { components: string[] }) {
   return <Tag testID="doc-status" variant="soft" tone={status() === 'stable' ? 'success' : 'warning'} label={status()} />
 }
 
-async function copyForAi(key: string) {
-  const text = (proseIsEnglish(galleryLocale()) ? PAGE_MARKDOWN_EN : PAGE_MARKDOWN)[key]
+export async function copyForAi(key: string, uri = false) {
+  const en = proseIsEnglish(galleryLocale())
+  const text = uri ? `nacre://docs/${en ? 'en' : 'zh-CN'}/${key}` : (en ? PAGE_MARKDOWN_EN : PAGE_MARKDOWN)[key]
   if (!text) return
-  await Clipboard.writeText(text)
-  toast.show({ tone: 'success', message: c().copiedForAi })
+  try {
+    await Clipboard.writeText(text)
+    toast.show({ tone: 'success', message: uri
+      ? tx('已复制 MCP 资源地址', 'MCP resource URI copied', 'MCP リソースの URI をコピーしました', '已複製 MCP 資源位址')
+      : c().copiedForAi })
+  } catch {
+    toast.show({ tone: 'destructive', message: tx('无法写入剪贴板', 'Could not copy to clipboard', 'コピーできませんでした', '無法寫入剪貼簿') })
+  }
 }
 
-function Header(props: { group: string; title: string; summary: string; pageKey: string; components?: string[]; untranslated?: boolean; entryRef?: (focus: () => void) => void }) {
+function Header(props: { group: string; title: string; summary: string; pageKey: string; components?: string[]; showApi?: (name: string) => void; untranslated?: boolean; entryRef?: (focus: () => void) => void }) {
   return (
     <View class="gap-3">
       <Text class="text-small text-muted-foreground">{`${g('组件库')} › ${g(props.group)}`}</Text>
-      <View class="flex-row items-start gap-3">
-        <View class="flex-1 min-w-0 gap-2">
-          <View class="flex-row items-center gap-2">
-            <Text class="text-heading font-semibold text-foreground">{props.title}</Text>
-            <If when={props.components}>{(names) => <StatusTag components={names()} />}</If>
-          </View>
-          <Text class="text-body text-muted-foreground">{props.summary}</Text>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <View class="flex-1 min-w-[180px] flex-row flex-wrap items-center gap-2">
+          <Text class="text-heading font-semibold text-foreground">{props.title}</Text>
+          <If when={props.components}>{(names) => <StatusTag components={names()} />}</If>
         </View>
-        <Button testID="doc-copy-ai" viewRef={(node) => props.entryRef?.(() => node.focus())} variant="outline" size="sm" icon="copy" tooltip={c().copyForAiTip} onPress={() => copyForAi(props.pageKey).catch(() => {})}>
-          {c().copyForAi}
-        </Button>
+        <View class="flex-row items-center gap-1">
+          <Button testID="doc-copy-ai" viewRef={(node) => props.entryRef?.(() => node.focus())} variant="outline" size="sm" icon="copy" tooltip={c().copyForAiTip} onPress={() => copyForAi(props.pageKey)}>
+            {c().copyForAi}
+          </Button>
+          <Button testID="doc-copy-uri" variant="ghost" size="sm" onPress={() => copyForAi(props.pageKey, true)}
+            tooltip={tx('复制本页 MCP 资源地址', 'Copy MCP resource URI', 'MCP リソースの URI をコピー', '複製本頁 MCP 資源位址')}>
+            {tx('复制 MCP 地址', 'Copy MCP URI', 'MCP URI をコピー', '複製 MCP 位址')}
+          </Button>
+        </View>
       </View>
+      <Text class="text-body text-muted-foreground">{props.summary}</Text>
       {/* 英文还没写的页：说一声，正文显示中文 */}
       <If when={props.untranslated}>
         <Text testID="doc-untranslated" class="text-small text-warning-text">{c().untranslated}</Text>
@@ -239,7 +273,7 @@ function Header(props: { group: string; title: string; summary: string; pageKey:
         {(names) => (
           <View class="flex-row flex-wrap gap-1.5">
             <Each of={names()} key={(name) => name}>
-              {(name) => <Tag tone="neutral" label={name()} />}
+              {(name) => <Tag testID={`doc-props-${name()}`} variant="outline" tone="neutral" label={name()} onPress={() => props.showApi?.(name())} />}
             </Each>
           </View>
         )}
@@ -249,24 +283,25 @@ function Header(props: { group: string; title: string; summary: string; pageKey:
 }
 
 function PrevNext(props: { prev: DocNav; next: DocNav; onNavigate: (key: string) => void }) {
+  function link(page: NonNullable<DocNav>, next: boolean) {
+    const direction = next ? c().next : c().prev
+    return (
+      <View testID={next ? 'doc-next' : 'doc-prev'} role="button" accessibilityLabel={direction + ' · ' + page.label}
+        onPress={() => props.onNavigate(page.key)}
+        class={`flex-1 min-w-0 flex-row items-center p-3 gap-2 rounded-xl border border-border hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`}>
+        <If when={!next}><Icon name="arrow-left" color="muted-foreground" size={15} /></If>
+        <View class="flex-1 min-w-0 gap-0.5" classList={{ 'items-end': next }}>
+          <Text class="text-caption text-muted-foreground">{direction}</Text>
+          <Text class="text-body font-medium text-foreground" classList={{ 'text-right': next }}>{page.label}</Text>
+        </View>
+        <If when={next}><Icon name="arrow-right" color="muted-foreground" size={15} /></If>
+      </View>
+    )
+  }
   return (
     <View class="flex-row gap-3 pt-6">
-      <If when={props.prev} else={<View class="flex-1" />}>
-        {(p) => (
-          <View testID="doc-prev" role="button" accessibilityLabel={`${c().prev}: ${p().label}`} onPress={() => props.onNavigate(p().key)} class={`flex-1 p-3 rounded-lg border border-border gap-0.5 hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`}>
-            <Text class="text-caption text-muted-foreground">{c().prev}</Text>
-            <Text class="text-body font-medium text-foreground">{p().label}</Text>
-          </View>
-        )}
-      </If>
-      <If when={props.next} else={<View class="flex-1" />}>
-        {(n) => (
-          <View testID="doc-next" role="button" accessibilityLabel={`${c().next}: ${n().label}`} onPress={() => props.onNavigate(n().key)} class={`flex-1 p-3 rounded-lg border border-border gap-0.5 items-end hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`}>
-            <Text class="text-caption text-muted-foreground">{c().next}</Text>
-            <Text class="text-body font-medium text-foreground">{n().label}</Text>
-          </View>
-        )}
-      </If>
+      <If when={props.prev} else={<View class="flex-1" />}>{p => link(p(), false)}</If>
+      <If when={props.next} else={<View class="flex-1" />}>{n => link(n(), true)}</If>
     </View>
   )
 }
@@ -295,37 +330,41 @@ function Toc(props: { anchors: Anchor[]; active: string; onJump: (id: string) =>
       const item = items.get(props.active) ?? items.get(props.anchors[0]?.id ?? '')
       return item ? () => item.focus() : null
     }}>
-    <View testID="doc-toc" class="w-[168px] shrink-0 pt-6 pr-5 gap-1">
+    <Scroll testID="doc-toc" class="w-[180px] flex-1" scrollbar={scrollbarTheme()}>
+    <View class="pl-3 pr-6 py-6 gap-1">
       <Text class="pb-1 text-caption font-medium text-muted-foreground">{c().onThisPage}</Text>
       <Each of={props.anchors} key={(a) => a.id}>
         {(a) => (
-          // 当前项：foreground，其余 muted（不加竖条之类的装饰，2026-11-27 用户定；选中不改字重，component-standard §6）
+          // 当前项：foreground，其余 muted（不加竖条之类的装饰，2026-11-27 用户定；选中不改字重，component-standard `6）
           <View
             testID={`doc-toc-${a().id}`}
             ref={(node) => items.set(a().id, node)}
             onFocus={() => bindFor(a().id)}
             onBlur={release}
             role="button"
-            accessibilityLabel={a().title}
+            accessibilityLabel={a().nested ? `${c().examples} · ${a().title}` : a().title}
             // 当前章节用 aria-current=location（role=button 不支持 aria-selected）
             accessibilityState={{ current: props.active === a().id ? 'location' : undefined }}
             onPress={() => props.onJump(a().id)}
             // 左右各留 4：焦点环不贴住文字
-            class={`flex-row items-center py-0.5 px-1 -mx-1 rounded-sm ${FOCUS_RING}`}
+            class={`flex-row items-center py-1 px-2 -mx-2 rounded-md hover:bg-hover-tint ${FOCUS_RING}`}
+            classList={{ 'bg-selected-tint': props.active === a().id, 'pl-5': !!a().nested }}
           >
-            <Text class="text-small" classList={{ 'text-foreground': props.active === a().id, 'text-muted-foreground hover:text-foreground': props.active !== a().id }}>
+            <Text class="flex-1 min-w-0 text-small" classList={{ 'text-foreground': props.active === a().id, 'text-muted-foreground hover:text-foreground': props.active !== a().id }}>
               {a().title}
             </Text>
           </View>
         )}
       </Each>
     </View>
+    </Scroll>
     </FocusRegion>
   )
 }
 
 /** 组件文档页 */
 export function ComponentDocPage(props: {
+  initialAnchor?: string
   doc: ComponentDoc
   group: string
   examples: Record<string, () => JSX.Element>
@@ -347,6 +386,7 @@ export function ComponentDocPage(props: {
   let bodyFocus: (() => void) | undefined
   const offsets = new Map<string, number>()
   const active = signal('usage')
+  const apiFilter = signal('')
   const compactToc = () => windowSize().width < 900
   let tocTrigger: ViewRef | undefined
   // 文字按画廊语言（en / ja-JP 读英文）；换语言时整页重建
@@ -356,11 +396,20 @@ export function ComponentDocPage(props: {
     { id: 'usage', title: doc.usage.title },
     ...(slim() ? [] : [{ id: 'import', title: c().import }]),
     ...(examples.length ? [{ id: 'examples', title: c().examples }] : []),
+    ...examples.map((ex) => ({ id: ex.fn, title: ex.title, nested: true })),
     ...(props.extras?.length ? [{ id: 'extras', title: c().extras }] : []),
     ...(!slim() && (doc.keyboard?.length || doc.a11y?.length) ? [{ id: 'a11y', title: c().a11y }] : []),
     ...(slim() ? [] : [{ id: 'guidelines', title: c().guidelines }, { id: 'api', title: 'API' }]),
+    ...(!slim() && doc.related?.length ? [{ id: 'related', title: c().related }] : []),
   ]
-  const mark = (id: string, y: number) => offsets.set(id, y)
+  let target = props.initialAnchor
+  const mark = (id: string, y: number) => {
+    offsets.set(id, y)
+    if (target === id && scroll) {
+      target = undefined
+      scroll.scrollTo({ y: Math.max(0, y - 8), animated: false })
+    }
+  }
   const jump = (id: string) => {
     active.set(id)
     scroll?.scrollTo({ y: Math.max(0, (offsets.get(id) ?? 0) - 8), animated: true })
@@ -377,9 +426,9 @@ export function ComponentDocPage(props: {
       <If when={compactToc()}>
         <FocusRegion id="gallery-toc" order={5} class="shrink-0" entry={() => () => tocTrigger?.focus()}>
           <View class="px-5 py-1.5 border-b border-border">
-            <SelectMenu testID="doc-compact-toc" accessibilityLabel={c().onThisPage} searchable={false}
+            <SelectMenu block testID="doc-compact-toc" accessibilityLabel={c().onThisPage} searchable={false}
               options={anchors.map((a) => ({ value: a.id, label: a.title }))} value={active()} onChange={jump}
-              trigger={<SelectTrigger testID="doc-compact-toc" viewRef={(node) => { tocTrigger = node }} prefix={c().onThisPage} value={anchors.find((a) => a.id === active())?.title} accessibilityLabel={c().onThisPage} />}
+              trigger={<SelectTrigger block testID="doc-compact-toc" viewRef={(node) => { tocTrigger = node }} prefix={c().onThisPage} value={anchors.find((a) => a.id === active())?.title} accessibilityLabel={c().onThisPage} />}
             />
           </View>
         </FocusRegion>
@@ -394,10 +443,13 @@ export function ComponentDocPage(props: {
         onLayout={reading.onLayout}
         onScroll={(e) => { reading.onScroll(e); follow(e.offset.y, e.offset.y + e.size.height >= e.contentSize.height - 4) }}
       >
-        <View testID={`gallery-page-${doc.key}`} class="px-8 pt-6 pb-10 gap-4 max-w-[880px]">
+        <View testID={`gallery-page-${doc.key}`} class="pt-6 pb-10 gap-4 max-w-[960px]" classList={{ 'px-7': windowSize().width >= 720, 'px-10': windowSize().width < 720 }}>
           <If
             when={slim()}
-            else={<Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} untranslated={!translated} />}
+            else={<Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} showApi={(name) => {
+              apiFilter.set(name)
+              jump('api')
+            }} untranslated={!translated} />}
           >
             <View class="flex-row items-center gap-3">
               <Text class="flex-1 min-w-0 text-heading font-semibold text-foreground">{doc.title}</Text>
@@ -415,7 +467,7 @@ export function ComponentDocPage(props: {
           <If when={examples.length > 0}>
             <SectionTitle id="examples" title={c().examples} onLayout={mark} />
             <Each of={examples} key={(ex) => ex.fn}>
-              {(ex) => <ExampleBlock pageKey={doc.key} example={ex()} render={props.examples[ex().fn]} />}
+              {(ex) => <ExampleBlock pageKey={doc.key} example={ex()} mark={mark} render={props.examples[ex().fn]} />}
             </Each>
           </If>
           <If when={props.extras?.length}>
@@ -451,26 +503,26 @@ export function ComponentDocPage(props: {
           </If>
           <If when={!slim()}>
           <SectionTitle id="guidelines" title={c().guidelines} onLayout={mark} />
-          <View class="flex-row gap-4">
-            <Card variant="muted" size="sm" class="flex-1">
+          <View class="gap-4" classList={{ 'flex-row': !compactToc() }}>
+            <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="success" label={c().dos} />
               <Each of={doc.dos} key={(d) => d}>
                 {(d) => <Text class="text-small text-foreground">{`· ${d()}`}</Text>}
               </Each>
-            </Card>
-            <Card variant="muted" size="sm" class="flex-1">
+            </View>
+            <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="destructive" label={c().donts} />
               <Each of={doc.donts} key={(d) => d}>
                 {(d) => <Text class="text-small text-foreground">{`· ${d()}`}</Text>}
               </Each>
-            </Card>
+            </View>
           </View>
           <SectionTitle id="api" title="API" onLayout={mark} />
-          <ApiSection components={doc.components} bare />
+          <ApiSection components={doc.components} bare filter={apiFilter()} onFilter={(value) => apiFilter.set(value)} />
           </If>
           <If when={!slim() && doc.related?.length}>
-            <View class="flex-row flex-wrap items-center gap-2 pt-2">
-              <Text class="text-small text-muted-foreground">{c().related}</Text>
+            <SectionTitle id="related" title={c().related} onLayout={mark} />
+            <View class="flex-row flex-wrap items-center gap-2">
               <Each of={doc.related ?? []} key={(k) => k}>
                 {(k) => <Tag testID={`doc-related-${k()}`} variant="outline" label={props.labelOf?.(k()) ?? k()} onPress={() => props.onNavigate(k())} />}
               </Each>

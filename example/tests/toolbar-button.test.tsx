@@ -66,10 +66,16 @@ test('ToolbarButton keypad：40 高、宽由 class 均分；数字是 children�
   await app.waitFor('id:example-ToolbarButtonKeypad')
   const key = (k: string) => `id:example-ToolbarButtonKeypad >> label:${k}`
   const one = app.layout(key('1'))!
+  const two = app.layout(key('2'))!
   const three = app.layout(key('3'))!
-  expect(one.height).toBe(40)
-  expect(one.width).toBe(three.width)
-  expect(one.width).toBeGreaterThan(40)
+  // 240pt 扣掉两道 8pt 键距，余下 224pt 分三列。像素取整的余数可落在任一列。
+  expect(three.x + three.width - one.x).toBe(240)
+  expect(two.x - one.x - one.width).toBe(8)
+  expect(three.x - two.x - two.width).toBe(8)
+  for (const button of [one, two, three]) {
+    expect(button.height).toBe(40)
+    expect([74, 75]).toContain(button.width)
+  }
   expect(app.accessibility(key('5'))?.role).toBe('button')
   // ghost 键：静止无底，按下才有底色
   expect(app.viewStyle(key('5'))?.backgroundColor ?? null).toBeNull()

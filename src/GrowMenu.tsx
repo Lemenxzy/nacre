@@ -404,8 +404,8 @@ export type GrowMenuTriggerProps = {
   footer?: boolean
   /** 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 */
   inset?: number
-  /** 28pt 紧凑入口或 36pt 侧栏行。 */
-  size?: 'sm' | 'md'
+  /** sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心） */
+  size?: 'sm' | 'md' | 'lg'
   onPress: (event: PressEvent) => void
   viewRef?: (node: ViewRef) => void
   testID?: string
@@ -418,7 +418,7 @@ export function GrowMenuTrigger(props: GrowMenuTriggerProps) {
   const focus = footerFocus(() => props.label, (node) => props.viewRef?.(node))
   return <View role="button" testID={props.testID} ref={focus.ref} onFocus={focus.onFocus} onMouseMove={focus.onMouseMove}
     accessibilityLabel={props.label} accessibilityState={{ expanded: props.expanded }} onPress={(e) => props.onPress(e)}
-    class={`group relative shrink min-w-0 ${TOUCH ? 'h-11' : props.size === 'md' ? 'h-8' : 'h-7'} flex-row items-center ${props.size === 'md' ? 'gap-2' : 'gap-1.5'} ${props.footer ? 'pr-3.5' : `pr-1 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_RING}`} ${POINTER}`}
+    class={`group relative shrink min-w-0 ${TOUCH || props.size === 'md' ? 'h-(--control-h-md)' : props.size === 'lg' ? 'h-9' : 'h-(--control-h-sm)'} flex-row items-center ${props.size === 'sm' || props.size === undefined ? 'gap-1.5' : 'gap-2'} ${props.footer ? 'pr-3.5' : `pr-1 rounded-(--r-detail-md) hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_RING}`} ${POINTER}`}
     style={{ paddingLeft: props.inset ?? (props.footer ? 12 : 4) }}>
     <If when={props.footer}><FooterFeedback testID={props.testID} inMenu={focus.inMenu} /></If>
     {props.children}

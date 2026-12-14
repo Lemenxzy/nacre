@@ -9,6 +9,7 @@ import { MOTION, Presence } from '../motion'
 import type { Leave } from '../motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle, glassControlStyle } from '../surface'
 import { TEXT_SIZE } from '../textSize'
+import { hairline } from './list'
 
 /** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
 const PANEL = 'min-w-48 max-w-72'
@@ -40,7 +41,8 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
               </If>
             }
           >
-            <View class="h-px my-1 mx-3" classList={{ 'bg-border': !props.inverse, 'bg-background/15': !!props.inverse }} />
+            {/* 分隔线同系统 UIMenu（列表页接待状态菜单）：系统 separator 色的发丝线，不用 bg-border（玻璃底上发白） */}
+            <View class="my-1 mx-3" style={{ height: hairline() }} classList={{ 'bg-separator': !props.inverse, 'bg-background/15': !!props.inverse }} />
           </If>
         )}
       </Each>

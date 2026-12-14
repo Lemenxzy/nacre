@@ -5,7 +5,7 @@ import { openPage } from './gallery'
 test('DropdownMenu：点触发器展开，选一项执行并收起；禁用项不可选；Esc 收起', async () => {
   const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-DropdownMenuEntries')
-  await app.press('text:操作')
+  await app.press('id:example-DropdownMenuEntries >> text:操作')
   await app.waitFor('text:复制链接')
   expect(app.texts()).toContain('会话')
   expect(app.texts()).toContain('⇧⌘E')

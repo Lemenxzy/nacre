@@ -9,6 +9,8 @@ import { useActive } from './Activity'
 import { IconButton } from './IconButton'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { controlGap, controlHeight, fieldPadding } from './controlMetrics'
+import { touchSlopForHeight } from './style'
 
 export type SearchFieldProps = {
   value: string
@@ -40,21 +42,16 @@ export type SearchFieldProps = {
   variant?: 'outline' | 'filled'
 }
 
-/** 内边距按档，与 TextField 一致（component-standard.md §2：xs 6 / sm 8 / md 10 / lg 12） */
-/** 高、内边距、圆角由结构 token 决定（ADR 0015） */
+// 手机搜索栏的四档与按钮高度不同，仍跟随同档 token 的变化量。
+const TOUCH_SEARCH = {
+  xs: { height: 32, padding: 12 }, sm: { height: 36, padding: 12 },
+  md: { height: 40, padding: 14 }, lg: { height: 44, padding: 16 },
+}
 const SIZE = {
   xs: 'h-(--control-h-xs) px-(--field-inset-xs) rounded-(--r-control-xs)',
   sm: 'h-(--control-h-sm) px-(--field-inset-sm) rounded-(--r-control-sm)',
   md: 'h-(--control-h-md) px-(--field-inset-md) rounded-(--r-control-md)',
   lg: 'h-(--control-h-lg) px-(--field-inset-lg) rounded-(--r-control-lg)',
-}
-
-/** 手机档：xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，照 iOS 26 是胶囊；四档有区别，尺寸示例不再并成一档 */
-const TOUCH_SIZE = {
-  xs: 'h-8 px-3 rounded-full',
-  sm: 'h-9 px-3 rounded-full',
-  md: 'h-10 px-3.5 rounded-full',
-  lg: 'h-11 px-4 rounded-full',
 }
 
 /**
@@ -78,6 +75,8 @@ function ellipsize(full: string, room: number, natural: number): string {
 /** 全应用唯一的搜索框：28pt 高、12pt 字、放大镜 + 有字时的清除钮；Esc 先清空再失焦。底用半透明 fill-subtle：深色浮层里 secondary 与 popover 同色会看不见；不借 selected-tint（那是选中 / 按下的量，静止框会显得发灰） */
 export function SearchField(props: SearchFieldProps) {
   let input: InputRef | null = null
+  const size = () => props.size ?? 'sm'
+  const searchHeight = () => controlHeight(size(), TOUCH_SEARCH[size()].height)
   const focused = signal(false)
   let offEscape: (() => void) | null = null
 
@@ -110,11 +109,12 @@ export function SearchField(props: SearchFieldProps) {
 
   return (
     <View // ui-detail-allow pressable-pointer: 只在触屏上点外框把焦点交给输入框，不是动作；输入区是 I 形
-      // 手机：iOS 搜索栏的 36 可见高（TOUCH_SIZE），上下补 4 的点击区；桌面按结构 token 的四档
-      hitSlop={TOUCH ? { top: 4, bottom: 4 } : undefined}
+      testID={props.testID ? `${props.testID}-frame` : undefined}
+      hitSlop={TOUCH ? touchSlopForHeight(searchHeight()) : undefined}
+      style={{ gap: controlGap(size(), 6), ...(TOUCH ? { height: searchHeight(), paddingHorizontal: fieldPadding(size(), TOUCH_SEARCH[size()].padding) } : {}) }}
       onPress={TOUCH ? () => input?.focus() : undefined}
       focusable={TOUCH ? false : undefined}
-      class={`gap-1.5 border flex-row items-center ${TOUCH || props.variant === 'filled' ? 'bg-fill-subtle' : 'bg-field'} ${TRANSITION.field} ${TOUCH ? TOUCH_SIZE[props.size ?? 'sm'] : SIZE[props.size ?? 'sm']} ${props.class ?? ''}`}
+      class={`border flex-row items-center ${TOUCH || props.variant === 'filled' ? 'bg-fill-subtle' : 'bg-field'} ${TRANSITION.field} ${TOUCH ? 'rounded-(--r-pill)' : SIZE[size()]} ${props.class ?? ''}`}
       // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；桌面静止是发丝边 + 很淡的底（ADR 0027，Panelo 工具条搜索框），手机是无边的井
       classList={{ [TOUCH || props.variant === 'filled' ? 'border-transparent' : 'border-input']: !focused(), 'border-ring ring-2 ring-ring/20': focused() }}
     >

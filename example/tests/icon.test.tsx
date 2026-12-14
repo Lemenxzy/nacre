@@ -1,5 +1,6 @@
 // covers: Icon, IconBadge
 import { expect, test } from 'nsh/test'
+import { filledIcon } from 'nacre'
 import { openPage } from './gallery'
 
 test('Icon：图标全集每个名字都画出一格；常用图标在列', async () => {
@@ -18,4 +19,13 @@ test('IconBadge：通知、转接与资质徽记分别使用 32、24、36pt 底�
   expect(app.layout('id:icon-badge-alert')?.width).toBe(32)
   expect(app.layout('id:icon-badge-target')?.width).toBe(24)
   expect(app.layout('id:icon-badge-certificate')?.width).toBe(36)
+})
+
+test('filledIcon：有实心版的换成实心，没有的原样返回（图标栏当前页）', () => {
+  expect(filledIcon('mail')).toBe('mail-filled')
+  expect(filledIcon('file')).toBe('file-filled')
+  expect(filledIcon('sliders-horizontal')).toBe('sliders-horizontal-filled')
+  expect(filledIcon('globe')).toBe('globe')
+  // 已经是实心的不再叠一层
+  expect(filledIcon('mail-filled')).toBe('mail-filled')
 })

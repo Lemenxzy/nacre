@@ -3,7 +3,12 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { localized, pages, pagePath } from '../src/catalog.mjs'
+import { EXAMPLE_CODE } from '../../docs/generated/examples.ts'
+import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n.ts'
+import { DOC_LOCALES, LOCALE_LABELS, proseIsEnglish } from '../../docs/locale.ts'
+import { structureTokens, touchStructureTokens } from '../../src/style.ts'
+import { groupLabels } from '../../docs/groups.ts'
+import { pages, pagePath } from '../src/catalog.mjs'
 
 const site = fileURLToPath(new URL('..', import.meta.url))
 const ui = dirname(site)
@@ -47,35 +52,43 @@ const OVERLAY_GROUPS = new Set(['浮层', '菜单', '输入与选择'])
  * 组件页正文：每个示例标题下先放现场渲染（nacre-example，滚到附近才起运行时），源码收进「查看代码」默认折叠。
  * 只改站点页面；docs/md、llms.txt 给 AI 读的仍是完整代码。
  */
-function liveExamples(body, page, en) {
+function liveExamples(body, page, { lang, en, t }) {
   if (page.kind !== 'component') return body
   const byTitle = new Map(page.examples.map((example) => [en ? example.en : example.title, example]))
   const out = []
   let pending
   let fence = false
+  let source
   for (const line of body.split('\n')) {
+    if (source && line !== '```') continue
     const heading = /^#{2,3} (.+)$/.exec(line)
     if (heading && !fence) pending = byTitle.get(heading[1].trim())
     if (!fence && pending && line.startsWith('```tsx')) {
       const device = pending.device ?? page.device
       const floor = device === 'touch' ? 640 : OVERLAY_GROUPS.has(page.group) ? 320 : 0
-      out.push('<nacre-example data-component="' + attr(page.key) + '" data-example="' + attr(pending.fn) + '" data-title="' + attr(en ? pending.en : pending.title) + '" data-lang="' + (en ? 'en' : 'zh-CN') + '"' + (device === 'touch' ? ' data-device="touch"' : '') + (floor ? ' data-min-height="' + floor + '"' : '') + '></nacre-example>', '')
-      out.push('<details class="code-fold"><summary>' + (en ? 'View code' : '查看代码') + '</summary>', '')
+      out.push('<nacre-example data-component="' + attr(page.key) + '" data-example="' + attr(pending.fn) + '" data-title="' + attr(en ? pending.en : pending.title) + '" data-lang="' + lang + '"' + (device === 'touch' ? ' data-device="touch"' : '') + (floor ? ' data-min-height="' + floor + '"' : '') + '></nacre-example>', '')
+      out.push('<details class="code-fold"><summary>' + t('查看代码', 'View code', 'コードを表示', '查看程式碼') + '</summary>', '')
+      const id = page.key + '/' + pending.fn
+      source = lang === 'zh-HK' || lang === 'ja-JP' ? EXAMPLE_CODE_I18N[lang][id] ?? EXAMPLE_CODE[id] : undefined
       fence = true
       pending = undefined
       out.push(line)
+      if (source) out.push(source.trimEnd())
       continue
     }
     out.push(line)
     if (fence && line === '```') {
       out.push('', '</details>')
       fence = false
+      source = undefined
     }
   }
   return out.join('\n')
 }
 
 if (mode !== '--runtime-only') {
+  // NSH 要求打包资源位于原生应用内，站点构建从同一份资源复制到原有 URL。
+  cpSync(join(ui, 'example/assets/site'), join(site, 'public'), { recursive: true })
   if (!existsSync(join(runtime, 'index.html'))) throw new Error('Build the NSH runtime before the documentation')
   const content = join(site, 'src/content/docs')
   rmSync(content, { recursive: true, force: true })
@@ -86,29 +99,58 @@ if (mode !== '--runtime-only') {
     if (hub) front.push('template: splash', 'pagefind: false')
     writeFileSync(path, [...front, '---', '', body].join('\n'))
   }
-  for (const en of [false, true]) {
-    const prefix = en ? 'en/' : ''
+  // Vite 只在站点内编译共享的纯函数和语言数据，避免读取宿主应用的 NSH tsconfig。
+  mkdirSync(content, { recursive: true })
+  cpSync(join(ui, 'src/style.ts'), join(content, '_style.ts'))
+  const locales = DOC_LOCALES.map(lang => ({ lang, label: LOCALE_LABELS[lang], en: proseIsEnglish(lang) }))
+  writeFileSync(join(content, '_locales.json'), JSON.stringify({ locales, groupLabels }))
+  writeFileSync(join(content, '_tokens.json'), JSON.stringify({ desktop: structureTokens(), touch: touchStructureTokens() }))
+  const { languages, language } = await import('../src/language.ts')
+  // Only the three examples mounted by player/App.tsx belong in the homepage.
+  const samples = ['select/InviteCard', 'segmented/TrafficReport', 'button/ReplyEditor'].map((id) => {
+    const [key, fn] = id.split('/')
+    const zh = EXAMPLE_CODE[id]
+    if (!zh) throw new Error('Missing homepage sample ' + id)
+    return { key, fn, code: Object.fromEntries(languages.map(({ lang }) => [lang, EXAMPLE_CODE_I18N[lang][id] ?? zh])) }
+  })
+  writeFileSync(join(content, '_samples.json'), JSON.stringify(samples))
+  for (const { lang } of languages) {
+    const locale = language(lang)
+    const { prefix, en, url, t } = locale
     for (const page of pages) {
-      const markdown = readFileSync(join(docs, 'md', prefix, page.key + '.md'), 'utf8')
+      const markdown = readFileSync(join(docs, 'md', en ? 'en' : '', page.key + '.md'), 'utf8')
       const [, title, description, body] = /^# ([^\n]+)\n\n> ([^\n]+)\n\n([\s\S]*)$/.exec(markdown) ?? []
       if (!title || !description || !body) throw new Error('Missing document header: ' + page.key)
       const related = body.replace(/^(?:- )(.+?)[（(]([\w-]+)[）)]$/gm, (line, label, key) => {
         const target = pages.find((item) => item.key === key)
-        return target ? '- [' + label.trim() + '](' + localized(en, pagePath(target)) + ')' : line
+        return target ? '- [' + label.trim() + '](' + url(pagePath(target)) + ')' : line
       })
       const reference = en && /[\u3400-\u9fff]/.test(related.split('## API\n')[1]?.split('\n## ')[0] ?? '')
         ? related.replace('## API\n', '## API\n\nProperty descriptions follow the Chinese source comments.\n')
         : related
-      write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + liveExamples(reference, page, en))
+      write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + liveExamples(reference, page, locale))
     }
-    for (const [route, component, zh, english, summaryZh, summaryEn] of [
-      ['index', 'Home', 'Nacre 组件库', 'Nacre components', '适用于 NSH 桌面和触控应用的原生 TSX 组件。', 'Native TSX components for desktop and touch NSH apps.'],
-      ['components/index', 'Catalog', '组件目录', 'Components', '按用途浏览组件、示例和 API。', 'Browse components, examples and API references by purpose.'],
-      ['playground/index', 'Playground', '交互画廊', 'Playground', '在浏览器中运行 Nacre 的桌面与触控画廊。', 'Run the Nacre desktop and touch galleries in your browser.'],
-    ]) {
-      write(prefix + route + '.mdx', en ? english : zh, en ? summaryEn : summaryZh,
+    const hubs = [
+      ['index', 'Home', t('Nacre 组件库', 'Nacre components', 'Nacre コンポーネント', 'Nacre 元件庫'),
+        t('Nacre 是用 TSX 编写的 NSH 组件库。NSH 的 Rust 引擎为桌面与触控界面提供原生体验。',
+          'Nacre components are written in TSX. NSH’s Rust engine powers native interfaces for desktop and touch.',
+          'Nacre は TSX で書かれた NSH コンポーネント集です。Rust 製の NSH がデスクトップとタッチ端末でネイティブな操作感を実現します。',
+          'Nacre 是以 TSX 編寫的 NSH 元件庫。NSH 的 Rust 引擎為桌面與觸控介面提供原生體驗。')],
+      ['components/index', 'Catalog', t('组件目录', 'Components', 'コンポーネント一覧', '元件目錄'),
+        t('按用途浏览组件、示例和 API。', 'Browse components, examples and API references by purpose.', '用途別にコンポーネント、使用例、API を探せます。', '按用途瀏覽元件、範例和 API。')],
+      ['playground/index', 'Playground', t('交互画廊', 'Playground', 'ギャラリー', '互動畫廊'),
+        t('在浏览器中运行 Nacre 的桌面与触控画廊。', 'Run the Nacre desktop and touch galleries in your browser.', 'ブラウザーで Nacre のデスクトップとタッチの操作を試せます。', '在瀏覽器中試用 Nacre 的桌面與觸控畫廊。')],
+    ]
+    for (const [route, component, title, summary] of hubs) {
+      write(prefix + route + '.mdx', title, summary,
         'import Hub from "@site/' + component + '.astro"\n\n<Hub />\n', true)
     }
   }
   execFileSync(process.execPath, [join(site, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: site, stdio: 'inherit' })
+  // 首页的 AI 入口和「复制给 AI」读取同一套生成物，保留 llms.txt 中的相对路径。
+  const dist = join(site, 'dist')
+  for (const file of ['llms.txt', 'llms.en.txt', 'llms-full.txt', 'llms-full.en.txt', 'md', 'generated/catalog.json', 'tokens.md']) {
+    cpSync(join(docs, file), join(dist, file), { recursive: true })
+  }
+  cpSync(join(ui, 'skills/csp-ui/SKILL.md'), join(dist, 'skills/csp-ui/SKILL.md'))
 }

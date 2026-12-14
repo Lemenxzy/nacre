@@ -811,6 +811,12 @@
       "from": "src/CopyText.tsx",
       "entry": "nacre"
     },
+    "createSplitDrag": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
     "createTableState": {
       "status": "stable",
       "kind": "value",
@@ -1199,6 +1205,12 @@
       "status": "stable",
       "kind": "type",
       "from": "src/Field.tsx",
+      "entry": "nacre"
+    },
+    "filledIcon": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Icon.tsx",
       "entry": "nacre"
     },
     "FilterBar": {
@@ -1681,6 +1693,12 @@
       "from": "src/surface.ts",
       "entry": "nacre"
     },
+    "joinRecordParts": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RecordDisclosure.tsx",
+      "entry": "nacre"
+    },
     "Kbd": {
       "status": "stable",
       "kind": "value",
@@ -1775,6 +1793,12 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/LoadMore.tsx",
+      "entry": "nacre"
+    },
+    "LOCATE_MS": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/motion.tsx",
       "entry": "nacre"
     },
     "LongPressMenu": {
@@ -2075,6 +2099,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneHeader.tsx",
+      "entry": "nacre"
+    },
+    "PanelLoading": {
+      "status": "stable",
+      "kind": "value",
+      "from": "src/PanelLoading.tsx",
+      "entry": "nacre"
+    },
+    "PanelLoadingProps": {
+      "status": "stable",
+      "kind": "type",
+      "from": "src/PanelLoading.tsx",
       "entry": "nacre"
     },
     "PaneStack": {
@@ -2388,6 +2424,24 @@
       "kind": "value",
       "from": "testing.ts",
       "entry": "nacre/testing"
+    },
+    "RecordDisclosure": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RecordDisclosure.tsx",
+      "entry": "nacre"
+    },
+    "RecordDisclosureProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RecordDisclosure.tsx",
+      "entry": "nacre"
+    },
+    "RecordPart": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RecordDisclosure.tsx",
+      "entry": "nacre"
     },
     "renderCrop": {
       "status": "experimental",
@@ -2843,6 +2897,18 @@
       "status": "internal",
       "kind": "value",
       "from": "src/Highlight.tsx",
+      "entry": "nacre"
+    },
+    "splitGripClass": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
+    "splitThumbClass": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
       "entry": "nacre"
     },
     "splitValues": {
@@ -3655,6 +3721,12 @@
       "from": "src/Activity.tsx",
       "entry": "nacre"
     },
+    "useWindowKeymap": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Activity.tsx",
+      "entry": "nacre"
+    },
     "videoSrc": {
       "status": "internal",
       "kind": "value",
@@ -3670,6 +3742,18 @@
     "whenActive": {
       "status": "internal",
       "kind": "value",
+      "from": "src/Activity.tsx",
+      "entry": "nacre"
+    },
+    "WindowFocusContext": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Activity.tsx",
+      "entry": "nacre"
+    },
+    "WindowKeymap": {
+      "status": "internal",
+      "kind": "type",
       "from": "src/Activity.tsx",
       "entry": "nacre"
     },

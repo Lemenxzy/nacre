@@ -1,0 +1,23 @@
+{
+  "search.label": "搜尋",
+  "search.cancelLabel": "取消",
+  "menuButton.accessibleLabel": "選單",
+  "themeSelect.accessibleLabel": "選擇外觀",
+  "themeSelect.light": "淺色",
+  "themeSelect.dark": "深色",
+  "themeSelect.auto": "跟隨系統",
+  "tableOfContents.onThisPage": "本頁內容",
+  "tableOfContents.overview": "概覽",
+  "pagefind.clear_search": "清除",
+  "pagefind.load_more": "載入更多結果",
+  "pagefind.search_label": "搜尋本站",
+  "pagefind.zero_results": "找不到「[SEARCH_TERM]」",
+  "pagefind.one_result": "找到 [COUNT] 個「[SEARCH_TERM]」的結果",
+  "pagefind.many_results": "找到 [COUNT] 個「[SEARCH_TERM]」的結果",
+  "pagefind.alt_search": "找不到「[SEARCH_TERM]」，顯示「[DIFFERENT_TERM]」的結果",
+  "pagefind.search_suggestion": "找不到「[SEARCH_TERM]」，請試試以下關鍵字",
+  "pagefind.searching": "正在搜尋「[SEARCH_TERM]」…",
+  "expressiveCode.copyButtonCopied": "已複製",
+  "expressiveCode.copyButtonTooltip": "複製程式碼",
+  "heading.anchorLabel": "定位到「{{title}}」"
+}

@@ -50,6 +50,20 @@ test('统计横条：每项读出标签与值，行尾放动作', async () => {
   await app.waitFor('text:去回复')
 })
 
+test('可点的统计横条：格子是按钮、平分整行，按下去处理那个数', async () => {
+  const app = await openPage('stat-card')
+  await app.waitFor('id:strip-press')
+  expect(app.accessibility('id:strip-press-pending')?.role).toBe('button')
+  const strip = app.layout('id:strip-press')!
+  const first = app.layout('id:strip-press-chatting')!
+  const last = app.layout('id:strip-press-comments')!
+  // 三格平分：最后一格的右缘接近横条右缘，不全挤在左边
+  expect(last.x + last.width).toBeGreaterThan(strip.x + strip.width - 40)
+  expect(Math.abs(first.width - last.width)).toBeLessThan(2)
+  await app.press('id:strip-press-pending')
+  await app.waitFor('text:打开了：待办会话')
+})
+
 test('行内统计横条：默认按小号控件留行高，size="small" 行高随字、放得进卡片标题行', async () => {
   const app = await openPage('stat-card')
   await app.waitFor('id:strip-inline-small')

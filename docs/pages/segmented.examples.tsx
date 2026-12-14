@@ -1,5 +1,5 @@
-import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Text, View, computed, signal } from 'nsh'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function SegmentedUsage() {
@@ -74,5 +74,72 @@ export function SegmentedFill() {
         ]}
       />
     </View>
+  )
+}
+
+const volume = {
+  today: {
+    labels: ['00:00', '02:00', '04:00', '06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+    chat: [7, 5, 2, 4, 17, 31, 12, 20, 42, 32, 23, 13],
+    email: [3, 1, 1, 1, 5, 7, 8, 10, 6, 5, 4, 2],
+  },
+  week: {
+    labels: ['22', '23', '24', '25', '26', '27', '28'],
+    chat: [265, 192, 310, 246, 328, 153, 208], email: [42, 86, 68, 55, 91, 30, 53],
+  },
+  month: {
+    labels: ['1–7', '8–14', '15–21', '22–28'],
+    chat: [1284, 1830, 1406, 1702], email: [380, 215, 493, 425],
+  },
+}
+
+const reportChannels = () => [
+  { value: 'all', label: tx('全部渠道', 'All channels', '全チャネル', '所有渠道') },
+  { value: 'chat', label: tx('在线聊天', 'Chat', 'チャット', '即時聊天') },
+  { value: 'email', label: tx('邮件', 'Email', 'メール', '電郵') },
+]
+
+export function TrafficReport() {
+  const range = signal<keyof typeof volume>('today')
+  const compact = signal(false)
+  const channel = signal('all')
+  const active = signal<number | null>(null)
+  const channels = reportChannels()
+  const filter = tx('渠道', 'Channel', 'チャネル', '渠道')
+  const unit = () => range() === 'today' ? '' : tx('日', '', '日', '日')
+  const data = computed(() => {
+    const series = volume[range()]
+    return series.labels.map((label, i) => ({
+      key: range() + label, label: label + unit(),
+      value: (channel() === 'email' ? 0 : series.chat[i]) + (channel() === 'chat' ? 0 : series.email[i]),
+    }))
+  })
+  const total = () => data().reduce((sum, point) => sum + point.value, 0)
+  const peak = () => data().reduce((a, b) => a.value > b.value ? a : b)
+  const point = () => data()[active() ?? -1] ?? peak()
+  return (
+    <Card variant="tile" class="w-96 max-w-full" onLayout={e => compact.set(e.bounds.size.width < 320)}>
+      <SectionHeader title={tx('会话量', 'Chats', '会話数', '對話量')}
+        action={<SelectMenu testID="report-channel" accessibilityLabel={filter}
+          options={channels} value={channel()} onChange={channel.set} searchable={false}
+          trigger={<SelectTrigger accessibilityLabel={filter}
+            value={channels.find(o => o.value === channel())?.label} />} />} />
+      <Segmented fill value={range()} onChange={value => { active.set(null); range.set(value) }}
+        accessibilityLabel={tx('时间段', 'Time range', '期間', '時間段')}
+        options={[
+          { value: 'today', label: compact() ? tx('日', 'Day', '日', '日') : tx('今日', 'Today', '今日', '今日') },
+          { value: 'week', label: compact() ? tx('周', 'Week', '週', '週') : tx('本周', 'This week', '今週', '本週') },
+          { value: 'month', label: compact() ? tx('月', 'Month', '月', '月') : tx('本月', 'This month', '今月', '本月') },
+        ]} />
+      <View class="flex-row items-center justify-between">
+        <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+          {active() === null ? tx('峰值 ', 'Peak ', 'ピーク ', '峰值 ') : ''}{point().label} · {point().value}
+        </Text>
+      </View>
+      <ColumnChart testID="report-chart" class="h-40" data={data()} onActiveChange={active.set}
+        describe={d => `${d.label} · ${d.value}`}
+        accessibilityLabel={tx('会话趋势', 'Chat trend', '会話の推移', '對話趨勢')} />
+    </Card>
   )
 }

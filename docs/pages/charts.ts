@@ -4,10 +4,10 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'charts',
   title: '图表 Charts',
-  summary: '看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色只走主题 token，第一次出现时由原生动画画出来，减少动态效果时直接画完。',
+  summary: '看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。',
   status: 'experimental',
   components: ['ColumnChart', 'BarList', 'LineChart', 'Sparkline', 'DonutChart', 'ChartLegend', 'ProgressRing'],
-  usage: { fn: 'ColumnChartUsage', title: '柱图', description: '参照 Panelo dashboard-pages-16 的 Sprint hours。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。', wide: true },
+  usage: { fn: 'ColumnChartUsage', title: '柱图', description: '调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。', wide: true },
   examples: [
     { fn: 'ColumnChartDaily', title: '多格与全部强调', description: '格多了间距收窄、标签按 1 / 2 / 3 / 4 / 6 / 8 / 12 隔格标；emphasis="all" 时全部用品牌色（一个序列、没有「当前」时）。', wide: true },
     { fn: 'LineChartUsage', title: '折线 / 面积图', description: '看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。', wide: true },
@@ -29,9 +29,9 @@ export const doc: ComponentDoc = {
   related: ['stat-card', 'progress'],
   en: {
     title: 'Charts',
-    summary: 'Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Colors come from theme tokens only; they draw in with a native animation on first show, or at once with reduced motion.',
+    summary: 'Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.',
     examples: {
-      ColumnChartUsage: { title: 'Column chart', description: 'After Panelo dashboard-pages-16’s Sprint hours. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).' },
+      ColumnChartUsage: { title: 'Column chart', description: 'Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).' },
       ColumnChartDaily: { title: 'Many columns, all emphasized', description: 'With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12; emphasis="all" puts every bar in the brand color (one series with no “current”).' },
       LineChartUsage: { title: 'Line / area chart', description: 'For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.' },
       LineChartCompare: { title: 'Two lines compared', description: 'Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0.' },

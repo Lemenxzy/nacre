@@ -4,12 +4,12 @@
 
 > Phone: Explains why it’s empty and what to do next: one secondary-colored icon, a title, a line of guidance and an optional action, with no icon tile. md fills the area, sitting slightly above center; sm goes in sections, sheets and lists.
 
-Status: stable · Components: EmptyState, RetryRow, LoadMore
+Status: stable · Components: EmptyState, PanelLoading, RetryRow, LoadMore
 
 ## Import
 
 ```tsx
-import { EmptyState, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 ```
 
 ## Usage
@@ -122,6 +122,35 @@ export function EmptyStateError() {
           }
         />
       </If>
+    </View>
+  )
+}
+```
+
+### Loading a section
+
+PanelLoading is the loading state for right-panel sections and detail panels: a loader and a “Loading…” line, centered, at the same position as the title of an EmptyState size="sm", so nothing jumps when it turns into the empty state. In a panel that fills its height, pass class="grow mb-16" to both so they sit centered, slightly above the middle. It draws nothing for the first 300ms, then fades in, so fast responses never flash. Don’t draw a skeleton that guesses the final shape; when data is already there, refresh silently instead of showing it.
+
+```tsx
+import { View, cleanup, signal } from 'nsh'
+import { Button, EmptyState, PanelLoading } from 'nacre'
+
+export function PanelLoadingExample() {
+  const loading = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const reload = () => {
+    loading.set(true)
+    timer = setTimeout(() => loading.set(false), 1500)
+  }
+  return (
+    <View class="w-65 max-w-full gap-2">
+      <Button testID="demo-panel-reload" size="sm" onPress={reload}>Reload</Button>
+      <View class="rounded-lg border border-border">
+        <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="No tickets" />}>
+          <PanelLoading testID="demo-panel-loading" />
+        </If>
+      </View>
     </View>
   )
 }
@@ -260,7 +289,8 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` | `IconName` | — |  |
+| `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
+| `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
 | `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
 | `title` * | `string` | — |  |
 | `description` | `string` | — |  |
@@ -268,6 +298,16 @@ export function EmptyStateIllustration() {
 | `testID` | `string` | — |  |
 | `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
 | `class` | `string` | — |  |
+
+\* required
+
+### PanelLoading
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | — | 文字，缺省为当前语言的「加载中…」。 |
+| `testID` | `string` | — | 根节点的测试标识。 |
+| `class` | `string` | — | 补充布局类。 |
 
 \* required
 

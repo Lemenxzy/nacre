@@ -12,6 +12,7 @@ import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
 import { IconButton } from './IconButton'
 import { trackPopup } from './menu'
 import { Input } from 'nsh/base'
+import { defaultFieldMenu as menu, menuOverflows } from './fieldMenu'
 import { SelectTrigger } from './SelectTrigger'
 import { uiText } from '../text'
 import { estimateTextWidth, textTooltip } from './HelpTip'
@@ -58,7 +59,7 @@ function treeWidth(nodes: readonly CascaderNode[]): number {
 // 菜单行：瞬时不过渡（键盘移动高亮不做动效）。当前导航行（↑↓ 与指针共用，Command 的 focus:）是 menu-current 淡底（只有底色，不加内环），
 // 只挂 focus: 不挂 hover:，方向键移走后指针停着的旧行不留第二条高亮（菜单族一致，menuRow.tsx MENU_CURRENT_ROW）。
 // 已展开 / 已选的路径与当前导航行分开：路径在面包屑里，路径上的项只打勾，不用实底；← 回上一层时高亮落在刚才下钻的那一项
-const ITEM_CLASS = `h-(--menu-item-h) px-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `h-(--menu-item-h) pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
 
 /**
  * 逐级下钻的分类选择（网页版 complaint/CategoryPicker、ServiceNoteForm 分类同款交互）：
@@ -75,7 +76,7 @@ export function Cascader(props: CascaderProps) {
   const anchorWidth = signal(0)
   const edge = createDropdownFit()
   const contentWidth = computed(() =>
-    Math.ceil(Math.max(treeWidth(props.tree), estimateTextWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'), 13) + 46)),
+    Math.ceil(Math.max(treeWidth(props.tree), estimateTextWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'), 13) + 46) + menu.extra()),
   )
   // 比触发器宽、右边又放不下时改成右沿对齐（dropdownFit.ts），不收窄截断分类名
   const placed = () => {
@@ -153,7 +154,7 @@ export function Cascader(props: CascaderProps) {
   // 某层里落在已选路径上的那一项（中间节点或叶子）
   const onPathOf = (path: readonly string[]) => (path.every((v, i) => props.value[i] === v) ? props.value[path.length] : undefined)
   const parentIdsOf = (at: View_) => new Set(at.key === '?' ? [] : levelAt(props.tree, at.path).filter((n) => n.children.length > 0).map((n) => n.value))
-  const rowWidthOf = (count: number) => width() - 26 - (count > 8 ? 10 : 0)
+  const rowWidthOf = (count: number) => width() - 26 - menu.extra() - (menuOverflows(count) ? 10 : 0)
   // 每次换层都重建列表：把已选项（← 回来时是刚才下钻的那一项）滚到视野里并高亮
   const attach = (ref: CommandRef, at: View_) => {
     if (at.key !== untracked(view).key) return
@@ -248,7 +249,7 @@ export function Cascader(props: CascaderProps) {
       >
         <View testID={`${props.testID}-popup`} style={{ width: width() }}>
           {/* 搜索行与 Combobox 同：无边框、放大镜在前、底部分隔线；浮层里只留键盘当前行一个焦点指示（不再是带描边的输入框） */}
-          <View class="flex-row items-center gap-2 h-9 px-3 border-b border-border">
+          <View class="flex-row items-center gap-2 h-9 pr-3 border-b border-border" style={{ paddingLeft: menu.search() }}>
             <Icon name="search" size={14} color="muted-foreground" />
             <Input
               testID={`${props.testID}-search`}
@@ -321,6 +322,7 @@ export function Cascader(props: CascaderProps) {
                   onCancel={() => open.set(false)}
                   listClass="max-h-66"
                   itemClass={ITEM_CLASS}
+                  itemStyle={{ paddingLeft: menu.row() }}
                   empty={
                     <MenuEmpty text={at.key === '?' || at.path.length > 0 ? uiText('ui.select.no_options') : props.emptyText ?? uiText('ui.select.no_options')} />
                   }

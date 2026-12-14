@@ -1,0 +1,95 @@
+---
+import { language } from '../language'
+type Props = { kind: 'code' | 'tokens' } | { kind: 'document' | 'uri'; pageKey: string }
+const { en, t } = language(Astro.locals.starlightRoute.lang)
+const props = Astro.props
+const { kind } = props
+const label = {
+  tokens: t('复制主题参数', 'Copy tokens', 'トークンをコピー', '複製主題參數'),
+  code: t('复制代码', 'Copy code', 'コードをコピー', '複製程式碼'),
+  document: t('复制给 AI', 'Copy for AI', 'AI 用にコピー', '複製給 AI'),
+  uri: t('复制 MCP 地址', 'Copy MCP URI', 'MCP URI をコピー', '複製 MCP 位址'),
+}[kind]
+const source = kind === 'document' ? `/md/${en ? 'en/' : ''}${props.pageKey}.md` : undefined
+const uri = kind === 'uri' ? `nacre://docs/${en ? 'en' : 'zh-CN'}/${props.pageKey}` : undefined
+const hint = kind === 'document' ? (t('复制本页完整 Markdown', 'Copy this page as Markdown', 'ページの Markdown をコピー', '複製本頁完整 Markdown')) : uri ?? label
+---
+<button type="button" class="nacre-copy" hidden data-copy={kind} data-source={source} data-uri={uri} aria-label={label} title={hint}>
+  {(kind === 'document' || kind === 'uri') && label}
+</button>
+<script>
+  import { language } from '../language'
+  const { t } = language(document.documentElement.lang)
+  const status = document.createElement('div')
+  status.setAttribute('role', 'status')
+  status.className = 'copy-status'
+  document.body.append(status)
+  let hide: number
+  function announce(text: string, failed: boolean) {
+    clearTimeout(hide)
+    status.classList.toggle('failed', failed)
+    status.textContent = text
+    hide = window.setTimeout(() => { status.textContent = '' }, failed ? 3000 : 1500)
+  }
+
+  function snippet(button: HTMLButtonElement) {
+    if (button.dataset.copy === 'tokens') return button.closest('.token-output')?.querySelector('pre')
+    if (button.dataset.copy === 'code') return button.closest('.lab-code')?.querySelector('.lab-source:not([hidden]) pre.astro-code')
+  }
+
+  async function write(button: HTMLButtonElement) {
+    const { source, uri } = button.dataset
+    if (source) {
+      const text = fetch(source).then((response) => {
+        if (!response.ok) throw new Error(String(response.status))
+        return response.text()
+      })
+      // Start the clipboard operation during the click, even while the Markdown is loading.
+      if (navigator.clipboard.write && typeof ClipboardItem !== 'undefined') {
+        const blob = text.then((content) => new Blob([content], { type: 'text/plain' }))
+        return navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
+      }
+      return navigator.clipboard.writeText(await text)
+    }
+    const value = uri ?? snippet(button)?.textContent
+    if (!value) throw new Error('Missing copy source')
+    return navigator.clipboard.writeText(uri ?? value + '\n')
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.nacre-copy')) {
+    if (!navigator.clipboard?.writeText) continue
+    const label = button.getAttribute('aria-label')!
+    const hint = button.title
+    let reset: number
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      if (button.hasAttribute('aria-busy')) return
+      button.setAttribute('aria-busy', 'true')
+      clearTimeout(reset)
+      const restore = () => {
+        delete button.dataset.copied
+        button.setAttribute('aria-label', label)
+        button.title = hint
+      }
+      try {
+        await write(button)
+        const message = t('已复制', 'Copied', 'コピーしました', '已複製')
+        button.dataset.copied = 'true'
+        button.setAttribute('aria-label', message)
+        button.title = message
+        announce(message, false)
+        reset = window.setTimeout(restore, 1500)
+      } catch {
+        restore()
+        const code = snippet(button)
+        if (code) {
+          code.parentElement?.querySelector('.lab-imports')?.setAttribute('aria-expanded', 'true')
+          window.getSelection()?.selectAllChildren(code)
+        }
+        announce(t('未能写入剪贴板，请检查浏览器权限', 'Could not copy to the clipboard.', 'クリップボードにコピーできませんでした。', '未能寫入剪貼簿，請檢查瀏覽器權限'), true)
+      } finally {
+        button.removeAttribute('aria-busy')
+      }
+    })
+  }
+</script>

@@ -1,4 +1,6 @@
 import { List, Text, View, computed, signal, untracked } from 'nsh'
+import { defaultFieldMenu } from '../fieldMenu'
+import { menuItemHeight } from '../controlMetrics'
 import { MenuEmpty } from '../MenuEmpty'
 import type { JSX } from 'nsh'
 import { FIELD_INPUT } from '../surface'
@@ -58,7 +60,6 @@ export function MultiEditor(props: EditorProps) {
 }
 
 const SEARCH_THRESHOLD = 10
-const TREE_ROW = 32
 const TREE_MAX_HEIGHT = 264
 export const MAX_SELECTED = 50
 
@@ -79,7 +80,7 @@ function TreeRow(props: TreeRowProps) {
   const laidOut = signal<string | null>(null)
   const truncated = () => laidOut() !== null && laidOut() !== props.label
   return (
-    <View testID={`${props.testID}-row`} class="h-(--menu-item-h) mx-1 px-2 rounded-(--r-menu-item) flex-row items-center gap-2 hover:bg-highlight">
+    <View testID={`${props.testID}-row`} style={{ paddingLeft: defaultFieldMenu.row() }} class="h-(--menu-item-h) mx-1 pr-2 rounded-(--r-menu-item) flex-row items-center gap-2 hover:bg-highlight">
       <View
         role="checkbox"
         testID={props.testID}
@@ -181,7 +182,7 @@ export function TreeEditor(props: EditorProps) {
     // 定宽 280（TREE_WIDTH）；芯片两边都放不下时按 fit 收窄过的宽（props.width），名称截断、悬停看全文
     <View testID={props.testID ?? `filter-editor-${props.field.key}`} style={{ width: treeWidth() }}>
       <If when={index().items.length > SEARCH_THRESHOLD}>
-        <View class="flex-row items-center gap-2 h-9 px-3 border-b border-border">
+        <View class="flex-row items-center gap-2 h-9 pr-3 border-b border-border" style={{ paddingLeft: defaultFieldMenu.search() }}>
           <Icon name="search" size={14} color="muted-foreground" />
           <Input
             testID={`filter-search-${props.field.key}`}
@@ -202,9 +203,9 @@ export function TreeEditor(props: EditorProps) {
           scrollbar={scrollbarTheme()}
           each={visible()}
           keyExtractor={(o) => o.value}
-          estimatedItemSize={TREE_ROW}
+          estimatedItemSize={menuItemHeight()}
           contentClass="py-1"
-          style={{ height: Math.min(TREE_MAX_HEIGHT, (visible().length + 1) * TREE_ROW + 12) }}
+          style={{ height: Math.min(TREE_MAX_HEIGHT, (visible().length + 1) * menuItemHeight() + 12) }}
           header={
             <TreeRow
               testID={`filter-tree-all-${props.field.key}`}

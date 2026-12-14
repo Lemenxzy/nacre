@@ -204,6 +204,71 @@ export function ButtonDisabled() {
 }
 ```
 
+### Edit a welcome message
+
+Preview the message as the customer sees it. Save a local version, then undo edits or go back one version.
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
+import { ChatBubble, chatTextClass } from 'nacre/chat'
+
+export function ReplyEditor() {
+  const gap = () => Number(token('control-gap-sm'))
+  const initial = {
+    name: 'Maya',
+    message: 'Welcome! How can I help you?',
+  }
+  const name = signal(initial.name)
+  const message = signal(initial.message)
+  const versions = signal<(typeof initial)[]>([])
+  const saved = () => versions().at(-1)
+  const changed = () => name() !== saved()?.name || message() !== saved()?.message
+  const valid = () => !!name().trim() && !!message().trim()
+  const canUndo = () => !!saved() || name() !== initial.name || message() !== initial.message
+  const undo = () => {
+    if (!changed()) versions.update(list => list.slice(0, -1))
+    const previous = saved() ?? initial
+    name.set(previous.name)
+    message.set(previous.message)
+  }
+  const save = () => versions.update(list => [...list, { name: name(), message: message() }])
+  return (
+    <Card variant="tile" class="w-96 max-w-full">
+      <SectionHeader title="Welcome message"
+        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+          label={changed() ? 'Draft' : 'Saved'} />} />
+      <Field size="sm" label="Agent name">
+        <TextField value={name()} maxLength={20} onChange={name.set} />
+      </Field>
+      <Field size="sm" label="Message">
+        <TextField multiline rows={2} maxLength={80} counter value={message()} onChange={message.set} />
+      </Field>
+      <View class="flex-row items-end py-2" style={{ gap: gap() + 2 }}>
+        <Avatar size={32} name={name().trim() || '?'} />
+        <View class="shrink min-w-0">
+          <ChatBubble side="incoming" first last author={name().trim()}>
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')} line-clamp-3`}>{message().trim() || '…'}</Text>
+          </ChatBubble>
+        </View>
+      </View>
+      <View class="flex-row items-center" style={{ gap: gap() + 2 }}>
+        <View class="flex-1 min-w-0 flex-row items-center" style={{ gap: Math.max(2, gap() - 2) }}>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>Version</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{versions().length}</Text>
+        </View>
+        <Button variant="secondary" disabled={!canUndo()} onPress={undo}>
+          Undo
+        </Button>
+        <Button variant="primary" disabled={!changed() || !valid()} onPress={save}>
+          Save
+        </Button>
+      </View>
+    </Card>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |

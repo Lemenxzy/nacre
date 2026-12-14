@@ -12,7 +12,7 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ## 系统消息与撤回提示
 
-行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。定位到这条消息时传 highlighted="flash"，搜索命中传 "hit"，底色与气泡消息行相同。在系统消息上右键可复制。
+行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。定位到这条消息时传 highlighted="flash"，在文字外画一圈品牌描边；搜索命中传 "current" 或 "hit"，整行铺底，与气泡消息行相同。在系统消息上右键可复制。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -84,7 +84,7 @@ export function ChatSystemLineUsage() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `children` * | `JSX.Element` | — | 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 |
-| `highlighted` | `'flash' \| 'hit' \| null` | — | 定位闪烁（flash）或搜索命中（hit）的整行底色，同 ChatMessage |
+| `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键菜单：整行都是锚点（复制、翻译这类菜单项由应用给） |
 | `onLongPress` | `() => void` | — | 触控端长按（菜单的操作表）；桌面不给 |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读里面的文字 |

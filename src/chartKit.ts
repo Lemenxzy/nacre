@@ -1,5 +1,6 @@
 import { createAnimatedValue, reduceMotion, token } from 'nsh'
 import type { AnimatedValue, Tokens } from 'nsh'
+import { controlGap, densityStep } from './controlMetrics'
 import { DRAW_IN } from './motion'
 
 /**
@@ -21,6 +22,11 @@ const TOKEN: Record<ChartTone, keyof Tokens> = {
   'chart-4': 'chart-4',
   'chart-5': 'chart-5',
 }
+
+// 图形的留白和线宽随主题密度微调。数据、比例及宿主指定的绘图区尺寸不参与缩放。
+export const chartGap = () => Math.max(2, controlGap('sm'))
+export const legendSpacing = () => ({ columnGap: chartGap() + 10, rowGap: Math.max(2, chartGap() - 2) })
+export const chartStroke = () => Math.max(1, 2 + densityStep() / 4)
 
 /** 在 Canvas 的 draw 里取颜色（换主题、深浅色时 draw 会重跑） */
 export const chartColor = (tone: ChartTone | undefined): string => {
@@ -83,6 +89,19 @@ export function niceMax(max: number): number {
   const f = max / exp
   const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10
   return nice * exp
+}
+
+/**
+ * 折线图纵轴的上限（刻度是 0、一半、上限三根）：取 niceMax；全是整数的序列（会话数、消息数）中间那根也要是整数，
+ * 没有「0.5 个会话」：跳过 2.5 × 10ⁿ 这一档（21–25 取 50，不取 26），剩下中间不是整数的 1 与 5 再取到偶数（1 → 2，5 → 6）
+ */
+export function axisTop(values: readonly number[]): number {
+  const nice = niceMax(Math.max(0, ...values))
+  if (!values.every(Number.isInteger)) return nice
+  if (Number.isInteger(nice / 2)) return nice
+  // 25（2.5 × 10）跳到下一档 50；1、5 取到偶数 2、6
+  const lead = nice / Math.pow(10, Math.floor(Math.log10(nice)))
+  return lead === 2.5 ? niceMax(nice * 1.01) : Math.ceil(nice / 2) * 2
 }
 
 export type Point = { x: number; y: number }

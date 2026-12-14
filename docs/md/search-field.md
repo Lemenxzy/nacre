@@ -70,7 +70,7 @@ export function SearchFieldCommit() {
 
 xs 24 / sm 28（默认）/ md 32 / lg 36，与 TextField 同一套；独立成条（查找栏）用 md。
 
-手机：手机档 xs 32 / sm 36（默认，iOS 搜索栏）/ md 40 / lg 44，照 iOS 26 是胶囊；框外缘上下 4 内点按也会聚焦输入。
+手机：手机默认高度为 xs 28 / sm 36 / md 44 / lg 50，圆角和内边距跟随同档输入框。可见高度小于 44 时自动补足点击区。
 
 ```tsx
 import { View } from 'nsh'

@@ -7,7 +7,7 @@ import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
 import { FieldDetails } from './Field'
 import { uiText } from '../text'
 import { TEXT_SIZE, TOUCH } from './textSize'
-import { touchHitSlop } from './style'
+import { CONTROL_RADIUS, controlGap, controlHeight, controlHitSlop, fieldPadding, themedRadius } from './controlMetrics'
 import { slot } from './slot'
 import { TRANSITION } from './motionTokens'
 
@@ -81,7 +81,9 @@ export function TextField(props: TextFieldProps) {
   const warn = () => props.counterWarnAt !== undefined && count() >= props.counterWarnAt
   const counted = () => props.counter === true && props.maxLength !== undefined
   const hasFooter = () => multiline() && (footer() !== undefined || counted())
-  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录），大圆角，出错仍描红边
+  // 多行编辑区的基准留白与单行框不同。高度增量平分到上下，触控卡片上方多留 2pt。
+  const multilinePadding = () => controlHeight(size(), TOUCH ? 20 : big() ? 16 : 12) / 2
+  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录），出错仍描红边
   const card = () => TOUCH && multiline()
   // 手机多行的受控值超出上限（外部回填的长文本）：计数变红，提示要删；桌面计数配色不变
   const over = () => card() && props.maxLength !== undefined && count() > props.maxLength
@@ -153,40 +155,44 @@ export function TextField(props: TextFieldProps) {
     <View
       // 框本身的 testID（输入框是 testID）：量高、截图用
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
-      // 手机 xs 可见 32：框上下补 6 的点击区，点在框外缘也聚焦输入（同 SelectTrigger、Button 的 xs）
-      hitSlop={TOUCH && !multiline() && !dial() ? touchHitSlop(size()) : undefined}
+      // 手机 xs 默认可见 28：框上下补 8 的点击区，点在框外缘也聚焦输入（同 SelectTrigger、Button 的 xs）
+      hitSlop={TOUCH && !multiline() && !dial() ? controlHitSlop(size()) : undefined}
       onPress={TOUCH && size() === 'xs' && !multiline() ? () => inputNode?.focus() : undefined}
-      // 手机多行卡片用卡片底（同 TouchGroup，放进组里与组底融为一块），不走输入框的灰底；透明边写在这里，不进 classList（与下面禁用的 border-transparent 同键会被覆盖）
-      class={`${card() ? `border ${props.invalid ? "" : FIELD_IDLE_BORDER} bg-card ${TRANSITION.color}` : FIELD_BOX_BASE_SHAPE} ${props.class ?? ''}`}
-      // 卡片同 TouchGroup 的连续曲率圆角
-      style={card() ? { borderCurve: 'continuous' } : undefined}
+      // 多行卡片和 TouchGroup 使用相同的底色与连续圆角。
+      class={`${card() ? `border ${props.invalid ? "" : FIELD_IDLE_BORDER} bg-card ${TRANSITION.color}` : FIELD_BOX_BASE_SHAPE} ${card() ? '' : CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
+      style={multiline() ? {
+        gap: Math.max(2, controlGap(size(), 4)),
+        ...(TOUCH ? { borderCurve: 'continuous' as const, borderRadius: themedRadius(24, size()) } : {}),
+        paddingHorizontal: fieldPadding(size(), TOUCH ? 16 : big() ? 10 : 8),
+        paddingTop: multilinePadding() + (TOUCH ? 2 : 0),
+        paddingBottom: Math.max(0, multilinePadding() - (TOUCH ? 2 : 0)),
+      } : {
+        gap: controlGap(size(), 6),
+        ...(dial() ? { paddingLeft: fieldPadding('sm', 12), height: TOUCH ? Math.max(44, controlHeight('md')) : controlHeight('lg') + 4 } : {}),
+      }}
       classList={{
-        'rounded-3xl': card(),
-        'rounded-(--r-control-xs)': !card() && size() === 'xs',
-        'rounded-(--r-control-sm)': !card() && size() === 'sm',
-        'rounded-(--r-control-md)': !card() && size() === 'md',
-        'rounded-(--r-control-lg)': !card() && size() === 'lg',
         [`${FIELD_IDLE_BORDER} focus-within:border-ring focus-within:ring-ring/20`]: !card() && !props.invalid && !props.disabled,
         [TOUCH ? 'border-transparent' : 'border-input']: !props.invalid && !!props.disabled,
         // 出错聚焦：红边外加 2pt 65% 红环（对底 ≥ 3:1，WCAG 1.4.11；实色红环太刺眼、25% 光晕看不出，surface.ts INVALID_HALO_ALPHA）
         'border-destructive focus-within:ring-2 focus-within:ring-destructive/65': props.invalid === true,
         // 禁用的输入框：禁止指针（shadcn / reui 同）
         'opacity-40': props.disabled === true,
-        'flex-row items-center gap-1.5': !multiline(),
+        'flex-row items-center': !multiline(),
         // 拨号框：桌面 40；手机与其他输入框同为 44
-        [TOUCH ? 'h-11 pl-3 pr-1.5' : 'h-10 pl-3 pr-1.5']: dial(),
-        'h-(--control-h-xs) px-(--field-inset-xs)': !multiline() && !dial() && size() === 'xs',
-        'h-(--control-h-sm) px-(--field-inset-sm)': !multiline() && !dial() && size() === 'sm',
-        'h-(--control-h-md) px-(--field-inset-md)': !multiline() && !dial() && size() === 'md',
-        'h-(--control-h-lg) px-(--field-inset-lg)': !multiline() && !dial() && size() === 'lg',
-        'gap-1 px-4 pt-3 pb-2': card(),
-        'gap-1 px-2 py-1.5': !TOUCH && multiline() && !big(),
-        'gap-1 px-2.5 py-2': !TOUCH && multiline() && big(),
+        'pr-1.5': dial(),
+        'h-(--control-h-xs)': !multiline() && !dial() && size() === 'xs',
+        'h-(--control-h-sm)': !multiline() && !dial() && size() === 'sm',
+        'h-(--control-h-md)': !multiline() && !dial() && size() === 'md',
+        'h-(--control-h-lg)': !multiline() && !dial() && size() === 'lg',
+        'px-(--field-inset-xs)': !multiline() && !dial() && size() === 'xs',
+        'px-(--field-inset-sm)': !multiline() && !dial() && size() === 'sm',
+        'px-(--field-inset-md)': !multiline() && !dial() && size() === 'md',
+        'px-(--field-inset-lg)': !multiline() && !dial() && size() === 'lg',
       }}
     >
       {props.leading}
       <If when={multiline() && trailing() !== undefined} else={inputArea()}>
-        <View class="flex-row items-end gap-2">
+        <View class="flex-row items-end" style={{ gap: controlGap(size(), 8) }}>
           <View
             class="flex-1 min-w-0 flex-row items-center"
             classList={{
@@ -204,7 +210,7 @@ export function TextField(props: TextFieldProps) {
       <If when={!multiline()}>{trailing() as JSX.Element}</If>
       <If when={!multiline() && counted()}>{counter()}</If>
       <If when={hasFooter()}>
-        <View class="flex-row items-center gap-2">
+        <View class="flex-row items-center" style={{ gap: controlGap(size(), 8) }}>
           <View class="flex-1 min-w-0 flex-row items-center">{footer() as JSX.Element}</View>
           <If when={counted()}>{counter()}</If>
         </View>

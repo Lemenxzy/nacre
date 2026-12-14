@@ -1,0 +1,13 @@
+{
+  "pagefind.clear_search": "クリア",
+  "pagefind.load_more": "さらに表示",
+  "pagefind.search_label": "サイト内検索",
+  "pagefind.zero_results": "「[SEARCH_TERM]」の検索結果はありません",
+  "pagefind.one_result": "「[SEARCH_TERM]」の検索結果 [COUNT] 件",
+  "pagefind.many_results": "「[SEARCH_TERM]」の検索結果 [COUNT] 件",
+  "pagefind.alt_search": "「[SEARCH_TERM]」の代わりに「[DIFFERENT_TERM]」の結果を表示しています",
+  "pagefind.search_suggestion": "「[SEARCH_TERM]」が見つかりません。以下のキーワードをお試しください",
+  "pagefind.searching": "「[SEARCH_TERM]」を検索中…",
+  "expressiveCode.copyButtonCopied": "コピーしました",
+  "expressiveCode.copyButtonTooltip": "コードをコピー"
+}

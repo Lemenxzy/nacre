@@ -57,6 +57,25 @@ export function TabsOverflow() {
   )
 }
 
+export function TabsPill() {
+  const section = signal<Section>('profile')
+  return (
+    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+      <Tabs
+        variant="pill"
+        testID="tabs-pill"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={sections()}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <Text testID="tabs-pill-current" class={`${TEXT_SIZE.body} text-foreground`}>
+        {sections().find((s) => s.value === section())?.label ?? ''}
+      </Text>
+    </View>
+  )
+}
+
 function NoteDraft() {
   const draft = signal('')
   return (

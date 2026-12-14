@@ -2,8 +2,11 @@ import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { Skeleton } from './Skeleton'
+import { themedGap, tileRadius } from './controlMetrics'
 import { TILE_CLASS, tileStyle } from './surface'
 import { TEXT_SIZE } from './textSize'
+import { FOCUS_RING, POINTER } from './motion'
+import { TRANSITION } from './motionTokens'
 import { present, slot } from './slot'
 
 export type StatFigure = {
@@ -18,6 +21,11 @@ export type StatFigure = {
   muted?: boolean
   /** 和前一项之间画一条竖线：把同一张横条里不同口径的两组数分开 */
   separated?: boolean
+  /**
+   * 给了这一格就可点（只对 `tile` 生效）：去处理这个数（看板「手上的事」点「待办会话」打开待办列表）。
+   * 整格是按钮：悬停淡底、按下深一档、键盘焦点环；淡底向外让出 8，数字不挪位
+   */
+  onPress?: () => void
   testID?: string
 }
 
@@ -34,6 +42,8 @@ export type StatStripProps = {
    * @default 'body'
    */
   size?: 'body' | 'small'
+  /** 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） */
+  fill?: boolean
   /** 行尾（右对齐）：一个要处理的数或一个动作 */
   trailing?: JSX.Element
   /** 整条的读屏名（「今天」） */
@@ -48,7 +58,7 @@ export type StatStripProps = {
 function InlineFigure(props: { item: StatFigure; size: 'body' | 'small' }) {
   const text = () => (props.size === 'small' ? TEXT_SIZE.small : TEXT_SIZE.body)
   return (
-    <View testID={props.item.testID} accessible role="text" accessibilityLabel={`${props.item.label} ${props.item.value ?? ''} ${props.item.note ?? ''}`.trim()} class="flex-row items-center gap-1.5 min-w-0">
+    <View testID={props.item.testID} accessible role="text" accessibilityLabel={`${props.item.label} ${props.item.value ?? ''} ${props.item.note ?? ''}`.trim()} class="flex-row items-center gap-(--control-gap-sm) min-w-0">
       <Text class={`${text()} text-muted-foreground`} tooltip={textTooltip(props.item.help)}>
         {props.item.label}
       </Text>
@@ -64,15 +74,25 @@ function InlineFigure(props: { item: StatFigure; size: 'body' | 'small' }) {
   )
 }
 
-function Figure(props: { item: StatFigure }) {
+function Figure(props: { item: StatFigure; fill?: boolean }) {
+  const pressable = () => props.item.onPress !== undefined
   return (
-    <View testID={props.item.testID} accessible role="text" accessibilityLabel={`${props.item.label} ${props.item.value ?? ''} ${props.item.note ?? ''}`.trim()} class="gap-1 min-w-0">
+    <View
+      testID={props.item.testID}
+      accessible
+      role={pressable() ? 'button' : 'text'}
+      accessibilityLabel={`${props.item.label} ${props.item.value ?? ''} ${props.item.note ?? ''}`.trim()}
+      onPress={pressable() ? () => props.item.onPress?.() : undefined}
+      class="min-w-0"
+      classList={{ 'flex-1': props.fill === true, [`-m-2 p-2 rounded-(--r-detail-lg) ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${POINTER} ${FOCUS_RING}`]: pressable() }}
+      style={{ gap: themedGap(4, 2) }}
+    >
       <Text class={`${TEXT_SIZE.caption} font-medium text-muted-foreground`} tooltip={textTooltip(props.item.help)}>
         {props.item.label}
       </Text>
-      <View class="flex-row items-baseline gap-1.5">
+      <View class="flex-row items-baseline gap-(--control-gap-sm)">
         <If when={props.item.value !== undefined} else={<Skeleton class="h-7 w-14" />}>
-          <Text class={`${TEXT_SIZE.heading} font-semibold tracking-tight tabular-nums`} classList={{ 'text-foreground': props.item.muted !== true, 'text-muted-foreground': props.item.muted === true }}>
+          <Text class={`${TEXT_SIZE.heading} tracking-tight tabular-nums`} classList={{ 'text-foreground font-semibold': props.item.muted !== true, 'text-muted-foreground font-normal': props.item.muted === true }}>
             {props.item.value ?? ''}
           </Text>
         </If>
@@ -87,7 +107,7 @@ function Figure(props: { item: StatFigure }) {
 /**
  * 统计横条（Panelo dashboard-pages-11 的「Today in numbers」）：一张卡里一行数字，小标签在上、20 号数字在下、注淡一档。
  * 放同一口径的几个数（今天的在线时长、小休、挂起）；口径不同的两组用 separated 隔一条竖线；行尾放要处理的那个数或动作。
- * 窄了自动换行。只读，每项是一个读屏元素
+ * 窄了自动换行。每项是一个读屏元素；给了 onPress 的格子可点（去处理那个数）
  */
 export function StatStrip(props: StatStripProps) {
   const inline = () => props.variant === 'inline'
@@ -99,12 +119,14 @@ export function StatStrip(props: StatStripProps) {
       accessibilityLabel={props.accessibilityLabel}
       class="flex-row flex-wrap"
       classList={{
-        [`items-end gap-x-8 gap-y-4 px-5 py-4 ${TILE_CLASS}`]: !inline(),
+        [`items-end px-5 py-4 ${TILE_CLASS}`]: !inline(),
         // 行高按小号控件留足，且整行在这个高度里居中（换行容器默认把行贴顶）：行尾有没有动作（「回复等最久的」），文字都在同一条水平线上
-        'items-center content-center gap-x-5 gap-y-2': inline(),
+        'items-center content-center': inline(),
         'min-h-(--control-h-sm)': inline() && !small(),
       }}
-      style={inline() ? undefined : tileStyle()}
+      style={inline()
+        ? { columnGap: themedGap(20), rowGap: themedGap(8) }
+        : { ...tileStyle(), borderRadius: tileRadius(), columnGap: themedGap(32), rowGap: themedGap(16) }}
     >
       <Each of={props.items} key={(item) => item.label}>
         {(item) => (
@@ -112,7 +134,7 @@ export function StatStrip(props: StatStripProps) {
             <If when={item().separated}>
               <View class="w-px self-stretch bg-border" />
             </If>
-            <If when={inline()} else={<Figure item={item()} />}>
+            <If when={inline()} else={<Figure item={item()} fill={props.fill} />}>
               <InlineFigure item={item()} size={small() ? 'small' : 'body'} />
             </If>
           </>

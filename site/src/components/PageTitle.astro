@@ -1,14 +1,85 @@
 ---
+import { language } from '../language'
 import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro'
+import CopyButton from './CopyButton.astro'
 import Preview from './Preview.astro'
-import { localized, pages, pagePath, titleOf } from '../catalog.mjs'
+import { groups, pages, pagePath, titleOf } from '../catalog.mjs'
+import '../styles/document-nav.css'
 const { entry, lang } = Astro.locals.starlightRoute
-const en = lang === 'en'
-const path = entry.id.replace(/^en\//, '')
+const { en, url, t, groupName, prefix } = language(lang)
+const path = entry.id.slice(prefix.length)
 const page = pages.find((item) => pagePath(item) === path)
 const doc = page?.kind === 'component' && page
+const source = page && `/md/${en ? 'en/' : ''}${page.key}.md`
+const catalog = url('components')
+const ai = page?.key === 'ai'
+const crumbs = doc ? [
+  { label: t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄'), href: catalog },
+  { label: groupName(doc.group, groups[doc.group as keyof typeof groups]), href: catalog + '#' + encodeURIComponent(doc.group) },
+] : [
+  { label: t('首页', 'Home', 'ホーム', '首頁'), href: url() },
+  ai
+    ? { label: t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP'), href: undefined }
+    : { label: t('指南', 'Guides', 'ガイド', '指南'), href: page?.key === 'quick-start' ? undefined : url('guides/quick-start') },
+]
 ---
-{entry.data.template !== 'splash' && <><DefaultTitle />{doc &&
-  <div class="doc-entry"><span class:list={['doc-status', doc.status]} lang="en">{doc.status}</span><span data-pagefind-weight="10">{doc.components.join(' · ')}</span>
-  <a class="try-component" href={localized(en, 'playground') + '?component=' + doc.key + (doc.device ? '&mode=' + doc.device : '')}>{en ? 'Open in playground' : '在画廊运行'} <span aria-hidden="true">↗</span></a></div>
-  <Preview en={en} scene="doc" component={doc.key} title={titleOf(doc, en)} device={doc.device} />}</>}
+{entry.data.template !== 'splash' && <>
+  {page && <nav class="doc-path" aria-label={t('面包屑', 'Breadcrumbs', 'パンくず', '導覽路徑')} data-pagefind-ignore>
+    <ol>
+      {crumbs.map(({ label, href }) => <li>
+        {href ? <a href={href}>{label}</a> : <span aria-current="location">{label}</span>}
+      </li>)}
+    </ol>
+  </nav>}
+  <div class="doc-title">
+    <DefaultTitle />
+    {page && <div class="doc-copy-actions" data-pagefind-ignore>
+      <CopyButton kind="document" pageKey={page.key} />
+      <CopyButton kind="uri" pageKey={page.key} />
+    </div>}
+  </div>
+  {page && <div class="doc-entry">
+    {doc && <>
+      <span class:list={['doc-status', doc.status]} lang="en">{doc.status}</span>
+      <span data-pagefind-weight="10">{doc.components.join(' · ')}</span>
+      <a data-pagefind-ignore class="try-component" href={url('playground') + '?component=' + doc.key + (doc.device ? '&mode=' + doc.device : '')}>{t('在画廊运行', 'Open in playground', 'ギャラリーで試す', '在畫廊執行')} <span aria-hidden="true">↗</span></a>
+    </>}
+    <a data-pagefind-ignore class="document-source" href={source}>Markdown</a>
+  </div>}
+  {doc && <Preview scene="doc" component={doc.key} title={titleOf(doc, en)} device={doc.device} />}
+</>}
+<style>
+  .doc-title, .doc-copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+  }
+  .doc-title { justify-content: space-between; gap: .5rem 1rem; }
+  .document-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    font: 550 .85rem/1.4 var(--sl-font);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .document-source:hover { text-decoration: underline; text-underline-offset: .2em; }
+  @media (pointer: coarse) { .document-source { min-height: 44px; } }
+</style>
+
+<script>
+  // Starlight restores the previous scroll position and collapsed groups on desktop.
+  // A linked page in a different group may need to be revealed after restoration.
+  const pane = document.querySelector<HTMLElement>('#starlight__sidebar')
+  const current = pane?.querySelector('a[aria-current="page"]')
+  if (pane && current) {
+    const group = current.closest('details')
+    if (group) group.open = true
+    const row = current.getBoundingClientRect()
+    const view = pane.getBoundingClientRect()
+    if (row.top < view.top || row.bottom > view.bottom) {
+      pane.scrollTop += row.top - view.top - (view.height - row.height) / 2
+    }
+  }
+</script>

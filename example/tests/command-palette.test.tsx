@@ -140,9 +140,9 @@ test('CommandPalette：命令多到列表要滚时，行尾快捷键给滚动条
     const box = app.layout(`id:demo-cmdp-long >> text:${text}`)!
     return box.x + box.width
   }
-  // 会滚：快捷键右缘在面板右缘 − 行区内缩 8 − 行内边距 10 − 滚动条让位 10 − 间距 8 − 行尾回车位 16 附近（±2，含面板描边）
+  // 会滚：快捷键右缘在面板右缘 − 行区内缩 8 − 行内边距 10 − 滚动条让位 10 附近（±2，含面板描边）
   const scrolling = right('⇧⌘1')
-  expect(Math.abs(panel.x + panel.width - 52 - scrolling)).toBeLessThanOrEqual(2)
+  expect(Math.abs(panel.x + panel.width - 28 - scrolling)).toBeLessThanOrEqual(2)
   // 搜到只剩一项：不滚，快捷键回到行尾，比会滚时靠右 10
   await app.type('id:demo-cmdp-long', '18')
   await app.waitUntil(() => !app.texts().includes('命令 1'))
@@ -150,4 +150,34 @@ test('CommandPalette：命令多到列表要滚时，行尾快捷键给滚动条
   await app.keyboard.press('return')
   await app.waitFor('id:demo-cmdp-long', { state: 'gone' })
   expect(app.texts()).toContain('上次执行：cmd.18')
+})
+
+test('CommandPalette：窄窗口里没有详情时面板在窗口正中；右边出现详情才左移让位，关掉重开回到正中', async () => {
+  // 1100 宽：面板 620 + 详情 360 并排得下，但面板居中时右边放不下详情，要左移让位（用户窗口约 1060 宽时只有命令也偏左）
+  const app = await openPage('command-palette', { width: 1100 })
+  await app.waitFor('id:example-CommandPaletteQuery')
+  await app.press('id:demo-cmdp-query-trigger')
+  await app.waitFor('id:demo-cmdp-query')
+  await app.wait(300)
+  const centerOf = () => {
+    const panel = app.layout('id:demo-cmdp-query')!
+    return panel.x + panel.width / 2
+  }
+  expect(Math.abs(centerOf() - 550)).toBeLessThanOrEqual(1)
+  await shot(app, '.nsh/shots/command-palette-narrow-light.png')
+  await app.type('id:demo-cmdp-query', 'C001')
+  await app.waitFor('id:demo-cmdp-query-detail')
+  await app.wait(300)
+  expect(centerOf()).toBeLessThan(530)
+  const detail = app.layout('id:demo-cmdp-query-detail')!
+  expect(detail.x + detail.width).toBeLessThanOrEqual(1100)
+  await app.keyboard.press('escape')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-cmdp-query', { state: 'gone' })
+  await app.setColorScheme('dark')
+  await app.press('id:demo-cmdp-query-trigger')
+  await app.waitFor('id:demo-cmdp-query')
+  await app.wait(300)
+  expect(Math.abs(centerOf() - 550)).toBeLessThanOrEqual(1)
+  await shot(app, '.nsh/shots/command-palette-narrow-dark.png')
 })

@@ -17,8 +17,8 @@ function expectInsideColumn(app: GalleryApp, columnID: string, examples: DocExam
   }
 }
 
-test('总览切换语言后，基础按钮与刷新结果使用当前语言', async () => {
-  const app = await openPage('overview')
+test('组件基线切换语言后，基础按钮与刷新结果使用当前语言', async () => {
+  const app = await openPage('baseline')
   await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('text:Appearance')

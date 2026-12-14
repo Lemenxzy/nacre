@@ -11,6 +11,21 @@ async function openFixture() {
 type FixtureApp = Awaited<ReturnType<typeof openFixture>>
 const state = (app: FixtureApp) => app.texts().find((text) => text.startsWith('tab:')) ?? ''
 
+test('首个焦点区域卸载后，F6 和 Shift+F6 仍在剩下的区域间切换', async () => {
+  const app = await open('./fixtures/focus-region-switch.tsx', { platform: 'macos', width: 480, height: 360 })
+  await app.waitFor('id:first')
+  await app.press('id:next')
+  await app.waitFor('id:second')
+  await app.press('id:next')
+  await app.waitFor('id:first', { state: 'gone' })
+  await app.keyboard.press('f6')
+  await app.keyboard.press('x')
+  await app.waitUntil(() => app.value('id:second') === 'x')
+  await app.keyboard.press('shift+f6')
+  await app.keyboard.press('y')
+  await app.waitUntil(() => app.value('id:third') === 'y')
+})
+
 test('F6 依次落在页签的当前项、激活页面的入口、表格（没有当前行时第一行），到头回绕；Shift+F6 回退', async () => {
   const app = await openFixture()
   await app.keyboard.press('f6')

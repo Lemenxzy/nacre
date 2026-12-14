@@ -55,7 +55,7 @@ export function ChoiceChipUsage() {
 
 xs 24 放在表单里的一组原因，sm 28（默认）独立成行；未选是描边 + 次级字，选中是淡底和勾；disabled 压到 40%、不响应。
 
-手机：手机上是 xs 28、sm 32 的胶囊，点击区补到 44；未选是描边 + 加号，选中是淡底、点缀色描边和勾；disabled 压到 40%。
+手机：手机上默认高度为 xs 28、sm 32，圆角跟随主题，点击区补到 44；未选是描边 + 加号，选中是淡底、点缀色描边和勾；disabled 压到 40%。
 
 ```tsx
 import { View, signal } from 'nsh'

@@ -1,0 +1,28 @@
+.tile-canvas {
+  --tile-accent: color-mix(in oklab, var(--tile-tone) 84%, var(--n-brand));
+  --tile-soft: color-mix(in oklab, var(--tile-accent) 17%, var(--surface));
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  position: relative;
+  background:
+    radial-gradient(100% 115% at 70% 2%, color-mix(in oklab, var(--tile-accent) 14%, transparent), transparent 78%),
+    radial-gradient(85% 105% at 5% 98%, color-mix(in oklab, var(--n-brand) 9%, transparent), transparent 85%),
+    var(--water);
+}
+.tile-art {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+  color: var(--ink);
+  font: 500 14px/1 var(--sl-font);
+}
+.tile-raised {
+  filter: drop-shadow(0 1px 1px var(--n-input)) drop-shadow(0 6px 9px color-mix(in srgb, var(--tile-accent) 17%, transparent));
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .tile-link .tile-art { transition: transform .35s cubic-bezier(.21,.75,.27,1); }
+  .tile-link:is(:hover,:focus-visible) .tile-art { transform: scale(1.055); }
+  .tile-link:active .tile-art { transform: scale(.98); transition-duration: .12s; }
+}

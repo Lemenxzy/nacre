@@ -1,6 +1,6 @@
 # 标签 Tag
 
-> 状态与标记的方角小标签：dot 表状态、text 表分类标记、soft 整块着色，outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
+> 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 
 状态：stable · 组件：Tag、ToneDot
 
@@ -31,9 +31,9 @@ export function TagUsage() {
 
 ### 外观
 
-dot 浅灰底 + 色点，彩色只落在点上，列表与详情里同一个状态长得一样；text 浅灰底 + 状态色字；soft 状态色淡底；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）。sm 18（默认）用在行内，md 20 用在表格与详情。
+dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）。sm 18（默认）用在行内，md 20 用在表格与详情。
 
-手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签是 32 高的胶囊，点击区补到 44。dot、text、soft、outline、dashed 的用法同桌面。
+手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed 的用法同桌面。
 
 ```tsx
 import { View } from 'nsh'
@@ -44,16 +44,18 @@ export function TagVariants() {
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" label="处理中" />
-        <Tag variant="text" label="未登录" />
+        <Tag variant="text" tone="destructive" label="重大" />
+        <Tag variant="soft" tone="neutral" label="未登录" />
         <Tag variant="soft" tone="destructive" label="已超时" />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label="添加标签" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" size="md" label="处理中" />
-        <Tag testID="demo-dot-uncolored" variant="dot-plain" size="md" label="未设置" />
-        <Tag testID="demo-dot-plain" variant="dot-plain" tone="warning" size="md" label="待授权" />
-        <Tag variant="text" size="md" label="未登录" />
+        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label="未设置" />
+        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label="待授权" />
+        <Tag variant="text" tone="destructive" size="md" label="重大" />
+        <Tag variant="soft" tone="neutral" size="md" label="未登录" />
         <Tag variant="soft" tone="destructive" size="md" label="已超时" />
       </View>
     </View>
@@ -181,7 +183,7 @@ export function TagSelectable() {
 
 ## 无障碍
 
-- dot-plain 不画底色，不传 tone 则只显示文字。用于表格枚举和授权状态；不是坐席在线标识。
+- dot 不传 tone 则只显示文字。不是坐席在线标识。
 - 只有可点的标签是 button，读屏名是 label；静态标签只是文字。
 - 可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认「删除」（removeLabel 可改）。
 - selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。
@@ -190,7 +192,8 @@ export function TagSelectable() {
 
 **该用**
 
-- 状态用 dot，标记用 text，强调用 soft
+- 状态用 dot，等级与警示用 text，整块区分用 soft，分类用 soft + neutral
+- 一个标签只用一个通道
 - 可选标签选中时打勾
 - 同一列的状态用同一种长相和尺寸
 
@@ -210,7 +213,7 @@ export function TagSelectable() {
 | `tone` | `TagTone` | `'neutral'` |  |
 | `variant` | `TagVariant` | `'text'` |  |
 | `size` | `'sm' \| 'md'` | — | sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） |
-| `icon` | `IconName` | — | 文字前的小图标（11pt） |
+| `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
 | `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
 | `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |
 | `onPress` | `() => void` | — | 可点（质检标签定位到条目）：悬停加深一档 |
@@ -221,7 +224,7 @@ export function TagSelectable() {
 | `removeRef` | `(node: ViewRef) => void` | — | 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类 |
-| `medium` | `boolean` | — | dot-plain / text 这类无底标签的字重跟随所在列：详情属性值是 500，放进去时给 true |
+| `medium` | `boolean` | — | dot 的字重跟随所在列：详情属性值是 500，放进去时给 true |
 
 \* 必填
 

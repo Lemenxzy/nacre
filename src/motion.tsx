@@ -75,7 +75,20 @@ export const DRAW_IN = { duration: 600, easing: [...EASE.soft] as [number, numbe
 /** 页面区块出现（Reveal）的位移：上移 8 */
 export const REVEAL_DISTANCE = 8
 
+/** 定位消息的描边：淡入 120、停 1200、淡出 600 */
+export const LOCATE_MS = { in: 120, hold: 1200, out: 600, total: 120 + 1200 + 600 } as const
+
 export const MOTION = {
+  /** 定位到某条消息：气泡外的描边淡入、停住、淡出，一段走完；减少动态效果时也播（只有透明度在变） */
+  get locate(): MotionSpec {
+    const { in: fadeIn, hold, total } = LOCATE_MS
+    return {
+      keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: fadeIn / total }, { opacity: 1, offset: (fadeIn + hold) / total }, { opacity: 0, offset: 1 }],
+      duration: total,
+      easing: 'linear',
+      ignoreReduceMotion: true,
+    }
+  },
   /** 页面区块依次出现（Reveal）：上移 8 + 淡入，360ms 软落定；错开由调用方给 delay */
   get reveal(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [REVEAL_DISTANCE, 0] }, duration: 360, easing: [...EASE.soft] as [number, number, number, number] } },
   /** 新消息进场（Panelo 的消息进场）：上移 4 + 淡入，300ms 减速，不缩放、只做进场 */

@@ -1,7 +1,8 @@
 import { Text, View, cleanup, context, createMotion, effect, keymap, reduceMotion, signal, untracked, windowSize } from 'nsh'
 import { Button as BaseButton, Collapsible } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
-import { Icon } from './Icon'
+import { controlHeight } from './controlMetrics'
+import { Icon, filledIcon } from './Icon'
 import { BadgeOverlay } from './Badge'
 import { Chevron, SPRING, underlayFade, POINTER } from './motion'
 import { DURATION, EASE } from './motionTokens'
@@ -16,19 +17,25 @@ import { present, slot } from './slot'
 /** 卡内导航栏的宽：224（ADR 0027，参照 Panelo dashboard-pages-7；Panelo 的应用类模板侧栏都是固定宽） */
 export const SIDEBAR_WIDTH = 224
 /**
- * 图标栏（rail）的宽 64：一列 32 见方的图标钮居中（两侧各 16，与页面边距同一个数）、间距 4，上下内边距 10；不带名字，名字在悬停提示里（弹在右侧，离 8）。
+ * 图标栏（rail）的宽 64：一列 36 见方的图标钮居中（两侧各 14）、图标 20、间距 4，上下内边距 10；不带名字，名字在悬停提示里（弹在右侧，离 8）。
+ * 2026-12-15 用户：32 钮、16 图标比 macOS 新潮应用（Slack、Linear、Arc 的图标栏 36–40、图标 18–20）小一号，整栏显得拘谨；栏宽不变，红绿灯与内容左缘不动
  * 比 Panelo dashboard-pages-16 的 56 宽 8：macOS 26 的红绿灯共宽约 60（x 12 起，右缘约 71），红绿灯整组要落在图标栏这一列的正上方，
  * 内容卡里页面内容的左缘 64 + 16 = 80 也离红绿灯够远（2026-12-02 真窗口实测；顶栏不再放页面标题，ADR 0030）
  */
 export const SIDEBAR_RAIL_WIDTH = 64
 /** 卡内导航栏收起后的宽 48：一列 32 的图标钮，两侧各 8（与展开时项的左缩进同一个数，收起时图标不挪位；Panelo sidebars-1 收起是 52） */
 export const SIDEBAR_COLLAPSED_WIDTH = 48
+/** 图标栏一格：36 见方、图标 20，图标在格里居中，左内缩 (36 − 20) / 2 = 8，与 32 格的 16 图标同一个内缩 */
+const RAIL_CELL = 36
+const RAIL_ICON = 20
 /** 侧栏里的项是否在图标栏里：图标栏的组把项居中排、图标换实心版 */
 const SidebarRail = context(false)
 /**
  * 图标栏用线性图标（Panelo sidebars-1：导航与工具同一套 1.5 线宽 Lucide，不混实心）。2026-12-03 用户：实心图标读着重、和顶栏与页面里的线性图标不是一套；
- * 原先的实心版（assets/icons/*-filled.svg）不再用于图标栏
+ * 2026-12-15 用户：图标栏的当前页换实心版（assets/icons/*-filled.svg，Teams、macOS 26 的标签栏都这样），其余仍是线性；
+ * 选中仍是中性底 + 前景色，不加品牌色。没有实心版的图标照旧用线性
  */
+
 export type SidebarProps = {
   /**
    * 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。
@@ -144,7 +151,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
               tooltip={textTooltip(label())}
               focusable={props.collapsed === true ? false : undefined}
               onPress={toggle}
-              class={`${TOUCH ? 'h-11' : 'h-8'} px-2 rounded-lg flex-row items-center gap-1 ${TRANSITION.color} hover:bg-chrome-hover active:bg-chrome-press focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
+              class={`h-(--control-h-md) px-2 rounded-(--r-detail-lg) flex-row items-center gap-1 ${TRANSITION.color} hover:bg-chrome-hover active:bg-chrome-press focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
             >
               <Text class={`flex-1 truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.title}</Text>
               {/* 18 宽的槽 = 一位数角标的宽：chevron 与上下各行的计数角标落在同一条竖直中线上 */}
@@ -180,11 +187,11 @@ export function SidebarGroup(props: SidebarGroupProps) {
         <View
           class="overflow-hidden"
           accessibilityElementsHidden={props.collapsed === true}
-          style={{ height: props.collapsed ? 0 : TOUCH ? 44 : 32, marginBottom: props.collapsed ? -4 : 0, ...underlayFade(props.collapsed === true), pointerEvents: props.collapsed ? 'none' : 'auto' }}
+          style={{ height: props.collapsed ? 0 : controlHeight('md'), marginBottom: props.collapsed ? -4 : 0, ...underlayFade(props.collapsed === true), pointerEvents: props.collapsed ? 'none' : 'auto' }}
         >
           <If
             when={props.collapsible}
-            else={<Text class={`h-8 px-2 leading-8 ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.title}</Text>}
+            else={<Text style={{ height: controlHeight('md', 32), lineHeight: controlHeight('md', 32) }} class={`px-2 ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.title}</Text>}
           >
             <If when={props.icon} else={sectionToggle()}>
               {(icon) => (
@@ -197,7 +204,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
                   onPress={toggle}
                   onMouseEnter={() => hovered.set(true)}
                   onMouseLeave={() => hovered.set(false)}
-                  class={`${TOUCH ? 'h-11 pl-3' : 'h-8 pl-2'} pr-2 rounded-lg flex-row items-center gap-2 ${TRANSITION.color} hover:bg-chrome-hover active:bg-chrome-press focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
+                  class={`h-(--control-h-md) ${TOUCH ? 'pl-3' : 'pl-2'} pr-2 rounded-(--r-detail-lg) flex-row items-center gap-2 ${TRANSITION.color} hover:bg-chrome-hover active:bg-chrome-press focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
                 >
                   <Icon name={icon()} size={TOUCH ? 18 : 16} color="muted-foreground" />
                   {/* 文字颜色直接换，不过渡：Text 颜色过渡的第一帧要 5–36ms（FINDINGS 142） */}
@@ -345,9 +352,17 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
   const current = () => props.selected ?? props.active
   const rail = SidebarRail()
   const trailing = slot(() => props.trailing)
-  const heights = TOUCH ? { sm: 'h-11', default: 'h-12', lg: 'h-14' } : { sm: 'h-7', default: 'h-8', lg: 'h-12' }
-  const height = () => heights[props.size ?? 'default']
-  const collapsedWidth = TOUCH ? 44 : 32
+  /** 图标栏里的格固定 36（图标 20，栏宽 64 定死，不随密度）；卡内导航栏的行跟密度，收起仍是 32 */
+  const railCell = rail && !TOUCH
+  // 导轨宽度由侧栏布局决定。行高与选中底一起跟随密度。
+  const height = () => {
+    if (railCell && props.collapsed) return RAIL_CELL
+    if (props.size === 'sm') return TOUCH ? Math.max(44, controlHeight('md')) : controlHeight('sm')
+    if (props.size === 'lg') return controlHeight('lg') + (TOUCH ? 6 : 12)
+    return controlHeight('md') + (TOUCH ? 4 : 0)
+  }
+  const cell = TOUCH ? 'w-11' : railCell ? 'w-9' : 'w-8'
+  const collapsedWidth = TOUCH ? 44 : railCell ? RAIL_CELL : 32
   const hovered = signal(false)
   const nested = () => props.nested === true && props.collapsed !== true
   /** 展开时量到的整行宽：收起后行收成 36，文字层按它保持原宽，原地淡出不重排 */
@@ -485,8 +500,9 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
     // 收起时行和按钮一起收成 32 见方（图标 x 不动，中心 24 = 图标栏 48 的正中）：行是弹层触发器时，弹层才贴着图标而不是贴着展开宽的右缘。
     // 文字层留在原地淡出、由滑过来的内容卡盖住
     <View
-      class={`${height()} relative`}
-      classList={{ [TOUCH ? 'w-11' : 'w-8']: props.collapsed === true }}
+      class="relative"
+      style={{ height: height() }}
+      classList={{ [cell]: props.collapsed === true }}
       onLayout={(e) => {
         if (!props.collapsed) fullWidth.set(e.bounds.size.width)
       }}
@@ -498,8 +514,8 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       <View
         ref={(node) => (layer = node)}
         testID={props.testID ? `${props.testID}-selection` : undefined}
-        class="absolute left-0 top-0 bottom-0 rounded-lg bg-chrome-press"
-        classList={{ [TOUCH ? 'w-11' : 'w-8']: props.collapsed === true, 'right-0': props.collapsed !== true }}
+        class="absolute left-0 top-0 bottom-0 rounded-(--r-detail-lg) bg-chrome-press"
+        classList={{ [cell]: props.collapsed === true, 'right-0': props.collapsed !== true }}
         style={{ pointerEvents: 'none', ...selection.style }}
       />
       {/* 按下目标用 NSH 官方的 Button（nsh/base）：按下、键盘焦点、读屏角色由它负责，外观照旧由类名给 */}
@@ -524,10 +540,10 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
             : undefined
         }
         // 选中底在下面那层滑动（见 SELECTED），按钮自身只给悬停与按下
-        // 16 图标在 32 见方行里居中：左内缩 (32 − 16) / 2 = 8
+        // 16 图标在 32 见方行里居中：左内缩 (32 − 16) / 2 = 8；图标栏 20 图标在 36 格里同样内缩 8
         onMouseEnter={() => hovered.set(true)}
         onMouseLeave={() => hovered.set(false)}
-        class={`group h-full ${TOUCH ? 'pl-3' : 'pl-2'} pr-2 rounded-lg flex-row items-center ${current() === true ? '' : TRANSITION.color} focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
+        class={`group h-full ${TOUCH ? 'pl-3' : 'pl-2'} pr-2 rounded-(--r-detail-lg) flex-row items-center ${current() === true ? '' : TRANSITION.color} focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
         // 行本身不缩放（导航行，motion.tsx PRESS）；图标栏里只有图标缩放，见下
         classList={{
           // 悬停底只在非当前项上渐变；变成当前项的那一刻直接去掉、不淡出：淡出的悬停 / 按下底和滑过来的选中底（同为半透明）
@@ -539,7 +555,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
           'active:bg-chrome-press': current() === undefined && !rail,
           // 弹层触发器（通知铃铛）展开时：按下底常亮，和当前页的滑动选中底分开（展开的弹层不是「当前页」）
           'bg-chrome-press': props.expanded === true && current() !== true,
-          [TOUCH ? 'w-11' : 'w-8']: props.collapsed === true,
+          [cell]: props.collapsed === true,
           'w-full': props.collapsed !== true,
         }}
       >
@@ -554,7 +570,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
             }}
             style={rail ? { transitionProperty: 'transform' } : undefined}
           >
-            <Icon name={props.icon} size={TOUCH ? 18 : props.collapsed ? 17 : 16} color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'} />
+            <Icon name={railCell && props.collapsed && current() === true ? filledIcon(props.icon) : props.icon} size={TOUCH ? 18 : props.collapsed ? (railCell ? RAIL_ICON : 17) : 16} color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'} />
           </View>
           <If when={props.collapsed && present(trailing())}>
             {/* 叠角只亮一个点（BadgeOverlay 让计数画成 8pt 主色点，Panelo 图标栏）：点的右上缘离图标右上角 2pt，压住图标一角，带抠底描边 */}
@@ -572,7 +588,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       </If>
       <View
         testID={props.testID ? `${props.testID}-label` : undefined}
-        class={`absolute ${nested() ? 'left-2.5' : TOUCH ? 'left-11' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
+        class={`absolute ${nested() ? 'left-2.5' : TOUCH ? 'left-11' : railCell ? 'left-9' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
         classList={{ 'right-0': props.collapsed !== true }}
         style={{ ...underlayFade(props.collapsed === true), pointerEvents: 'none', width: props.collapsed && fullWidth() > collapsedWidth ? fullWidth() - collapsedWidth : undefined }}
       >
@@ -591,7 +607,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
 export const SIDEBAR_ACCOUNT_MENU_MIN_WIDTH = 240
 
 export type SidebarAccountProps = {
-  /** 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） */
+  /** 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） */
   avatar: (inMenu: boolean) => JSX.Element
   name: string
   /** 名字下一行：状态 · 时长，或连接中断的提示 */
@@ -647,7 +663,7 @@ export function SidebarAccount(props: SidebarAccountProps) {
         class={`flex-row items-center pl-1 ${TRANSITION.state} hover:bg-chrome-hover active:bg-chrome-press focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
         classList={{
           // 弹出账号菜单的触发器：按下只换底色，收起成圆钮也不缩放（motion.tsx PRESS）
-          [TOUCH ? 'w-11 h-11 rounded-full justify-center' : 'w-8 h-8 rounded-full']: props.collapsed,
+          [TOUCH ? 'w-11 h-11 rounded-full justify-center' : props.rail ? 'w-9 h-9 rounded-full' : 'w-8 h-8 rounded-full']: props.collapsed,
           'w-full h-10 rounded-lg': !props.collapsed,
         }}
       >
@@ -670,7 +686,8 @@ export function SidebarAccount(props: SidebarAccountProps) {
         open={props.open}
         onClose={() => props.onClose()}
         items={props.items}
-        // 图标栏（宽 64，项居中）：钮在 x 16、头像 x 20、行中线离窗口底 30（下内边 10 + 半行 20）→ 面板左 11、底 5（面板边 1 + 底行内边 8 落在头像上）
+        // 图标栏（宽 64，项居中）：36 圆钮在 x 14、28 头像在 x 18（中心 32）、行中线离窗口底 30（下内边 10 + 半行 20）
+        // → 面板左 11、底 5：面板边 1 + 底行内边 8 + 24 头像半宽 12 = 中心 32，菜单底行的头像与触发钮同心
         left={props.rail ? 11 : 11}
         bottom={props.rail ? 5 : 11}
         width={props.collapsed ? SIDEBAR_ACCOUNT_MENU_MIN_WIDTH : Math.max(props.width - 6, SIDEBAR_ACCOUNT_MENU_MIN_WIDTH)}
@@ -752,10 +769,11 @@ type PhoneRowProps = {
 }
 
 /** 状态行的图标位：18 图标，状态点压在右下角（同头像状态点） */
-function StatusGlyph(props: { icon: IconName; color: ColorToken; overlay?: JSX.Element }) {
+/** large：图标栏里的 20 图标（36 格） */
+function StatusGlyph(props: { icon: IconName; color: ColorToken; overlay?: JSX.Element; large?: boolean }) {
   return (
-    <View class={TOUCH ? 'w-4.5 h-4.5' : 'w-4 h-4'}>
-      <Icon name={props.icon} size={TOUCH ? 18 : 16} color={props.color} />
+    <View class={TOUCH ? 'w-4.5 h-4.5' : props.large ? 'w-5 h-5' : 'w-4 h-4'}>
+      <Icon name={props.icon} size={TOUCH ? 18 : props.large ? RAIL_ICON : 16} color={props.color} />
       <View class="absolute -right-1 -bottom-1" style={{ pointerEvents: 'none' }}>{props.overlay}</View>
     </View>
   )
@@ -772,7 +790,9 @@ function PhoneRow(props: PhoneRowProps) {
   // 先判断有没有再放的插槽：判断与渲染用同一份（slot.ts）；leading 只在收起时替换图标，展开时不读，免得建出看不见的子树
   const leading = slot(() => (props.collapsed ? props.leading : undefined))
   const action = slot(() => props.action)
-  const cellWidth = TOUCH ? 44 : 32
+  const railCell = rail && !TOUCH
+  const cellWidth = TOUCH ? 44 : railCell ? RAIL_CELL : 32
+  const cell = TOUCH ? 'w-11' : railCell ? 'w-9' : 'w-8'
   const glyphInset = TOUCH ? 13 : 8
   const fullWidth = signal(0)
   const actionWidth = signal(0)
@@ -801,8 +821,8 @@ function PhoneRow(props: PhoneRowProps) {
   const iconColor = (): ColorToken => (open() ? 'foreground' : 'muted-foreground')
   return (
     <View
-      class={TOUCH ? 'h-11 relative' : 'h-8 relative'}
-      classList={{ [TOUCH ? 'w-11' : 'w-8']: props.collapsed }}
+      class={TOUCH ? 'h-11 relative' : railCell && props.collapsed ? 'h-9 relative' : 'h-8 relative'}
+      classList={{ [cell]: props.collapsed }}
       onLayout={(e) => {
         if (!props.collapsed) fullWidth.set(e.bounds.size.width)
       }}
@@ -825,7 +845,7 @@ function PhoneRow(props: PhoneRowProps) {
         classList={{
           // 面板和入口的圆角不同，菜单定位后隐藏原入口，原几何仍供归焦与定位。
           invisible: menuVisible(),
-          [TOUCH ? 'w-11' : 'w-8']: props.collapsed,
+          [cell]: props.collapsed,
           'w-full': !props.collapsed,
           // scale-allow: 图标在行里居中的左内缩：桌面 (32 − 16) / 2 = 8，手机 (44 − 18) / 2
           [TOUCH ? 'pl-[13px] pr-2' : 'pl-2 pr-2']: !(props.collapsed && present(leading())),
@@ -834,12 +854,12 @@ function PhoneRow(props: PhoneRowProps) {
           'hover:bg-chrome-hover active:bg-chrome-press': !open(),
         }}
       >
-        <If when={props.collapsed && present(leading())} else={<StatusGlyph icon={props.icon} color={iconColor()} overlay={props.overlay?.(false)} />}>
+        <If when={props.collapsed && present(leading())} else={<StatusGlyph icon={props.icon} color={iconColor()} overlay={props.overlay?.(false)} large={railCell && props.collapsed} />}>
           {leading() as JSX.Element}
         </If>
       </View>
       <View
-        class={`absolute ${TOUCH ? 'left-11' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
+        class={`absolute ${TOUCH ? 'left-11' : railCell ? 'left-9' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
         classList={{ 'right-0': !props.collapsed, invisible: menuVisible() }}
         style={{ ...underlayFade(props.collapsed), pointerEvents: 'none', width: props.collapsed && fullWidth() > cellWidth ? fullWidth() - cellWidth : undefined }}
       >
@@ -872,11 +892,12 @@ function PhoneRow(props: PhoneRowProps) {
               label={props.label}
               expanded
               footer
-              size="md"
+              // 图标栏里收起的入口是 36 格、20 图标：底行同高同图标，打开时盖在原位不跳
+              size={railCell && props.collapsed ? 'lg' : 'md'}
               inset={glyphInset}
               onPress={() => props.menu?.onClose()}
             >
-              <StatusGlyph icon={props.icon} color="foreground" overlay={props.overlay?.(true)} />
+              <StatusGlyph icon={props.icon} color="foreground" overlay={props.overlay?.(true)} large={railCell && props.collapsed} />
               {/* scale-allow: 状态图标与文字的 1pt 光学校正 */}
               <View class="flex-1 min-w-0 pl-[1px] flex-row items-center gap-2" style={{ pointerEvents: 'none' }}>
                 <Text class={`shrink-0 ${TEXT_SIZE.body} text-text-secondary`}>{props.title}</Text>

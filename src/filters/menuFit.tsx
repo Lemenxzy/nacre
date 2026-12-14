@@ -5,6 +5,7 @@ import { COMBOBOX_SEARCH_THRESHOLD } from '../Combobox'
 import { uiText } from '../../text'
 import { ToneDot } from '../Tag'
 import type { TagTone } from '../Tag'
+import { defaultFieldMenu } from '../fieldMenu'
 import { TOUCH } from '../textSize'
 import { splitValues } from './options'
 import type { FilterField } from './types'
@@ -137,10 +138,10 @@ export function createFieldMenuFit(opts: {
     // 浮层外宽 = 编辑器宽 + 左右各 1 描边。
     // 按选项定宽的菜单（单选、多选、带选项的自定义编辑器）：内宽 = 触发器外宽 − 描边 与「最长选项 + 固定列」（出搜索行时还要放下搜索提示）的较大者，
     // 不套固定下限（原先芯片 220、胶囊 256：「是 / 否」这类短选项被撑得很宽，2026-12-09 用户反馈）；内容卡（日期等）不走这里
-    const content = fixed ? 0 : Math.max(readable(options), menuSearchWidth(field))
+    const content = fixed ? 0 : Math.max(readable(options), menuSearchWidth(field)) + defaultFieldMenu.extra()
     const desired = (tree ? TREE_WIDTH : custom && field.menuWidth ? field.menuWidth : unknown ? opts.base(anchor) : Math.max(anchor - 2, content)) + 2
     // 收窄的下限：最长选项读得全（保守估宽）+ 描边。定宽的不收窄（两边都放不下时 placeDropdown 放宽的一侧再收）
-    const floor = fixed ? desired : () => Math.min(desired, Math.max(120, readable(options) + 2))
+    const floor = fixed ? desired : () => Math.min(desired, Math.max(120, readable(options) + defaultFieldMenu.extra() + 2))
     const p = edge.place(desired, anchor, floor)
     // 树形也按定下的宽（平时就是 280；两边都放不下时收窄过），编辑器不再自己写死 280 把原生浮层挤开
     return { width: p.width - 2, align: p.align }

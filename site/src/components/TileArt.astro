@@ -1,0 +1,18 @@
+---
+import Inputs from './tiles/Inputs.astro'
+import Layout from './tiles/Layout.astro'
+import Display from './tiles/Display.astro'
+import '../styles/tiles.css'
+
+interface Props { name: string; group: string }
+const { name, group } = Astro.props
+const Scene = ['基础', '操作', '输入与选择'].includes(group) ? Inputs
+  : ['展示', '反馈', '聊天'].includes(group) ? Display : Layout
+const colors = ['brand', 'info', 'success', 'warning', 'destructive']
+const color = colors[Array.from(name).reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % colors.length]
+---
+<span class="tile-canvas" data-tile={name} style={'--tile-tone:var(--n-' + color + ')'}>
+  <svg viewBox="0 0 320 180" class="tile-art" aria-hidden="true" text-anchor="middle">
+    <Scene name={name} />
+  </svg>
+</span>

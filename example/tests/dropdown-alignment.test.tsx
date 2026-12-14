@@ -53,6 +53,58 @@ test('SelectMenu（字段式）：选项文字对齐触发器的值，勾对着�
   expect(mark.x + mark.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
 })
 
+for (const [page, id, selected, label] of [
+  ['select', 'invite-team', 'support', '客户支持'],
+  ['segmented', 'report-channel', 'all', '全部渠道'],
+]) {
+  test(`首页示例 ${id}：下拉左缘贴合触发器，选项和选中值对齐`, async () => {
+    const app = await openPage(page)
+    const trigger = `id:${id}-list`
+    const option = `${trigger}-option-${selected}`
+    await reveal(app, trigger)
+    await app.press(trigger)
+    await app.waitFor(option)
+    expect(popupBox(app).x).toBe(app.layout(trigger)!.x)
+    expectTextAligned(app, `${trigger} >> text:${label}`, `${option} >> text:${label}`)
+  })
+}
+
+test('替换字段内边距后，SelectMenu 的搜索、选项和已选值仍对齐，勾固定在箭头下方', async () => {
+  const app = await open('./fixtures/control-tokens.tsx', { platform: 'macos', width: 420, height: 720 })
+  for (const [action, inset] of [['grow', 24], ['shrink', 6]] as const) {
+    await app.press('id:' + action)
+    await app.press('id:team-list')
+    await app.waitFor('id:team-list-option-one')
+    const box = app.layout('id:team-field')!
+    expect(popupBox(app).x).toBe(box.x)
+    expect(app.layout('id:team-value')!.x).toBe(box.x + inset)
+    expect(app.layout('id:team-list-option-one')!.x).toBe(box.x + inset)
+    const mark = app.layout('id:team-list-check-one')!
+    expect(mark.x + mark.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
+    await app.press('id:team-list-option-one')
+    await app.waitFor('id:team-list-option-one', { state: 'gone' })
+  }
+})
+
+test('组合框按主题重排文字和选项，切换密度后勾仍对准触发器箭头', async () => {
+  const app = await open('./fixtures/control-tokens.tsx', { platform: 'macos', width: 420, height: 720 })
+  for (const [action, inset, height] of [['grow', 24, 44], ['shrink', 6, 36]] as const) {
+    await app.press('id:' + action)
+    const box = app.layout('id:combo-field')!
+    await app.press('id:combo-field')
+    await app.waitFor('id:combo')
+    const first = app.layout('id:combo >> text:设计')!
+    const second = app.layout('id:combo >> text:开发')!
+    expect(first.x).toBe(box.x + inset)
+    expect(second.x).toBe(app.layout('id:combo-value')!.x)
+    expect(second.y - first.y).toBe(height)
+    const mark = app.layout('id:combo >> id:menu-check')!
+    expect(mark.x + mark.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
+    await app.keyboard.press('escape')
+    await app.waitFor('id:combo', { state: 'gone' })
+  }
+})
+
 test('SelectMenu（选项带状态色）：状态点在文字前面、各行同一列，选项文字对齐触发器的值；选中后触发器的值前面也有同色的点', async () => {
   const app = await openPage('select')
   const trigger = 'id:demo-select-status-list'

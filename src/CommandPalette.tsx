@@ -2,6 +2,7 @@ import { Overlay, Text, View, cleanup, computed, createMotion, effect, keymap, r
 import type { JSX, ViewRef } from 'nsh'
 import { Command } from 'nsh/base'
 import type { CommandEntry, CommandGroup, CommandRef } from 'nsh/base'
+import { menuItemHeight, themedRadius } from './controlMetrics'
 import { Icon } from './Icon'
 import { Kbd } from './Kbd'
 import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
@@ -67,7 +68,7 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
 
 /** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题 28（pt-2 + 11pt 字 + pb-1.5）、列表上下留白 8（Panelo dashboard-pages-16 的搜索对话框） */
 const LIST_MAX_H = 420
-const ROW_H = 40
+const rowHeight = () => TOUCH ? Math.max(40, menuItemHeight() - 4) : menuItemHeight() + 8
 const GROUP_H = 28
 const LIST_PAD = 16
 const DEFAULT_WIDTH = 620
@@ -142,7 +143,13 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
   const width = () => TOUCH ? Math.min(props.width ?? DEFAULT_WIDTH, Math.max(0, windowSize().width - 32)) : Math.min(props.width ?? DEFAULT_WIDTH, Math.max(0, windowSize().width - 24))
   // 详情在右边时给它留出窗口内的空间；窄到排不下两栏时改排在面板下方。
   const sideBySide = () => windowSize().width >= width() + PREVIEW_GAP + PREVIEW_WIDTH + 2 * PREVIEW_GAP
-  const shift = () => props.renderPreview && sideBySide() ? Math.max(0, PREVIEW_WIDTH + 2 * PREVIEW_GAP - (windowSize().width - width()) / 2) : 0
+  // 右边真出现过详情才左移让位，之前面板在窗口正中（2026-12-15 用户：只有跳页、命令时面板偏左）。
+  // 出现过一次就保持到关闭：上下切换有、没有详情的行时面板不左右跳；下次打开重新居中
+  const previewed = signal(false)
+  effect(() => {
+    if (preview() && !untracked(previewed)) previewed.set(true)
+  })
+  const shift = () => props.renderPreview && previewed() && sideBySide() ? Math.max(0, PREVIEW_WIDTH + 2 * PREVIEW_GAP - (windowSize().width - width()) / 2) : 0
   const matches = (item: T) => {
     const q = query()
     return !q || item.label.toLocaleLowerCase().includes(q) || (item.keywords ?? []).some((word) => word.toLocaleLowerCase().includes(q))
@@ -154,7 +161,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
   const contentHeight = () => {
     const list = shown()
     const groups = list.filter((item, i) => i === 0 || item.group !== list[i - 1].group).filter((item) => item.group).length
-    return LIST_PAD + list.length * ROW_H + groups * GROUP_H
+    return LIST_PAD + list.length * rowHeight() + groups * GROUP_H
   }
   const overflow = () => contentHeight() > LIST_MAX_H
   // 行内容定宽（FINDINGS 79）：面板宽 − 行区内缩 8×2 − 行内边距 10×2；会滚时再给覆盖式滚动条让 10（同 Combobox），快捷键不被压住
@@ -201,6 +208,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
         const keep = () => command?.focus()
         unbindTab = keymap.bind({ tab: keep, 'shift+tab': keep })
         typed.set('')
+        previewed.set(false)
         leaving.set(false)
         visible.set(true)
         // 焦点与最新的项都等面板真的可见再给：同一拍里还是 visibility hidden，原生端不把焦点交给看不见的输入框（2026-12-02 真窗口：⌘K 后按键都进不来），
@@ -290,7 +298,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             searchBarClass={`flex-row items-center px-4 border-b border-border ${TOUCH ? 'gap-2.5 h-12' : 'gap-3 h-13'}`}
             searchClass={`flex-1 ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.bodyLg} text-popover-foreground placeholder:text-muted-foreground`}
             listClass="max-h-105 py-2"
-            itemClass={`flex-row items-center min-h-10 px-2.5 mx-2 rounded-(--r-menu-item) ${MENU_CURRENT_ROW}`}
+            itemStyle={{ minHeight: rowHeight() }}
+            itemClass={`flex-row items-center px-2.5 mx-2 rounded-(--r-menu-item) ${MENU_CURRENT_ROW}`}
             groupClass="mx-2 px-2.5 pt-2 pb-1.5"
             separator={false}
             renderGroup={(group: CommandGroup) => <Text class={`${TEXT_SIZE.caption} font-medium text-muted-foreground`}>{group.heading}</Text>}
@@ -302,10 +311,6 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
                     <>
                       <MatchedLabel label={entry.label} query={query()} />
                       {entry.shortcutLabel ? <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums ${MENU_CURRENT_TEXT}`}>{entry.shortcutLabel}</Text> : null}
-                      {/* 当前行行尾淡入回车：按回车就执行这一行（Panelo 的 CornerDownLeft，100ms） */}
-                      <If when={!TOUCH}>
-                        <Text accessibilityElementsHidden class={`shrink-0 w-4 text-center ${TEXT_SIZE.small} text-muted-foreground ${TRANSITION.fade}`} style={{ opacity: highlighted() === entry.id ? 1 : 0 }}>↵</Text>
-                      </If>
                     </>
                   )}
                 </View>
@@ -392,8 +397,8 @@ export function CommandTrigger(props: CommandTriggerProps) {
       ref={(node: ViewRef) => props.viewRef?.(node)}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       onPress={() => props.onPress()}
-      class={`${TOUCH ? 'h-11 px-3 rounded-xl' : 'h-(--control-h-sm) pl-2.5 pr-2 rounded-full'} max-w-full shrink min-w-32 flex-row items-center gap-2 bg-chrome-fill border border-input hover:bg-chrome-press active:bg-chrome-press ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
-      style={{ width: props.width ?? 264 }}
+      class={`${TOUCH ? 'h-(--control-h-md) px-(--field-px-md)' : 'h-(--control-h-sm) pl-(--control-px-sm) pr-2 rounded-(--r-pill)'} max-w-full shrink min-w-32 flex-row items-center gap-2 bg-fill-subtle border border-transparent hover:bg-chrome-press active:bg-chrome-press ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
+      style={{ width: props.width ?? 264, ...(TOUCH ? { borderRadius: themedRadius(14, 'md') } : {}) }}
     >
       <Icon name="search" size={TOUCH ? 16 : 14} color="text-secondary" />
       {/* 落在窗口材质上：muted-foreground 只有 4.14:1，用 text-secondary */}

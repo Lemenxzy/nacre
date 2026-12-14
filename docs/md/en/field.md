@@ -19,8 +19,8 @@ import { Field, TextField } from 'nacre'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-65 max-w-full" label="Customer name" required>
-      <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel="Customer name" />
+    <Field size="sm" class="w-65 max-w-full" label="Customer name" required>
+      <TextField placeholder="Enter a name" value={name()} onChange={(value) => name.set(value)} accessibilityLabel="Customer name" />
     </Field>
   )
 }
@@ -40,10 +40,10 @@ export function FieldVertical() {
   const reason = signal('')
   return (
     <View class="w-65 max-w-full gap-4">
-      <Field label="Category" required description="Choose the most specific level">
+      <Field size="sm" label="Category" required description="Choose the most specific level">
         <SelectTrigger block placeholder="Choose…" accessibilityLabel="Category" />
       </Field>
-      <Field label="Reason" required error={reason() ? null : 'Enter a reason for reassigning'}>
+      <Field size="sm" label="Reason" required error={reason() ? null : 'Enter a reason for reassigning'}>
         <TextField
           multiline
           rows={2}

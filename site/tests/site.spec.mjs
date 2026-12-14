@@ -5,8 +5,8 @@ import { parse } from 'parse5'
 import { pages, pagePath } from '../src/catalog.mjs'
 import { render as renderTokens } from '../scripts/site-tokens.mjs'
 
-test('all canonical pages ship in both languages with all component API tables', async () => {
-  for (const language of ['', 'en/']) for (const page of pages) {
+test('all canonical pages ship in all four languages with all component API tables', async () => {
+  for (const language of ['', 'en/', 'zh-hk/', 'ja/']) for (const page of pages) {
     const html = readFileSync(join('dist', language, pagePath(page), 'index.html'), 'utf8')
     expect(html).toContain('data-pagefind-body')
     for (const component of page.components) expect(html).toContain('>' + component + '</h3>')
@@ -52,6 +52,7 @@ test('documentation and the component catalog are readable without JavaScript', 
   await expect(page.getByRole('heading', { name: 'SelectMenu', exact: true })).toBeVisible()
   expect(await page.locator('main').textContent()).toContain("from 'nacre'")
   await page.locator('.nacre-language').click()
+  await page.locator('.nav-languages a[hreflang="zh-CN"]').click()
   await expect(page).toHaveURL(/\/components\/select\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -179,6 +180,25 @@ test('Dialog opens its confirmation example on desktop; the searchable sheet bel
   await expect(frame.getByRole('button', { name: /English/ })).toBeVisible()
 })
 
+test('scrolling the touch doc preview keeps examples clear of both phone safe areas', async ({ page }) => {
+  await page.goto('/components/stat-card/?mode=touch')
+  const frame = page.frameLocator('nacre-preview .frame-slot iframe')
+  const list = frame.getByTestId('site-stat-card-doc-sample')
+  await list.hover()
+  await page.mouse.wheel(0, 360)
+  await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(100)
+  const bounds = await list.evaluate(el => {
+    const { top, bottom } = el.getBoundingClientRect()
+    return [top, window.innerHeight - bottom]
+  })
+  expect(bounds).toEqual([62, 34])
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect(list.locator('[data-testid^="site-stat-card-tile-"]').last()).toBeInViewport()
+  await page.locator('nacre-preview [data-mode="desktop"]').click()
+  await expect(list).toBeVisible()
+  expect(await list.evaluate(el => el.getBoundingClientRect().top)).toBe(0)
+})
+
 test('touch-only examples join the preview only in touch mode', async ({ page }) => {
   await page.goto('/en/components/combobox/')
   const preview = page.locator('nacre-preview')
@@ -189,7 +209,7 @@ test('touch-only examples join the preview only in touch mode', async ({ page })
   await expect(frame.getByTestId('site-combobox-tile-ComboboxTouchLabels')).toBeAttached()
 })
 
-test('one real SelectUsage opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
+test('one real InviteCard opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
   const requests = []
   page.on('request', r => { if (r.url().includes('/runtime/')) requests.push(r.url()) })
   await page.goto('/')
@@ -208,6 +228,7 @@ test('one real SelectUsage opens a desktop listbox and a touch sheet on demand',
   const preview = page.frameLocator('iframe')
   // 桌面是 nsh/base 的 Select：触发器读作组合框，名称是字段名（ADR 0026）
   await preview.getByRole('combobox', { name: '语言' }).first().click()
+  await expect(preview.getByRole('option', { name: '日本語', exact: true })).toBeVisible()
   await preview.getByRole('option', { name: 'English', exact: true }).click()
   await expect(preview.getByRole('combobox', { name: '语言' }).first()).toHaveAttribute('aria-expanded','false')
   await page.getByRole('button', { name: '触控', exact: true }).click()
@@ -216,6 +237,7 @@ test('one real SelectUsage opens a desktop listbox and a touch sheet on demand',
   await expect(page.locator('nacre-preview .frame-slot .iphone')).toBeVisible()
   await preview.getByRole('button', { name: /简体中文/ }).first().click()
   await expect(preview.getByRole('dialog', { name: '语言' })).toBeVisible()
+  await expect(preview.getByRole('radio', { name: '日本語', exact: true })).toBeVisible()
   await preview.getByRole('radio', { name: 'English', exact: true }).click()
   await expect(preview.getByRole('button', { name: /English/ }).first()).toBeVisible()
 })
@@ -275,6 +297,7 @@ test('the full gallery restores component, device and language through history a
   await page.getByRole('button', { name: '触控', exact: true }).click()
   await expect(frame.getByTestId('touch-gallery')).toBeVisible()
   await page.locator('.nacre-language').click()
+  await page.locator('.nav-languages a[hreflang="en"]').click()
   await expect(page).toHaveURL(/\/en\/playground\/\?component=button&mode=touch/)
   await expect(frame.getByTestId('touch-gallery')).toBeVisible()
   await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
@@ -286,6 +309,11 @@ test('a phone can enter the gallery, use the touch catalog and recover a desktop
   await page.goto('/en/')
   await expect(page.locator('.poster-img')).toHaveAttribute('src', /dark.webp/)
   await page.getByRole('link', { name: 'Playground', exact: true }).click()
+  const catalog = page.locator('.catalog-layout')
+  await expect(catalog).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await catalog.getByRole('searchbox').fill('SelectMenu')
+  await catalog.locator('a[href="/en/playground/?component=select"]').tap()
   const frame = page.frameLocator('iframe')
   await expect(frame.getByTestId('touch-gallery')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -337,7 +365,7 @@ test('320px navigation targets are on screen, independently hittable, and langua
   const page = await ctx.newPage()
   for (const route of ['/en/', '/en/components/', '/en/components/select/']) {
     await page.goto(route)
-    const targets = page.locator('.nacre-nav a, .nacre-tools button[data-open-modal], .nacre-tools select, starlight-menu-button button')
+    const targets = page.locator('.nacre-brand, .nacre-sections a, .nacre-language, .nacre-tools button[data-open-modal], .nacre-tools select, starlight-menu-button button')
     for (const target of await targets.all()) {
       await expect(target).toBeVisible()
       expect(await target.evaluate(el => {
@@ -358,8 +386,10 @@ test('320px navigation targets are on screen, independently hittable, and langua
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'neutral')
   await page.goto('/en/components/select/#usage')
   await page.locator('.nacre-language').click()
+  await page.locator('.nav-languages a[hreflang="zh-CN"]').click()
   await expect(page).toHaveURL(/\/components\/select\/#(%E7%94%A8%E6%B3%95|用法)$/)
   await page.locator('.nacre-language').click()
+  await page.locator('.nav-languages a[hreflang="en"]').click()
   await expect(page).toHaveURL(/\/en\/components\/select\/#usage$/)
   const table = page.locator('.nacre-api-table').first()
   await expect(table.getByText('Text for the selected value.', { exact: false })).toBeVisible()
@@ -436,8 +466,17 @@ test('site colors come only from the component library tokens', () => {
   // 首页只允许两个中性基准（--shade / --hi）与遮罩里的纯黑
   const home = readFileSync('src/styles/home.css', 'utf8').replace(/--shade: #000; --hi: #fff;/, '').replace(/#000(?= |\)|,)/g, '')
   expect(home.match(hex)).toBeNull()
-  for (const file of ['src/components/Home.astro', 'src/components/Catalog.astro', 'src/components/PageTitle.astro', 'src/components/Playground.astro'])
-    expect(readFileSync(file, 'utf8').match(hex), file).toBeNull()
+  // 其余样式与组件全部扫描，新加文件自动纳入。命名色（white / black）同样只走 token
+  const named = /(?<![\w-])(?:white|black)(?![\w-])/g
+  // 例外：色块的高光固定提白（featured.css）；页头标志里的珠光渐变是标志本身的颜色（Header.astro）
+  const allowed = { 'src/styles/featured.css': ['white'], 'src/components/Header.astro': ['#000', '#fff', '#9fe3ff', '#ffc2ea'] }
+  const styles = readdirSync('src/styles').filter((f) => f.endsWith('.css') && !['tokens.generated.css', 'iphone.css', 'home.css', 'site.css'].includes(f)).map((f) => `src/styles/${f}`)
+  const components = readdirSync('src/components', { recursive: true }).filter((f) => String(f).endsWith('.astro')).map((f) => `src/components/${f}`)
+  for (const file of [...styles, ...components]) {
+    const text = readFileSync(file, 'utf8').replace(/white-space/g, '')
+    const found = [...(text.match(hex) ?? []), ...(text.match(named) ?? [])].map((c) => c.toLowerCase())
+    expect(found.filter((c) => !(allowed[file] ?? []).includes(c)), file).toEqual([])
+  }
 })
 
 test('the header palette recolors the shell, persists, and stays in sync with the gallery both ways', async ({ page }) => {
@@ -447,6 +486,7 @@ test('the header palette recolors the shell, persists, and stays in sync with th
   await expect(preset.getByRole('radio', { name: '紫' })).toHaveAttribute('aria-checked', 'true')
   const brand = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--n-brand').trim())
   expect(await brand()).toBe('#7245f2')
+  await page.locator('.nav-colors summary').click()
   await page.locator('.nacre-palette label', { hasText: '青' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'olo')
   await expect(preset.getByRole('radio', { name: '青' })).toHaveAttribute('aria-checked', 'true')
@@ -457,6 +497,7 @@ test('the header palette recolors the shell, persists, and stays in sync with th
   await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
   await page.goto('/components/')
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
+  await page.locator('.nav-colors summary').click()
   await page.locator('.nacre-palette label', { hasText: '紫' }).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.+/)
 })
@@ -507,4 +548,20 @@ test('after a fresh load the full gallery takes keyboard input without a click',
   await expect(page.locator('.preview-status')).toHaveText('画廊已就绪')
   await page.keyboard.press('ArrowUp')
   await expect(page).toHaveURL(/component=button/)
+})
+
+test('lazy loading a menu preview does not move the View code target under the pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 320 })
+  await page.goto('/en/components/select/')
+  await page.evaluate(() => document.fonts.ready)
+  const example = page.locator('nacre-example').first()
+  const summary = page.locator('details.code-fold > summary').first()
+  const top = () => summary.evaluate((element) => element.getBoundingClientRect().top + scrollY)
+  await expect(example.locator('iframe')).toHaveCount(0)
+  const before = await top()
+  await summary.scrollIntoViewIfNeeded()
+  await expect(example.frameLocator('iframe').getByRole('combobox', { name: 'Language' }).first()).toBeVisible()
+  expect(Math.abs(await top() - before)).toBeLessThan(2)
+  await summary.click()
+  await expect(page.locator('details.code-fold').first().getByTitle('Copy to clipboard')).toBeVisible()
 })

@@ -7,6 +7,7 @@ import type { IconName } from './Icon'
 import type { JSX } from 'nsh'
 import { Skeleton } from './Skeleton'
 import { FOCUS_RING, POINTER } from './motion'
+import { densityStep, themedGap, themedRadius, tileRadius } from './controlMetrics'
 import { TILE_CLASS, TILE_SURFACE, tileStyle } from './surface'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -78,9 +79,18 @@ export type StatCardProps = {
   testID?: string
 }
 
+// 绘制与估宽共用间距，切换主题后副指标和迷你图按当前可用宽度重新取舍。
+const labelGap = () => themedGap(4, 2)
+const extraGap = () => themedGap(16)
+const vizGap = () => themedGap(12)
+const iconBox = (radius: number) => {
+  const size = 28 + 4 * densityStep()
+  return { width: size, height: size, borderRadius: themedRadius(radius) }
+}
+
 function StatLabel(props: { label: string; help?: string; testID?: string }) {
   return (
-    <View class="flex-row items-center gap-1 shrink min-w-0">
+    <View class="flex-row items-center shrink min-w-0" style={{ gap: labelGap() }}>
       <Text class={`shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}>{props.label}</Text>
       <If when={props.help}>{(help) => <HelpTip text={help()} testID={props.testID ? `${props.testID}-help` : undefined} />}</If>
     </View>
@@ -105,10 +115,11 @@ function ExtraValue(props: { item: StatExtra; class: string }) {
 function DeltaPill(props: { delta: StatDelta; testID?: string }) {
   const ink = () => deltaInk(props.delta.tone)
   return (
-    <View class="flex-row items-center gap-1.5 min-w-0">
+    <View class="flex-row items-center gap-(--control-gap-sm) min-w-0">
       <View
         testID={props.testID ? `${props.testID}-trend` : undefined}
-        class="flex-row items-center gap-1 h-5 px-1.5 rounded-md"
+        class="flex-row items-center h-5 px-1.5"
+        style={{ gap: labelGap(), borderRadius: themedRadius(8) }}
         classList={{ 'bg-success/10': ink() === 'success', 'bg-destructive/10': ink() === 'destructive', 'bg-muted': ink() === 'muted' }}
       >
         <Icon name={props.delta.trend === 'down' ? 'trending-down' : 'trending-up'} size={12} color={INK_TEXT[ink()]} />
@@ -133,11 +144,6 @@ function DeltaPill(props: { delta: StatDelta; testID?: string }) {
  */
 /** 托盘的内边（p-1） */
 const TRAY_INSET = 4
-/** 副指标横排时栏与栏的间距 */
-const EXTRA_GAP = 16
-
-/** 标签后说明图标占的宽（间距 4 + 图标 14） */
-const HELP_WIDTH = 18
 
 type StatGroupState = {
   report: (card: object, fits: boolean | undefined) => void
@@ -210,7 +216,7 @@ function StatGroupRow(props: { read: () => JSX.Element; class?: string; testID?:
       }
     >
       {/* 拼接式：一个平面板裁掉第一格左边那根竖线（每格都画左边线、往左挪 1pt 压在前一格的右缘上） */}
-      <View testID={props.testID} class={`flex-row items-stretch overflow-hidden ${TILE_CLASS} ${props.class ?? ''}`} style={tileStyle()}>
+      <View testID={props.testID} class={`flex-row items-stretch overflow-hidden ${TILE_CLASS} ${props.class ?? ''}`} style={{ ...tileStyle(), borderRadius: tileRadius() }}>
         {props.read()}
       </View>
     </If>
@@ -224,10 +230,10 @@ function StatExtras(props: { items: StatExtra[]; columns: boolean; padX: number 
       when={props.columns}
       else={
         // 竖排：这一块撑满卡里剩下的高，行与行上下分开（justify-between）——和三项的卡排在一起时，两项的卡首行、末行与它对齐，底下不空
-        <View class="flex-1 justify-between gap-2 pt-3 pb-2.5" style={{ paddingHorizontal: props.padX }}>
+        <View class="flex-1 justify-between pt-3 pb-2.5" style={{ paddingHorizontal: props.padX, gap: themedGap(8) }}>
           <Each of={props.items} key={(item) => item.label}>
             {(item) => (
-              <View testID={item().testID} class="flex-row items-center justify-between gap-2">
+              <View testID={item().testID} class="flex-row items-center justify-between" style={{ gap: themedGap(8) }}>
                 <StatLabel label={item().label} help={item().help} testID={item().testID} />
                 <ExtraValue item={item()} class={TEXT_SIZE.small} />
               </View>
@@ -237,7 +243,7 @@ function StatExtras(props: { items: StatExtra[]; columns: boolean; padX: number 
       }
     >
       {/* 横排（在 StatCardGroup 里、整排都放得下时）：每项标签在上、值在下，等宽分栏；两项和三项的卡一样高 */}
-      <View class="flex-row pt-3 pb-3" style={{ paddingHorizontal: props.padX, gap: EXTRA_GAP }}>
+      <View class="flex-row pt-3 pb-3" style={{ paddingHorizontal: props.padX, gap: extraGap() }}>
         <Each of={props.items} key={(item) => item.label}>
           {(item) => (
             <View testID={item().testID} class="flex-1 min-w-0 gap-0.5">
@@ -257,11 +263,12 @@ function TrayHead(props: { card: StatCardProps; onValueWidth?: (width: number) =
   return (
     <View class="flex-1 min-w-0">
       <StatLabel label={p.title} help={p.help} testID={p.testID} />
-      <View class="items-start gap-1 mt-1.5">
+      <View class="items-start mt-1.5" style={{ gap: labelGap() }}>
         <If when={p.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
           <Text
-            class="text-metric font-semibold tracking-tight tabular-nums"
-            classList={{ 'text-foreground': p.muted !== true, 'text-muted-foreground': p.muted === true }}
+            class="text-metric tracking-tight tabular-nums"
+            // 空占位（—）用常规字重：半粗的「—」在大字号下是一根粗横杠，比数字还抢眼
+            classList={{ 'text-foreground font-semibold': p.muted !== true, 'text-muted-foreground font-normal': p.muted === true }}
             onLayout={(e) => props.onValueWidth?.(e.bounds.size.width)}
           >
             {p.value ?? ''}
@@ -273,23 +280,23 @@ function TrayHead(props: { card: StatCardProps; onValueWidth?: (width: number) =
   )
 }
 
-/** 环比一行要的宽（胶囊：内边 6 + 箭头 12 + 间距 4 + 数字 + 内边 6；再加间距 6 和说明文字），按 12 号字估 */
+/** 环比一行要的宽，计入两侧内边距、箭头、文字和当前主题的间距。 */
 function deltaWidth(delta: StatDelta | undefined): number {
   if (!delta) return 0
-  const pill = 6 + 12 + 4 + estimateTextWidth(delta.change ?? delta.label, 12) + 6
-  const caption = delta.change !== undefined && delta.caption ? 6 + estimateTextWidth(delta.caption, 12) : 0
+  const pill = 6 + 12 + labelGap() + estimateTextWidth(delta.change ?? delta.label, 12) + 6
+  const caption = delta.change !== undefined && delta.caption ? themedGap(6) + estimateTextWidth(delta.caption, 12) : 0
   return pill + caption
 }
 
 /**
- * 迷你图放不放得下：数字和环比两行里较宽的那行 + 间距 12 + 图宽 ≤ 这一格的内容宽才画；放不下就不画（图只看走向，
+ * 迷你图放不放得下：数字和环比两行里较宽的那行 + 间距 + 图宽 ≤ 这一格的内容宽才画；放不下就不画（图只看走向，
  * 细读在别处），不让它压在「较昨日」上（2026-12-10 用户截图）。量的是自然宽，画不画都不变，不会来回跳
  */
 function useVizFit(props: StatCardProps) {
   const inner = signal(0)
   const valueWidth = signal(0)
   const vizWidth = signal(64)
-  const fits = () => inner() === 0 || Math.max(valueWidth(), deltaWidth(props.delta)) + 12 + vizWidth() <= inner()
+  const fits = () => inner() === 0 || Math.max(valueWidth(), deltaWidth(props.delta)) + vizGap() + vizWidth() <= inner()
   return { inner, valueWidth, vizWidth, fits }
 }
 
@@ -305,8 +312,8 @@ function TrayStatCard(props: StatCardProps) {
   const needed = () => {
     const items = props.extra ?? []
     if (items.length === 0) return 0
-    const column = Math.max(...items.map((item) => estimateTextWidth(item.label, 12) * 1.04 + (item.help ? HELP_WIDTH : 0)))
-    return items.length * column + (items.length - 1) * EXTRA_GAP + 2 * (inset() + TRAY_INSET)
+    const column = Math.max(...items.map((item) => estimateTextWidth(item.label, 12) * 1.04 + (item.help ? 14 + labelGap() : 0)))
+    return items.length * column + (items.length - 1) * extraGap() + 2 * (inset() + TRAY_INSET)
   }
   if (group) {
     effect(() => group.report(self, width() > 0 ? needed() <= width() : undefined))
@@ -323,7 +330,7 @@ function TrayStatCard(props: StatCardProps) {
       <View testID={props.testID} accessibilityLabel={`${props.title} ${props.value ?? ''}`} class="flex-1 min-w-0 -ml-px border-l border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
         {/* 上半各格取最高的那格：横线在各格同一高度连成一条（某格环比折行时也不错位） */}
         <View class="pt-3.5 pb-4" style={{ paddingHorizontal: padX(), minHeight: group.topHeight() || undefined }}>
-          <View class="flex-row items-end gap-3" onLayout={(e) => { top.set(e.bounds.size.height + 30); fit.inner.set(e.bounds.size.width) }}>
+          <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => { top.set(e.bounds.size.height + 30); fit.inner.set(e.bounds.size.width) }}>
             <TrayHead card={props} onValueWidth={(w) => fit.valueWidth.set(w)} />
             <If when={present(viz()) && fit.fits()}>
               <View class="shrink-0" onLayout={(e) => fit.vizWidth.set(e.bounds.size.width)}>{viz() as JSX.Element}</View>
@@ -345,9 +352,9 @@ function TrayStatCard(props: StatCardProps) {
     )
   }
   return (
-    <View testID={props.testID} accessibilityLabel={`${props.title} ${props.value ?? ''}`} class="flex-1 min-w-0 rounded-xl bg-muted/60 p-1" onLayout={(e) => width.set(e.bounds.size.width)}>
-      <View class={`rounded-lg ${TILE_SURFACE} pt-3.5 pb-4`} style={{ ...tileStyle(), paddingHorizontal: inset() }}>
-        <View class="flex-row items-end gap-3" onLayout={(e) => fit.inner.set(e.bounds.size.width)}>
+    <View testID={props.testID} accessibilityLabel={`${props.title} ${props.value ?? ''}`} class="flex-1 min-w-0 bg-muted/60 p-1" style={{ borderRadius: themedRadius(14) }} onLayout={(e) => width.set(e.bounds.size.width)}>
+      <View class={`${TILE_SURFACE} pt-3.5 pb-4`} style={{ ...tileStyle(), borderRadius: themedRadius(10), paddingHorizontal: inset() }}>
+        <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => fit.inner.set(e.bounds.size.width)}>
           <TrayHead card={props} onValueWidth={(w) => fit.valueWidth.set(w)} />
           <If when={present(viz()) && fit.fits()}>
             <View class="shrink-0" onLayout={(e) => fit.vizWidth.set(e.bounds.size.width)}>{viz() as JSX.Element}</View>
@@ -393,19 +400,19 @@ export function StatCard(props: StatCardProps) {
       hoverStyle={props.onPress && props.selected !== true ? { borderColor: token('text-tertiary') as string } : undefined}
       activeStyle={props.onPress && props.selected !== true ? { borderColor: token('control-border') as string } : undefined}
       // 选中边写进内联样式：tileStyle 的深色内联描边会盖掉 border-foreground 类（评分系列 B 第五轮：深色下选中看不出来）
-      style={props.selected === true ? { ...tileStyle(), borderColor: token('foreground') as string } : tileStyle()}
+      style={{ ...tileStyle(), borderRadius: tileRadius(), ...(props.selected === true ? { borderColor: token('foreground') as string } : {}) }}
       // 焦点环和描边之间留 2pt 底色间隙：选中卡聚焦时选中描边仍在、焦点环在外圈，两者同时看得出（原先焦点阴影盖掉了选中描边，2026-11-27 组件交互复评）
       focusVisibleStyle={props.onPress ? {
         ...(props.selected === true ? { borderColor: token('foreground') as string } : {}),
         boxShadow: [`0 0 0 2px ${token('background') as string}`, `0 0 0 3.5px ${token('ring') as string}`, tileStyle().boxShadow].filter((v) => v && v !== 'none').join(', '),
       } : undefined}
     >
-      <View class="flex-row items-start justify-between gap-2">
-        <View class="flex-row items-center gap-2 shrink min-w-0">
+      <View class="flex-row items-start justify-between" style={{ gap: themedGap(8) }}>
+        <View class="flex-row items-center shrink min-w-0" style={{ gap: themedGap(8) }}>
           <If when={props.icon}>
             {(name) => (
               // 指标图标块：选中态的淡品牌底 + 品牌标记色，每张卡带一点主题，又不抢数值
-              <View class="w-7 h-7 rounded-lg items-center justify-center bg-selection">
+              <View class="items-center justify-center bg-selection" style={iconBox(10)}>
                 <Icon name={name()} size={16} color="selection-indicator" />
               </View>
             )}
@@ -416,7 +423,7 @@ export function StatCard(props: StatCardProps) {
         {/* 趋势图标块只在手机上补位；桌面平面板只留环比文字（ADR 0028：不放装饰性图标块） */}
         <If when={TOUCH && !present(viz()) && !props.icon ? props.delta : undefined}>
           {(delta) => (
-            <View testID={props.testID ? `${props.testID}-trend` : undefined} class="w-7 h-7 rounded-md bg-muted items-center justify-center">
+            <View testID={props.testID ? `${props.testID}-trend` : undefined} class="bg-muted items-center justify-center" style={iconBox(8)}>
               <Icon
                 name={delta().trend === 'down' ? 'trending-down' : 'trending-up'}
                 size={16}
@@ -426,15 +433,15 @@ export function StatCard(props: StatCardProps) {
           )}
         </If>
       </View>
-      <View class="flex-row flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+      <View class="flex-row flex-wrap items-center gap-y-0.5 mt-1" style={{ columnGap: themedGap(8) }}>
         <If when={props.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
-          <Text class={`${TOUCH ? 'text-m-large font-medium' : 'text-metric font-semibold tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-muted-foreground': props.muted === true }}>
+          <Text class={`${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-muted-foreground font-normal': props.muted === true, [TOUCH ? 'font-medium' : 'font-semibold']: props.muted !== true }}>
             {props.value ?? ''}
           </Text>
         </If>
         <If when={props.delta}>
           {(delta) => (
-            <View class="flex-row items-center gap-1">
+            <View class="flex-row items-center" style={{ gap: labelGap() }}>
               {/* 桌面：环比是贴着数字的箭头 + 变化（Panelo dashboard-pages-16 的变化列）：变好绿色、变差与没有好坏都是淡一档的灰，
                   不用红色吓人，也不再套灰胶囊（2026-12-02 看板改版）。手机上方向由右上的趋势方块表达 */}
               <If when={!TOUCH || props.icon}>
@@ -457,10 +464,10 @@ export function StatCard(props: StatCardProps) {
         {(extra) => (
           <>
             <Divider class="my-3" />
-            <View class="gap-2">
+            <View style={{ gap: themedGap(8) }}>
               <Each of={extra()} key={(item) => item.label}>
                 {(item) => (
-                  <View testID={item().testID} class="flex-row items-center justify-between gap-2">
+                  <View testID={item().testID} class="flex-row items-center justify-between" style={{ gap: themedGap(8) }}>
                     <StatLabel label={item().label} help={item().help} testID={item().testID} />
                     <Text class={`${TEXT_SIZE.small} font-medium tabular-nums text-foreground`}>{item().value}</Text>
                   </View>

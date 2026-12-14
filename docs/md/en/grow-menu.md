@@ -254,7 +254,7 @@ export function GrowMenuCollapsed() {
 | `expanded` | `boolean` | — |  |
 | `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
 | `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
-| `size` | `'sm' \| 'md'` | — | 28pt 紧凑入口或 36pt 侧栏行。 |
+| `size` | `'sm' \| 'md' \| 'lg'` | — | sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心） |
 | `onPress` * | `(event: PressEvent) => void` | — |  |
 | `viewRef` | `(node: ViewRef) => void` | — |  |
 | `testID` | `string` | — |  |

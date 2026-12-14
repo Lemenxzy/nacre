@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { CHART_DOT } from './chartKit'
+import { CHART_DOT, chartGap } from './chartKit'
 import type { ChartTone } from './chartKit'
 import { TEXT_SIZE } from './textSize'
 
@@ -25,10 +25,10 @@ export type ChartLegendProps = {
  */
 export function ChartLegend(props: ChartLegendProps) {
   return (
-    <View testID={props.testID} class="gap-2.5">
+    <View testID={props.testID} style={{ gap: chartGap() + 4 }}>
       <Each of={props.items} key={(item) => item.key}>
         {(item) => (
-          <View testID={item().testID} class="flex-row items-center gap-2" accessible accessibilityLabel={[item().label, item().value, item().trailing].filter(Boolean).join(' ')}>
+          <View testID={item().testID} class="flex-row items-center" style={{ gap: chartGap() + 2 }} accessible accessibilityLabel={[item().label, item().value, item().trailing].filter(Boolean).join(' ')}>
             <View class={`shrink-0 w-2 h-2 rounded-full ${CHART_DOT[item().tone ?? 'brand']}`} />
             <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`}>{item().label}</Text>
             <If when={item().value}>

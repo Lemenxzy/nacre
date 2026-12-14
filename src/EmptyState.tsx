@@ -1,12 +1,15 @@
-import { Text, View } from 'nsh'
-import type { JSX } from 'nsh'
+import { Image, Text, View, token } from 'nsh'
+import type { ImageAsset, JSX } from 'nsh'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
-import { TEXT_SIZE, TOUCH } from './textSize'
+import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { present, slot } from './slot'
 
 export type EmptyStateProps = {
-  icon?: IconName
+  /** 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） */
+  icon?: IconName | ImageAsset
+  /** 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） */
+  iconSize?: number
   /**
    * 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距；
    * 给了就不画 icon
@@ -39,6 +42,7 @@ export function EmptyState(props: EmptyStateProps) {
 function EmptyBlock(outer: { state: EmptyStateProps }) {
   const props = outer.state
   const compact = () => props.size === 'sm'
+  const glyph = () => props.iconSize ?? (TOUCH ? (compact() ? 28 : 40) : compact() ? 20 : 28)
   const illustration = slot(() => props.illustration)
   const action = slot(() => props.action)
   return (
@@ -56,7 +60,9 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
       <If when={!present(illustration()) ? props.icon : undefined}>
         {(name) => (
           <View testID={props.testID ? `${props.testID}-icon` : undefined} classList={{ 'mb-3': !compact(), 'mb-2': compact() }}>
-            <Icon name={name()} size={TOUCH ? (compact() ? 28 : 40) : compact() ? 20 : 28} color="text-tertiary" />
+            <If when={typeof name() === 'string' ? (name() as IconName) : undefined} else={<Image src={name() as ImageAsset} style={{ width: iconSize(glyph()), height: iconSize(glyph()), tintColor: token('text-tertiary') }} />}>
+              {(icon) => <Icon name={icon()} size={glyph()} color="text-tertiary" />}
+            </If>
           </View>
         )}
       </If>

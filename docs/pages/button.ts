@@ -16,6 +16,7 @@ export const doc: ComponentDoc = {
     { fn: 'ButtonCustomIcon', title: '自带图标', description: 'icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档、变体与色调）交给它，放应用自己的图标集。children 里可以再嵌一段 Text（计时器淡一档）。文字一律等宽数字：计时、倒计时每秒在变，比例数字会让按钮宽度和文字位置跟着跳；被 class 收窄（flex-1 min-w-0）时截断，而不是把一行撑破、把旁边的控件挤出去。align="start" 让被撑宽的按钮内容靠左，文字长短变化时起点不动。' },
     { fn: 'ButtonLoading', title: '提交中', description: 'loading 时文字前转 loader，期间不可再点；按钮宽度不变。' },
     { fn: 'ButtonDisabled', title: '禁用', description: '禁用的按钮不响应悬停，提示出不来：为什么不能点要写在旁边（Dialog 的 footerHint）。', touch: '禁用的按钮压到 40% 且不响应点按；为什么不能点写在旁边的说明里。' },
+    { fn: 'ReplyEditor', title: '编辑欢迎语', description: '修改昵称和欢迎语，实时查看客户看到的消息。保存会创建本地版本，撤销先放弃未保存的编辑，再回到上一版。' },
   ],
   keyboard: [
     { keys: 'Tab', action: '聚焦到按钮，显示焦点环' },
@@ -41,6 +42,7 @@ export const doc: ComponentDoc = {
       ButtonCustomIcon: { title: 'Custom icon', description: 'icon can also be a render function: the button hands it the size and color to use (following the size, variant and tone), for the app’s own icon set. children can nest another Text (a dimmer timer). The label always uses tabular numbers: timers and countdowns change every second, and proportional digits would make the button width and text position jump; when class narrows the button (flex-1 min-w-0) the label truncates instead of overflowing the row and pushing its neighbors out. align="start" puts the content of a stretched button on the left, so the text start stays put as its length changes.' },
       ButtonLoading: { title: 'Submitting', description: 'While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change.' },
       ButtonDisabled: { title: 'Disabled', description: 'A disabled button takes no hover, so no tooltip shows: say why it is disabled next to it (Dialog’s footerHint).', touch: 'A disabled button drops to 40% and ignores taps; explain why next to it.' },
+      ReplyEditor: { title: 'Edit a welcome message', description: 'Preview the message as the customer sees it. Save a local version, then undo edits or go back one version.' },
     },
     keyboard: ['Focus the button and show the focus ring', 'Press'],
     a11y: [

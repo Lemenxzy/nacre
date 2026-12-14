@@ -7,7 +7,7 @@ import { TEXT_SIZE, TOUCH } from '../textSize'
 
 /**
  * 消息流里的日期分隔（coss ChatDatePill）：文字由应用格式化（「今天」「11-23」）。
- * 桌面是发丝线中间夹淡字（参照邮件线程的日期分隔，和未读线同一形状、不抢色）；手机保持居中小胶囊（IM 惯例）
+ * 桌面是两段短发丝线夹淡字，不铺满整行（比未读线更轻，未读线才通栏）；手机保持居中小胶囊（IM 惯例）
  */
 export function ChatDatePill(props: { label: string; testID?: string; inset?: number }) {
   return (
@@ -21,10 +21,10 @@ export function ChatDatePill(props: { label: string; testID?: string; inset?: nu
         </View>
       }
     >
-      <View testID={props.testID} class="flex-row items-center gap-3 pt-5 pb-0.5" style={{ paddingLeft: props.inset ?? 16, paddingRight: props.inset ?? 16 }}>
-        <View class="flex-1 h-px bg-border" />
+      <View testID={props.testID} class="flex-row items-center justify-center gap-3 pt-5 pb-0.5" style={{ paddingLeft: props.inset ?? 16, paddingRight: props.inset ?? 16 }}>
+        <View class="w-10 h-px bg-border/60" />
         <Text class={`${TEXT_SIZE.caption} font-medium text-muted-foreground tabular-nums`}>{props.label}</Text>
-        <View class="flex-1 h-px bg-border" />
+        <View class="w-10 h-px bg-border/60" />
       </View>
     </If>
   )

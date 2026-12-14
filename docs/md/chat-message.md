@@ -252,7 +252,7 @@ export function ChatMessageDelivery() {
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
-| `highlighted` | `'flash' \| 'hit' \| null` | — | 定位闪烁（flash）或搜索命中（hit）的整行底色 |
+| `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
 | `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
 | `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
 | `testID` | `string` | — |  |

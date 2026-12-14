@@ -1,5 +1,6 @@
 import { View, createMotion, untracked } from 'nsh'
 import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { LocateRing } from '../chat/LocateRing'
 import { AVATAR_GAP } from '../chat/bubbleMetrics'
 import type { ChatMessageProps } from '../chat/ChatMessage'
 
@@ -31,14 +32,19 @@ export function TouchChatMessage(props: ChatMessageProps) {
         'pt-3': spaced(),
         'pt-1.5': props.first === true && props.afterSeparator === true,
         'pt-0.5': props.first !== true,
-        'bg-selected-tint': props.highlighted === 'flash',
+        'bg-selected-tint': props.highlighted === 'current',
         'bg-hover-tint': props.highlighted === 'hit',
       }}
     >
       <View style={{ maxWidth: '80%' }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
         <View class="relative max-w-full flex-row items-end gap-2">
           {props.leading}
-          <View class="shrink min-w-0">{props.children}</View>
+          <View class="relative shrink min-w-0">
+            {props.children}
+            <If when={props.highlighted === 'flash'}>
+              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-3xl" hug />
+            </If>
+          </View>
           <If when={props.last === true && reserve() > 0 ? props.avatar : undefined}>
             <View class="absolute" style={{ bottom: 0, right: '100%', paddingRight: AVATAR_GAP }}>
               {props.avatar}

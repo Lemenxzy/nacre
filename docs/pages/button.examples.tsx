@@ -1,5 +1,6 @@
 import { Text, View, signal, token } from 'nsh'
-import { Button, Icon, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
+import { ChatBubble, chatTextClass } from 'nacre/chat'
 import { tx } from '../i18n'
 
 export function ButtonUsage() {
@@ -119,5 +120,60 @@ export function ButtonCustomIcon() {
         {tx('话后处理 01:29 · 回到这通电话写服务小记', 'After-call work 01:29 · back to this call to write the note', '後処理 01:29 · この通話に戻ってメモを書く', '話後處理 01:29 · 回到這通電話寫服務小記')}
       </Button>
     </View>
+  )
+}
+
+export function ReplyEditor() {
+  const gap = () => Number(token('control-gap-sm'))
+  const initial = {
+    name: 'Maya',
+    message: tx('你好！有什么可以帮你的吗？', 'Welcome! How can I help you?', 'こんにちは。どのようなご用件ですか？', '你好！有甚麼可以幫到你？'),
+  }
+  const name = signal(initial.name)
+  const message = signal(initial.message)
+  const versions = signal<(typeof initial)[]>([])
+  const saved = () => versions().at(-1)
+  const changed = () => name() !== saved()?.name || message() !== saved()?.message
+  const valid = () => !!name().trim() && !!message().trim()
+  const canUndo = () => !!saved() || name() !== initial.name || message() !== initial.message
+  const undo = () => {
+    if (!changed()) versions.update(list => list.slice(0, -1))
+    const previous = saved() ?? initial
+    name.set(previous.name)
+    message.set(previous.message)
+  }
+  const save = () => versions.update(list => [...list, { name: name(), message: message() }])
+  return (
+    <Card variant="tile" class="w-96 max-w-full">
+      <SectionHeader title={tx('自动欢迎语', 'Welcome message', 'あいさつメッセージ', '自動歡迎語')}
+        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+          label={changed() ? tx('草稿', 'Draft', '下書き', '草稿') : tx('已保存', 'Saved', '保存済み', '已儲存')} />} />
+      <Field size="sm" label={tx('客服昵称', 'Agent name', '担当者名', '客服暱稱')}>
+        <TextField value={name()} maxLength={20} onChange={name.set} />
+      </Field>
+      <Field size="sm" label={tx('消息内容', 'Message', '本文', '訊息內容')}>
+        <TextField multiline rows={2} maxLength={80} counter value={message()} onChange={message.set} />
+      </Field>
+      <View class="flex-row items-end py-2" style={{ gap: gap() + 2 }}>
+        <Avatar size={32} name={name().trim() || '?'} />
+        <View class="shrink min-w-0">
+          <ChatBubble side="incoming" first last author={name().trim()}>
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')} line-clamp-3`}>{message().trim() || '…'}</Text>
+          </ChatBubble>
+        </View>
+      </View>
+      <View class="flex-row items-center" style={{ gap: gap() + 2 }}>
+        <View class="flex-1 min-w-0 flex-row items-center" style={{ gap: Math.max(2, gap() - 2) }}>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>{tx('版本', 'Version', '版', '版本')}</Text>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{versions().length}</Text>
+        </View>
+        <Button variant="secondary" disabled={!canUndo()} onPress={undo}>
+          {tx('撤销', 'Undo', '元に戻す', '復原')}
+        </Button>
+        <Button variant="primary" disabled={!changed() || !valid()} onPress={save}>
+          {tx('保存', 'Save', '保存', '儲存')}
+        </Button>
+      </View>
+    </Card>
   )
 }

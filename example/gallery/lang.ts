@@ -1,3 +1,4 @@
+import { groupLabels } from '../../docs/groups'
 import { setUiLocale, uiLocale } from 'nacre'
 import { DOCS } from '../../docs/pages'
 import type { DocLocale } from '../../docs/locale'
@@ -46,21 +47,16 @@ const WORDS: Record<string, [string, string, string]> = {
   宽松: ['Comfy', 'ゆったり', '寬鬆'],
   等宽: ['Uniform', '均一', '等寬'],
   变宽: ['Variable', '可変', '變寬'],
-  开始: ['Getting started', 'はじめに', '開始'],
-  基础: ['Foundations', '基礎', '基礎'],
-  操作: ['Actions', 'アクション', '操作'],
-  输入与选择: ['Inputs', '入力と選択', '輸入與選擇'],
-  展示: ['Display', '表示', '展示'],
-  布局与容器: ['Layout', 'レイアウト', '佈局與容器'],
-  列表与查询: ['Lists and queries', 'リストと検索', '列表與查詢'],
-  导航: ['Navigation', 'ナビゲーション', '導覽'],
-  菜单: ['Menus', 'メニュー', '選單'],
-  浮层: ['Overlays', 'オーバーレイ', '浮層'],
-  聊天: ['Chat', 'チャット', '聊天'],
-  反馈: ['Feedback', 'フィードバック', '回饋'],
+  ...groupLabels,
+  'AI 接入': ['AI integration', 'AI 連携', 'AI 接入'],
   介绍: ['Introduction', 'はじめに', '介紹'],
   快速开始: ['Quick start', 'クイックスタート', '快速開始'],
   多语言: ['Internationalization', '多言語', '多語言'],
+  首页: ['Home', 'ホーム', '首頁'],
+  组件画廊: ['Gallery', 'ギャラリー', '元件畫廊'],
+  组件基线: ['Component baseline', '表示の基準', '元件基準'],
+  文档: ['Docs', 'ドキュメント', '文件'],
+  'AI 与 MCP': ['AI & MCP', 'AI と MCP', 'AI 與 MCP'],
   总览: ['Overview', '概要', '總覽'],
   'Token 与主题': ['Tokens and themes', 'トークンとテーマ', 'Token 與主題'],
   排版: ['Typography', 'タイポグラフィ', '排版'],

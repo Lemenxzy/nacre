@@ -1,0 +1,79 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro'
+import { language } from '../language'
+import '../styles/search.css'
+const { t, url } = language(Astro.locals.starlightRoute.lang)
+const icons = import.meta.glob<string>('../../../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
+const links = [
+  ['zap', 'guides/quick-start', t('快速开始', 'Quick start', 'クイックスタート', '快速開始')],
+  ['dashboard', 'playground', t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊')],
+  ['file', 'components', t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄')],
+  ['sparkles', 'guides/ai', t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP')],
+]
+const placeholder = t('搜索组件、示例和文档', 'Search components, examples and docs', 'コンポーネント、使用例、ドキュメントを検索', '搜尋元件、範例和文件')
+---
+<Search />
+<template id="search-commands">
+  <nav class="search-jumps" aria-label={t('快速访问', 'Quick links', 'クイックリンク', '快速前往')} data-placeholder={placeholder} data-short={t('搜索组件', 'Search components', 'コンポーネント検索', '搜尋元件')}>
+    <strong>{t('快速访问', 'Quick links', 'クイックリンク', '快速前往')}</strong>
+    {links.map(([icon, path, label]) => <a href={url(path)}>
+      <span aria-hidden="true" set:html={icons[`../../../assets/icons/${icon}.svg`]} />
+      {label}<span aria-hidden="true" set:html={icons['../../../assets/icons/arrow-right.svg']} />
+    </a>)}
+  </nav>
+  <div class="search-keys" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd>{t('选择', 'Navigate', '選択', '選擇')}</span>
+    <span><kbd>↵</kbd>{t('打开', 'Open', '開く', '開啟')}</span>
+    <span><kbd>esc</kbd>{t('关闭', 'Close', '閉じる', '關閉')}</span>
+  </div>
+  <span class="sr-only" role="status"></span>
+</template>
+<script>
+  const frame = document.querySelector<HTMLElement>('site-search .dialog-frame')!
+  const search = frame.querySelector<HTMLElement>('.search-container')
+  if (search) {
+    const template = document.querySelector<HTMLTemplateElement>('#search-commands')!
+    const commands = template.content.querySelector<HTMLElement>('.search-jumps')!
+    const live = template.content.querySelector<HTMLElement>('[role=status]')!
+    search.append(commands)
+    frame.append(template.content)
+    // Pagefind mounts on idle. Its clear button also resets the input programmatically.
+    const compact = matchMedia('(max-width: 34rem)')
+    let ready = false
+    const update = () => {
+      const input = search.querySelector('input')
+      if (!input) return
+      input.placeholder = (compact.matches ? commands.dataset.short : commands.dataset.placeholder)!
+      if (!ready) {
+        ready = true
+        if (search.closest('dialog')?.open) input.focus()
+      }
+      commands.hidden = !!input.value.trim()
+      const message = commands.hidden ? search.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? '' : ''
+      if (live.textContent !== message) live.textContent = message
+    }
+    compact.addEventListener('change', update)
+    new MutationObserver(update).observe(search, { childList: true, subtree: true, characterData: true })
+    search.addEventListener('input', update)
+    search.addEventListener('click', () => requestAnimationFrame(update))
+    update()
+    search.addEventListener('keydown', e => {
+      if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const input = search.querySelector('input')
+      if (!input) return
+      const options = Array.from(search.querySelectorAll<HTMLAnchorElement>('a')).filter(a => a.getClientRects().length)
+      const i = options.findIndex(a => a === document.activeElement)
+      if (e.key === 'Enter' && e.target === input && options[0]) {
+        e.preventDefault()
+        options[0].click()
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault()
+        const next = e.key === 'ArrowUp' ? (i < 0 ? options.length : i) - 1 : i + 1
+        const target = options[next] ?? input
+        target.focus()
+      } else if (i >= 0 && (e.key.length === 1 || e.key === 'Backspace')) {
+        input.focus()
+      }
+    })
+  }
+</script>

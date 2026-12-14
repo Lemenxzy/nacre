@@ -178,7 +178,7 @@ export function MediaButtonStates() {
 | `onPress` | `() => void` | — |  |
 | `selected` | `boolean` | — | 在一组可选项里（查看器底部的缩略图条）时给 boolean：当前项画 2pt 前景色内描边、读屏读 selected； 其余项压到 50%，悬停恢复。不传表示不在选择组里（消息里的图片） |
 | `disabled` | `boolean` | — | 不可点：不响应按下、不进 Tab 顺序，读屏读 disabled；外观压到 50% |
-| `radius` | `MediaButtonRadius` | `'lg'` | 圆角，默认 lg（10）；查看器缩略图条用 md（8）；贴着气泡裁切边的图片给 none |
+| `radius` | `MediaButtonRadius` | `r-control-md` | 省略时跟随 r-control-md，桌面默认 10。显式传 lg / md 固定为 10 / 8，贴着气泡裁切边的图片给 none。 |
 | `framed` | `boolean` | — | 1pt 描边框住图片：浅色图片放在浅底上（相册缩略图）时给，图不会被描边挤小 |
 | `width` | `number` | — | 宽与高：表面不会自己量媒体，尺寸由布局给（也可以用 class 撑开） |
 | `height` | `number` | — |  |

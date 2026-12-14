@@ -136,6 +136,82 @@ export function SegmentedDisabled() {
 }
 ```
 
+### 会话统计
+
+切换时间段或渠道，查看会话总量和高峰时段。指向柱形可查看该时段的会话量。
+
+```tsx
+import { Text, View, computed, signal } from 'nsh'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE } from 'nacre'
+
+const volume = {
+  today: {
+    labels: ['00:00', '02:00', '04:00', '06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+    chat: [7, 5, 2, 4, 17, 31, 12, 20, 42, 32, 23, 13],
+    email: [3, 1, 1, 1, 5, 7, 8, 10, 6, 5, 4, 2],
+  },
+  week: {
+    labels: ['22', '23', '24', '25', '26', '27', '28'],
+    chat: [265, 192, 310, 246, 328, 153, 208], email: [42, 86, 68, 55, 91, 30, 53],
+  },
+  month: {
+    labels: ['1–7', '8–14', '15–21', '22–28'],
+    chat: [1284, 1830, 1406, 1702], email: [380, 215, 493, 425],
+  },
+}
+
+const reportChannels = () => [
+  { value: 'all', label: '全部渠道' },
+  { value: 'chat', label: '在线聊天' },
+  { value: 'email', label: '邮件' },
+]
+
+export function TrafficReport() {
+  const range = signal<keyof typeof volume>('today')
+  const compact = signal(false)
+  const channel = signal('all')
+  const active = signal<number | null>(null)
+  const channels = reportChannels()
+  const filter = '渠道'
+  const unit = () => range() === 'today' ? '' : '日'
+  const data = computed(() => {
+    const series = volume[range()]
+    return series.labels.map((label, i) => ({
+      key: range() + label, label: label + unit(),
+      value: (channel() === 'email' ? 0 : series.chat[i]) + (channel() === 'chat' ? 0 : series.email[i]),
+    }))
+  })
+  const total = () => data().reduce((sum, point) => sum + point.value, 0)
+  const peak = () => data().reduce((a, b) => a.value > b.value ? a : b)
+  const point = () => data()[active() ?? -1] ?? peak()
+  return (
+    <Card variant="tile" class="w-96 max-w-full" onLayout={e => compact.set(e.bounds.size.width < 320)}>
+      <SectionHeader title="会话量"
+        action={<SelectMenu testID="report-channel" accessibilityLabel={filter}
+          options={channels} value={channel()} onChange={channel.set} searchable={false}
+          trigger={<SelectTrigger accessibilityLabel={filter}
+            value={channels.find(o => o.value === channel())?.label} />} />} />
+      <Segmented fill value={range()} onChange={value => { active.set(null); range.set(value) }}
+        accessibilityLabel="时间段"
+        options={[
+          { value: 'today', label: compact() ? '日' : '今日' },
+          { value: 'week', label: compact() ? '周' : '本周' },
+          { value: 'month', label: compact() ? '月' : '本月' },
+        ]} />
+      <View class="flex-row items-center justify-between">
+        <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+          {active() === null ? '峰值 ' : ''}{point().label} · {point().value}
+        </Text>
+      </View>
+      <ColumnChart testID="report-chart" class="h-40" data={data()} onActiveChange={active.set}
+        describe={d => `${d.label} · ${d.value}`}
+        accessibilityLabel="会话趋势" />
+    </Card>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |

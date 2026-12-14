@@ -1,17 +1,18 @@
+import { proseIsEnglish } from '../../docs/locale'
 import { canonicalPageKey } from '../../docs/page-aliases'
 import { Scroll, Text, View, effect, host, mount, safeArea } from 'nsh'
 import { TEXT_SIZE, TOUCH } from 'nacre'
 import { examplesForDevice } from '../../docs/types'
 import type { DocExample } from '../../docs/types'
-import { SelectUsage } from '../../docs/pages/select.examples'
-import { ButtonUsage } from '../../docs/pages/button.examples'
-import { SegmentedUsage } from '../../docs/pages/segmented.examples'
+import { InviteCard } from '../../docs/pages/select.examples'
+import { ReplyEditor } from '../../docs/pages/button.examples'
+import { TrafficReport } from '../../docs/pages/segmented.examples'
 import { Gallery } from '../../example/Gallery'
 import { TouchGallery } from '../../example/gallery/TouchGallery'
 import { hasTouchPage } from '../../example/gallery/TouchCatalog'
 import { setGalleryLocale } from '../../example/gallery/lang'
 import { DESKTOP_PAGES, PAGES } from '../../example/gallery/pages'
-import { PRESETS, applyInitialTheme, applyPreset, applyScheme, preset } from '../../example/gallery/themes'
+import { PRESETS, applyInitialTheme, applyPreset, applyPreviewTokens, applyScheme, preset } from '../../example/gallery/themes'
 import type { PresetKey } from '../../example/gallery/themes'
 
 const params = host.params
@@ -30,7 +31,12 @@ host.on('nacre.palette', (value) => {
   synced = key
   if (key !== preset()) applyPreset(key)
 })
-setGalleryLocale(params.lang === 'en' ? 'en' : 'zh-CN')
+if (params.sample && !params.doc) {
+  host.on('nacre.tokens', (tokens) => applyPreviewTokens(tokens as Record<string, string>))
+}
+const lang = params.lang
+const locale = lang === 'en' || lang === 'ja-JP' || lang === 'zh-HK' ? lang : 'zh-CN'
+setGalleryLocale(locale)
 applyScheme(scheme)
 host.on('nacre.scheme', (value) => {
   if (value === 'dark' || value === 'light') applyScheme(value)
@@ -42,7 +48,7 @@ mount(() => {
     const page = PAGES.find((p) => p.key === key)
     const doc = page?.doc?.kind === 'component' ? page.doc : undefined
     const available = doc ? examplesForDevice(doc, TOUCH ? 'touch' : 'desktop') : []
-    const titleOf = (example: DocExample) => (params.lang === 'en' ? doc?.en?.examples[example.fn]?.title : undefined) ?? example.title
+    const titleOf = (example: DocExample) => (proseIsEnglish(locale) ? doc?.en?.examples[example.fn]?.title : undefined) ?? example.title
     const render = (example: DocExample) => {
       const Example = page?.examples?.[example.fn]
       return Example ? <Example /> : null
@@ -59,31 +65,36 @@ mount(() => {
       )
     }
     // 页首预览是这一页的画廊：全部示例一屏铺开，每块上面一行示例名；表格这类宽示例占整行，其余按内容宽并排
+    // 安全区固定在滚动视口外，避免滚动时示例和滚动条穿过状态栏。
     return (
-      <Scroll testID={`site-${key}-doc-sample`} class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
-        <View class={`py-6 gap-x-4 gap-y-8 ${TOUCH ? '' : 'flex-row flex-wrap items-start'}`}>
-          <Each of={available} key={(example) => example.fn}>
-            {(example) => {
-              // 消息流示例沿用消息行自己的边距，贴满预览宽度；其余示例四周留 24
-              const thread = example().layout === 'thread'
-              return (
-                <View testID={`site-${key}-tile-${example().fn}`} class="gap-3 max-w-full" classList={{ 'px-6': !thread, 'w-full': TOUCH || thread || example().wide === true }}>
-                  <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'px-6': thread }}>{titleOf(example())}</Text>
-                  {render(example())}
-                </View>
-              )
-            }}
-          </Each>
-        </View>
-      </Scroll>
+      <View class="flex-1 bg-background" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom }}>
+        <Scroll testID={`site-${key}-doc-sample`} class="flex-1">
+          <View class={`py-6 gap-x-4 gap-y-8 ${TOUCH ? '' : 'flex-row flex-wrap items-start'}`}>
+            <Each of={available} key={(example) => example.fn}>
+              {(example) => {
+                // 消息流示例沿用消息行自己的边距，贴满预览宽度；其余示例四周留 24
+                const thread = example().layout === 'thread'
+                return (
+                  <View testID={`site-${key}-tile-${example().fn}`} class="gap-3 max-w-full" classList={{ 'px-6': !thread, 'w-full': TOUCH || thread || example().wide === true }}>
+                    <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'px-6': thread }}>{titleOf(example())}</Text>
+                    {render(example())}
+                  </View>
+                )
+              }}
+            </Each>
+          </View>
+        </Scroll>
+      </View>
     )
   }
   if (params.sample) {
-    const Sample = key === 'button' ? ButtonUsage : key === 'segmented' ? SegmentedUsage : SelectUsage
-    // 桌面：贴上方留 48；手机：让开状态栏与 Home 指示条后垂直居中（底部面板从下方弹出，触发器在屏幕中部）
+    const Sample = key === 'button' ? ReplyEditor : key === 'segmented' ? TrafficReport : InviteCard
+    // 预览在可用区域居中，手机让开状态栏与 Home 指示条。
     return (
-      <View testID={`site-${key}-sample`} class={`flex-1 items-center bg-background ${TOUCH ? 'justify-center px-6' : 'pt-12'}`} style={TOUCH ? { paddingTop: safeArea().top, paddingBottom: safeArea().bottom } : undefined}>
-        <Sample />
+      <View testID={`site-${key}-sample`} class="flex-1 items-center justify-center bg-surface px-4" style={TOUCH ? { paddingTop: safeArea().top, paddingBottom: safeArea().bottom } : undefined}>
+        <View class="w-full items-center shrink-0 py-4" onLayout={e => host.post('nacre.size', Math.ceil(e.bounds.size.height))}>
+          <Sample />
+        </View>
       </View>
     )
   }

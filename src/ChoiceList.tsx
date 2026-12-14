@@ -3,6 +3,7 @@ import { TEXT_SIZE } from './textSize'
 import type { InputRef, ViewRef } from 'nsh'
 import { Avatar } from './Avatar'
 import { CheckRow } from './Choice'
+import { themedGap } from './controlMetrics'
 import { EmptyState } from './EmptyState'
 import { Icon } from './Icon'
 import { ListBox, ListRow } from './ListRow'
@@ -69,16 +70,15 @@ export function ChoiceList(props: ChoiceListProps) {
     target?.focus()
   }
   return (
-    <View testID={props.testID} classList={{
-      'gap-2': !tags(),
-      'gap-1.5 rounded-md border p-1.5': tags(),
+    <View testID={props.testID} style={{ gap: themedGap(tags() ? 6 : 8) }} classList={{
+      'rounded-(--r-detail-md) border p-1.5': tags(),
       'border-border': tags() && !props.invalid,
       'border-destructive': tags() && props.invalid === true,
     }}>
       <SearchField testID={id('search')} inputRef={(node) => (search = node)} value={keyword()}
         accessibilityLabel={props.placeholder} placeholder={props.placeholder} onChange={(next) => keyword.set(next)} />
       <If when={props.heading}>{(heading) => <Text class={`px-1 ${TEXT_SIZE.caption} text-muted-foreground`}>{heading()}</Text>}</If>
-      <ScrollArea fade class={tags() ? undefined : 'rounded-md border'} classList={{
+      <ScrollArea fade class={tags() ? undefined : 'rounded-(--r-detail-md) border'} classList={{
         'border-destructive': !tags() && props.invalid === true,
         'border-border': !tags() && !props.invalid,
       }} style={{ height: props.height ?? 220 }}>
@@ -111,7 +111,7 @@ export function ChoiceList(props: ChoiceListProps) {
         </If>
       </ScrollArea>
       <If when={tags() && props.value.length > 0}>
-        <View class="flex-row flex-wrap gap-1 pt-1.5 border-t border-border">
+        <View class="flex-row flex-wrap pt-1.5 border-t border-border" style={{ gap: themedGap(4, 2) }}>
           <Each of={[...props.value]} key={(key) => key}>
             {(key) => {
               const value = key()

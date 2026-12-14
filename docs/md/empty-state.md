@@ -4,12 +4,12 @@
 
 > 手机：说明为什么空、接下来能做什么：一个次要色图标 + 标题 + 一句引导 + 可选动作，不套图标块。md 撑满整块、略高于正中；sm 用在分区、面板、列表里。
 
-状态：stable · 组件：EmptyState、RetryRow、LoadMore
+状态：stable · 组件：EmptyState、PanelLoading、RetryRow、LoadMore
 
 ## 引入
 
 ```tsx
-import { EmptyState, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 ```
 
 ## 用法
@@ -122,6 +122,35 @@ export function EmptyStateError() {
           }
         />
       </If>
+    </View>
+  )
+}
+```
+
+### 分区加载中
+
+PanelLoading 是右栏分区、详情面板的加载态：一个 loader 加一行「加载中…」，水平居中，位置与 size="sm" 空态的标题行重合，加载换成空态时不跳。挂上 300ms 内什么都不画，之后淡入，接口很快返回就不闪。放进撑满高度的面板时，和空态一起传 class="grow mb-16"，在面板里垂直居中并略上抬，加载换空态不跳。不要按最终内容猜形状画骨架；已有数据的刷新不要再显示它，保持旧内容静默刷新。
+
+```tsx
+import { View, cleanup, signal } from 'nsh'
+import { Button, EmptyState, PanelLoading } from 'nacre'
+
+export function PanelLoadingExample() {
+  const loading = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const reload = () => {
+    loading.set(true)
+    timer = setTimeout(() => loading.set(false), 1500)
+  }
+  return (
+    <View class="w-65 max-w-full gap-2">
+      <Button testID="demo-panel-reload" size="sm" onPress={reload}>重新加载</Button>
+      <View class="rounded-lg border border-border">
+        <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="暂无提单" />}>
+          <PanelLoading testID="demo-panel-loading" />
+        </If>
+      </View>
     </View>
   )
 }
@@ -260,7 +289,8 @@ export function EmptyStateIllustration() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `icon` | `IconName` | — |  |
+| `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
+| `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
 | `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
 | `title` * | `string` | — |  |
 | `description` | `string` | — |  |
@@ -268,6 +298,16 @@ export function EmptyStateIllustration() {
 | `testID` | `string` | — |  |
 | `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
 | `class` | `string` | — |  |
+
+\* 必填
+
+### PanelLoading
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `label` | `string` | — | 文字，缺省为当前语言的「加载中…」。 |
+| `testID` | `string` | — | 根节点的测试标识。 |
+| `class` | `string` | — | 补充布局类。 |
 
 \* 必填
 

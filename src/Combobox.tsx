@@ -1,4 +1,6 @@
 import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { ComboFieldMenu, menuOverflows } from './fieldMenu'
+import { menuItemHeight } from './controlMetrics'
 import { MenuEmpty } from './MenuEmpty'
 import { Command } from 'nsh/base'
 import type { JSX } from 'nsh'
@@ -87,20 +89,20 @@ export const COMBOBOX_POPUP_CLASS = FLOAT_CLASS
 
 const LIST_MAX_H = 264
 /** 搜索行：Command 的 searchBarClass 与打开首帧的占位共用，两者同几何 */
-const SEARCH_BAR_CLASS = 'flex-row items-center gap-2 h-9 px-3 mb-1.5 border-b border-border'
-const ROW_H = 32
+const SEARCH_BAR_CLASS = 'flex-row items-center gap-2 h-9 pr-3 mb-1.5 border-b border-border'
 const GROUP_H = 28
 const STATUS_ID = ':status'
 
 // 行的 focus: 由键盘和指针共同触发（FINDINGS #34），正好是「↑↓ 与指针共用一个当前行」：当前行 menu-current 淡底（只有底色），
 // 只挂 focus: 不挂 hover:（方向键移走后旧行不留第二条高亮）；菜单族一致，见 menuRow.tsx MENU_CURRENT_ROW。高亮瞬时不过渡
-const ITEM_CLASS = `relative px-2 mx-1 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
 
 /**
  * 搜索与列表在同一个浮层里的单选 / 多选（reui Command 样式）：选项多于 10 个才出搜索行；行高 32，最多 8 行后滚动，滚动时右侧让出滚动条位；选中在行尾打勾、不加底色；输入搜索词后第一项自动高亮（Command 自带），回车即选；多选底部「清除 / 应用」。
  * 异步模式（`onSearch`）：不在本地过滤，调用方按搜索词换 `options`，配 `loading`、提示行 `status` 与自定义行 `renderOption`
  */
 export function Combobox(props: ComboboxProps) {
+  const menu = ComboFieldMenu()
   /** 这一行 leading 实际占的宽（含间距）：按层级缩进的行各不相同 */
   const leadWidth = (value: string) => (props.leading ? (props.leadingWidth?.(value) ?? 24) : 0)
   /** 有选项带状态色：每行文字前留 6 的点列 + 间距 8 */
@@ -114,7 +116,7 @@ export function Combobox(props: ComboboxProps) {
     for (const o of props.options) label = Math.max(label, labelWidth(o.label) + leadWidth(o.value))
     const row = label + 26 + 24 + 4 + marks() + (props.trailing ? 48 : 0) + (overflow() ? 10 : 0)
     const search = searchable() ? labelWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder')) + 46 : 0
-    return Math.ceil(Math.max(row, search))
+    return Math.ceil(Math.max(row, search) + menu.extra())
   }
   const width = () => {
     const anchor = props.anchorWidth ?? 0
@@ -137,20 +139,21 @@ export function Combobox(props: ComboboxProps) {
   }
   const remote = () => !!props.onSearch
   // 列表会滚动时（过滤后超过 8 行）：内容宽多算 10 给覆盖式滚动条（coss ScrollArea 的 scrollbarGutter），行宽不变、勾不动；异步模式按估高算
-  const matchedOverflow = signal(props.options.length > 8)
+  const matchedCount = signal(props.options.length)
   const estimatedHeight = () => {
     const groups = props.options.filter((o, i) => o.group && o.group !== props.options[i - 1]?.group).length
-    const rows = props.options.reduce((sum, o) => sum + Math.max(ROW_H, props.rowHeight?.(o) ?? ROW_H), 0)
-    return (props.status ? ROW_H : 0) + rows + groups * GROUP_H
+    const row = menuItemHeight()
+    const rows = props.options.reduce((sum, o) => sum + Math.max(row, props.rowHeight?.(o) ?? row), 0)
+    return (props.status ? row : 0) + rows + groups * GROUP_H
   }
-  const overflow = () => (remote() ? estimatedHeight() > LIST_MAX_H : matchedOverflow())
+  const overflow = () => (remote() ? estimatedHeight() > LIST_MAX_H : menuOverflows(matchedCount()))
   // 行内容外面还隔着一层按内容定宽的容器，宽度要写死：组合框的宽在浮层 1pt 描边里面（浮层外宽 = 宽 + 2），这里只扣行左右 mx-1 + px-2 = 24；
   // 行尾勾的中线落在离浮层右沿 21 处（边 1 + 4 + 8 + 半个勾位 8），对齐 SelectTrigger 的箭头。描边不能再扣一次，否则勾偏左 2。
   // 列表会滚时也不再整行让宽：覆盖式滚动条落在勾右边那 12（行区内缩 4 + 行内边距 8）里，勾那一列不动，仍对着箭头
-  const rowWidth = () => width() - 24
+  const rowWidth = () => width() - 24 - menu.extra()
   let command: CommandRef | undefined
   props.focusRef?.(() => command?.focus())
-  const measure = () => void command?.matchedCount().then((n) => matchedOverflow.set(n > 8))
+  const measure = () => void command?.matchedCount().then((n) => matchedCount.set(n))
   const draft = signal<string[]>([...props.value])
   const query = signal('')
   const highlighted = signal<string | null>(null)
@@ -222,7 +225,7 @@ export function Combobox(props: ComboboxProps) {
         when={ready()}
         else={
           <>
-            <View class={SEARCH_BAR_CLASS}>
+            <View class={SEARCH_BAR_CLASS} style={{ paddingLeft: menu.search() }}>
               <Icon name="search" size={14} color="muted-foreground" />
               <Text class={`flex-1 ${TEXT_SIZE.body} text-muted-foreground`}>{props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}</Text>
             </View>
@@ -258,11 +261,14 @@ export function Combobox(props: ComboboxProps) {
           </If>
         }
         searchBarClass={SEARCH_BAR_CLASS}
+        searchBarStyle={{ paddingLeft: menu.search() }}
         searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
         listClass="max-h-66"
         listStyle={!query() && mounted() < props.options.length ? { minHeight: reservedHeight() } : undefined}
         itemClass={`${ITEM_CLASS} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
-        groupClass="h-7 mx-1 px-2 justify-center"
+        itemStyle={{ paddingLeft: menu.row() }}
+        groupClass="h-7 mx-1 pr-2 justify-center"
+        groupStyle={{ paddingLeft: menu.row() }}
         renderGroup={(group) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{group.heading}</Text>}
         empty={statusLine() ? undefined : <MenuEmpty text={uiText('ui.select.no_options')} />}
         renderItem={(entry) => {

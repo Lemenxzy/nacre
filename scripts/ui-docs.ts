@@ -15,13 +15,14 @@
 // 字面量（属性 `label={tx(…)}` → `label="…"`，JSX 子文本 → 文字，其余 → 字符串），各语言各出一份。需要 Node ≥ 22.6。
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { GROUPS, groupLabels } from '../docs/groups.ts'
 import { pageAliases } from '../docs/page-aliases.ts'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { ComponentDoc, Doc } from '../docs/types.ts'
 import { DOC_LOCALES, chromeOf, localizeDoc, pick } from '../docs/locale.ts'
 import type { DocLocale } from '../docs/locale.ts'
-import { propertyText } from '../docs/property-text.ts'
+import { apiTable, usageNotes } from './ui-docs-markdown.ts'
 import { API } from '../example/gallery/api.generated.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -42,9 +43,10 @@ for (const name of order) {
 const fileOf = new Map(docs.map((d, i) => [d.key, order[i]]))
 
 // 画廊分类页的名字（相关页链接用；还没迁到新文档的页也有名字）
-const galleryLabels = new Map(
-  [...readFileSync(join(root, 'example/gallery/pages.tsx'), 'utf8').matchAll(/key: '([\w-]+)', group: '[^']*', icon: '[^']*', label: '([^']+)'/g)].map((m) => [m[1], m[2]]),
-)
+const navigation = [...readFileSync(join(root, 'example/gallery/pages.tsx'), 'utf8')
+  .matchAll(/key: '([\w-]+)', group: '([^']*)', icon: '[^']*', label: '([^']+)'/g)]
+const galleryLabels = new Map(navigation.map((m) => [m[1], m[3]]))
+const groupsByKey = new Map(navigation.map((m) => [m[1], m[2]]))
 
 // ---- 提取示例源码 ----
 function matchBrace(src: string, open: number): number {
@@ -195,17 +197,6 @@ for (const doc of docs) {
 
 // ---- Markdown ----
 const fence = (code: string) => '```tsx\n' + code.trimEnd() + '\n```'
-const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ')
-
-function apiTable(name: string, locale: DocLocale = 'zh-CN'): string {
-  const c = chromeOf(locale)
-  const rows = API[name]
-  if (!rows) return `### ${name}\n\n${c.seeSource}`
-  if (rows.length === 0) return `### ${name}\n\n${c.noProps}`
-  const lines = rows.map((p) => `| \`${p.name}\`${p.required ? ' *' : ''} | \`${esc(p.type)}\` | ${p.default ? `\`${esc(p.default)}\`` : '—'} | ${esc(propertyText(locale, name, p.name, p.doc))} |`)
-  return `### ${name}\n\n| ${c.prop} | ${c.type} | ${c.default} | ${c.description} |\n|---|---|---|---|\n${lines.join('\n')}\n\n\\* ${c.required}`
-}
-
 /** 页名：中文用画廊的名字；英文取页的英文标题，没有时取名字里的英文部分 */
 const titleOf = (key: string, locale: DocLocale) => {
   const doc = docs.find((d) => d.key === key)
@@ -239,9 +230,7 @@ function componentMarkdown(source: ComponentDoc, locale: DocLocale): string {
       out.push(fence(codeOf(`${doc.key}/${ex.fn}`, locale)))
     }
   }
-  if (doc.keyboard?.length) out.push('', `## ${c.keyboard}`, '', `| ${c.key} | ${c.action} |`, '|---|---|', ...doc.keyboard.map((k) => `| ${esc(k.keys)} | ${esc(k.action)} |`))
-  if (doc.a11y?.length) out.push('', `## ${c.accessibility}`, '', ...doc.a11y.map((a) => `- ${a}`))
-  out.push('', `## ${c.guidelines}`, '', `**${c.dos}**`, '', ...doc.dos.map((d) => `- ${d}`), '', `**${c.donts}**`, '', ...doc.donts.map((d) => `- ${d}`))
+  out.push('', usageNotes(doc, locale))
   out.push('', '## API', '', ...doc.components.flatMap((name) => [apiTable(name, locale), '']))
   if (doc.related?.length) out.push(`## ${c.related}`, '', ...doc.related.map((k) => (zh ? `- ${titleOf(k, locale)}（${k}）` : `- ${titleOf(k, locale)} (${k})`)), '')
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n'
@@ -263,53 +252,59 @@ const untranslated = docs.filter((d) => !d.en).map((d) => d.key)
 // ---- llms.txt / llms-full.txt ----
 const covered = new Set(docs.flatMap((d) => (d.kind === 'component' ? d.components : [])))
 const rest = Object.keys(API).filter((name) => !covered.has(name)).sort((a, b) => a.localeCompare(b))
-const indexTitle = (doc: Doc, title: string) => {
+const indexTitle = (doc: { kind: string; components: string[] }, title: string) => {
   if (doc.kind !== 'component') return title
   const words = new Set(title.match(/[A-Za-z][A-Za-z0-9]*/g))
   const names = doc.components.filter((name) => !words.has(name))
   return names.length ? `${title} (${names.join(', ')})` : title
 }
-const llms = [
-  '# Nacre',
-  '',
-  '> NSH 原生 TSX 组件库。主题控制颜色、圆角和密度，会话和电话组件分别从 nacre/chat 和 nacre/call 导入。',
-  '',
-  '## 指南',
-  '',
-  ...docs.filter((d) => d.kind === 'guide').map((d) => `- [${d.title}](md/${d.key}.md): ${d.summary}`),
-  '',
-  '## 组件',
-  '',
-  ...docs.filter((d) => d.kind === 'component').map((d) => `- [${indexTitle(d, d.title)}](md/${d.key}.md): ${d.summary}`),
-  '',
-  '## Optional',
-  '',
-  `- [全文](llms-full.txt): 以上全部页面${rest.length ? `，加其余 ${rest.length} 个组件的 API 表` : ''}`,
-  '',
-].join('\n')
+// 目录只含摘要和可定位的示例，不把整页代码塞给只做检索的客户端。
+const catalog = docs.map((d) => {
+  const group = groupsByKey.get(d.key)
+  if (!group || !GROUPS.some((g) => g === group) || !groupLabels[group]) throw new Error(`画廊缺少分类：${d.key}`)
+  const en = localizeDoc(d, 'en').doc
+  return {
+    key: d.key, kind: d.kind, group, groupEn: groupLabels[group][0],
+    title: d.title, en: en.title, summary: d.summary, summaryEn: en.summary,
+    components: d.kind === 'component' ? d.components : [],
+    ...(d.kind === 'component' && {
+      status: d.status, device: d.device, related: d.related,
+      examples: [d.usage, ...d.examples].map((ex) => ({
+        fn: ex.fn, title: ex.title, en: d.en?.examples[ex.fn]?.title ?? ex.title, device: ex.device,
+      })),
+    }),
+  }
+})
+function indexOfDocs(en: boolean) {
+  const lines = [
+    '# Nacre', '',
+    en ? '> Native TSX for NSH. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.'
+      : '> NSH 原生 TSX 组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。',
+    '',
+  ]
+  for (const group of GROUPS) {
+    const items = catalog.filter((p) => p.group === group)
+    if (!items.length) continue
+    lines.push(`## ${en ? groupLabels[group][0] : group}`, '')
+    for (const p of items) {
+      const label = indexTitle(p, en ? p.en : p.title)
+      lines.push(`- [${label}](md/${en ? 'en/' : ''}${p.key}.md): ${en ? p.summaryEn : p.summary}`)
+    }
+    lines.push('')
+  }
+  lines.push('## Optional', '',
+    en ? '- [Component index and aliases](generated/catalog.json)' : '- [组件、示例与别名索引](generated/catalog.json)',
+    en ? '- [Usage rules](../skills/csp-ui/SKILL.md)' : '- [组件使用规则](../skills/csp-ui/SKILL.md)',
+    en ? '- [Design tokens](tokens.md)' : '- [设计 token](tokens.md)',
+    en ? '- [Full text and API](llms-full.en.txt)' : '- [全文与 API](llms-full.txt)', '')
+  return lines.join('\n')
+}
+const llms = indexOfDocs(false)
+const llmsEn = indexOfDocs(true)
 const full = [
   ...docs.map((d) => markdown[d.key]),
   ...(rest.length ? [`# 其余组件的 API\n\n文档页还在迁移的组件，先给属性表。\n\n${rest.map((name) => apiTable(name)).join('\n\n')}\n`] : []),
 ].join('\n---\n\n')
-const enEntry = (d: Doc) => `- [${indexTitle(d, titleOf(d.key, 'en'))}](md/en/${d.key}.md): ${localizeDoc(d, 'en').doc.summary}`
-const llmsEn = [
-  '# Nacre',
-  '',
-  '> Native TSX components for NSH. Themes control color, radius and density. Chat and call components have dedicated entry points. Some property descriptions use the original Chinese comments.',
-  '',
-  '## Guides',
-  '',
-  ...docs.filter((d) => d.kind === 'guide').map(enEntry),
-  '',
-  '## Components',
-  '',
-  ...docs.filter((d) => d.kind === 'component').map(enEntry),
-  '',
-  '## Optional',
-  '',
-  `- [Full text](llms-full.en.txt): every page above${rest.length ? `, plus the API tables of ${rest.length} more components` : ''}`,
-  '',
-].join('\n')
 const fullEn = [
   ...docs.map((d) => markdownEn[d.key]),
   ...(rest.length ? [`# API of the other components\n\nComponents whose pages are still being written: their props for now.\n\n${rest.map((name) => apiTable(name, 'en')).join('\n\n')}\n`] : []),
@@ -320,19 +315,13 @@ const outputs = new Map<string, string>()
 const ts = (name: string, value: unknown, note: string) =>
   `// 由 scripts/ui-docs.ts 生成，不要手改：${note}\nexport const ${name}: Record<string, string> = ${JSON.stringify(value, null, 2)}\n`
 outputs.set(join(GEN, 'imports.ts'), ts('PAGE_IMPORTS', pageImports, '来自 exports.json 与各页组件名'))
-const groupsByKey = new Map([...readFileSync(join(root, 'example/gallery/pages.tsx'), 'utf8')
-  .matchAll(/key: '([\w-]+)', group: '([^']+)'/g)].map((m) => [m[1], m[2]]))
-const catalog = docs.map((d) => ({
-  key: d.key, kind: d.kind, group: groupsByKey.get(d.key), title: d.title,
-  en: localizeDoc(d, 'en').doc.title, components: d.kind === 'component' ? d.components : [],
-  ...(d.kind === 'component' && {
-    status: d.status, device: d.device,
-    examples: [d.usage, ...d.examples].map((example) => ({
-      fn: example.fn, title: example.title, en: d.en?.examples[example.fn]?.title ?? example.title, device: example.device,
-    })),
-  }),
+const guidance = Object.fromEntries(docs.flatMap((doc) => {
+  if (doc.kind !== 'component') return []
+  const notes = ({ dos, donts, keyboard, a11y }: ComponentDoc) => ({ dos, donts, keyboard, a11y })
+  return [[doc.key, { 'zh-CN': notes(doc), en: notes(localizeDoc(doc, 'en').doc) }]]
 }))
-outputs.set(join(GEN, 'catalog.json'), JSON.stringify({ pages: catalog, api: rest, aliases: Object.fromEntries(pageAliases) }, null, 2) + '\n')
+outputs.set(join(GEN, 'guidance.json'), JSON.stringify(guidance, null, 2) + '\n')
+outputs.set(join(GEN, 'catalog.json'), JSON.stringify({ pages: catalog, api: rest, aliases: Object.fromEntries(pageAliases), componentCount: Object.keys(API).length }, null, 2) + '\n')
 outputs.set(join(GEN, 'examples.ts'), ts('EXAMPLE_CODE', exampleCodes, '改 docs/pages/<key>.examples.tsx 后跑 node scripts/ui-docs.ts'))
 outputs.set(
   join(GEN, 'examples-i18n.ts'),

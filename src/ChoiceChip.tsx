@@ -1,5 +1,7 @@
 import { Text } from 'nsh'
 import { Checkbox } from 'nsh/base'
+import { choiceHeight, controlGap, controlPadding } from './controlMetrics'
+import { touchSlopForHeight } from './style'
 import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
@@ -17,15 +19,6 @@ export type ChoiceChipProps = {
   testID?: string
 }
 
-/** 手机芯片照 Ionic chip / Konsta：可见 xs 28、sm 32 的胶囊，上下补到 44 的点击区；不把可见高度撑到 44（那是按钮的体量） */
-const BOX: Record<NonNullable<ChoiceChipProps['size']>, string> = TOUCH
-  ? { xs: 'h-7 px-3', sm: 'h-8 px-3.5' }
-  : {
-      xs: 'h-(--control-h-xs) px-(--control-px-xs)',
-      sm: 'h-(--control-h-sm) px-(--control-px-sm)',
-    }
-const TOUCH_SLOP = { xs: { top: 8, bottom: 8 }, sm: { top: 6, bottom: 6 } }
-
 /**
  * 可勾选的圆角芯片：一组可多选的短选项（反馈原因、兴趣标签），读作 checkbox。
  * 未选用描边与加号，选中用淡底与勾。两种标记等宽，切换时相邻选项保持原位。
@@ -41,8 +34,9 @@ export function ChoiceChip(props: ChoiceChipProps) {
       checked={props.checked}
       disabled={props.disabled}
       onChange={(e) => props.onChange(e.checked)}
-      hitSlop={TOUCH ? TOUCH_SLOP[size()] : undefined}
-      class={`${BOX[size()]} ${TOUCH ? 'min-w-11' : ''} rounded-full border flex-row items-center justify-center gap-1 ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+      style={{ height: choiceHeight(size()), gap: controlGap(size(), 4), paddingHorizontal: controlPadding(size(), TOUCH ? (size() === 'xs' ? 12 : 14) : undefined) }}
+      hitSlop={TOUCH ? touchSlopForHeight(choiceHeight(size())) : undefined}
+      class={`rounded-(--r-pill) ${TOUCH ? 'min-w-11' : ''} border flex-row items-center justify-center ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
       classList={{
         // 手机上选中的芯片描边换点缀色：只靠淡底在阳光下分不清选没选（Material filter chip、Ionic 同）
         'bg-selection active:bg-selected-tint': props.checked,

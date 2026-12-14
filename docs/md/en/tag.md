@@ -1,6 +1,6 @@
 # Tag
 
-> A small square-cornered label for status and markers: dot for status, text for category markers, soft for a fully tinted tag, and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.
+> A small square-cornered label for status and markers. Each tag uses one channel only (fill, text color, dot or icon): dot for status, text for levels and warnings, soft for a fully tinted tag (neutral is a gray fill for categories), and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.
 
 Status: stable · Components: Tag, ToneDot
 
@@ -31,9 +31,9 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a light gray fill with a colored dot; color lands only on the dot, so a status looks the same in lists and details. text is a light gray fill with status-colored text; soft is a faint status-colored fill; outline is “+N / Show less”, and also a static marker on a gray or selected fill (text’s light gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks). sm 18 (default) goes inline, md 20 in tables and details.
+dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (text’s light gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks). sm 18 (default) goes inline, md 20 in tables and details.
 
-Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5; pressable and removable tags are 32 pills with a 44 tap area. dot, text, soft, outline and dashed are used as on desktop.
+Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline and dashed are used as on desktop.
 
 ```tsx
 import { View } from 'nsh'
@@ -44,16 +44,18 @@ export function TagVariants() {
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" label="In progress" />
-        <Tag variant="text" label="Not logged in" />
+        <Tag variant="text" tone="destructive" label="Major" />
+        <Tag variant="soft" tone="neutral" label="Not logged in" />
         <Tag variant="soft" tone="destructive" label="Timed out" />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label="Add tag" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="dot" tone="warning" size="md" label="In progress" />
-        <Tag testID="demo-dot-uncolored" variant="dot-plain" size="md" label="Unspecified" />
-        <Tag testID="demo-dot-plain" variant="dot-plain" tone="warning" size="md" label="Awaiting authorization" />
-        <Tag variant="text" size="md" label="Not logged in" />
+        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label="Unspecified" />
+        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label="Awaiting authorization" />
+        <Tag variant="text" tone="destructive" size="md" label="Major" />
+        <Tag variant="soft" tone="neutral" size="md" label="Not logged in" />
         <Tag variant="soft" tone="destructive" size="md" label="Timed out" />
       </View>
     </View>
@@ -181,7 +183,7 @@ export function TagSelectable() {
 
 ## Accessibility
 
-- Use dot-plain for unboxed enum values and authorization states. Without a tone it renders text alone. Agent presence is a different status.
+- Without a tone, dot renders text alone. Agent presence is a different status.
 - Only pressable tags are buttons, with label as the accessible name; static tags are just text.
 - A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Delete” by default (change it with removeLabel).
 - selected announces the selected state and expanded the expanded state; selection adds a checkmark instead of relying on color alone.
@@ -190,7 +192,8 @@ export function TagSelectable() {
 
 **Do**
 
-- Use dot for status, text for markers, soft for emphasis
+- Use dot for status, text for levels and warnings, soft to tell blocks apart, soft + neutral for categories
+- Use one channel per tag
 - Show a checkmark on selected tags
 - Give statuses in one column the same look and size
 
@@ -210,7 +213,7 @@ export function TagSelectable() {
 | `tone` | `TagTone` | `'neutral'` |  |
 | `variant` | `TagVariant` | `'text'` |  |
 | `size` | `'sm' \| 'md'` | — | sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） |
-| `icon` | `IconName` | — | 文字前的小图标（11pt） |
+| `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
 | `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
 | `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |
 | `onPress` | `() => void` | — | 可点（质检标签定位到条目）：悬停加深一档 |
@@ -221,7 +224,7 @@ export function TagSelectable() {
 | `removeRef` | `(node: ViewRef) => void` | — | 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类 |
-| `medium` | `boolean` | — | dot-plain / text 这类无底标签的字重跟随所在列：详情属性值是 500，放进去时给 true |
+| `medium` | `boolean` | — | dot 的字重跟随所在列：详情属性值是 500，放进去时给 true |
 
 \* required
 

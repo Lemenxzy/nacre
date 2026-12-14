@@ -1,4 +1,5 @@
 import { Text, View } from 'nsh'
+import { controlHeight, controlPadding, themedRadius } from './controlMetrics'
 import { TEXT_SIZE } from './textSize'
 import type { ViewRef } from 'nsh'
 import { textTooltip } from './HelpTip'
@@ -18,10 +19,12 @@ export type TooltipLabelProps = {
 
 /** 可聚焦的独立说明文字。焦点环和提示锚定外框，文字与边缘保留间距。 */
 export function TooltipLabel(props: TooltipLabelProps) {
+  const size = () => props.size ?? 'md'
   return (
     <View testID={props.testID} ref={(node) => props.viewRef?.(node)} focusable role="text" accessibilityLabel={props.label}
       accessibilityDescription={[props.tooltip === props.label ? undefined : props.tooltip, props.shortcut].filter(Boolean).join(' ') || undefined}
-      class={`shrink-0 justify-center rounded-md ${props.size === 'sm' ? 'min-h-5 px-1.5 py-0.5' : 'min-h-6 px-2 py-1'} ${FOCUS_RING_COMPACT}`}
+      style={{ minHeight: controlHeight(size(), size() === 'sm' ? 20 : 24), paddingHorizontal: controlPadding(size(), size() === 'sm' ? 6 : 8), borderRadius: themedRadius(8, size()) }}
+      class={`shrink-0 justify-center ${props.size === 'sm' ? 'py-0.5' : 'py-1'} ${FOCUS_RING_COMPACT}`}
       tooltip={textTooltip(props.tooltip, props.placement, props.shortcut)}>
       <Text testID={props.testID ? `${props.testID}-label` : undefined} class={`${TEXT_SIZE.small} leading-4 text-muted-foreground tabular-nums`}>{props.label}</Text>
     </View>

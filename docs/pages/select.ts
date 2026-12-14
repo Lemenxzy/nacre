@@ -13,6 +13,7 @@ export const doc: ComponentDoc = {
     { fn: 'SelectTones', title: '状态色', description: '选项是状态（已解决 / 解决中 / 未解决）时给 tone：选项文字和触发器的值前面都有一个状态点，颜色同列表里 Tag 的 dot。只要有一项带色，每行文字前都留这一列（没色的行空着），触发器显示值时也留：值前的点离触发器左沿 13，和选项行的点同一竖线。不是状态的选项不给。' },
     { fn: 'SelectPrefix', title: '前缀与图标', description: '触发器的值前面可以有前缀（prefix，「热线：」）或行首图标（leading）。展开后选项照常从菜单左边排（离浮层左沿 13，与前缀、图标同一竖线），浮层里不为对齐值加缩进；浮层外缘贴着触发器外缘。触发器按最长选项加上前缀、图标的宽留宽，换值时宽度与行尾箭头不动。' },
     { fn: 'SelectSizes', title: '尺寸', description: '与 TextField、Button 同一套尺寸档，同一行的控件用同一档。' },
+    { fn: 'InviteCard', title: '邀请成员', description: '搜索团队、选择角色并填写邮箱，在本地创建邀请。提交后可核对收件人、团队、角色、语言和有效期，不会发送邮件。' },
   ],
   keyboard: [
     { keys: 'Space / Return / ↓', action: '展开' },
@@ -34,6 +35,7 @@ export const doc: ComponentDoc = {
       SelectTones: { title: 'Status colors', description: 'Give tone when the options are statuses (resolved, in progress, unresolved). A status dot sits before the option text and the trigger value, in the color of a Tag dot in lists. Once any option has a color, every row keeps that column, and so does the trigger: its dot is 13 pt from the trigger\'s left edge, in line with the row dots. Leave it out for options that are not statuses.' },
       SelectPrefix: { title: 'Prefix and icon', description: 'The trigger value can follow a prefix (“Hotline: ”) or a leading icon. Opened, the options start from the menu\'s left edge as usual (13 pt in, in line with the prefix or icon); the menu adds no indent to line up with the value. The popup edges stay on the trigger edges. The trigger reserves room for the longest option plus the prefix or icon, so its width and trailing arrow stay put when the value changes.' },
       SelectSizes: { title: 'Sizes', description: 'The same size steps as TextField and Button; controls in one row share one step.' },
+      InviteCard: { title: 'Invite a member', description: 'Search for a team, choose a role and enter an address. Review the recipient, team, role, language and expiry after creating the invitation locally. No email is sent.' },
     },
     keyboard: ['Open', 'Move between options', 'Choose and close', 'Close; the focus goes back to the trigger', 'Close and move the focus on'],
     a11y: ['The trigger reads as a combo box: its name is the field (“Language”), its value the chosen option (“English”), and it reads as expanded while open.', 'accessibilityLabel is required: the field’s name.', 'To search options by alias (an English name, pinyin), use ComboboxPopover from the Combobox page.'],

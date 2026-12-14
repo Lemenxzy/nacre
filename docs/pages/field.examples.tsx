@@ -5,8 +5,8 @@ import { tx } from '../i18n'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-65 max-w-full" label={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} required>
-      <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} />
+    <Field size="sm" class="w-65 max-w-full" label={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} required>
+      <TextField placeholder={tx('请输入姓名', 'Enter a name', '名前を入力', '請輸入姓名')} value={name()} onChange={(value) => name.set(value)} accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} />
     </Field>
   )
 }
@@ -15,10 +15,10 @@ export function FieldVertical() {
   const reason = signal('')
   return (
     <View class="w-65 max-w-full gap-4">
-      <Field label={tx('分类', 'Category', 'カテゴリ', '分類')} required description={tx('选到最细一级', 'Choose the most specific level', '最も細かい階層まで選択', '選到最細一級')}>
+      <Field size="sm" label={tx('分类', 'Category', 'カテゴリ', '分類')} required description={tx('选到最细一级', 'Choose the most specific level', '最も細かい階層まで選択', '選到最細一級')}>
         <SelectTrigger block placeholder={tx('请选择', 'Choose…', '選択してください', '請選擇')} accessibilityLabel={tx('分类', 'Category', 'カテゴリ', '分類')} />
       </Field>
-      <Field label={tx('原因', 'Reason', '理由', '原因')} required error={reason() ? null : tx('请填写转派原因', 'Enter a reason for reassigning', '転送理由を入力してください', '請填寫轉派原因')}>
+      <Field size="sm" label={tx('原因', 'Reason', '理由', '原因')} required error={reason() ? null : tx('请填写转派原因', 'Enter a reason for reassigning', '転送理由を入力してください', '請填寫轉派原因')}>
         <TextField
           multiline
           rows={2}

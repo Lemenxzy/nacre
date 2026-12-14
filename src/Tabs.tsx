@@ -2,6 +2,7 @@ import { Tab, Tabs as TabList } from 'nsh/base'
 import { Text, View, computed, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { DropdownMenu } from './DropdownMenu'
+import { controlHeight } from './controlMetrics'
 import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
@@ -42,17 +43,18 @@ export function TabPanel(props: TabPanelProps) {
 }
 
 export type UnderlineTabsProps<T extends string> = {
-  /** 页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。
+  /** 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24），
+   * 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。
    * @default 'underline'
    */
-  variant?: 'underline'
+  variant?: 'underline' | 'pill'
   /** 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 */
   items: readonly TabItem<T>[]
   /** 当前项（受控）；rail 可传 null，表示所有面板均收起。 */
   value: T
   /** 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 */
   onChange: (value: T) => void
-  /** 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。
+  /** 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。
    * rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。
    * @default variant="rail" 时 'default'；其他 variant 'sm'
    */
@@ -62,7 +64,7 @@ export type UnderlineTabsProps<T extends string> = {
   testID?: string
   /** 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 */
   trailing?: JSX.Element
-  /** 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 */
+  /** 根节点的布局逃生口（左右内边距、外边距）；underline 的底部分隔线总是撑满根节点 */
   class?: string
 }
 
@@ -94,11 +96,12 @@ function fit<T extends string>(items: readonly TabItem<T>[], current: T, widths:
 /**
  * 下划线页签（GitHub Primer UnderlineNav）：切一块区域里的几个大分区。当前项前景色 + 底部 2pt 主题色指示条（`selection-indicator`，同列表当前行的竖条）（非文本指示 ≥ 3:1，
  * 切换时由 nsh/base Tabs 原生滑过去），其余次要色；悬停 hover-tint 底，字重不变。放不下的项收进末尾「更多 ⌄」菜单，
- * 当前项落在溢出里时换到可见的最后一位；不横向滚动。整组一个 Tab 停点，← → 在可见项间走并直接切过去，Home / End 到首尾
+ * 当前项落在溢出里时换到可见的最后一位；不横向滚动。variant="pill" 去掉分隔线和指示条：选中项 selected-tint 淡底 + 正文色 + 500 字重，其余次要色、悬停 hover-tint 淡底（比选中浅），项高 24、小字，溢出、键盘与读屏同上。整组一个 Tab 停点，← → 在可见项间走并直接切过去，Home / End 到首尾
  */
 function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   // 手机：横向滚动、3pt 品牌色指示条（touch/Tabs.tsx）
   if (TOUCH) return TouchTabs(props)
+  const pill = props.variant === 'pill'
   const trailing = slot(() => props.trailing)
   const size = () => props.size ?? 'sm'
   const widths = signal<ReadonlyMap<T, number>>(new Map())
@@ -115,12 +118,13 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   return (
     <View
       testID={props.testID ? `${props.testID}-bar` : undefined}
-      class={`flex-row items-center border-b border-border ${props.class ?? ''}`}
-      classList={{ 'h-10': !TOUCH && size() === 'sm', 'h-11': TOUCH || size() === 'md' }}
+      class={`flex-row items-center ${props.class ?? ''}`}
+      classList={{ 'border-b border-border': !pill }}
+      style={pill ? undefined : { height: controlHeight(size()) + 12 }}
     >
       <View class="flex-1 min-w-0 h-full flex-row items-center" onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
         <View class="flex-1 min-w-0 h-full flex-row items-center overflow-hidden">
-          <TabList orientation="horizontal" testID={props.testID} accessibilityLabel={props.accessibilityLabel} class="h-full flex-row items-center gap-1" /* 指示条用主题色 selection-indicator：与列表当前行左侧竖条同一个 token，整个应用的「当前项」一种主题色标记（2026-12-04 定，取代中性前景色） */ indicatorClass="bottom-0 h-0.5 mx-2 rounded-full bg-selection-indicator">
+          <TabList orientation="horizontal" testID={props.testID} accessibilityLabel={props.accessibilityLabel} class="h-full flex-row items-center gap-1" /* 指示条用主题色 selection-indicator：与列表当前行左侧竖条同一个 token，整个应用的「当前项」一种主题色标记（2026-12-04 定，取代中性前景色） */ indicatorClass={pill ? 'hidden' : 'bottom-0 h-0.5 mx-2 rounded-full bg-selection-indicator'}>
             <Each of={shown()} key={(item) => item.value}>
               {(item) => {
                 const selected = () => props.value === item().value
@@ -134,15 +138,16 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
                       if (!selected()) props.onChange(item().value)
                     }}
                     onLayout={(e) => measure(item().value, e.bounds.size.width)}
-                    class={`group shrink-0 flex-row items-center gap-1.5 px-2 rounded-(--r-control-sm) disabled:opacity-40 ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
+                    class={`group shrink-0 flex-row items-center gap-1.5 px-2 disabled:opacity-40 ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
                     classList={{
-                      'min-h-11 min-w-11': TOUCH, 'h-(--control-h-sm)': !TOUCH && size() === 'sm',
-                      'h-(--control-h-md)': !TOUCH && size() === 'md',
+                      'rounded-(--r-control-sm)': !pill, 'rounded-(--r-control-xs)': pill,
+                      'h-(--control-h-xs)': pill, 'h-(--control-h-sm)': !pill && size() === 'sm', 'h-(--control-h-md)': !pill && size() === 'md',
+                      'bg-selected-tint': pill && selected(), 'hover:bg-hover-tint active:bg-selected-tint': pill && !selected(),
                     }}
                   >
                     <Text
-                      class={`${TEXT_SIZE.body} font-medium`}
-                      classList={{ 'text-foreground': selected(), 'text-muted-foreground group-hover:text-foreground group-active:text-foreground': !selected() }}
+                      class={pill ? TEXT_SIZE.small : `${TEXT_SIZE.body} font-medium`}
+                      classList={{ 'font-medium': pill && selected(), 'text-foreground': selected(), 'text-muted-foreground group-hover:text-foreground group-active:text-foreground': !selected() }}
                     >
                       {item().label}
                     </Text>
@@ -164,10 +169,10 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
                   testID={id('more')}
                   accessibilityLabel={uiText('ui.tabs.more')}
                   accessibilityState={{ expanded: open() }}
-                  class={`group flex-row items-center gap-1 px-2 rounded-(--r-control-sm) ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
-                  classList={{ 'min-h-11 min-w-11': TOUCH, 'h-(--control-h-sm)': !TOUCH && size() === 'sm', 'h-(--control-h-md)': !TOUCH && size() === 'md', 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open() }}
+                  class={`group flex-row items-center gap-1 px-2 ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                  classList={{ 'rounded-(--r-control-sm)': !pill, 'rounded-(--r-control-xs)': pill, 'h-(--control-h-xs)': pill, 'h-(--control-h-sm)': !pill && size() === 'sm', 'h-(--control-h-md)': !pill && size() === 'md', 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open() }}
                 >
-                  <Text class="font-medium text-muted-foreground group-hover:text-foreground" classList={{ [TEXT_SIZE.small]: size() === 'sm', [TEXT_SIZE.body]: size() === 'md' }}>
+                  <Text class="font-medium text-muted-foreground group-hover:text-foreground" classList={{ [TEXT_SIZE.small]: pill || size() === 'sm', [TEXT_SIZE.body]: !pill && size() === 'md' }}>
                     {uiText('ui.tabs.more')}
                   </Text>
                   <Icon name="chevron-down" size={12} color="muted-foreground" />
@@ -184,7 +189,7 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   )
 }
 
-/** 默认使用下划线页签；rail 使用可收起的图标页签。切换外观时重建对应的原生页签组。 */
+/** 默认使用下划线页签；pill 是二级视图的胶囊页签；rail 使用可收起的图标页签。切换外观时重建对应的原生页签组。 */
 export function Tabs<T extends string>(props: UnderlineTabsProps<T>): JSX.Element
 export function Tabs<T extends string>(props: IconRailProps<T> & { variant: 'rail' }): JSX.Element
 export function Tabs<T extends string>(props: TabsProps<T>): JSX.Element

@@ -184,6 +184,35 @@ export function StatStripUsage() {
 }
 ```
 
+### 可点、平分整行 StatStrip
+
+每格给 onPress 就是按钮，去处理那个数：悬停淡底、按下深一档、键盘焦点环，淡底向外让出 8，数字不挪位。fill 让各格平分整行，一行横跨整页、格子少时不全挤在左边（看板「手上的事」）。0 件给 muted，空占位用常规字重。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { StatStrip, TEXT_SIZE } from 'nacre'
+
+export function StatStripPressable() {
+  const opened = signal('')
+  const cells = [
+    { key: 'chatting', label: '进行中会话', value: '3' },
+    { key: 'pending', label: '待办会话', value: '2' },
+    { key: 'comments', label: '待处理留言', value: '0' },
+  ]
+  return (
+    <View class="gap-2">
+      <StatStrip
+        testID="strip-press"
+        fill
+        accessibilityLabel="手上的事"
+        items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
+      />
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `$打开了：${opened()}` : ' '}</Text>
+    </View>
+  )
+}
+```
+
 ### 行内一行 StatStrip inline
 
 variant="inline"：不套卡，一行「标签 值」，两段同字号、按中线对齐，muted 的值淡一档。默认 13 号，行高按小号控件留足，跟在 PageIntro 标题下；size="small" 是 12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线」）。
@@ -296,6 +325,7 @@ export function StatCardStates() {
 | `items` * | `readonly StatFigure[]` | — |  |
 | `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
 | `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
+| `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
 | `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
 | `accessibilityLabel` | `string` | — | 整条的读屏名（「今天」） |
 | `testID` | `string` | — |  |

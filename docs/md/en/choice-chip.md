@@ -55,7 +55,7 @@ export function ChoiceChipUsage() {
 
 xs 24 for a set of reasons inside a form, sm 28 (default) on a row of its own; unchecked is an outline with secondary text, checked adds a checkmark on a subtle tint; disabled drops to 40% and ignores presses.
 
-Phone: On phones the chips are 28 (xs) and 32 (sm) pills with a 44 tap area; unselected shows an outline and a plus, selected a tint, an accent outline and a check; disabled drops to 40%.
+Phone: On phones the default heights are 28 (xs) and 32 (sm). Corners follow the theme. The tap target is at least 44. Unselected shows an outline and a plus, selected a tint, an accent outline and a check; disabled drops to 40%.
 
 ```tsx
 import { View, signal } from 'nsh'

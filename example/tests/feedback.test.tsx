@@ -1,4 +1,4 @@
-// covers: Skeleton, EmptyState, RetryRow, LoadMore
+// covers: Skeleton, EmptyState, PanelLoading, RetryRow, LoadMore
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
@@ -35,6 +35,22 @@ test('EmptyState illustration：插画代替图标徽记放在标题上方', asy
   await app.setColorScheme('dark')
   await app.wait(250)
   await shotOf(app, '/tmp/loc-sync/gaps/empty-dark.png')
+})
+
+test('PanelLoading：300ms 内不渲染，之后出现，数据回来后换成空态且标题行位置不跳', async () => {
+  const app = await openPage('empty-state')
+  await app.waitFor('id:demo-panel-loaded')
+  const title = app.layout('text:暂无提单')!
+  await app.press('id:demo-panel-reload')
+  await app.waitFor('id:demo-panel-loading')
+  expect(app.shows('text:加载中…')).toBe(false)
+  await app.waitFor('text:加载中…')
+  const row = app.layout('text:加载中…')!
+  const frame = app.layout('id:demo-panel-loading')!
+  expect(Math.abs(row.y + row.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(2)
+  expect(Math.abs(frame.x + frame.width / 2 - (row.x + row.width / 2 - 11))).toBeLessThanOrEqual(2)
+  await app.waitFor('id:demo-panel-loaded')
+  expect(app.shows('text:加载中…')).toBe(false)
 })
 
 test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成', async () => {

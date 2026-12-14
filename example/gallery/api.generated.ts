@@ -1006,9 +1006,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "highlighted",
-      "type": "'flash' | 'hit' | null",
+      "type": "'flash' | 'current' | 'hit' | null",
       "required": false,
-      "doc": "定位闪烁（flash）或搜索命中（hit）的整行底色"
+      "doc": "定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色"
     },
     {
       "name": "animate",
@@ -1168,9 +1168,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "highlighted",
-      "type": "'flash' | 'hit' | null",
+      "type": "'flash' | 'current' | 'hit' | null",
       "required": false,
-      "doc": "定位闪烁（flash）或搜索命中（hit）的整行底色，同 ChatMessage"
+      "doc": "定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage"
     },
     {
       "name": "onContextMenu",
@@ -1504,15 +1504,15 @@ export const API: Record<string, ApiProp[]> = {
       "name": "emphasis",
       "type": "'elapsed' | 'current' | 'all'",
       "required": false,
-      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色",
-      "default": "'elapsed'"
+      "default": "'elapsed'",
+      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "布局类（高度、flex）；默认 flex-1 撑满父容器",
-      "default": "'flex-1'"
+      "default": "'flex-1'",
+      "doc": "布局类（高度、flex），默认撑满父容器"
     },
     {
       "name": "testID",
@@ -2309,7 +2309,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "copiedLabel",
       "type": "string",
       "required": false,
-      "doc": "复制成功后 1.5 秒内的读屏名，默认「已复制」"
+      "doc": "复制成功后 1.5 秒内的读屏名，手机也是成功 toast 的文案；默认「已复制」"
     },
     {
       "name": "onError",
@@ -2326,7 +2326,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'2xs' | 'sm'",
       "required": false,
-      "doc": "2xs（默认）嵌在一行小字里；sm 与工具栏、页签行里的 IconButton 并排时用，悬停底与它一致。手机一律 sm",
+      "doc": "2xs（默认）嵌在一行小字里；sm 与工具栏、页签行里的 IconButton 并排时用，悬停底与它一致。手机同样按这里取，2xs 的点击区由 hitSlop 补足 44",
       "default": "'2xs'"
     },
     {
@@ -2907,15 +2907,15 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "number",
       "required": false,
-      "doc": "直径，默认 120",
-      "default": "120"
+      "default": "120",
+      "doc": "直径，标准密度为 120，随密度变化。传入数值可固定直径。"
     },
     {
       "name": "thickness",
       "type": "number",
       "required": false,
-      "doc": "环的粗细，默认 12",
-      "default": "12"
+      "default": "12",
+      "doc": "环的粗细，标准密度为 12，随密度变化。传入数值可固定线宽。"
     },
     {
       "name": "children",
@@ -3105,8 +3105,15 @@ export const API: Record<string, ApiProp[]> = {
   "EmptyState": [
     {
       "name": "icon",
-      "type": "IconName",
-      "required": false
+      "type": "IconName | ImageAsset",
+      "required": false,
+      "doc": "库图标名，或应用自己的图标资源（单色 SVG，按次要色着色）"
+    },
+    {
+      "name": "iconSize",
+      "type": "number",
+      "required": false,
+      "doc": "图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40）"
     },
     {
       "name": "illustration",
@@ -3705,9 +3712,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "size",
-      "type": "'sm' | 'md'",
+      "type": "'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "28pt 紧凑入口或 36pt 侧栏行。"
+      "doc": "sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心）"
     },
     {
       "name": "onPress",
@@ -3945,7 +3952,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'2xs' | 'xs' | 'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 32 / 44 / 48 / 52。手机小图标按钮向外补足 44pt 点击区",
+      "doc": "2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区",
       "default": "'sm'"
     },
     {
@@ -4556,8 +4563,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "radius",
       "type": "MediaButtonRadius",
       "required": false,
-      "doc": "圆角，默认 lg（10）；查看器缩略图条用 md（8）；贴着气泡裁切边的图片给 none",
-      "default": "'lg'"
+      "default": "r-control-md",
+      "doc": "省略时跟随 r-control-md，桌面默认 10。显式传 lg / md 固定为 10 / 8，贴着气泡裁切边的图片给 none。"
     },
     {
       "name": "framed",
@@ -4932,6 +4939,26 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`"
     }
   ],
+  "PanelLoading": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "doc": "文字，缺省为当前语言的「加载中…」。"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的测试标识。"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "补充布局类。"
+    }
+  ],
   "PaneStack": [
     {
       "name": "value",
@@ -5231,13 +5258,15 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "number",
       "required": false,
-      "doc": "直径，默认 40"
+      "default": "40",
+      "doc": "直径，标准密度为 40，随密度变化。传入数值可固定直径。"
     },
     {
       "name": "thickness",
       "type": "number",
       "required": false,
-      "doc": "环的粗细，默认 4"
+      "default": "4",
+      "doc": "环的粗细，标准密度为 4，随密度变化。传入数值可固定线宽。"
     },
     {
       "name": "children",
@@ -5327,13 +5356,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onOpen",
       "type": "(row: Row, index: number) => void",
       "required": false,
-      "doc": "单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击也只选中）；详情并排开着时换行即换详情"
+      "doc": "单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情"
     },
     {
       "name": "openOnPress",
       "type": "boolean",
       "required": false,
-      "doc": "为 false 时单击只选中、不打开，打开只走回车与行操作；默认 true"
+      "doc": "为 false 时单击只选中、不打开，双击或回车才打开；默认 true"
     },
     {
       "name": "opened",
@@ -5391,6 +5420,18 @@ export const API: Record<string, ApiProp[]> = {
       "name": "pager",
       "type": "PagerProps",
       "required": false
+    },
+    {
+      "name": "loadMore",
+      "type": "LoadMoreProps",
+      "required": false,
+      "doc": "滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清"
+    },
+    {
+      "name": "resetKey",
+      "type": "string | number",
+      "required": false,
+      "doc": "换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走"
     },
     {
       "name": "empty",
@@ -5613,6 +5654,92 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "RecordDisclosure": [
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "onToggle",
+      "type": "() => void",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "readonly RecordPart[] | JSX.Element",
+      "required": true,
+      "doc": "主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点"
+    },
+    {
+      "name": "status",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "行尾状态（`Tag variant=\"dot\"`），在箭头左边，不收缩"
+    },
+    {
+      "name": "meta",
+      "type": "string | JSX.Element",
+      "required": false,
+      "doc": "主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放"
+    },
+    {
+      "name": "summary",
+      "type": "string | JSX.Element",
+      "required": false,
+      "doc": "摘要（小记、诉求）：字符串单行截断，节点原样放"
+    },
+    {
+      "name": "pending",
+      "type": "boolean",
+      "required": false,
+      "doc": "展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢）"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "头部的读屏名；不给时读行内文字"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "toggleTestID",
+      "type": "string",
+      "required": false,
+      "doc": "头部（展开按钮）的 testID"
+    },
+    {
+      "name": "pendingTestID",
+      "type": "string",
+      "required": false,
+      "doc": "加载图标的 testID"
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "classList",
+      "type": "Record<string, boolean | null | undefined>",
+      "required": false
+    }
+  ],
   "RetryRow": [
     {
       "name": "message",
@@ -5742,6 +5869,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "copyTestID",
       "type": "string",
       "required": false
+    },
+    {
+      "name": "copiedLabel",
+      "type": "string",
+      "required": false,
+      "doc": "复制成功的文案（手机 toast、桌面读屏名），默认「已复制」"
     }
   ],
   "RowActionsCell": [
@@ -6370,7 +6503,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "avatar",
       "type": "(inMenu: boolean) => JSX.Element",
       "required": true,
-      "doc": "24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份）"
+      "doc": "头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份）"
     },
     {
       "name": "name",
@@ -6965,7 +7098,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "尺寸类，默认 w-20 h-8"
+      "doc": "尺寸类，默认宽 80、高 32，随密度调整高度"
     },
     {
       "name": "testID",
@@ -7088,6 +7221,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "default": "'body'",
       "doc": "只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」）"
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "doc": "只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」）"
     },
     {
       "name": "trailing",
@@ -7232,10 +7371,10 @@ export const API: Record<string, ApiProp[]> = {
   "Tabs": [
     {
       "name": "variant",
-      "type": "'underline' | 'rail'",
+      "type": "'underline' | 'pill' | 'rail'",
       "required": false,
       "default": "'underline'",
-      "doc": "页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。"
+      "doc": "页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。"
     },
     {
       "name": "items",
@@ -7260,7 +7399,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'sm' | 'md' | 'default'",
       "required": false,
       "default": "variant=\"rail\" 时 'default'；其他 variant 'sm'",
-      "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。"
+      "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。"
     },
     {
       "name": "accessibilityLabel",
@@ -7283,7 +7422,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点"
+      "doc": "根节点的布局逃生口（左右内边距、外边距）；underline 的底部分隔线总是撑满根节点"
     },
     {
       "name": "collapsible",
@@ -7345,7 +7484,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "文字前的小图标（11pt）"
+      "doc": "文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠"
     },
     {
       "name": "truncate",
@@ -7410,7 +7549,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "medium",
       "type": "boolean",
       "required": false,
-      "doc": "dot-plain / text 这类无底标签的字重跟随所在列：详情属性值是 500，放进去时给 true"
+      "doc": "dot 的字重跟随所在列：详情属性值是 500，放进去时给 true"
     }
   ],
   "TextEditor": [
@@ -7893,7 +8032,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 适配 20pt 的紧凑元信息行。"
+      "doc": "sm 适配 20pt 的紧凑元信息行。",
+      "default": "'md'"
     },
     {
       "name": "shortcut",

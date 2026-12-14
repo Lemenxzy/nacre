@@ -59,6 +59,13 @@ export const seed = signal<StyleSeed>(DEFAULT_SEED)
 type Scheme = Parameters<typeof setColorScheme>[0]
 let scheme: Scheme = 'system'
 
+// 文档站在同一实例里调整结构 token，切换色板和外观时保留当前预览值。
+let previewTokens: Record<string, string> = {}
+export function applyPreviewTokens(tokens: Record<string, string>): void {
+  previewTokens = tokens
+  apply()
+}
+
 function apply(): void {
   const p = PRESETS.find((x) => x.key === preset()) ?? PRESETS[0]!
   const s = seed()
@@ -66,7 +73,7 @@ function apply(): void {
   setSurface(lit ? 'lit' : 'standard')
   setTheme({
     cssVars: {
-      theme: { ...p.vars.theme, ...structureTokens(s), ...(TOUCH ? touchStructureTokens() : {}) },
+      theme: { ...p.vars.theme, ...(TOUCH ? touchStructureTokens(s) : structureTokens(s)), ...previewTokens },
       light: lit ? { ...p.vars.light, field: LIT_FIELD.light } : p.vars.light,
       dark: lit ? { ...p.vars.dark, field: LIT_FIELD.dark } : p.vars.dark,
     },

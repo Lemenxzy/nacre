@@ -1,0 +1,123 @@
+import { Text, View, effect, signal } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
+import { Collapsible } from 'nsh/base'
+import { DisclosureRow } from './Disclosure'
+import { Icon } from './Icon'
+import { Chevron, SPRING } from './motion'
+import { TEXT_SIZE } from './textSize'
+import { present, slot } from './slot'
+
+/** 主行的一段纯文字；要单独定位的一段（热线）带 testID */
+export type RecordPart = string | number | { text: string; testID?: string } | null | undefined | false
+
+const partText = (part: RecordPart): string => (part === null || part === undefined || part === false ? '' : typeof part === 'object' ? part.text : String(part))
+
+/** 片段滤掉空值，用「 · 」连成一行（读屏名、元信息行） */
+export const joinRecordParts = (parts: readonly RecordPart[]): string => parts.map(partText).filter(Boolean).join(' · ')
+
+const isParts = (value: unknown): value is readonly RecordPart[] =>
+  Array.isArray(value) && value.every((part) => part === null || part === undefined || part === false || typeof part === 'string' || typeof part === 'number' || (typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string'))
+
+export type RecordDisclosureProps = {
+  expanded: boolean
+  onToggle: () => void
+  /** 主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 */
+  title: readonly RecordPart[] | JSX.Element
+  /** 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 */
+  status?: JSX.Element
+  /** 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 */
+  meta?: string | JSX.Element
+  /** 摘要（小记、诉求）：字符串单行截断，节点原样放 */
+  summary?: string | JSX.Element
+  /** 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 */
+  pending?: boolean
+  /** 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） */
+  children?: JSX.Element
+  /** 头部的读屏名；不给时读行内文字 */
+  accessibilityLabel?: string
+  testID?: string
+  /** 头部（展开按钮）的 testID */
+  toggleTestID?: string
+  /** 加载图标的 testID */
+  pendingTestID?: string
+  viewRef?: (node: ViewRef) => void
+  class?: string
+  classList?: Record<string, boolean | null | undefined>
+}
+
+/**
+ * 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线。
+ * 头部整行一个展开按钮：主行 + 行尾状态 lane + 箭头，下面可选元信息行与摘要行；内容按 `SPRING.glide` 裁切展开。
+ */
+export function RecordDisclosure(props: RecordDisclosureProps) {
+  const title = slot(() => props.title)
+  const status = slot(() => props.status)
+  const meta = slot(() => props.meta)
+  const summary = slot(() => props.summary)
+  const open = () => props.expanded && props.pending !== true
+  const loading = () => props.expanded && props.pending === true
+  const mounted = signal(false)
+  effect(() => {
+    if (open()) mounted.set(true)
+  })
+  return (
+    <View
+      ref={(node) => props.viewRef?.(node)}
+      testID={props.testID}
+      class={`py-1 border-b border-border last:border-b-0 ${props.class ?? ''}`}
+      classList={props.classList}
+    >
+      <Collapsible
+        open={open()}
+        reveal
+        revealSpring={SPRING.glide}
+        content={
+          <If when={mounted()}>
+            <View class="pt-1 pb-2">{props.children}</View>
+          </If>
+        }
+      >
+        <DisclosureRow testID={props.toggleTestID} accessibilityLabel={props.accessibilityLabel} class="-mx-2 px-2 py-1.5" expanded={props.expanded} onPress={() => props.onToggle()}>
+          <View class="flex-row items-center gap-2">
+            <View class="flex-1 min-w-0 flex-row items-center">
+              <If when={isParts(title())} else={title() as JSX.Element}>
+                <Each of={(title() as readonly RecordPart[]).filter((part) => partText(part) !== '')} key={(part, i) => `${i}-${partText(part)}`}>
+                  {(part, i) => (
+                    <>
+                      <If when={i() > 0}>
+                        <Text class={`shrink-0 px-1 ${TEXT_SIZE.small} text-muted-foreground`}>·</Text>
+                      </If>
+                      <View testID={typeof part() === 'object' ? (part() as { testID?: string }).testID : undefined} class="shrink min-w-0">
+                        <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{partText(part())}</Text>
+                      </View>
+                    </>
+                  )}
+                </Each>
+              </If>
+            </View>
+            <If when={present(status())}>
+              <View class="shrink-0 flex-row items-center gap-1.5">{status() as JSX.Element}</View>
+            </If>
+            <View class="shrink-0 w-3 items-center">
+              <If when={loading()} else={<Chevron open={props.expanded} />}>
+                <View testID={props.pendingTestID}>
+                  <Icon name="loader" size={12} color="muted-foreground" />
+                </View>
+              </If>
+            </View>
+          </View>
+          <If when={present(meta())}>
+            <If when={typeof meta() === 'string'} else={<View class="flex-row items-center gap-1.5 min-w-0">{meta() as JSX.Element}</View>}>
+              <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{meta() as string}</Text>
+            </If>
+          </If>
+          <If when={present(summary())}>
+            <If when={typeof summary() === 'string'} else={summary() as JSX.Element}>
+              <Text class={`${TEXT_SIZE.small} text-text-secondary line-clamp-1`}>{summary() as string}</Text>
+            </If>
+          </If>
+        </DisclosureRow>
+      </Collapsible>
+    </View>
+  )
+}

@@ -1,12 +1,30 @@
 ---
-import Search from '@astrojs/starlight/components/Search.astro'
+import { language, languages } from '../language'
+import globe from '../../../assets/icons/globe.svg?raw'
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
 import { getEntry, render } from 'astro:content'
-import { localized } from '../catalog.mjs'
+import check from '../../../assets/icons/check.svg?raw'
+import chevron from '../../../assets/icons/chevron-down.svg?raw'
+import monitor from '../../../assets/icons/monitor.svg?raw'
+import sun from '../../../assets/icons/sun.svg?raw'
+import moon from '../../../assets/icons/moon.svg?raw'
+import SiteSearch from './SiteSearch.astro'
 import { palettes, swatches } from '../../scripts/site-tokens.mjs'
 const colors = swatches()
-const en = Astro.locals.starlightRoute.lang === 'en'
-const path = Astro.locals.starlightRoute.entry.id === '404' ? '' : Astro.url.pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\/|\/$/g, '')
+const { lang, prefix, en, url, t } = language(Astro.locals.starlightRoute.lang)
+const path = Astro.locals.starlightRoute.entry.id === '404' ? '' : Astro.url.pathname.slice(1 + prefix.length).replace(/\/$/, '')
+const themes = [
+  { value: 'auto', icon: monitor, label: t('跟随系统', 'System', 'システム', '跟隨系統') },
+  { value: 'light', icon: sun, label: t('浅色', 'Light', 'ライト', '淺色') },
+  { value: 'dark', icon: moon, label: t('深色', 'Dark', 'ダーク', '深色') },
+]
+const paletteLabel = t('配色', 'Theme', '配色', '配色')
+const paletteNames: Record<string, string> = { whale: 'バイオレット', neutral: 'ニュートラル', olo: 'ティール', amber: 'アンバー' }
+const routes = [
+  { to: 'playground', label: t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊'), active: path === 'playground' },
+  { to: 'guides/quick-start', label: t('文档', 'Docs', 'ドキュメント', '文件'), active: path.startsWith('components') || (path.startsWith('guides/') && path !== 'guides/ai') },
+  { to: 'guides/ai', label: t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP'), active: path === 'guides/ai' },
+]
 const translation = /^(components|guides)\//.test(path) && await getEntry('docs', (en ? '' : 'en/') + path)
 const here = Astro.locals.starlightRoute.headings
 const there = translation ? (await render(translation)).headings : []
@@ -16,7 +34,7 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
 }))
 ---
 <div class="nacre-nav">
-  <a href={localized(en)} class="nacre-brand"><svg class="nacre-mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+  <a href={url()} class="nacre-brand"><svg class="nacre-mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
     <defs>
       <linearGradient id="nacre-mark-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--n-brand-strong)" /><stop offset="1" style="stop-color: color-mix(in srgb, var(--n-brand-strong) 45%, #000)" /></linearGradient>
       <linearGradient id="nacre-mark-pearl" x1=".15" y1=".1" x2=".85" y2=".95"><stop offset="0" stop-color="#fff" /><stop offset=".38" style="stop-color: color-mix(in srgb, var(--n-brand) 22%, #fff)" /><stop offset=".62" style="stop-color: color-mix(in srgb, var(--pearl-1, #9fe3ff) 45%, #fff)" /><stop offset="1" style="stop-color: color-mix(in srgb, var(--pearl-2, #ffc2ea) 45%, #fff)" /></linearGradient>
@@ -26,49 +44,131 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
     <path d="M13 34V15.5c0-1.4 1.7-2.1 2.7-1.1L32.3 31c1 1 2.7.3 2.7-1.1V22" fill="none" stroke="url(#nacre-mark-pearl)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
     <circle class="nacre-mark-pearl" cx="35" cy="13" r="4.4" fill="url(#nacre-mark-pearl)" /><circle class="nacre-mark-pearl" cx="35" cy="13" r="4.4" fill="url(#nacre-mark-shine)" />
   </svg>Nacre</a>
-  <nav aria-label={en ? 'Main navigation' : '主导航'}>
-    <a href={localized(en, 'components')} aria-current={/^(components|guides)/.test(path) ? 'page' : undefined}>{en ? 'Components' : '组件文档'}</a>
-    <a href={localized(en, 'playground')} aria-current={path === 'playground' ? 'page' : undefined}>{en ? 'Playground' : '交互画廊'}</a>
+  <nav class="nacre-sections" aria-label={t('主导航', 'Main navigation', 'メインナビゲーション', '主導覽')}>
+    {routes.map(({ to, label, active }) =>
+      <a href={url(to)} aria-current={active ? path === to ? 'page' : 'location' : undefined}>{label}</a>
+    )}
   </nav>
-  <fieldset class="nacre-palette" disabled>
-    <legend class="sr-only">{en ? 'Color palette' : '组件配色'}</legend>
-    {palettes.map((palette, index) => <label title={en ? palette.en : palette.zh}>
-      <input type="radio" name="nacre-palette" value={palette.key} checked={index === 0} />
-      <span class="palette-dot" style={'--swatch:' + colors[palette.key]} aria-hidden="true"></span>
-      <span class="sr-only">{en ? palette.en : palette.zh}</span>
-    </label>)}
-  </fieldset>
-  <div class="nacre-tools"><Search /><ThemeSelect /><a class="nacre-language" href={localized(!en, path)} data-anchors={JSON.stringify(anchors)} hreflang={en ? 'zh-CN' : 'en'} lang={en ? 'zh-CN' : 'en'}>{en ? '中文' : 'EN'}</a></div>
+  <div class="nacre-tools">
+    <SiteSearch />
+    <details class="nav-menu nav-colors" name="nav-tools">
+      <summary>
+        <span class="palette-dot" aria-hidden="true"></span>
+        {paletteLabel}<span class="nav-caret" set:html={chevron} aria-hidden="true" />
+      </summary>
+      <fieldset class="nacre-palette nav-popup" disabled>
+        <legend class="sr-only">{paletteLabel}</legend>
+        {palettes.map((palette, index) => <label>
+          <input type="radio" name="nacre-palette" value={palette.key} checked={index === 0} />
+          <span class="palette-dot" style={'--swatch:' + colors[palette.key]} aria-hidden="true"></span>
+          {t(palette.zh, palette.en, paletteNames[palette.key]!, palette.zh)}
+          <span class="nav-check" set:html={check} aria-hidden="true" />
+        </label>)}
+      </fieldset>
+    </details>
+    <div class="nacre-palette compact-palette">
+      <label class="palette-cycle">
+        <input type="button" value={t('切换到下一种配色', 'Next color palette', '次の配色', '切換到下一種配色')} disabled />
+        <span class="palette-dot" aria-hidden="true"></span>
+      </label>
+    </div>
+    <fieldset class="nav-theme nacre-segments" disabled>
+      <legend class="sr-only">{t('外观', 'Appearance', '外観', '外觀')}</legend>
+      {themes.map(({ value, icon, label }) => <label title={label}>
+        <input type="radio" name="appearance" value={value} aria-label={label} checked={value === 'auto'} />
+        <span set:html={icon} aria-hidden="true" />
+      </label>)}
+    </fieldset>
+    <ThemeSelect />
+    <details class="nav-menu nav-languages" name="nav-tools" data-anchors={JSON.stringify(anchors)}>
+      <summary class="nacre-language" aria-label={t('选择语言', 'Language', '言語', '選擇語言')} title={languages.find(item => item.lang === lang)!.label}>
+        <span aria-hidden="true" set:html={globe} />
+      </summary>
+      <div class="nav-popup">
+        {languages.map(item => <a href={language(item.lang).url(path)} lang={item.lang} hreflang={item.lang}
+          data-translate={item.en !== en || undefined} aria-current={item.lang === lang ? 'true' : undefined}>
+          {item.label}<span class="nav-check" set:html={check} aria-hidden="true" />
+        </a>)}
+      </div>
+    </details>
+  </div>
 </div>
 <script>
-  const switcher = document.querySelector<HTMLAnchorElement>('.nacre-language')
-  if (switcher) {
-    const target = new URL(switcher.href)
-    const anchors = JSON.parse(switcher.dataset.anchors!) as Record<string, string>
-    const sync = () => {
-      target.search = location.search
-      target.hash = anchors[location.hash.slice(1)] ?? location.hash
-      switcher.href = target.href
-    }
-    sync()
-    window.addEventListener('hashchange', sync)
-    switcher.addEventListener('click', sync)
+  // Starlight 把展开状态写在容器上，同步给真正获得焦点的菜单按钮。
+  const menu = document.querySelector('starlight-menu-button')
+  if (menu) {
+    new MutationObserver(() => {
+      menu.querySelector('button')?.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') ?? 'false')
+    }).observe(menu, { attributes: true, attributeFilter: ['aria-expanded'] })
   }
-  const palette = document.querySelector<HTMLFieldSetElement>('.nacre-palette')
-  if (palette) {
-    const current = document.documentElement.dataset.palette
-    const radios = Array.from(palette.querySelectorAll<HTMLInputElement>('input'))
-    const narrow = matchMedia('(max-width: 35rem)')
-    for (const radio of radios) {
-      if (current) radio.checked = radio.value === current
-      radio.closest('label')!.addEventListener('click', (event) => {
-        if (!narrow.matches || !radio.checked) return
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.nav-menu')
+  for (const popup of menus) {
+    const trigger = popup.querySelector('summary')!
+    const close = () => {
+      popup.open = false
+      trigger.focus({ preventScroll: true })
+    }
+    popup.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && popup.open) {
         event.preventDefault()
-        const next = radios[(radios.indexOf(radio) + 1) % radios.length]!
-        next.checked = true
-        next.focus()
-        next.dispatchEvent(new Event('change', { bubbles: true }))
+        close()
+      }
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return
+      const links = Array.from(popup.querySelectorAll('a'))
+      if (!links.length) return
+      event.preventDefault()
+      popup.open = true
+      const i = links.findIndex(link => link === document.activeElement)
+      const next = event.key === 'ArrowDown' ? i + 1 : (i < 0 ? 0 : i) - 1
+      links[(next + links.length) % links.length]!.focus()
+    })
+    for (const event of ['pointerdown', 'focusin']) {
+      document.addEventListener(event, e => {
+        if (popup.open && !popup.contains(e.target as Node)) popup.open = false
       })
+    }
+    popup.addEventListener('click', event => {
+      if (popup.open && event.target instanceof HTMLInputElement && event.target.type === 'radio') close()
+    })
+  }
+  const switcher = document.querySelector<HTMLElement>('.nav-languages')!
+  const anchors = JSON.parse(switcher.dataset.anchors!) as Record<string, string>
+  const syncLinks = () => {
+    for (const link of switcher.querySelectorAll('a')) {
+      link.search = location.search
+      link.hash = link.hasAttribute('data-translate') ? anchors[location.hash.slice(1)] ?? location.hash : location.hash
+    }
+  }
+  syncLinks()
+  window.addEventListener('hashchange', syncLinks)
+  switcher.addEventListener('toggle', syncLinks)
+  switcher.addEventListener('click', syncLinks)
+
+  // Starlight owns persistence and the system appearance listener. The compact
+  // picker and the desktop segmented control drive the same selection.
+  const picker = document.querySelector<HTMLSelectElement>('starlight-theme-select select')!
+  const appearance = document.querySelector<HTMLFieldSetElement>('.nav-theme')!
+  const syncAppearance = () => {
+    for (const input of appearance.querySelectorAll('input')) input.checked = picker.value === input.value
+  }
+  customElements.whenDefined('starlight-theme-select').then(() => {
+    syncAppearance()
+    appearance.disabled = false
+    picker.addEventListener('change', syncAppearance)
+    appearance.addEventListener('change', () => {
+      picker.value = appearance.querySelector<HTMLInputElement>(':checked')!.value
+      picker.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  })
+  const palette = document.querySelector<HTMLFieldSetElement>('fieldset.nacre-palette')
+  if (palette) {
+    const radios = Array.from(palette.querySelectorAll<HTMLInputElement>('input[type=radio]'))
+    const cycle = document.querySelector<HTMLInputElement>('.palette-cycle input')!
+    cycle.addEventListener('click', () => {
+      const index = radios.findIndex((radio) => radio.checked)
+      radios[(index + 1) % radios.length]!.click()
+    })
+    for (const radio of radios) {
       radio.addEventListener('change', () => {
         if (!radio.checked) return
         if (radio === radios[0]) delete document.documentElement.dataset.palette
@@ -76,11 +176,14 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
         try { localStorage.setItem('nacre-palette', radio.value) } catch {}
       })
     }
-    new MutationObserver(() => {
-      const value = document.documentElement.dataset.palette ?? radios[0]!.value
-      for (const radio of radios) radio.checked = radio.value === value
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] })
-    palette.disabled = false
+    const syncPalette = () => {
+      const current = radios.find((radio) => radio.value === document.documentElement.dataset.palette) ?? radios[0]!
+      current.checked = true
+      cycle.title = current.closest('label')!.textContent!.trim()
+    }
+    syncPalette()
+    new MutationObserver(syncPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] })
+    palette.disabled = cycle.disabled = false
   }
   // 横向能滚的代码块、表格要能用键盘到达（axe scrollable-region-focusable）：只给真的溢出的加 Tab 停点。
   // 不加 role=region：一页十几个同名区域会变成重复地标（axe landmark-unique）
@@ -93,26 +196,15 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
   }
   markScrollable()
   new ResizeObserver(markScrollable).observe(document.documentElement)
-  const search = document.querySelector('site-search .search-container')
-  if (search) {
-    const live = document.createElement('span')
-    live.className = 'sr-only'
-    live.setAttribute('role', 'status')
-    search.before(live)
-    new MutationObserver(() => {
-      const message = search.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? ''
-      if (live.textContent !== message) live.textContent = message
-    }).observe(search, { childList: true, subtree: true, characterData: true })
-  }
-  const outbound = document.querySelector<HTMLAnchorElement>('.try-component, .specimen-doc')
-  if (outbound) {
+  const references = document.querySelectorAll<HTMLAnchorElement>('.try-component, .specimen-doc')
+  for (const outbound of references) {
     outbound.addEventListener('click', (event) => {
       if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
-        history.replaceState({ ...history.state, nacreReturnToReference: true }, '')
+        history.replaceState({ ...history.state, nacreReturnToReference: outbound.href }, '')
     })
     window.addEventListener('pageshow', (event) => {
       const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-      if ((event.persisted || navigation?.type === 'back_forward') && history.state?.nacreReturnToReference && document.activeElement === document.body)
+      if ((event.persisted || navigation?.type === 'back_forward') && history.state?.nacreReturnToReference === outbound.href && document.activeElement === document.body)
         outbound.focus({ preventScroll: true })
     })
   }

@@ -22,6 +22,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -113,6 +114,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -157,6 +159,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -193,6 +196,107 @@ export function SelectSizes() {
         )
       })}
     </View>
+  )
+}
+```
+
+### 邀请成员
+
+搜索团队、选择角色并填写邮箱，在本地创建邀请。提交后可核对收件人、团队、角色、语言和有效期，不会发送邮件。
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+
+const LANGS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'hk', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
+]
+
+const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
+
+const inviteTeams = () => [
+  { value: 'support', label: '客户支持' },
+  { value: 'sales', label: '销售' },
+  { value: 'design', label: '设计' },
+  { value: 'product', label: '产品' },
+  { value: 'research', label: '用户研究' },
+]
+
+const inviteRoles = () => [
+  { value: 'guest', label: '访客',
+    hint: '仅可查看分享给自己的会话。' },
+  { value: 'member', label: '成员',
+    hint: '可以查看和回复团队会话。' },
+  { value: 'admin', label: '管理员',
+    hint: '可以管理团队成员和权限。' },
+]
+
+export function InviteCard() {
+  const gap = () => Number(token('control-gap-sm'))
+  const teams = inviteTeams()
+  const roles = inviteRoles()
+  const lang = signal('zh')
+  const team = signal('support')
+  const email = signal('')
+  const access = signal('member')
+  const expires = signal(true)
+  const summary = signal('')
+  const blurred = signal(false)
+  const role = () => roles.find(o => o.value === access())!
+  const group = () => teams.find(o => o.value === team())!.label
+  const expiry = '7 天后失效'
+  const language = '语言'
+  const target = '团队'
+  const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email().trim())
+  const invalid = () => blurred() && !!email().trim() && !valid()
+  const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
+  const invite = () => {
+    const duration = expires() ? expiry : '长期有效'
+    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    email.set('')
+  }
+  return (
+    <Card variant="tile" class="w-96 max-w-full">
+      <SectionHeader
+        icon={<Icon name={summary() ? 'check' : 'user'} size={16} color={summary() ? 'success' : 'primary'} />}
+        title={summary() ? '邀请已创建' : '邀请成员'}
+        hint={summary() || '仅在本地预览，不会发送邮件。'} />
+      <View class="flex-row flex-wrap" style={{ gap: gap() * 2 }}>
+        <Field label={language} size="sm" class="grow w-36">
+          <SelectMenu block testID="invite-lang" accessibilityLabel={language}
+            searchable={false} options={LANGS} value={lang()} onChange={lang.set}
+            trigger={<SelectTrigger block accessibilityLabel={language}
+              value={labelOf(lang())} />} />
+        </Field>
+        <Field label={target} size="sm" class="grow w-36">
+          <SelectMenu block searchable testID="invite-team" accessibilityLabel={target}
+            options={teams} value={team()} onChange={team.set}
+            trigger={<SelectTrigger block accessibilityLabel={target} value={group()} />} />
+        </Field>
+      </View>
+      <Field label="邮箱" size="sm"
+        error={invalid() ? '请填写完整的邮箱地址。' : null}>
+        <TextField keyboardType="email-address" value={email()} invalid={invalid()} onBlur={() => blurred.set(true)}
+          placeholder="alex@example.com" onChange={edit} />
+      </Field>
+      <View style={{ gap: gap() + 2 }}>
+        <Segmented fill value={access()} onChange={access.set} options={roles}
+          accessibilityLabel="角色" />
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{role().hint}</Text>
+      </View>
+      <View class="flex-row items-center justify-between">
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{expiry}</Text>
+        <Switch checked={expires()} onChange={expires.set} accessibilityLabel={expiry} />
+      </View>
+      <FormActions size="sm" submitLabel="创建邀请" submitDisabled={!valid()}
+        cancelLabel="重置" onCancel={() => {
+          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+        }}
+        onSubmit={invite} />
+    </Card>
   )
 }
 ```

@@ -1,6 +1,7 @@
 import { View } from 'nsh'
 import type { JSX } from 'nsh'
 import { cancelButton, submitButton } from './formActionButtons'
+import { controlGap } from './controlMetrics'
 import { present, slot } from './slot'
 import { TOUCH } from './textSize'
 import { TouchFormActions } from './touch/FormActions'
@@ -44,12 +45,13 @@ export function FormActions(props: FormActionsProps) {
   if (TOUCH) return TouchFormActions(props)
   const leading = slot(() => props.leading)
   const size = () => props.size ?? 'sm'
+  const spacing = () => ({ gap: controlGap(size(), 8) })
   return (
-    <View testID={props.testID} class={`flex-row items-center justify-end gap-2 ${props.class ?? ''}`}>
+    <View testID={props.testID} class={`flex-row items-center justify-end ${props.class ?? ''}`} style={spacing()}>
       <If when={present(leading())}>
-        <View class="flex-1 min-w-0 flex-row items-center gap-2">{leading() as JSX.Element}</View>
+        <View class="flex-1 min-w-0 flex-row items-center" style={spacing()}>{leading() as JSX.Element}</View>
       </If>
-      <View class="flex-row items-center gap-2">
+      <View class="flex-row items-center" style={spacing()}>
         <If when={props.onCancel}>{cancelButton(props, size)}</If>
         {submitButton(props, size)}
       </View>

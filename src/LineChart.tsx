@@ -1,8 +1,9 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
+import { controlRadius } from './controlMetrics'
 import { columnLabelStep } from './ColumnChart'
 import { estimateTextWidth } from './HelpTip'
 import { TEXT_SIZE } from './textSize'
-import { CHART_DOT, chartColor, chartInk, createDrawIn, linePath, niceMax, segments } from './chartKit'
+import { CHART_DOT, axisTop, chartColor, chartGap, chartInk, chartStroke, createDrawIn, legendSpacing, linePath, segments } from './chartKit'
 import type { ChartTone, Point } from './chartKit'
 
 export type LineSeries = {
@@ -44,10 +45,6 @@ export type LineChartProps = {
   testID?: string
 }
 
-/** 点与描边不贴着画布左右、上缘被裁掉 */
-const PAD_X = 4
-const PAD_TOP = 6
-const PAD_BOTTOM = 1
 /** 横轴一个标签连同两侧留白（同 ColumnChart） */
 const LABEL_SLOT = 40
 const DEFAULT_TONES: ChartTone[] = ['brand', 'chart-2', 'chart-3', 'chart-4', 'chart-5']
@@ -66,20 +63,29 @@ export function LineChart(props: LineChartProps) {
   const drawIn = createDrawIn()
   const count = () => props.labels.length
   const format = (value: number) => props.formatValue?.(value) ?? String(Math.round(value * 100) / 100)
-  const top = () => props.max ?? niceMax(Math.max(0, ...props.series.flatMap((s) => s.values.filter((v): v is number => typeof v === 'number'))))
+  const top = () => props.max ?? axisTop(props.series.flatMap((s) => s.values.filter((v): v is number => typeof v === 'number')))
   const ticks = () => [0, top() / 2, top()]
   const showAxis = () => props.yAxis !== false
-  // 估宽按 13 号算（数字实际比 0.55 字宽略宽），再留 4 的余量与 8 的间距，刻度不被截成「…」。
+  const axisGap = () => chartGap() + 2
+  // 估宽按 13 号算（数字实际比 0.55 字宽略宽），再留 4 的余量与轴间距，刻度不被截成「…」。
   // 只长不缩：换一组数据（会话量 ↔ 满意度）时刻度栏宽不变，图区不变宽、画布不重建（重建一次 20ms+，过不了 120fps）
   let widest = 0
   const gutter = computed(() => {
     if (!showAxis()) return 0
-    widest = Math.max(widest, Math.ceil(Math.max(...ticks().map((v) => estimateTextWidth(format(v), 13)))) + 12)
-    return widest
+    widest = Math.max(widest, Math.ceil(Math.max(...ticks().map((v) => estimateTextWidth(format(v), 13)))) + 4)
+    return widest + axisGap()
   })
   const showLegend = () => props.legend ?? props.series.length > 1
-  const xOf = (i: number, width: number) => (count() <= 1 ? width / 2 : PAD_X + (i * (width - PAD_X * 2)) / (count() - 1))
-  const yOf = (value: number, height: number) => PAD_TOP + (1 - Math.min(1, Math.max(0, value / top()))) * (height - PAD_TOP - PAD_BOTTOM)
+  // 默认线宽 2，左右留 4、顶部留 6。零值线的下沿贴底，刻度与悬停命中共用绘图坐标。
+  const stroke = computed(chartStroke)
+  const marker = () => stroke() + 1.5
+  const padX = () => stroke() * 2
+  const padTop = () => stroke() * 3
+  const padBottom = () => stroke() / 2
+  const xOf = (i: number, width: number) => count() <= 1 || width <= 2 * padX()
+    ? width / 2 : padX() + (i * (width - padX() * 2)) / (count() - 1)
+  const yOf = (value: number, height: number) => height <= padTop() + padBottom()
+    ? height / 2 : padTop() + (1 - Math.min(1, Math.max(0, value / (top() || 1)))) * (height - padTop() - padBottom())
   const step = () => columnLabelStep(count(), size().width)
   const setActive = (index: number | null) => {
     if (untracked(active) === index) return
@@ -92,12 +98,12 @@ export function LineChart(props: LineChartProps) {
   const label = () => `${props.accessibilityLabel}：${props.labels.map((_, i) => props.describe(i)).join('；')}`
 
   return (
-    <View testID={props.testID} accessible role="text" accessibilityLabel={label()} class={`gap-3 ${props.class ?? 'flex-1'}`}>
+    <View testID={props.testID} accessible role="text" accessibilityLabel={label()} class={props.class ?? 'flex-1'} style={{ gap: chartGap() + 6 }}>
       <If when={showLegend()}>
-        <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+        <View class="flex-row flex-wrap" style={legendSpacing()}>
           <Each of={props.series} key={(s) => s.key}>
             {(series, index) => (
-              <View class="flex-row items-center gap-1.5">
+              <View class="flex-row items-center gap-(--control-gap-sm)">
                 <View class={`w-2 h-2 rounded-full ${CHART_DOT[toneOf(props.series, index())]}`} />
                 <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{series().label}</Text>
               </View>
@@ -114,7 +120,7 @@ export function LineChart(props: LineChartProps) {
               {(value) => (
                 <Text
                   class={`absolute ${TEXT_SIZE.caption} text-muted-foreground tabular-nums text-right`}
-                  style={{ left: 0, right: 8, top: yOf(value(), size().height) - 7, numberOfLines: 1 }}
+                  style={{ left: 0, right: axisGap(), top: yOf(value(), size().height) - 7, numberOfLines: 1 }}
                 >
                   {format(value())}
                 </Text>
@@ -129,7 +135,7 @@ export function LineChart(props: LineChartProps) {
           onMouseMove={(e) => {
             const width = size().width
             if (width <= 0 || count() === 0) return
-            const i = count() <= 1 ? 0 : Math.round(((e.position.x - PAD_X) / (width - PAD_X * 2)) * (count() - 1))
+            const i = count() <= 1 || width <= 2 * padX() ? 0 : Math.round(((e.position.x - padX()) / (width - padX() * 2)) * (count() - 1))
             setActive(Math.max(0, Math.min(count() - 1, i)))
           }}
           onMouseLeave={() => setActive(null)}
@@ -173,11 +179,11 @@ export function LineChart(props: LineChartProps) {
                     cx.globalAlpha = 1
                   }
                   cx.beginPath()
-                  if (points.length === 1) cx.arc(points[0].x, points[0].y, 2, 0, Math.PI * 2)
+                  if (points.length === 1) cx.arc(points[0].x, points[0].y, stroke(), 0, Math.PI * 2)
                   else linePath(cx, points, props.smooth !== false)
-                  cx.lineWidth = 2
+                  cx.lineWidth = stroke()
                   cx.lineJoin = 'round'
-                  cx.lineCap = 'round'
+                  cx.lineCap = controlRadius('sm') > 0 ? 'round' : 'butt'
                   cx.strokeStyle = color
                   cx.stroke()
                 }
@@ -189,7 +195,7 @@ export function LineChart(props: LineChartProps) {
               if (hovered !== null && hovered >= 0 && hovered < count()) {
                 const x = Math.round(xOf(hovered, width)) + 0.5
                 cx.beginPath()
-                cx.moveTo(x, PAD_TOP)
+                cx.moveTo(x, padTop())
                 cx.lineTo(x, height)
                 cx.lineWidth = 1
                 cx.strokeStyle = chartInk('muted-foreground')
@@ -202,10 +208,10 @@ export function LineChart(props: LineChartProps) {
                   const value = series.values[i]
                   if (value === null || value === undefined) return
                   cx.beginPath()
-                  cx.arc(xOf(i, width), yOf(value, height), 3.5, 0, Math.PI * 2)
+                  cx.arc(xOf(i, width), yOf(value, height), marker(), 0, Math.PI * 2)
                   cx.fillStyle = chartInk('card')
                   cx.fill()
-                  cx.lineWidth = 2
+                  cx.lineWidth = stroke()
                   cx.strokeStyle = chartColor(toneOf(props.series, si))
                   cx.stroke()
                 })

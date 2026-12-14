@@ -17,6 +17,9 @@ test('记录筛选回到首页，无匹配项可以从表格清空并恢复分�
   await app.press('id:filter-editor-status >> text:已完结')
   await app.waitUntil(() => app.accessibility('id:doc-table-paged-data-table')?.name.includes('本页 8 条记录') === true)
   expect(app.shows('id:doc-table-paged-next')).toBe(false)
+  // 多选的条件浮层选完仍开着、盖住芯片（NSH 0.9 按下被盖住的视图直接报错）：先 Esc 收起再点芯片重开
+  await app.keyboard.press('escape')
+  await app.waitFor('id:filter-editor-status', { state: 'gone' })
   await app.press('id:filter-chip-status')
   await app.press('id:filter-editor-status >> text:已撤回')
   await app.waitFor('id:doc-table-paged-empty-clear')
@@ -89,6 +92,13 @@ test('openOnPress=false：单击行只选中不打开，回车才打开', async 
   await app.wait(100)
   expect(app.accessibility('id:opened')?.name ?? '').toBe('')
   await app.keyboard.press('enter')
+  await app.waitUntil(() => app.accessibility('id:opened')?.name === '陈子安')
+})
+
+test('openOnPress=false：连按两次（双击）打开', async () => {
+  const app = await open('./fixtures/table-open-on-press.tsx', { platform: 'macos', width: 1100, height: 600 })
+  await app.press('id:sample-data-table >> text:陈子安')
+  await app.press('id:sample-data-table >> text:陈子安')
   await app.waitUntil(() => app.accessibility('id:opened')?.name === '陈子安')
 })
 

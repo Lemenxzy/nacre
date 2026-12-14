@@ -4,6 +4,7 @@ import { withTriggerAnchor } from './selectAnchor'
 import type { TriggerAnchor } from './selectAnchor'
 import { Text, View, effect, keymap, signal, untracked } from 'nsh'
 import { useActive } from './Activity'
+import { fieldMenu, fieldTextInset, menuOverflows } from './fieldMenu'
 import { floatStyle } from './surface'
 import { Select } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
@@ -78,7 +79,7 @@ export function SelectMenu(props: SelectMenuProps) {
   const open = signal(false)
   // 开着时让出表格这类全局方向键 / 回车（menu.ts popupOpen）
   trackPopup(open)
-  const overflow = () => props.options.length > 8
+  const overflow = () => menuOverflows(props.options.length)
   const searchable = () => props.searchable ?? props.options.length > COMBOBOX_SEARCH_THRESHOLD
   const searchHint = () => uiText('ui.select.search_placeholder')
   const toned = () => props.options.some((o) => o.tone)
@@ -86,11 +87,14 @@ export function SelectMenu(props: SelectMenuProps) {
   // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进
   // 字段式触发器（SelectTrigger 报上来）：行尾勾要对着上下箭头
   const field = signal(false)
-  // 内容要的宽：最长选项（边与行内边距 26 + 行尾勾 24，估宽偏窄再留 4）或搜索提示，最大 320；minWidth 只能再加宽
+  // 普通字段（包括关键词搜索）用 sm。SelectTrigger 在构建时提供自身尺寸档的读数。
+  let textInset = fieldTextInset
+  const menu = fieldMenu(() => textInset())
+  // 内容要的宽：最长选项（默认两侧 26 + 行尾勾 24，估宽偏窄再留 4）或搜索提示，最大 320；minWidth 只能再加宽
   const contentWidth = () => {
     const label = Math.max(0, ...props.options.map((o) => estimateTextWidth(o.label, 13)))
     const content = Math.max(label + 26 + 24 + 4 + (toned() ? 14 : 0) + (overflow() ? 10 : 0), searchable() ? estimateTextWidth(searchHint(), 13) + 46 : 0)
-    return Math.ceil(Math.min(320, Math.max(props.minWidth ?? 0, content)))
+    return Math.ceil(Math.min(320, Math.max(props.minWidth ?? 0, content + menu.extra())))
   }
   // 触发器至少这么宽（selectAnchor.ts）：浮层与触发器永远同宽，不会比它宽出去
   // 触发器自己量到的宽（SelectTrigger 报上来）；触发器不是 SelectTrigger 时退回外层容器的宽
@@ -107,7 +111,10 @@ export function SelectMenu(props: SelectMenuProps) {
     },
     tone: () => toneOf(props.value),
     toned,
-    onField: (next) => field.set(next),
+    onField: (next, inset) => {
+      textInset = inset
+      field.set(next)
+    },
   })
   // 选中或 Esc 收起后焦点回到触发器（Select 自己不交还，原 Popover + Combobox 版也是这样补的）；Tab 收起时焦点照常移走
   const returnFocus = () => {
@@ -131,12 +138,11 @@ export function SelectMenu(props: SelectMenuProps) {
     if (field() && props.block && anchor > 0) return edge.place(anchor, anchor)
     // 右边放不下时最多收到选项读得全（保守估宽 + 描边，出滚动条再加 10），只收掉搜索提示多要的那段；再窄改右沿对齐，不截选项
     const desired = Math.max(anchor, contentWidth())
-    return edge.place(desired, anchor, () => Math.min(desired, readableWidth(props.options) + 2 + (overflow() ? 10 : 0)))
+    return edge.place(desired, anchor, () => Math.min(desired, readableWidth(props.options) + 2 + menu.extra() + (overflow() ? 10 : 0)))
   }
   const width = () => placed().width
-  // 对齐（设计四原则）：浮层与触发器同宽、左右沿对齐；选项文字离浮层左沿 13（边 1 + 行区内缩 4 + 行内边距 8）= 触发器里值的左缘（左内边距 13），
-  // 行尾勾的中线离右沿 21 = 触发器箭头的中线（SelectTrigger 右内边距 15 + 半个箭头 6）。行内容宽 = 浮层宽 − 边 2 − 行区内缩 8 − 行内边距 16
-  const rowWidth = () => width() - 26 - (overflow() ? 10 : 0)
+  // 只变左侧，勾与箭头中心始终离右沿 21。行内容宽要扣掉两侧间距和滚动条。
+  const rowWidth = () => width() - 26 - menu.extra() - (overflow() ? 10 : 0)
   return (
     <View ref={edge.ref} class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'} onLayout={(e) => anchorWidth.set(e.bounds.size.width)}>
       <Select
@@ -168,11 +174,14 @@ export function SelectMenu(props: SelectMenuProps) {
         popupStyle={[floatStyle(), { width: width() }]}
         popupStartingClass={popupMotion('menu', placement()).starting}
         popupEndingClass={popupMotion('menu').ending}
-        searchClass={`h-9 px-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        searchStyle={{ paddingLeft: menu.search() }}
+        searchClass={`h-9 pr-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
         // 有搜索行时它的下边距已经隔开，列表只留下内边距
         listClass={`max-h-66 pb-1 ${searchable() ? '' : 'pt-1'}`}
         itemClass={`h-(--menu-item-h) ${SELECT_ITEM_CLASS}`}
-        groupClass="h-7 mx-1 px-2 justify-center"
+        itemStyle={{ paddingLeft: menu.row() }}
+        groupStyle={{ paddingLeft: menu.row() }}
+        groupClass="h-7 mx-1 pr-2 justify-center"
         renderGroup={(group) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{group.title}</Text>}
         // listClass 的上下内边距（无搜索 4 + 4，有搜索只有下 4）排在空态上面，底下补齐
         empty={<MenuEmpty testID={`${props.testID}-list-empty`} text={uiText('ui.select.no_options')} balance={searchable() ? 4 : 8} />}
@@ -203,7 +212,7 @@ export function SelectMenu(props: SelectMenuProps) {
   )
 }
 
-const SELECT_ITEM_CLASS = `relative px-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${MENU_CURRENT_ROW}`
+const SELECT_ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${MENU_CURRENT_ROW}`
 
 /** 读屏名里字段名与值之间的冒号：中日文全角，其余半角加空格 */
 function colonOf(label: string): string {

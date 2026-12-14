@@ -167,3 +167,27 @@ test('ChatBubble：有录音后可用 Tab 到达，Space 和 Return 激活', asy
   expect(app.accessibility('id:line')?.role).not.toBe('button')
   expect(app.accessibility('id:line')?.selected).toBe(false)
 })
+
+test('ChatMessage：定位时贴着气泡画 2pt 品牌描边、不伸进相邻气泡，整行不铺底；搜索命中仍整行铺底', async () => {
+  const app = await open('./fixtures/chat-message-locate.tsx', { platform: 'macos', width: 480, height: 300 })
+  await app.waitFor('id:loc-row')
+  const row = app.layout('id:loc-row')!
+  const bubble = app.layout('id:loc-bubble')!
+  const rowFill = app.viewStyle('id:loc-row')?.backgroundColor
+  await app.press('id:loc-flash')
+  await app.waitFor('id:loc-row-locate')
+  const ring = app.layout('id:loc-row-locate')!
+  expect(Math.abs(ring.x - (bubble.x - 2))).toBeLessThan(1)
+  expect(Math.abs(ring.y - (bubble.y - 2))).toBeLessThan(1)
+  expect(Math.abs(ring.width - (bubble.width + 4))).toBeLessThan(1)
+  expect(Math.abs(ring.height - (bubble.height + 4))).toBeLessThan(1)
+  // 组内行距只有 2：描边不越过上一条气泡的底边，否则被它盖住
+  const prev = app.layout('id:loc-prev-bubble')!
+  expect(ring.y).toBeGreaterThanOrEqual(prev.y + prev.height - 0.5)
+  expect(app.layout('id:loc-row')).toEqual(row)
+  expect(app.layout('id:loc-bubble')).toEqual(bubble)
+  expect(app.viewStyle('id:loc-row')?.backgroundColor).toEqual(rowFill)
+  await app.press('id:loc-hit')
+  await app.waitUntil(() => !app.shows('id:loc-row-locate'))
+  expect(app.viewStyle('id:loc-row')?.backgroundColor).not.toEqual(rowFill)
+})

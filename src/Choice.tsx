@@ -5,6 +5,7 @@ import { CheckMark } from './Checkbox'
 import { FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_INVERSE, POINTER, springEase } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { controlHeight, controlRadius, densityStep, themedGap, themedRadius } from './controlMetrics'
 
 /** 勾选框 + 文字（表单里的一项）；只要框不要字时用 `CheckBox` */
 export function CheckRow(props: {
@@ -35,7 +36,8 @@ export function CheckRow(props: {
       // 框 16 = text-small 行高：items-start 让框跟首行对齐，文字折行或带说明时不落到两行中间
       // 桌面：上下各 4 当命中区（16 高的框 + 8 = 24，WCAG 2.5.8），上下各 2 用负外边距抵消，排版每行只多 4，
       // gap-1 的相邻两行命中区刚好贴边、不重叠（2026-11-26 codex 评审）。不加整行悬停底：macOS 原生勾选框没有
-      class={`${TOUCH ? 'min-w-11 min-h-11 py-2.5 gap-3' : 'gap-2 -my-0.5 py-1'} flex-row items-start rounded-sm disabled:opacity-40 ${FOCUS_RING} ${POINTER} ${props.class ?? ''}`}
+      class={`${TOUCH ? 'min-w-11 min-h-11 py-2.5' : '-my-0.5 py-1'} flex-row items-start disabled:opacity-40 ${FOCUS_RING} ${POINTER} ${props.class ?? ''}`}
+      style={{ gap: themedGap(TOUCH ? 12 : 8), borderRadius: themedRadius(6) }}
       indicator={<CheckMark checked={props.checked} mixed={props.mixed} />}
     >
       {props.children ?? <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>{props.label}</Text>}
@@ -66,7 +68,8 @@ export function RadioGroup(props: { accessibilityLabel?: string; direction?: 'ro
     <BaseRadioGroup
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
-      class={`${props.direction === 'row' ? 'flex-row flex-wrap gap-x-4 gap-y-2' : 'gap-0'} ${props.class ?? ''}`}
+      class={`${props.direction === 'row' ? 'flex-row flex-wrap' : 'gap-0'} ${props.class ?? ''}`}
+      style={props.direction === 'row' ? { columnGap: themedGap(16), rowGap: themedGap(8) } : undefined}
     >
       {props.children}
     </BaseRadioGroup>
@@ -106,7 +109,8 @@ export function RadioRow(props: {
       disabled={props.disabled}
       onChange={() => props.onSelect()}
       // 圆点 16 = text-small 行高：items-start 让圆点跟首行对齐（带说明的两行不按整块居中，design-system §6）
-      class={`${TOUCH ? 'min-w-11 min-h-11 py-2.5 gap-3' : 'gap-2'} flex-row items-start rounded-md ${TRANSITION.color} disabled:opacity-40 ${inline() ? FOCUS_RING : FOCUS_RING_INSET} ${props.class ?? ''} ${POINTER}`}
+      class={`${TOUCH ? 'min-w-11 min-h-11 py-2.5' : ''} flex-row items-start ${TRANSITION.color} disabled:opacity-40 ${inline() ? FOCUS_RING : FOCUS_RING_INSET} ${props.class ?? ''} ${POINTER}`}
+      style={{ gap: themedGap(TOUCH ? 12 : 8), borderRadius: themedRadius(8) }}
       // 手机整行：左右 16，和分组行的文字起点一致；桌面 8 / 6
       classList={{ 'px-2 py-1.5': !inline() && !TOUCH, 'hover:bg-hover-tint': !inline() && !TOUCH && !tinted(), 'bg-selected-tint': tinted(), 'px-4': !inline() && TOUCH }}
     >
@@ -132,22 +136,33 @@ export function Switch(props: {
   class?: string
 }) {
   const inverse = () => props.surface === 'inverse'
+  // 默认桌面轨道内缩 1pt，手机内缩 2pt。两端位置相差 14 / 22pt，与 checked 位移一致。
+  const inset = TOUCH ? 2 : 1
+  const height = () => Math.max(16, controlHeight('sm') - (TOUCH ? 8 : 10))
+  const thumbHeight = () => height() - 2 * inset
+  const thumbWidth = () => thumbHeight() + (TOUCH ? 14 : 0)
+  const width = () => thumbWidth() + 2 * inset + (TOUCH ? 22 : 14)
+  const radius = () => Math.min(controlRadius('sm'), thumbHeight() / 2)
+  const trackRadius = () => radius() > 0 ? radius() + inset : 0
   return (
     <BaseSwitch
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       // 焦点环挂在拿焦点的根上（挂在 trackClass 上不生效：轨道不是焦点所在）
       // 禁用的 40% 挂在根上、整个控件一起淡（原先只淡轨道，滑块仍是实色；component-standard §3）；桌面命中高 24（轨道 18，WCAG 2.5.8）。
-      // 桌面定宽 32（= 轨道宽）：放进横排 Field 的控件列（纵向 flex，默认横向拉伸）时不被拉满整列，右侧空白点了不切换
-      class={`rounded-full ${TOUCH ? 'min-w-12 min-h-12 items-center justify-center' : 'w-8 min-h-6 justify-center'} disabled:opacity-40 ${POINTER} ${inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${props.class ?? ''}`}
+      // 宿主只占轨道的宽，在宽表单行里也不让留白响应点击。
+      class={`${TOUCH ? 'min-h-12' : 'min-h-6'} rounded-(--r-pill) justify-center disabled:opacity-40 ${POINTER} ${inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${props.class ?? ''}`}
+      style={{ width: width() }}
       checked={props.checked}
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.checked)}
       // 关态轨道用前景 15% 的浅灰（Panelo 设置页开关）：轮廓由带投影的白滑块交代，不再是一条深灰
       // 手机开关照 iOS 26：轨道 64×28（Konsta UI v5 同值），关态 iOS systemFill 浅灰
-      trackClass={`${TOUCH ? 'w-16 h-7 p-0.5' : 'w-8 h-4.5 p-px'} rounded-full justify-center ${TRANSITION.color} ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary-solid' : 'bg-foreground/15 checked:bg-primary'}`}
+      trackStyle={{ width: width(), height: height(), padding: inset, borderRadius: trackRadius() }}
+      trackClass={`justify-center ${TRANSITION.color} ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary-solid' : 'bg-foreground/15 checked:bg-primary'}`}
       // 手机滑块是 38×24 的胶囊（iOS 26），恒白；按住时放大、阴影加深（iOS 26 的「透镜」），松开弹回
-      thumbClass={`${TOUCH ? 'w-9.5 h-6 checked:translate-x-5.5 shadow-md motion-safe:active:scale-[1.25] active:shadow-lg' : 'w-4 h-4 checked:translate-x-3.5 shadow-sm'} rounded-full motion-safe:transition-transform ${springEase('switch')} ${inverse() ? 'bg-primary' : TOUCH ? 'bg-switch-thumb' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
+      thumbStyle={{ width: thumbWidth(), height: thumbHeight(), borderRadius: radius() }}
+      thumbClass={`${TOUCH ? 'checked:translate-x-5.5 shadow-md motion-safe:active:scale-[1.25] active:shadow-lg' : 'checked:translate-x-3.5 shadow-sm'} motion-safe:transition-transform ${springEase('switch')} ${inverse() ? 'bg-primary' : TOUCH ? 'bg-switch-thumb' : 'bg-switch-thumb checked:bg-primary-foreground'}`}
     />
   )
 }
@@ -166,6 +181,8 @@ export function Slider(props: {
   /** 拖完松手（seek 这类只在结束时做的） */
   onChangeEnd?: (value: number) => void
 }) {
+  const rail = () => Math.max(2, 4 + densityStep())
+  const knob = () => Math.max(12, (TOUCH ? 28 : 14) + 2 * densityStep())
   const one = (value: number | number[]) => (Array.isArray(value) ? value[0] : value)
   return (
     <BaseSlider
@@ -180,13 +197,17 @@ export function Slider(props: {
       disabled={props.disabled}
       onChange={(e) => props.onChange?.(one(e.value))}
       onChangeEnd={(e) => props.onChangeEnd?.(one(e.value))}
-      // 桌面命中高 24（WCAG 2.5.8；原 20）
-      trackClass={TOUCH ? 'h-11 justify-center' : 'h-6 justify-center'}
+      // 点击区不会因紧凑密度小于桌面 24 / 触控 44。
+      trackClass="justify-center"
+      trackStyle={{ height: Math.max(TOUCH ? 44 : 24, controlHeight('sm') - 4) }}
       // 轨道保持 macOS 那种浅灰：位置由滑块（描边 control-border，对底 ≥ 3:1，WCAG 1.4.11；原 foreground/10 几乎看不见）与主色的已走段表达
-      indicatorClass="h-1 rounded-full bg-input"
+      indicatorClass="rounded-(--r-pill) bg-input"
+      indicatorStyle={{ height: rail() }}
       // 已选的一段是「当前值」：用主色（跟品牌主题走，ADR 0016 的「当前的」）
-      rangeClass={`h-1 rounded-full ${TOUCH ? 'bg-primary-solid' : 'bg-primary'}`}
-      thumbClass={`${TOUCH ? 'w-7 h-7 shadow-md' : 'w-3.5 h-3.5 shadow-sm'} rounded-full bg-background border border-control-border ${FOCUS_RING}`}
+      rangeStyle={{ height: rail() }}
+      rangeClass={`rounded-(--r-pill) ${TOUCH ? 'bg-primary-solid' : 'bg-primary'}`}
+      thumbStyle={{ width: knob(), height: knob() }}
+      thumbClass={`${TOUCH ? 'shadow-md' : 'shadow-sm'} rounded-full bg-background border border-control-border ${FOCUS_RING}`}
     />
   )
 }

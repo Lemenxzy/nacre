@@ -76,6 +76,27 @@ export function StatStripUsage() {
   )
 }
 
+/** 可点、平分整行：每格去处理那个数（看板「手上的事」），格子平分整行 */
+export function StatStripPressable() {
+  const opened = signal('')
+  const cells = [
+    { key: 'chatting', label: tx('进行中会话', 'Active chats', '対応中の会話', '進行中會話'), value: '3' },
+    { key: 'pending', label: tx('待办会话', 'To-do chats', '保留中の会話', '待辦會話'), value: '2' },
+    { key: 'comments', label: tx('待处理留言', 'Pending comments', '未処理の伝言', '待處理留言'), value: '0' },
+  ]
+  return (
+    <View class="gap-2">
+      <StatStrip
+        testID="strip-press"
+        fill
+        accessibilityLabel={tx('手上的事', 'On my plate', '手元の対応', '手上的事')}
+        items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
+      />
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `${tx('打开了：', 'Opened: ', '開いた：', '打開了：')}${opened()}` : ' '}</Text>
+    </View>
+  )
+}
+
 /** 行内一行：默认 13 号、按小号控件留行高；size="small" 是 12 号、行高随字，放进卡片标题行 */
 export function StatStripInline() {
   return (

@@ -1,6 +1,7 @@
 import { Text, View, context, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from './Icon'
+import { themedGap } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
 export type FieldProps = {
@@ -37,14 +38,16 @@ export const FieldDetails = context<Pick<FieldProps, 'label' | 'required' | 'err
 
 /**
  * 表单字段：标签 + 控件 + 说明 / 错误，全应用的表单只用它排（component-standard.md）。
- * 竖排：标签与控件间 6，控件与说明间 4；横排：标签列定宽、和控件间 16，说明与错误落在控件列下方；
+ * 竖排：标签与控件间默认桌面 6、触控 8，控件与说明间 4；横排：标签列定宽、和控件的间距默认 16，说明与错误落在控件列下方；
  * 横排 flex（设置行）：说明与错误在标签下面，控件贴右、对着左边整块居中。
  */
 export function Field(props: FieldProps) {
   const sm = () => props.size === 'sm'
   const width = signal(0)
   const columnWidth = () => typeof props.labelWidth === 'number' ? props.labelWidth : 96
-  const horizontal = () => props.orientation === 'horizontal' && (!TOUCH || width() >= columnWidth() + 16 + 160)
+  const columnGap = () => themedGap(16)
+  const labelGap = () => themedGap(TOUCH ? 8 : 6, 2)
+  const horizontal = () => props.orientation === 'horizontal' && (!TOUCH || width() >= columnWidth() + columnGap() + 160)
   const flexible = () => horizontal() && props.labelWidth === 'flex'
   const labelRow = () => (
     <If when={props.label}>
@@ -100,7 +103,7 @@ export function Field(props: FieldProps) {
     <If
       when={props.orientation === 'horizontal'}
       else={
-        <View class={`${TOUCH ? 'gap-2' : 'gap-1.5'} ${props.class ?? ''}`}>
+        <View class={props.class} style={{ gap: labelGap() }}>
           {labelRow()}
           <View class="gap-1">
             <FieldDetails.Provider value={props}>{props.children}</FieldDetails.Provider>
@@ -111,7 +114,7 @@ export function Field(props: FieldProps) {
     >
       {/* 标签只和控件本身对齐（不和下方的说明 / 错误一起居中）：标签 + 控件一行，说明在下一行、落在控件列 */}
       <View class={`gap-1 ${props.class ?? ''}`} onLayout={TOUCH ? (e) => width.set(e.bounds.size.width) : undefined}>
-        <View classList={{ 'flex-row gap-4': horizontal(), 'gap-2': !horizontal(), 'items-start': horizontal() && props.alignTop === true, 'items-center': horizontal() && props.alignTop !== true }}>
+        <View style={{ gap: horizontal() ? columnGap() : themedGap(8, 2) }} classList={{ 'flex-row': horizontal(), 'items-start': horizontal() && props.alignTop === true, 'items-center': horizontal() && props.alignTop !== true }}>
           <View classList={{ 'shrink-0': horizontal() && !flexible(), 'flex-1 min-w-0': flexible(), 'pt-1.5': horizontal() && props.alignTop === true }}
             style={horizontal() && !flexible() ? { width: columnWidth() } : undefined}>
             {labelRow()}
@@ -123,7 +126,7 @@ export function Field(props: FieldProps) {
           <View classList={{ 'min-w-0': !flexible(), 'flex-1': horizontal() && !flexible(), 'shrink-0': flexible() }}><FieldDetails.Provider value={props}>{props.children}</FieldDetails.Provider></View>
         </View>
         <If when={!flexible() && (props.error || props.description)}>
-          <View class="flex-row gap-4">
+          <View class="flex-row" style={{ gap: columnGap() }}>
             <If when={horizontal() && !flexible()}><View class="shrink-0" style={{ width: columnWidth() }} /></If>
             <View class="flex-1 min-w-0">{help()}</View>
           </View>

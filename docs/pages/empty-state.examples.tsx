@@ -1,5 +1,5 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, LoadMore, RetryRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, LoadMore, PanelLoading, RetryRow, TEXT_SIZE, TOUCH } from 'nacre'
 import { tx } from '../i18n'
 
 export function EmptyStateUsage() {
@@ -90,6 +90,26 @@ export function RetryRowExample() {
       <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>{tx('列表已更新', 'List updated', '一覧を更新しました', '清單已更新')}</Text>}>
         <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
       </If>
+    </View>
+  )
+}
+
+export function PanelLoadingExample() {
+  const loading = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const reload = () => {
+    loading.set(true)
+    timer = setTimeout(() => loading.set(false), 1500)
+  }
+  return (
+    <View class="w-65 max-w-full gap-2">
+      <Button testID="demo-panel-reload" size="sm" onPress={reload}>{tx('重新加载', 'Reload', '再読み込み', '重新載入')}</Button>
+      <View class="rounded-lg border border-border">
+        <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title={tx('暂无提单', 'No tickets', 'チケットはありません', '暫無提單')} />}>
+          <PanelLoading testID="demo-panel-loading" />
+        </If>
+      </View>
     </View>
   )
 }

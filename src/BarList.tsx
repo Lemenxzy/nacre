@@ -1,5 +1,7 @@
 import { Text, View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
+import { controlHeight } from './controlMetrics'
+import { chartGap } from './chartKit'
 import { textTooltip } from './HelpTip'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
@@ -40,38 +42,38 @@ export type BarListProps = {
   testID?: string
 }
 
-/** 底轨右端给数值留的宽：条最长只到这里，100% 时数值仍落在底轨里、条的外面（「100%」caption 约 32 + 间距 6）。底轨本身铺满，和行尾的数贴着，不留空洞 */
-const VALUE_GUTTER = 44
+/** 给「100%」留足文字和右侧空白，左边到条末端的距离另按主题计算。 */
+const VALUE_ROOM = 38
 const GROW = { duration: DURATION.layoutBudget, easing: [...EASE.soft] as [number, number, number, number] }
 
 function Row(props: {
   item: Accessor<BarListItem>
-  index: Accessor<number>
   labelWidth: Accessor<number>
-  trackWidth: Accessor<number>
-  onTrackLayout: (width: number) => void
   dimmed: Accessor<boolean>
   onEnter: () => void
 }) {
   // 条是满宽的块往左平移、数值跟着条的末端走：只动变换，原生插值、不触发布局（同 ColumnChart）
   const bar = createMotion({ initial: { translateX: -10000 } })
   const value = createMotion({ initial: { opacity: 0 } })
+  // 尾列可选，同一组里每行留给图形的空间可能不同。
+  const trackWidth = signal(0)
   let placed = false
   effect(() => {
-    const full = props.trackWidth()
-    const width = full - VALUE_GUTTER
+    const full = trackWidth()
+    if (full <= 0) return
+    const gap = Math.min(chartGap(), Math.max(0, full - VALUE_ROOM - 4))
+    const width = Math.max(0, full - VALUE_ROOM - gap)
     const ratio = Number.isFinite(props.item().ratio) ? Math.min(1, Math.max(0, props.item().ratio)) : 0
-    if (width <= 0) return
     // 有量就至少露出 4pt，免得 1 个和 0 个看起来一样
-    const shown = ratio > 0 ? Math.max(ratio * width, 4) : 0
+    const shown = ratio > 0 ? Math.min(width, Math.max(ratio * width, 4)) : 0
     untracked(() => {
       const animate = placed && !reduceMotion()
       if (animate) {
         void bar.translateX.timing(shown - full, GROW)
-        void value.translateX.timing(shown + 6, GROW)
+        void value.translateX.timing(shown + gap, GROW)
       } else {
         bar.translateX.set(shown - full)
-        value.translateX.set(shown + 6)
+        value.translateX.set(shown + gap)
         value.opacity.set(1)
       }
       placed = true
@@ -84,19 +86,20 @@ function Row(props: {
       accessible
       role="text"
       accessibilityLabel={accessibility()}
-      class={`flex-row items-center gap-3 ${TRANSITION.fade}`}
+      class={`flex-row items-center ${TRANSITION.fade}`}
+      style={{ gap: chartGap() + 6 }}
       classList={{ 'opacity-45': props.dimmed(), 'opacity-100': !props.dimmed() }}
       onMouseEnter={props.onEnter}
     >
       <Text class={`shrink-0 truncate ${TEXT_SIZE.small} text-text-secondary`} style={{ width: props.labelWidth() }} tooltip={textTooltip(props.item().label)}>
         {props.item().label}
       </Text>
-      <View class="flex-1 min-w-0 h-7 relative">
+      <View class="flex-1 min-w-0 relative" style={{ height: controlHeight('sm', 28) }}>
         <View
-          class="absolute inset-0 rounded-md overflow-hidden bg-chart-track"
-          onLayout={(e) => props.index() === 0 && props.onTrackLayout(e.bounds.size.width)}
+          class="absolute inset-0 rounded-(--r-detail-md) overflow-hidden bg-chart-track"
+          onLayout={(e) => trackWidth.set(e.bounds.size.width)}
         >
-          <View class={`absolute inset-0 rounded-md ${BAR_FILL[props.item().tone ?? 'neutral']}`} style={bar.style} />
+          <View class={`absolute inset-0 rounded-(--r-detail-md) ${BAR_FILL[props.item().tone ?? 'neutral']}`} style={bar.style} />
         </View>
         <View class="absolute inset-y-0 left-0 justify-center" style={{ ...value.style, pointerEvents: 'none' }}>
           <Text class={`${TEXT_SIZE.small} font-semibold tabular-nums text-foreground`}>{props.item().value}</Text>
@@ -116,22 +119,18 @@ function Row(props: {
  */
 export function BarList(props: BarListProps) {
   const active = signal<number | null>(null)
-  const trackWidth = signal(0)
   const setActive = (index: number | null) => {
     if (untracked(active) === index) return
     active.set(index)
     props.onActiveChange?.(index)
   }
   return (
-    <View testID={props.testID} class={`gap-3 ${props.class ?? ''}`} onMouseLeave={() => setActive(null)}>
+    <View testID={props.testID} style={{ gap: chartGap() + 6 }} class={props.class} onMouseLeave={() => setActive(null)}>
       <Each of={props.items} key={(item) => item.key}>
         {(item, index) => (
           <Row
             item={item}
-            index={index}
             labelWidth={() => props.labelWidth ?? 96}
-            trackWidth={trackWidth}
-            onTrackLayout={(width) => trackWidth.set(width)}
             dimmed={() => active() !== null && active() !== index()}
             onEnter={() => setActive(index())}
           />

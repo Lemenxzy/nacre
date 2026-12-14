@@ -7,7 +7,7 @@ import { FOCUS_RING, POINTER } from './motion'
 import { focusShadow, INVALID_HALO_ALPHA, pressedShadow, RAISED_CLASS, RAISED_HOVER_CLASS, raisedShadow, withAlpha } from './surface'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
-import { touchHitSlop } from './style'
+import { controlGap, controlHitSlop } from './controlMetrics'
 import { slot } from './slot'
 
 export type SelectTriggerProps = {
@@ -60,12 +60,12 @@ export type SelectTriggerProps = {
 }
 
 // 右侧比左侧少 2：箭头图标的 12 框里自带约 2 的空白，这样文字到左缘 = 箭头笔画到右缘（rubric 测量方法 14）
-/** 高、左侧内边距、圆角由结构 token 决定（ADR 0015）；右侧给 chevron 的内边距与间距是固定档 */
+/** 高、左侧内边距、圆角由结构 token 决定（ADR 0015）；右侧给 chevron 的内边距是固定档 */
 const TOUCH_SIZE = {
-  xs: 'h-(--control-h-xs) pl-(--field-px-xs) pr-1.5 gap-1 rounded-(--r-control-xs)',
-  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-2 gap-1.5 rounded-(--r-control-sm)',
-  md: 'h-(--control-h-md) pl-(--field-px-md) pr-2.5 gap-2 rounded-(--r-control-md)',
-  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-3 gap-2 rounded-(--r-control-lg)',
+  xs: 'h-(--control-h-xs) pl-(--field-px-xs) pr-1.5 rounded-(--r-control-xs)',
+  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-2 rounded-(--r-control-sm)',
+  md: 'h-(--control-h-md) pl-(--field-px-md) pr-2.5 rounded-(--r-control-md)',
+  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-3 rounded-(--r-control-lg)',
 }
 
 // 右内边距 15：12 的箭头中线离右沿 21，正对展开后选项行尾勾的中线（浮层边 1 + 行区内缩 4 + 行内边距 8 + 半个勾位 8）。
@@ -73,37 +73,38 @@ const TOUCH_SIZE = {
 const SIZE = {
   // xs 也守下拉对齐铁规：值离左缘 13（取 sm 的 field-px）、箭头中线离右缘 21，与展开后的选项文字和行尾勾对齐（只是高度小一档）
   // scale-allow: 箭头与行尾勾对齐的右内边距
-  xs: 'h-(--control-h-xs) pl-(--field-px-sm) pr-[15px] gap-1 rounded-(--r-control-xs)',
+  xs: 'h-(--control-h-xs) pl-(--field-px-sm) pr-[15px] rounded-(--r-control-xs)',
   // scale-allow: 箭头与行尾勾对齐的右内边距
-  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-[15px] gap-1.5 rounded-(--r-control-sm)',
+  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-[15px] rounded-(--r-control-sm)',
   // scale-allow: 箭头与行尾勾对齐的右内边距
-  md: 'h-(--control-h-md) pl-(--field-px-md) pr-[15px] gap-2 rounded-(--r-control-md)',
+  md: 'h-(--control-h-md) pl-(--field-px-md) pr-[15px] rounded-(--r-control-md)',
   // scale-allow: 箭头与行尾勾对齐的右内边距
-  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-[15px] gap-2 rounded-(--r-control-lg)',
+  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-[15px] rounded-(--r-control-lg)',
 }
-
-/** 桌面 xs–lg 的左内边距 field-px（不随密度变，style.ts）：值离左沿超出它的那段是前缀、行首图标 */
-const FIELD_PX = 13
 
 /** 下拉选择的触发器：放进 `SelectMenu` / `Popover` 的 `trigger`，全应用的选择框只有这三种长相 */
 export function SelectTrigger(props: SelectTriggerProps) {
   const look = () => props.variant ?? 'field'
   // 在 SelectMenu 里：至少容得下最长的选项，浮层才能与触发器同宽对齐（selectAnchor.ts）；撑满整行的不需要
   const anchor = takeTriggerAnchor()
-  // 字段式（凸起、上下箭头）告诉菜单：它的行尾勾要对着箭头，浮层得和触发器同宽
-  anchor?.onField?.((props.variant ?? 'field') === 'field' && !TOUCH)
+  const size = () => props.size ?? 'sm'
+  // 桌面 xs 同样使用 sm 的左内边距。菜单读同一个值，前缀、图标不计入选项的缩进。
+  const textInset = () => Number(token(`field-px-${size() === 'xs' ? 'sm' : size()}`))
+  anchor?.onField?.(look() === 'field' && !TOUCH, textInset)
   const minWidth = anchor?.minWidth
   // 前缀（「排序：」）、行首图标（地球）占的宽：值离左沿超出左内边距 field-px（桌面 xs–lg 都是 13，style.ts）的那段。
   // 留宽 = 最长选项 + 这段，换值时触发器不变宽也不截断（菜单里不为它加缩进，选项照常从左边排）
   const lead = signal(0)
-  const floor = () => (minWidth && !TOUCH && props.block !== true ? { minWidth: minWidth() + lead() } : {})
+  const floor = () => ({
+    gap: controlGap(size(), size() === 'xs' ? 4 : size() === 'sm' ? 6 : 8),
+    ...(minWidth && !TOUCH && props.block !== true ? { minWidth: minWidth() + lead() } : {}),
+  })
   // 手机上的表单选择框不做 macOS 凸起：浅灰实底、无描边无投影（iOS / antd-mobile / Vant 的表单项），
   // 和手机输入框同一种「井」，同一张表单里不再出现两种字段长相；箭头换成单向 ⌄（打开的是底部面板，不是弹出按钮）
   const raised = () => look() === 'field' && !TOUCH
   const touchField = () => look() === 'field' && TOUCH
   // 行尾自定义内容替掉箭头：判断与渲染用同一份（slot.ts）
   const trailing = slot(() => props.trailing)
-  const size = () => props.size ?? 'sm'
   const text = () => (TOUCH ? TEXT_SIZE.body : props.textSize === 'small' ? TEXT_SIZE.small : size() === 'md' || size() === 'lg' ? TEXT_SIZE.bodyLg : size() === 'xs' ? TEXT_SIZE.small : TEXT_SIZE.body)
   const open = () => props.expanded ?? anchor?.open()
   const shown = () => props.value || props.placeholder || ''
@@ -141,7 +142,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
           : undefined
       }
       // 手机各档高度由结构 token 给（xs 28 / sm 36 / md 44 / lg 50），可见高度不撑到 44，点击区用 hitSlop 补
-      hitSlop={TOUCH ? touchHitSlop(size()) : undefined}
+      hitSlop={TOUCH ? controlHitSlop(size()) : undefined}
       class={`flex-row items-center ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${(TOUCH ? TOUCH_SIZE : SIZE)[size()]} ${props.class ?? ''} ${POINTER}`}
       classList={{
         // 打开时底色常亮（弹层开着期间保持打开外观，component-standard.md §3）
@@ -166,7 +167,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       <View
         class="flex-row items-center gap-2 min-w-0"
         classList={{ 'flex-1': grow(), shrink: !grow() }}
-        onLayout={minWidth && !TOUCH && (props.prefix || props.leading) ? (e) => lead.set(Math.max(0, e.bounds.origin.x - FIELD_PX)) : undefined}
+        onLayout={minWidth && !TOUCH && (props.prefix || props.leading) ? (e) => lead.set(Math.max(0, e.bounds.origin.x - textInset())) : undefined}
       >
         <If when={dotColumn()}>
           <If when={tone()} else={<View class="shrink-0 w-1.5" />}>

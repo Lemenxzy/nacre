@@ -7,6 +7,12 @@ export const ICONS = UNIFORM_ICONS
 
 export type IconName = keyof typeof ICONS
 
+/** 图标的实心版（`*-filled`）：有就返回它，没有就原样返回（图标栏当前页、开关类图标钮的开态） */
+export function filledIcon(name: IconName): IconName {
+  const solid = `${name}-filled`
+  return solid in ICONS ? (solid as IconName) : name
+}
+
 /**
  * 图标风格：uniform 等宽描边（默认）；variable 可变线宽（拐弯处粗、两端细，参考 weihuasongguo.com/variable-width，
  * 由 scripts/icons-variable-width.py 生成）。实验，画廊种子栏可切

@@ -1,0 +1,286 @@
+---
+import { language } from '../../language'
+interface Props { name: string }
+const { name } = Astro.props
+const { en, t } = language(Astro.locals.starlightRoute.lang)
+const surface = 'var(--surface)'
+const water = 'var(--water)'
+const ink = 'var(--ink)'
+const muted = 'var(--muted)'
+const line = 'var(--n-input)'
+const accent = 'var(--tile-accent)'
+const soft = 'var(--tile-soft)'
+const online = 'var(--n-success)'
+const close = 'M-4-4 4 4M-4 4 4-4'
+const check = 'M-6 0-2 4 6-4'
+const chat = 'M8.5 0a8.5 7.5 0 0 1-12 6.8L-8 8l1.4-4A8.5 7.5 0 1 1 8.5 0Z'
+const user = 'M-3.5-4a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M-7 7c0-7.5 14-7.5 14 0'
+const phone = 'M-8-10h3l2 6-2.5 2.5q2 5 7 7L4 3l6 2v3q0 2-3 2A18 18 0 0 1-10-7q0-3 2-3Z'
+const cursor = 'M0 0 3 23l5-6 5 9 5-3-5-9 8-1Z'
+---
+<g stroke-linecap="round" stroke-linejoin="round">
+  {name === 'card' && <g>
+    <rect x="67" y="37" width="186" height="105" rx="15" fill={accent} opacity=".4" transform="rotate(-8 160 90)" />
+    <rect x="61" y="39" width="198" height="106" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <rect x="79" y="56" width="35" height="35" rx="10" fill={soft} />
+    <path d="M88 68h17v3a3 3 0 0 0 0 6v3H88v-3a3 3 0 0 0 0-6Zm11 0v2m0 3v2m0 3v2" fill="none" stroke={accent} stroke-width="1.7" />
+    <text x="125" y="79" text-anchor="start" font-size="16" font-weight="650">{t('最近工单', 'Recent tickets', '最近のチケット', '最近工單')}</text>
+    <text x="80" y="121" text-anchor="start" fill={muted}>T023</text>
+    <rect x="160" y="102" width="82" height="27" rx="8" fill={soft} />
+    <text x="201" y="120" font-size="12">{t('处理中', 'In progress', '対応中', '處理中')}</text>
+  </g>}
+
+  {name === 'divider' && <g>
+    <rect x="49" y="56" width="222" height="68" rx="16" fill={surface} stroke={line} class="tile-raised" />
+    <path d="M124 72v36m72-36v36" stroke={accent} stroke-width="1.4" />
+    <g fill="none" stroke={ink} stroke-width="2">
+      <rect x="82" y="86" width="15" height="15" rx="3" />
+      <path d="M90 86v-4q0-3-3-3h-9q-3 0-3 3v9q0 3 3 3h4M149 88l9-8v5q12 0 13 14-6-7-13-6v4Z" />
+      <path d="M222 84h22m-18 0 1 14q0 3 3 3h6q3 0 3-3l1-14m-11 0v-4h8v4m-6 5v7m4-7v7" stroke="var(--n-destructive)" />
+    </g>
+  </g>}
+
+  {name === 'scroll-area' && <g>
+    <rect x="51" y="24" width="218" height="132" rx="14" fill={surface} stroke={line} class="tile-raised" />
+    {[t('开户进度查询', 'Open an account', '口座開設の進捗', '開戶進度查詢'), t('出金未到账', 'Missing transfer', '出金未着', '提款未到賬'), t('修改绑定手机号', 'Update phone', '電話番号を変更', '修改綁定手機號碼'), t('港股打新规则', 'IPO details', '香港株の IPO', '港股新股認購規則'), t('美股盘前交易', 'Pre-market hours', '米国株の時間前取引', '美股盤前交易')].map((topic, i) =>
+      <g transform={`translate(0 ${42 + i * 24})`} opacity={i === 0 || i === 4 ? .24 : 1}>
+        <text x="80" y="4" fill={muted} font-size="12">0{i + 1}</text>
+        <text x="101" y="5" text-anchor="start">{topic}</text>
+      </g>)}
+    <path d="M254 39v102" stroke={line} stroke-width="5" />
+    <path d="M254 62v36" stroke={accent} stroke-width="5" class="scroll-thumb" />
+  </g>}
+
+  {name === 'disclosure' && <g>
+    <rect x="57" y="26" width="206" height="128" rx="14" fill={surface} stroke={line} class="tile-raised" />
+    <path d="M74 47h12l-6 8Zm2 76 8 6-8 6Z" fill={muted} />
+    <text x="97" y="55" text-anchor="start" font-weight="650">{t('我的收藏', 'Favorites', 'お気に入り', '我的收藏')}</text>
+    <text x="237" y="55" fill={muted}>2</text>
+    <path d="M81 68v18q0 4 4 4h5m-9-21q0 3 4 3h5" stroke={line} fill="none" />
+    {[0, 1].map(i => <g transform={`translate(0 ${i * 18})`}>
+      <path d="M97 65h6l2 3h8v10H97Z" fill={accent} opacity={i ? .45 : .9} />
+      <rect x="122" y="69" width={i ? 64 : 92} height="6" rx="3" fill={line} />
+    </g>)}
+    <path d="M70 108h180" stroke={line} />
+    <text x="97" y="134" text-anchor="start" font-weight="600">{t('已归档', 'Archive', 'アーカイブ', '已封存')}</text>
+    <text x="237" y="134" fill={muted}>8</text>
+  </g>}
+
+  {name === 'record-disclosure' && <g>
+    <rect x="43" y="34" width="234" height="112" rx="14" fill={surface} stroke={line} class="tile-raised" />
+    <path d={phone} transform="translate(69 59) scale(.8)" fill="none" stroke={accent} stroke-width="2.2" />
+    <text x="88" y="64" text-anchor="start" font-weight="650">{t('呼入', 'Inbound', '着信', '來電')}</text>
+    <circle cx="164" cy="59" r="4" fill={online} />
+    <text x="205" y="63" font-size="12" fill={muted}>{t('已接通', 'Connected', '通話中', '已接通')}</text>
+    <path d="M247 61l5-5 5 5" fill="none" stroke={muted} stroke-width="1.8" />
+    <text x="61" y="88" text-anchor="start" fill={muted} font-size="13">{t('香港热线  ·  林嘉怡', 'HK line  ·  Lin Jiayi', '香港窓口  ·  林 嘉怡', '香港熱線  ·  林嘉怡')}</text>
+    <circle cx="73" cy="116" r="13" fill={soft} />
+    <path d="M70 110l9 6-9 6Z" fill={accent} />
+    {[4,9,6,15,22,12,6,9,4,6,14,10,20,17,7,11,15,5,6,10,3,8,4].map((h,i) =>
+      <path d={`M${97 + 5 * i} ${116 - h / 2}v${h}`} stroke={i < 10 ? accent : line} stroke-width="3" />)}
+    <text x="237" y="120" font-size="12" fill={muted}>03:12</text>
+  </g>}
+
+  {name === 'pane-header' && <g>
+    <rect x="43" y="42" width="234" height="96" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <g fill="none" stroke-width="2">
+      <path d="M72 62l-7 7 7 7" stroke={ink} />
+      <path d="M201 69h14m-7-7v14" stroke={accent} />
+      <path d={close} transform="translate(248 69) scale(1.25)" stroke={muted} />
+    </g>
+    <text x="89" y="75" text-anchor="start" font-size="16" font-weight="650">{t('下载中心', 'Downloads', 'ダウンロード', '下載中心')}</text>
+    <path d="M43 96h234" stroke={line} />
+    <path d="M65 107h9l5 5v13H65Z" fill={soft} stroke={accent} />
+    <path d="M94 116h118m27 0h12" stroke={line} stroke-width="6" />
+  </g>}
+
+  {name === 'list' && <g>
+    <rect x="57" y="24" width="206" height="132" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <rect x="63" y="70" width="194" height="40" rx="9" fill={soft} />
+    {[t('林嘉怡', 'Lin Jiayi', '林 嘉怡', '林嘉怡'), t('陈智源', 'Chen Zhiyuan', '陳 智源', '陳智源'), t('周可欣', 'Zhou Kexin', '周 可欣', '周可欣')].map((person, i) =>
+      <g transform={`translate(0 ${49 + 41 * i})`}>
+        <circle cx="86" r="13" fill={[accent, 'var(--n-info)', 'var(--n-warning)'][i]} opacity=".23" />
+        <text x="86" y="4" font-size="12" font-weight="650">{person[0]}</text>
+        <text x="111" y="5" text-anchor="start">{person}</text>
+      </g>)}
+    <path d={check} transform="translate(236 90)" fill="none" stroke={accent} stroke-width="2.5" />
+  </g>}
+
+  {name === 'filter' && <g>
+    <g class="tile-raised" fill={surface} stroke={line}>
+      <rect x="51" y="45" width="218" height="40" rx="11" />
+      <rect x="51" y="95" width="119" height="40" rx="11" />
+      <rect x="179" y="95" width="90" height="40" rx="11" />
+    </g>
+    <rect x="54" y="98" width="113" height="34" rx="8" fill={soft} />
+    <g stroke-width="2" stroke={accent} fill="none">
+      <path d="M68 59h18m-14 6h10m-7 6h4M244 60v11m-5.5-5.5h11" />
+      <path d={close} transform="translate(152 115)" />
+    </g>
+    <text x="99" y="70" text-anchor="start" font-weight="600">{t('筛选条件', 'Filters', '絞り込み', '篩選條件')}</text>
+    <text x="101" y="120">{t('交易', 'Trading', '取引', '交易')}</text>
+    <text x="214" y="120">{t('今天', 'Today', '今日', '今天')}</text>
+    <path d="M242 113l5 5 5-5" stroke={muted} stroke-width="1.8" fill="none" />
+  </g>}
+
+  {name === 'table' && <g>
+    <rect x="40" y="27" width="240" height="126" rx="13" fill={surface} stroke={line} class="tile-raised" />
+    <path d="M41 59V40q0-12 12-12h214q12 0 12 12v19Z" fill={water} />
+    <path d="M41 59h238M41 90h238M41 121h238" stroke={line} />
+    <g font-size="12" fill={muted}>
+      <text x="82" y="48">{t('工单号', 'Ticket', 'チケット', '工單編號')}</text>
+      <path d="M103 41h8l-4 6Z" />
+      <text x="146" y="48">{t('时长', 'Time', '時間', '時長')}</text>
+      <text x="229" y="48">{t('状态', 'Status', '状態', '狀態')}</text>
+    </g>
+    {['03:12','10:24','05:07'].map((time, i) => <g transform={`translate(0 ${75 + 31 * i})`} font-size="13">
+      <text x="80" y="4">T0{23 - i}</text>
+      <text x="146" y="4" fill={muted}>{time}</text>
+      <rect x="196" y="-10" width="66" height="20" rx="6" fill={i ? water : soft} />
+      <text x="229" y="4" font-size="12">{i ? (t('已完结', 'Closed', '完了', '已完結')) : (t('处理中', 'Open', '対応中', '處理中'))}</text>
+    </g>)}
+  </g>}
+
+  {name === 'sidebar-status-entry' && <g>
+    <rect x="42" y="61" width="236" height="58" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <path d={phone} transform="translate(70 90)" fill="none" stroke={ink} stroke-width="1.9" />
+    <text x="93" y="95" text-anchor="start" font-size="16">{t('电话', 'Phone', '電話', '電話')}</text>
+    <circle cx="163" cy="90" r="5" fill={online} />
+    <text x="196" y="95" fill={muted}>{t('在线', 'Online', '受付中', '在線')}</text>
+    <rect x="231" y="73" width="34" height="34" rx="9" fill={soft} />
+    {Array.from({ length: 9 }, (_,i) => <circle cx={242 + i % 3 * 6} cy={84 + Math.floor(i / 3) * 6} r="1.7" fill={accent} />)}
+  </g>}
+
+  {name === 'tabs' && <g>
+    <rect x="40" y="36" width="240" height="108" rx="14" fill={surface} stroke={line} class="tile-raised" />
+    {[t('客户资料', 'Profile', '顧客情報', '客戶資料'), t('资产', 'Assets', '資産', '資產'), t('交易流水', 'Trading', '取引履歴', '交易紀錄')].map((label, i) =>
+      <text x={86 + 74 * i} y="67" font-weight={i === 1 ? 650 : 500} fill={i === 1 ? ink : muted}>{label}</text>)}
+    <path d="M41 81h238" stroke={line} />
+    <path d="M136 81h48" stroke={accent} stroke-width="3" />
+    <path d="M61 125l26-11 13 5 29-17 16 7 21-7 22 18 28-13 13 3 29-16v36H61Z" fill={soft} />
+    <path d="M61 125l26-11 13 5 29-17 16 7 21-7 22 18 28-13 13 3 29-16" fill="none" stroke={accent} stroke-width="2" />
+  </g>}
+
+  {name === 'touch-navigation' && <g>
+    <rect x="52" y="31" width="216" height="118" rx="22" fill={surface} stroke={line} class="tile-raised" />
+    <text x="160" y="56" font-weight="650" font-size="16">{t('会话', 'Chats', '会話', '對話')}</text>
+    <path d="M53 69h214" stroke={line} />
+    <path d={chat} transform="translate(110 91) scale(1.25)" fill="var(--n-brand)" />
+    <circle cx="123" cy="84" r="9" fill="var(--n-destructive)" stroke={surface} stroke-width="2" />
+    <text x="123" y="87.5" fill="var(--n-background)" font-size="10" font-weight="650">3</text>
+    <path d={user} transform="translate(210 91) scale(1.2)" fill="none" stroke={muted} stroke-width="1.7" />
+    <text x="110" y="118" font-size="12">{t('会话', 'Chats', '会話', '對話')}</text>
+    <text x="210" y="118" font-size="12" fill={muted}>{t('我的', 'Me', '自分', '我的')}</text>
+    <path d="M130 139h60" stroke={ink} stroke-width="4" />
+  </g>}
+
+  {name === 'sidebar' && <g>
+    <rect x="42" y="22" width="236" height="136" rx="15" fill={surface} fill-opacity=".55" stroke={line} />
+    <path d="M203 48h49m-49 21h34m-34 20h50m-50 20h43" stroke={line} stroke-width="6" />
+    <rect x="50" y="30" width="133" height="120" rx="11" fill={surface} stroke={line} class="tile-raised" />
+    {['var(--n-destructive)', 'var(--n-warning)', online].map((color, i) => <circle cx={67 + i * 13} cy="45" r="4" fill={color} />)}
+    <rect x="56" y="59" width="121" height="30" rx="7" fill="var(--n-selection)" />
+    <g stroke-width="1.7" fill="none" stroke={muted}>
+      <path d={chat} transform="translate(73 74)" stroke={ink} />
+      <path d={user} transform="translate(73 104)" />
+      <path d="M65 133a8 8 0 1 0 2-5m-2-4v5h5m3 0v5l3 2" />
+    </g>
+    {[t('会话', 'Chats', '会話', '對話'), t('联系人', 'People', '連絡先', '聯絡人'), t('历史记录', 'History', '履歴', '歷史記錄')].map((item,i) =>
+      <text x="92" y={79 + 30 * i} text-anchor="start" fill={i ? muted : ink}>{item}</text>)}
+    <circle cx="161" cy="74" r="4" fill={accent} />
+  </g>}
+
+  {name === 'dropdown-menu' && <g>
+    <rect x="64" y="22" width="106" height="34" rx="9" stroke={line} fill={surface} />
+    <text x="107" y="44">{t('操作', 'Actions', '操作', '操作')}</text>
+    <path d="M146 37l5 5 5-5" stroke={muted} stroke-width="2" fill="none" />
+    <rect x="64" y="61" width="190" height="95" rx="12" fill={surface} stroke={line} class="tile-raised" />
+    <rect x="69" y="94" width="180" height="28" rx="7" fill={soft} />
+    <g stroke-width="1.6" fill="none" stroke={muted}>
+      <path d="M79 80q9-13 18 0-9 13-18 0Zm6 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0" />
+      <path d={user} transform="translate(88 108)" stroke={accent} />
+      <path d="M80 139v-7h16v7m-14 0v5h12v-5m-9-4h6" />
+    </g>
+    {[t('查看', 'View', '詳細', '查看'), t('分配', 'Assign', '担当変更', '分配'), t('归档', 'Archive', '保存', '封存')].map((item,i) =>
+      <text x="109" y={85 + 28 * i} text-anchor="start">{item}</text>)}
+    <path d={cursor} transform="translate(207 107) rotate(-7)" stroke={surface} stroke-width="1.8" fill={ink} />
+  </g>}
+
+  {name === 'grow-menu' && <g>
+    <rect x="61" y="25" width="198" height="130" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <circle cx="85" cy="48" r="6" fill={online} />
+    <text x="105" y="53" text-anchor="start">{t('在线', 'Online', '受付中', '在線')}</text>
+    <path d={check} transform="translate(235 48)" stroke={accent} stroke-width="2" fill="none" />
+    <circle cx="85" cy="80" r="8" fill={soft} stroke={muted} stroke-width="1.4" />
+    <path d="M85 72a8 8 0 0 0 0 16Z" fill={muted} />
+    <text x="105" y="85" text-anchor="start">{t('外观', 'Appearance', '外観', '外觀')}</text>
+    <path d="M232 75l5 5-5 5" stroke={muted} stroke-width="1.8" fill="none" />
+    <path d="M62 103h196" stroke={line} />
+    <circle cx="89" cy="129" r="16" fill={soft} />
+    <text x="89" y="134" font-weight="650">L</text>
+    <circle cx="100" cy="140" r="5" fill={online} stroke={surface} stroke-width="2" />
+    <text x="116" y="134" text-anchor="start" font-weight="650">{t('林嘉怡', 'Lin Jiayi', '林 嘉怡', '林嘉怡')}</text>
+    <path d={close} transform="translate(235 129)" stroke={muted} stroke-width="1.8" />
+  </g>}
+
+  {name === 'popover' && <g>
+    <rect x="97" y="119" width="126" height="36" rx="10" stroke={line} fill={surface} />
+    <path d="M124 134l5-5q6-4 9 3 1 3-2 6l-6 6q-6 4-8-2-1-2 2-5l6-6q3-2 4 1l-7 8" stroke={accent} stroke-width="1.6" fill="none" />
+    <text x="173" y="142">Pearl.png</text>
+    <path d="M77 26h166q14 0 14 14v51q0 14-14 14h-74l-9 9-9-9H77q-14 0-14-14V40q0-14 14-14Z" fill={surface} stroke={line} class="tile-raised" />
+    <rect x="75" y="38" width="56" height="55" rx="9" fill={soft} />
+    <circle cx="115" cy="53" r="6" fill={accent} />
+    <path d="M75 78l19-20 17 18 9-9 11 11v6q0 9-9 9H84q-9 0-9-9Z" fill={accent} opacity=".72" />
+    <text x="145" y="61" text-anchor="start" font-weight="650">{t('附件预览', 'Preview', 'プレビュー', '附件預覽')}</text>
+    <text x="145" y="81" text-anchor="start" font-size="12" fill={muted}>1,024 × 768</text>
+  </g>}
+
+  {name === 'dialog' && <g>
+    <rect x="41" y="23" width="238" height="134" rx="16" fill="var(--n-scrim)" opacity=".5" />
+    <rect x="58" y="32" width="204" height="116" rx="15" fill={surface} stroke={line} class="tile-raised" />
+    <text x="160" y="62" font-size="17" font-weight="650">{t('结束会话？', 'End this chat?', '終了しますか？', '結束對話？')}</text>
+    <text x="160" y="84" fill={muted} font-size="13">{t('还没有填写会话小记。', 'No summary yet.', 'メモは未記入です。', '尚未填寫對話小記。')}</text>
+    <rect x="72" y="101" width="84" height="33" rx="9" fill={water} stroke={line} />
+    <rect x="164" y="101" width="84" height="33" rx="9" fill={accent} />
+    <text x="114" y="122">{t('取消', 'Cancel', 'キャンセル', '取消')}</text>
+    <text x="206" y="122" fill="var(--n-background)" font-weight="600">{t('结束会话', 'End chat', '終了', '結束對話')}</text>
+  </g>}
+
+  {name === 'drawer' && <g>
+    <rect x="42" y="27" width="236" height="126" rx="15" fill={water} stroke={line} />
+    {[0,1,2].map(i => <g transform={`translate(0 ${55 + 35 * i})`}>
+      <circle cx="66" r="11" fill={i ? line : soft} />
+      <path d="M86-5h47M86 6h30" stroke={line} stroke-width="5" />
+    </g>)}
+    <g class="detail-pane">
+      <rect x="128" y="22" width="152" height="136" rx="14" fill={surface} stroke={line} class="tile-raised" />
+      <text x="143" y="48" text-anchor="start" font-weight="650">{t('会话详情', 'Chat details', '会話の詳細', '對話詳情')}</text>
+      <path d={close} transform="translate(260 43)" stroke={muted} stroke-width="1.8" />
+      <path d="M129 61h150" stroke={line} />
+      <path d="M128 81v22" stroke={accent} stroke-width="3" />
+      <circle cx="204" cy="96" r="21" fill={soft} />
+      <path d={user} transform="translate(204 96) scale(1.45)" stroke={accent} stroke-width="1.7" fill="none" />
+      <text x="204" y="138">{t('林嘉怡', 'Lin Jiayi', '林 嘉怡', '林嘉怡')}</text>
+    </g>
+  </g>}
+
+  {name === 'touch-sheet' && <g>
+    <rect x="60" y="22" width="200" height="136" rx="22" fill="var(--n-scrim)" opacity=".55" />
+    <rect x="60" y="41" width="200" height="117" rx="22" fill={surface} stroke={line} class="tile-raised" />
+    <path d="M143 51h34" stroke={line} stroke-width="4" />
+    <text x="160" y="74" font-weight="650" font-size="15">{t('语言', 'Language', '言語', '語言')}</text>
+    <text x="82" y="101" text-anchor="start">{t('English', 'English', '日本語', 'English')}</text>
+    <path d="M82 111h163" stroke={line} />
+    <text x="82" y="130" text-anchor="start">{t('简体中文', '简体中文', 'English', '繁體中文')}</text>
+    <path d={check} transform={`translate(229 ${en ? 96 : 125})`} fill="none" stroke={accent} stroke-width="2.3" />
+    <path d="M130 148h60" stroke={ink} stroke-width="4" />
+  </g>}
+</g>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .scroll-thumb, .detail-pane { transition: transform .32s cubic-bezier(.23, 1, .32, 1); }
+    :global(.tile-art:hover) .scroll-thumb { transform: translateY(20px); }
+    :global(.tile-art:hover) .detail-pane { transform: translateX(-12px); }
+  }
+</style>

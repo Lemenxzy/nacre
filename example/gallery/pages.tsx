@@ -41,6 +41,7 @@ import * as cardExamples from '../../docs/pages/card.examples'
 import * as dividerExamples from '../../docs/pages/divider.examples'
 import * as scrollAreaExamples from '../../docs/pages/scroll-area.examples'
 import * as disclosureExamples from '../../docs/pages/disclosure.examples'
+import * as recordDisclosureExamples from '../../docs/pages/record-disclosure.examples'
 import * as listExamples from '../../docs/pages/list.examples'
 import * as sidebarExamples from '../../docs/pages/sidebar.examples'
 import * as tabsExamples from '../../docs/pages/tabs.examples'
@@ -107,7 +108,7 @@ export type GalleryPage = {
  * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 列表与查询 · 导航 · 菜单 · 浮层 · 反馈。
  * 「总览」把旧的整页 section 全铺开，是库测试、截图与 UI 评分的基线，保留。
  */
-export const GROUPS = ['开始', '基础', '操作', '输入与选择', '展示', '布局与容器', '列表与查询', '导航', '菜单', '浮层', '反馈', '聊天'] as const
+export { GROUPS } from '../../docs/groups'
 
 const OVERVIEW = [ControlsSection, NavSection, ListSection, SurfaceSection, FieldSection, KitSection, TagSection, MenuSection, CardSection, StatSection, TableSection, TextSection]
 
@@ -118,6 +119,7 @@ const page = (p: GalleryPage): GalleryPage => p.doc?.kind === 'component'
 export const PAGES: readonly GalleryPage[] = [
   page({ key: 'intro', group: '开始', icon: 'info', label: '介绍', summary: DOCS.intro!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.intro }),
   page({ key: 'quick-start', group: '开始', icon: 'zap', label: '快速开始', summary: DOCS['quick-start']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['quick-start'] }),
+  page({ key: 'ai', group: '开始', icon: 'sparkles', label: 'AI 接入', summary: DOCS.ai!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.ai }),
   page({ key: 'i18n', group: '开始', icon: 'globe', label: '多语言', summary: DOCS.i18n!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.i18n }),
   page({ key: 'typography', group: '开始', icon: 'file', label: '字阶与正文排版', summary: DOCS.typography!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.typography }),
   page({ key: 'overview', group: '开始', icon: 'dashboard', label: '总览', get summary() { return tx('全部组件铺在一页，是组件库的基线：库测试、截图与 UI 评分都开这一页。改组件先对照这里。', 'All components on one page for baseline tests, screenshots and UI reviews.', 'テスト・スクリーンショット・UI レビューで使うコンポーネント一覧です。', '所有元件的總覽，供基線測試、截圖與介面評審使用。') }, components: [], dos: [], donts: [], sections: OVERVIEW }),
@@ -172,6 +174,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
   page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: DOCS['scroll-area']!.summary, components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),
   page({ key: 'disclosure', group: '布局与容器', icon: 'chevron-down', label: '展开收起 Disclosure', summary: '可收起的分组标题与整行。', components: ['Disclosure', 'DisclosureRow'], dos: ['默认展开最常用的一组'], donts: ['把唯一的内容收起来'], sections: [], doc: DOCS['disclosure'], examples: disclosureExamples }),
+  page({ key: 'record-disclosure', group: '布局与容器', icon: 'history', label: '记录条 RecordDisclosure', summary: DOCS['record-disclosure']!.summary, components: ['RecordDisclosure'], dos: ['一次只展开一条'], donts: ['再套一层卡片'], sections: [], doc: DOCS['record-disclosure'], examples: recordDisclosureExamples }),
 
   // 列表与查询
   page({ key: 'list', group: '列表与查询', icon: 'sidebar-left', label: '列表 List', summary: '列表行、行尾操作行、内缩容器。', components: ['ListRow', 'ListBox', 'ListActionRow', 'ChoiceList'], dos: ['长标题截断并悬停看全文'], donts: ['行内放多个主按钮', '悬停改高度'], sections: [], doc: DOCS['list'], examples: listExamples }),

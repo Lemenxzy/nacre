@@ -70,6 +70,32 @@ function radius(seed: RadiusSeed, base: number, height: number): number {
   return base
 }
 
+/** 复合控件按相对各档基准值的变化量调整，保留自己的默认尺寸。 */
+export const controlBase = (size: ControlSize, touch: boolean) => (touch ? TOUCH : BASE)[size]
+
+// 标记、图表、描边等装饰沿用原来的 6/8/10pt，随当前端主题的圆角等比缩放。
+export function scaledRadius(base: number, radius: number, standard: number) {
+  if (base >= standard && radius > standard) return radius + base - standard
+  return Math.round(base * radius / standard)
+}
+
+/** 主题生成器和两端画廊共用。xs 输入不参与下拉对齐，其他档扣 1pt 真描边。 */
+export function controlCompanions(size: ControlSize, touch: boolean, radius: number, field: number): Record<string, string> {
+  const base = controlBase(size, touch)
+  const tokens: Record<string, string> = {
+    [`field-inset-${size}`]: `${Math.max(0, field - (size === 'xs' ? 0 : 1))}px`,
+    [`r-control-inner-${size}`]: `${Math.max(0, radius - base.inset)}px`,
+  }
+  // 胶囊在标准和全圆角主题下随高度封圆，微圆角、直角和手动调小圆角时跟随常规档。
+  if (size === 'sm') {
+    tokens['r-pill'] = radius >= base.r ? '9999px' : `${radius}px`
+    tokens['r-detail-sm'] = `${scaledRadius(6, radius, base.r)}px`
+    tokens['r-detail-md'] = `${scaledRadius(8, radius, base.r)}px`
+    tokens['r-detail-lg'] = `${scaledRadius(10, radius, base.r)}px`
+  }
+  return tokens
+}
+
 /** 种子推出的整套结构 token（值是 `px` 字符串，可直接放进主题的 cssVars.theme） */
 export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, string> {
   const out: Record<string, string> = {}
@@ -81,13 +107,11 @@ export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, 
     out[`control-px-${size}`] = `${b.px + d.px}px`
     // 输入类的左右内边距 sm / md / lg 不随密度变（同菜单行的左右内边距）：13 = 菜单文字离浮层左沿，输入框的值、选择框的值、展开后的选项文字任何密度都在同一条竖线上；
     // xs 是紧凑档（6，不参与下拉对齐），照常随密度 ±2
-    out[`field-px-${size}`] = `${size === 'xs' ? b.field + d.px : b.field}px`
-    // 带 1pt 真描边（border）的输入框（TextField、SearchField、TimeField、筛选编辑器里的输入）的左右内边距：field-px − 描边，
-    // 值离外缘 = field-px，与选择框（描边是阴影、不占布局）里的值同一竖线；xs 不参与下拉对齐，不扣
-    out[`field-inset-${size}`] = `${size === 'xs' ? b.field + d.px : b.field - 1}px`
+    const field = size === 'xs' ? b.field + d.px : b.field
     const r = radius(seed.radius, b.r, h)
+    out[`field-px-${size}`] = `${field}px`
     out[`r-control-${size}`] = `${r}px`
-    out[`r-control-inner-${size}`] = `${Math.max(0, r - b.inset)}px`
+    Object.assign(out, controlCompanions(size, false, r, field))
     out[`control-gap-${size}`] = `${b.gap}px`
     out[`control-icon-${size}`] = `${b.icon}px`
   }
@@ -102,7 +126,7 @@ export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, 
  * 触控档（手机端）：视觉高度照 iOS 原生按钮与输入框（小 28、常规 36、主要 44、大 50），点击区另用 `touchHitSlop`
  * 上下补到 44（HIG 的最小触控目标），不把可见高度撑到 44——那样手机上的按钮、输入框比桌面还笨重（2026-11-30 用户反馈）。
  * sm 是表单与常规按钮的默认档，md 是面板里的主要操作，xs 给行内小钮。
- * 圆角 r 只给输入框、选择框这类字段（iOS 26 的字段仍是圆角矩形，10–16）；手机按钮、图标钮、分段、搜索框是胶囊，不读它。
+ * 触控按钮和分段使用 r-pill，矩形输入框按各档 r-control。内圆角 xs 减 2，其他档减 3。
  * 手机端启动时由 app 的 applySkin 合进主题；桌面不用它。
  */
 const TOUCH: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
@@ -118,27 +142,30 @@ export function touchSlopForHeight(height: number): { top: number; bottom: numbe
   return gap > 0 ? { top: gap, bottom: gap } : undefined
 }
 
-/** 触控档某个尺寸的点击区补足：可见高度不到 44 时上下各补一半（Button、IconButton、TextField、SelectTrigger 共用） */
+/** 默认触控主题某个尺寸的点击区补足。动态主题按实际高度调 touchSlopForHeight */
 export function touchHitSlop(size: ControlSize): { top: number; bottom: number } | undefined {
   return touchSlopForHeight(TOUCH[size].h)
 }
 
-/** 触控档的整套结构 token；菜单项 44 高 */
-export function touchStructureTokens(): Record<string, string> {
+// 触控也接受风格种子，菜单行至少 44pt。省略种子时沿用原来的触控默认值。
+export function touchStructureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, string> {
+  const d = DENSITY[seed.density]
   const out: Record<string, string> = {}
   for (const size of CONTROL_SIZES) {
     const b = TOUCH[size]
-    out[`control-h-${size}`] = `${b.h}px`
-    out[`control-px-${size}`] = `${b.px}px`
+    const h = b.h + d.h
+    const r = radius(seed.radius, b.r, h)
+    out[`control-h-${size}`] = `${h}px`
+    out[`control-px-${size}`] = `${b.px + d.px}px`
     out[`field-px-${size}`] = `${b.field}px`
-    out[`field-inset-${size}`] = `${size === 'xs' ? b.field : b.field - 1}px`
-    out[`r-control-${size}`] = `${b.r}px`
-    out[`r-control-inner-${size}`] = `${Math.max(0, b.r - b.inset)}px`
+    out[`r-control-${size}`] = `${r}px`
+    Object.assign(out, controlCompanions(size, true, r, b.field))
     out[`control-gap-${size}`] = `${b.gap}px`
     out[`control-icon-${size}`] = `${b.icon}px`
   }
-  out['menu-item-h'] = '44px'
-  out['r-menu-item'] = '10px'
+  const menuH = Math.max(44, 44 + d.h)
+  out['menu-item-h'] = `${menuH}px`
+  out['r-menu-item'] = `${radius(seed.radius, 10, menuH)}px`
   return out
 }
 

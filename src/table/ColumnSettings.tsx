@@ -56,6 +56,8 @@ export type TableDensityValue = 'default' | 'compact'
 
 /** 浮层离窗口边留 16；超过这个高度列表区内部滚动，标题与脚部不动 */
 const EDGE = 16
+/** 列清单最高 336（10.5 个 32 高的行，半行露出提示还能滚） */
+const LIST_MAX = 336
 
 /** 「表格设置」：勾选显示哪些列，即时生效，锁定列不可取消；顺序在表头上拖；持久化由调用方做。「完成」只收起弹层。三段式：标题固定、列表滚动、脚部固定 */
 export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
@@ -94,7 +96,7 @@ export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
     >
       <View testID="column-settings-panel" style={{ maxHeight: maxHeight() }}>
         <Text class={`px-3 pt-3 pb-2 ${TEXT_SIZE.small} font-medium text-popover-foreground`}>{uiText('ui.table.columns')}</Text>
-        <ScrollArea fade testID="column-settings-list" class="shrink min-h-0">
+        <ScrollArea fade testID="column-settings-list" class="shrink min-h-0" style={{ maxHeight: LIST_MAX }}>
           <View class="px-1.5 pb-1.5">
             <Each of={orderColumns(props.columns, props.value)} key={(column) => column.key}>
               {(column) => {
@@ -108,7 +110,8 @@ export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
           {(density) => (
             <View class="flex-row items-center justify-between gap-2 px-3 py-2 border-t border-border">
               <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.table.density')}</Text>
-              <Segmented size="md"
+              <Segmented
+                size="sm"
                 testID="column-settings-density"
                 options={[
                   { value: 'default', label: uiText('ui.table.density_comfortable') },

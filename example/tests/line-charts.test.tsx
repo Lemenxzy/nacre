@@ -1,6 +1,6 @@
 // covers: LineChart, Sparkline, DonutChart, ProgressRing, ChartLegend
 import { expect, test } from 'nsh/test'
-import { monotoneControls, niceMax, segments } from '../../src/chartKit'
+import { axisTop, monotoneControls, niceMax, segments } from '../../src/chartKit'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -9,6 +9,19 @@ test('纵轴上限取 1 / 2 / 2.5 / 5 × 10ⁿ；全 0 时给 1，不除以 0', 
   expect(niceMax(18)).toBe(20)
   expect(niceMax(220)).toBe(250)
   expect(niceMax(0)).toBe(1)
+})
+
+test('整数序列的中间刻度也是整数（没有 0.5 个会话）；带小数的序列照 niceMax', () => {
+  expect(axisTop([0, 1, 0])).toBe(2)
+  expect(axisTop([0, 0])).toBe(2)
+  expect(axisTop([2, 1])).toBe(2)
+  expect(axisTop([3, 4])).toBe(6)
+  expect(axisTop([5])).toBe(6)
+  expect(axisTop([31])).toBe(50)
+  expect(axisTop([25])).toBe(50)
+  expect(axisTop([21])).toBe(50)
+  expect(axisTop([250])).toBe(250)
+  expect(axisTop([0.4, 0.8])).toBe(1)
 })
 
 test('缺数据处断开成几段，不连成 0', () => {

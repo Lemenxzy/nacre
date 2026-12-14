@@ -1,6 +1,7 @@
 import { Text, View, cleanup, computed, createMotion, effect, keymap, signal, untracked, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { useActive } from '../Activity'
+import { defaultFieldMenu } from '../fieldMenu'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
 import { Combobox } from '../Combobox'
@@ -280,7 +281,7 @@ export function FilterPicker(props: FilterPickerProps) {
     const f = key === null ? null : (props.fields.find((x) => x.key === key) ?? null)
     if (!f || TOUCH || f.render || (f.type !== 'select' && f.type !== 'multi')) return { width: OVERVIEW_WIDTH, menu: false }
     const header = Math.ceil(conservativeTextWidth(f.label, 12)) + STEP_HEADER_CHROME
-    const content = Math.max(header, readableWidth(f.options ?? [], f.leadingWidth), menuSearchWidth(f))
+    const content = Math.max(header, Math.max(readableWidth(f.options ?? [], f.leadingWidth), menuSearchWidth(f)) + defaultFieldMenu.extra())
     return { width: Math.min(STEP_MENU_MAX, Math.max(STEP_MENU_MIN, content)), menu: true }
   }
   const stepWidth = computed(() => widthOf(step()))

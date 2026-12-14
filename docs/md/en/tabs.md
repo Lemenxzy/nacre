@@ -1,6 +1,6 @@
 # Tabs
 
-> Switch content panes with a controlled value and onChange. The default underline variant marks the current section with a 2 pt underline and moves overflow into More on desktop. Set variant="rail" for an icon rail in an inspector. The rail supports collapsing and compact horizontal layouts.
+> Switch content panes with a controlled value and onChange. The default underline variant marks the current section with a 2 pt underline and moves overflow into More on desktop. Use variant="pill" for borderless pill tabs that switch second-level views. Set variant="rail" for an icon rail in an inspector. The rail supports collapsing and compact horizontal layouts.
 
 > Phone: Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.
 
@@ -96,6 +96,46 @@ export function TabsOverflow() {
           {sections().find((s) => s.value === section())?.label ?? ''}
         </Text>
       </View>
+    </View>
+  )
+}
+```
+
+### Pill tabs
+
+Use variant="pill" on the first row of a content area for second-level views. There is no divider or underline: the current tab gets a soft fill, body color and 500 weight, the others stay muted, and hover shows a lighter fill. Tabs are 24 pt tall with 4 pt between them, and overflow goes into More. Navigation layers: underline for the first level, pill for the second, Segmented inside cards for the third.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+import type { TabItem } from 'nacre'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: 'Profile' },
+  { value: 'assets', label: 'Assets' },
+  { value: 'trading', label: 'Trading' },
+  { value: 'access', label: 'Accounts' },
+  { value: 'marketing', label: 'Marketing' },
+  { value: 'service', label: 'Service' },
+]
+
+export function TabsPill() {
+  const section = signal<Section>('profile')
+  return (
+    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+      <Tabs
+        variant="pill"
+        testID="tabs-pill"
+        accessibilityLabel="Customer sections"
+        items={sections()}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <Text testID="tabs-pill-current" class={`${TEXT_SIZE.body} text-foreground`}>
+        {sections().find((s) => s.value === section())?.label ?? ''}
+      </Text>
     </View>
   )
 }
@@ -296,13 +336,13 @@ export function TabsRailLayouts() {
 
 **Do**
 
-- Use a single row per area and put second-level views in the first row of the content (Segmented xs or a dropdown)
+- Use a single underline row per area and put second-level views in the first row of the content (pill tabs, Segmented xs or a dropdown)
 - Keep names to a couple of words
 - Give the root a background matching the surface when it sticks in a scroll view
 
 **Don’t**
 
-- Stack two rows of tabs
+- Stack two rows of underline tabs
 - Scroll tabs sideways when they don’t fit
 - Use it to pick a value (use Segmented)
 
@@ -312,7 +352,7 @@ export function TabsRailLayouts() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'underline' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
+| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
 | `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
 | `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |

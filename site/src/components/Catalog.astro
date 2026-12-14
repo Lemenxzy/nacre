@@ -1,72 +1,93 @@
 ---
-import { groups, localized, pages, pagePath, titleOf } from '../catalog.mjs'
-const en = Astro.locals.starlightRoute.lang === 'en'
-const components = pages.filter((page) => page.kind === 'component')
-const markdown = import.meta.glob<string>('../../../docs/md/**/*.md', { query: '?raw', import: 'default', eager: true })
-const summary = (key: string) => /^> (.+)$/m.exec(markdown['../../../docs/md/' + (en ? 'en/' : '') + key + '.md'] ?? '')?.[1] ?? ''
+import galleryData from '../../../docs/gallery.json'
+import { language } from '../language'
+import { componentLabel, groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
+import TileArt from './TileArt.astro'
+import '../styles/catalog.css'
+const { featured } = galleryData
+interface Props { interactive?: boolean }
+const { interactive = false } = Astro.props
+const { en, url, t, groupName } = language(Astro.locals.starlightRoute.lang)
+const components = pages.filter(page => page.kind === 'component')
+const icons: Record<string, string> = {
+  基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
+  列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat',
+}
+const svg = import.meta.glob<string>('../../../assets/icons/*.svg', {query: '?raw', import: 'default', eager: true})
+const icon = (name: string) => svg[`../../../assets/icons/${name}.svg`]
 const sections = Object.entries(groups)
-  .map(([group, label]) => ({ group, label: en ? label : group, items: components.filter((page) => page.group === group) }))
-  .filter((section) => section.items.length)
-const total = new Set(components.flatMap((page) => page.components)).size
+  .map(([group, label]) => ({ group, label: groupName(group, label), items: components.filter(page => page.group === group) }))
+  .filter(section => section.items.length)
+const all = t('全部组件', 'All components', 'すべて', '全部元件')
+const title = interactive
+  ? t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊')
+  : t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄')
+const starred = t('我的收藏', 'Favorites', 'お気に入り', '我的收藏')
+const gallery = url('playground')
+const index = url('components')
+const tileUrl = (page: (typeof components)[number]) => interactive
+  ? gallery + '?component=' + page.key + (page.device ? '&mode=' + page.device : '')
+  : url(pagePath(page))
 ---
 <div class="nacre-hub catalog">
-  <header class="catalog-head">
-    <div class="section-intro">
-      <p class="eyebrow" lang="en">Nacre / Components</p>
-      <h1 id="_top">{en ? 'Components' : '组件目录'}</h1>
-      <p>{en ? `${total} components across ${components.length} pages. Each page includes working TSX examples and its API.` : `${components.length} 页文档，共 ${total} 个组件。每一页都附有可运行的 TSX 示例和 API。`}</p>
-    </div>
-    <label class="catalog-filter" hidden>
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
-      <span class="sr-only">{en ? 'Filter components' : '筛选组件'}</span>
-      <input type="search" placeholder={en ? 'Filter by name…' : '按名称筛选…'} autocomplete="off" />
-      <output class="catalog-count" aria-live="polite"></output>
-    </label>
-  </header>
   <div class="catalog-layout">
-    <nav aria-label={en ? 'Categories' : '组件分类'}>
-      {sections.map(({ group, label, items }) => <a href={'#' + encodeURIComponent(group)}><span>{label}</span><small>{items.length}</small></a>)}
-    </nav>
-    <div>
-      {sections.map(({ group, label, items }) => <section id={group} aria-labelledby={'catalog-' + group}>
-        <h2 id={'catalog-' + group}>{label}</h2>
-        <ul>{items.map((page) => <li data-search={[page.title, page.en, ...page.components].join(' ').toLowerCase()}>
-          <a href={localized(en, pagePath(page))}>
-            <strong>{titleOf(page, en)}</strong>
-            <small class="catalog-summary">{summary(page.key)}</small>
-            <span class="catalog-chips" lang="en">{page.components.slice(0, 4).map((name) => <code>{name}</code>)}{page.components.length > 4 && <code>+{page.components.length - 4}</code>}</span>
-          </a>
-        </li>)}</ul>
-      </section>)}
-      <p class="catalog-empty" role="status" hidden>{en ? 'No component matches that name.' : '没有匹配的组件。'}</p>
+    <aside>
+      <div class="catalog-pins">
+        <a href="#_top" data-category="all"><span set:html={icon('dashboard')} aria-hidden="true" />{all}<small>{components.length}</small></a>
+        <a href="#favorites" data-category="favorites" hidden><span set:html={icon('star')} aria-hidden="true" />{starred}<small>0</small></a>
+      </div>
+      <nav aria-label={t('组件分类', 'Categories', 'カテゴリー', '元件分類')}>
+        {sections.map(({group,label,items}) => <a href={'#' + encodeURIComponent(group)} data-category={group}>
+          <span set:html={icon(icons[group]!)} aria-hidden="true" />{label}<small>{items.length}</small>
+        </a>)}
+      </nav>
+    </aside>
+    <div class="catalog-main">
+      <header class="catalog-head">
+        <h1 id="_top" data-title={title} data-favorites={starred}>{title}</h1>
+        <a class="index-switch" href={interactive ? index : gallery}>{interactive ? t('组件文档', 'Component docs', 'ドキュメント', '元件文件') : t('打开画廊', 'Open playground', 'ギャラリーを開く', '開啟畫廊')} <span aria-hidden="true" set:html={icon('arrow-right')} /></a>
+      </header>
+      <div class="catalog-toolbar" hidden>
+        <label class="catalog-filter">
+          <span aria-hidden="true" set:html={icon('search')} />
+          <input type="search" aria-label={t('筛选组件', 'Filter components', '絞り込み', '篩選元件')} placeholder={t('搜索组件…', 'Search…', '検索…', '搜尋元件…')} autocomplete="off" />
+        </label>
+        <label class="catalog-sort">
+          <select aria-label={t('组件排序', 'Sort components', '順序', '元件排序')}>
+            <option value="featured">{t('精选优先', 'Featured', 'おすすめ順', '精選優先')}</option>
+            <option value="name">A – Z</option>
+          </select>
+          <span aria-hidden="true" set:html={icon('chevron-down')} />
+        </label>
+        <output class="catalog-count" aria-live="polite"></output>
+      </div>
+      <div class="catalog-results">
+        <section id="all" hidden><ul></ul></section>
+        <section id="favorites" hidden><ul></ul></section>
+        {sections.map(({group,label,items}) => <section id={group}>
+          <h2>{label}</h2>
+          <ul>{items.map(page => {
+            const order = featured.indexOf(page.key)
+            const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
+            const search = [label, page.key, page.title, page.en, ...page.components, ...page.examples.map(example => example.fn), ...aliases].join(' ').toLowerCase()
+            const name = titleOf(page, en)
+            const display = componentLabel(name)
+            return <li data-key={page.key} data-group={group} data-order={order < 0 ? featured.length : order} data-name={page.components[0]} data-search={search}>
+              <a class="tile-link" href={tileUrl(page)} title={en ? page.summaryEn : page.summary}>
+                <TileArt name={page.key} group={group} />
+                <strong>{display.label}{display.identifier && <span lang="en"> {display.identifier}</span>}</strong>
+                <small>{label}{page.device && ' · ' + (page.device === 'touch' ? t('触控', 'Touch', 'タッチ', '觸控') : t('桌面', 'Desktop', 'デスクトップ', '桌面'))}</small>
+              </a>
+              <button hidden class="tile-star" type="button" aria-pressed="false" aria-label={(t('收藏', 'Favorite ', 'お気に入りに追加 ', '收藏')) + name}>
+                <span aria-hidden="true" set:html={icon('star')} />
+              </button>
+            </li>
+          })}</ul>
+        </section>)}
+        <p class="catalog-empty" role="status" hidden>{t('没有匹配的组件。', 'No component matches that name.', '該当するコンポーネントがありません。', '沒有符合的元件。')}</p>
+        <p class="catalog-unstarred" hidden>{t('点击组件右下角的星标，就能在这里找到它。', 'Use the star on a component to save it here.', '星を押すと、ここに追加できます。', '按元件右下角的星號，即可在這裏找到它。')}</p>
+      </div>
     </div>
   </div>
 </div>
-<script>
-  const root = document.querySelector<HTMLElement>('.catalog')
-  const filter = root?.querySelector<HTMLLabelElement>('.catalog-filter')
-  const input = filter?.querySelector('input')
-  if (root && filter && input) {
-    const items = Array.from(root.querySelectorAll<HTMLLIElement>('li[data-search]'))
-    const sections = Array.from(root.querySelectorAll<HTMLElement>('.catalog-layout section'))
-    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('.catalog-layout nav a'))
-    const empty = root.querySelector<HTMLElement>('.catalog-empty')!
-    const count = filter.querySelector('output')!
-    const en = document.documentElement.lang === 'en'
-    const apply = () => {
-      const query = input.value.trim().toLowerCase()
-      let shown = 0
-      for (const item of items) { item.hidden = !!query && !item.dataset.search!.includes(query); if (!item.hidden) shown++ }
-      sections.forEach((section, index) => {
-        const visible = section.querySelectorAll('li:not([hidden])').length
-        section.hidden = !visible
-        links[index]!.hidden = !visible
-      })
-      empty.hidden = shown > 0
-      count.textContent = query ? (en ? `${shown} shown` : `${shown} 项`) : ''
-    }
-    input.addEventListener('input', apply)
-    input.addEventListener('keydown', (event) => { if (event.key === 'Escape' && input.value) { input.value = ''; apply() } })
-    filter.hidden = false
-  }
-</script>
+<script src="../catalog-grid.ts"></script>

@@ -4,6 +4,7 @@ import { Icon } from './Icon'
 import type { ColorToken, IconName } from './Icon'
 import { IconButton } from './IconButton'
 import { uiText } from '../text'
+import { controlGap, themedRadius } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 
@@ -77,9 +78,9 @@ const ICON: Record<AlertTone, { name: IconName; color: ColorToken }> = {
 }
 
 const SIZE = {
-  xs: { frame: 'gap-1', gap: 'gap-1', text: 'text-caption', icon: 12, dismiss: '2xs' },
-  sm: { frame: 'gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-md', gap: 'gap-1.5', text: 'text-small', icon: 12, dismiss: '2xs' },
-  md: { frame: 'gap-2 pl-3 pr-2 py-2 rounded-lg', gap: 'gap-2', text: 'text-small', icon: 14, dismiss: 'xs' },
+  xs: { gap: 4, frame: '', text: 'text-caption', icon: 12, dismiss: '2xs' },
+  sm: { gap: 6, frame: 'pl-(--control-px-sm) pr-1.5 py-1.5 rounded-(--r-control-sm)', text: 'text-small', icon: 12, dismiss: '2xs' },
+  md: { gap: 8, frame: 'pl-(--control-px-md) pr-2 py-2 rounded-(--r-control-md)', text: 'text-small', icon: 14, dismiss: 'xs' },
 } as const
 
 /**
@@ -90,6 +91,7 @@ export function Alert(props: AlertProps) {
   const children = slot(() => props.children)
   const tone = () => props.tone ?? 'neutral'
   const size = () => SIZE[props.size ?? 'md']
+  const gap = () => controlGap(props.size ?? 'md', size().gap)
   const inverse = () => props.surface === 'inverse'
   const fill = () => props.size === 'xs' ? '' : inverse() ? 'bg-primary-foreground/15' : FILL[tone()]
   const foreground = () => inverse() ? 'text-primary-foreground' : TEXT[tone()]
@@ -110,9 +112,10 @@ export function Alert(props: AlertProps) {
       testID={props.testID}
       role={announce() === 'assertive' ? 'alert' : undefined}
       accessibilityLiveRegion={live()}
-      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `gap-2 pl-3.5 pr-2 ${stacked() ? 'py-3' : 'py-2'} rounded-xl` : size().frame} ${fill()} ${props.class ?? ''}`}
+      style={TOUCH && props.size !== 'xs' ? { gap: controlGap('sm', 8), borderRadius: themedRadius(14) } : { gap: gap() }}
+      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `pl-(--control-px-sm) pr-2 ${stacked() ? 'py-3' : 'py-2'}` : size().frame} ${fill()} ${props.class ?? ''}`}
     >
-      <View class={`flex-1 min-w-0 flex-row items-start ${size().gap}`} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
+      <View class="flex-1 min-w-0 flex-row items-start" style={{ gap: gap() }} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
         <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
           <Icon name={props.icon ?? icon().name} size={TOUCH ? 18 : size().icon} color={inverse() ? 'primary-foreground' : icon().color} />
         </View>

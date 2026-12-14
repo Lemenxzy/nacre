@@ -32,7 +32,7 @@ export const monthsThatFit = () => (windowSize().width >= 2 * MONTH_WIDTH + MONT
 // 今天又是选中的端点时，环会从实色方块两侧露出来，读成描边重影（2026-12-03 用户截图）。环用绝对定位的一层，不撑高那一周
 // Calendar 的 itemClass 对箭头、标题、星期、日期一视同仁，尺寸交给 renderItem 的内容，不在 itemClass 里写宽高
 // 日期格是方向键走的网格（同菜单行）：按下不缩放，只给键盘焦点环
-const ITEM_CLASS = `${TRANSITION.color} ${POINTER} group rounded-md items-center justify-center hover:bg-hover-tint data-range-middle:bg-selected-tint data-range-start:bg-brand-strong data-range-end:bg-brand-strong disabled:opacity-40 disabled:bg-transparent ${FOCUS_RING}`
+const ITEM_CLASS = `${TRANSITION.color} ${POINTER} group rounded-(--r-detail-md) items-center justify-center hover:bg-hover-tint data-range-middle:bg-selected-tint data-range-start:bg-brand-strong data-range-end:bg-brand-strong disabled:opacity-40 disabled:bg-transparent ${FOCUS_RING}`
 const SINGLE_ITEM_CLASS = `${ITEM_CLASS} selected:bg-brand-strong`
 const DAY_TEXT =
   `${TEXT_SIZE.body} tabular-nums text-popover-foreground group-data-outside:text-text-tertiary group-data-range-start:text-brand-foreground group-data-range-end:text-brand-foreground`
@@ -65,7 +65,7 @@ function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range:
       return (
         <View class="relative w-7 h-7 items-center justify-center" onMouseEnter={() => props.onHover?.(props.unavailable ? null : e.date ?? null)}>
           <Text
-            class={`w-7 h-7 rounded-md text-center leading-7 ${DAY_TEXT}`}
+            class={`w-7 h-7 rounded-(--r-detail-md) text-center leading-7 ${DAY_TEXT}`}
             classList={{
               'bg-brand-strong text-brand-foreground': paint() === 'edge',
               'bg-selected-tint': paint() === 'inside',
@@ -76,13 +76,13 @@ function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range:
           >{String(e.value)}</Text>
           {/* 今天：1pt 环，和实色方块同一个框；已是选中端点（实色底）时不画，实色已经说明了它 */}
           <View
-            class="absolute inset-0 rounded-md border opacity-0"
+            class="absolute inset-0 rounded-(--r-detail-md) border opacity-0"
             // 单选日历的选中底在外层格子上（selected:），那时环同样让位：换边色不换透明度，免得和 today 的透明度变体打架
             classList={{ 'group-data-today:opacity-100': paint() !== 'edge', 'border-ring group-selected:border-transparent': !props.paint && !props.range, 'border-ring': !!props.paint || props.range }}
             style={{ pointerEvents: 'none' }}
           />
-          <View class="absolute inset-0 rounded-md border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
-            <View class="absolute inset-0 rounded-sm border border-popover" />
+          <View class="absolute inset-0 rounded-(--r-detail-md) border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
+            <View class="absolute inset-0 rounded-(--r-detail-sm) border border-popover" />
           </View>
         </View>
       )
@@ -275,7 +275,7 @@ export function DateRangeEditor(props: DateRangeEditorProps) {
             editingStartOnly = side === 'start'
             active.set(side)
           }}
-          class={`flex-1 min-w-0 h-(--control-h-sm) px-(--field-inset-sm) flex-row items-center gap-1.5 rounded-(--r-control-sm) border bg-background ${TRANSITION.field} ${FOCUS_RING} ${POINTER}`}
+          class={`flex-1 min-w-0 h-(--control-h-sm) px-(--field-inset-sm) flex-row items-center gap-1.5 rounded-(--r-detail-md) border bg-background ${TRANSITION.field} ${FOCUS_RING} ${POINTER}`}
           classList={{ 'border-ring ring-2 ring-ring/20': active() === side, 'border-input hover:bg-hover-tint': active() !== side }}
         >
           <Text class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground`}>{label()}</Text>

@@ -36,7 +36,7 @@ export function Skeleton(props: SkeletonProps) {
   return (
     <View
       testID={props.testID}
-      class={`rounded-md bg-fill-strong ${props.class ?? ''}`}
+      class={`rounded-(--r-detail-md) bg-fill-strong ${props.class ?? ''}`}
       classList={{ 'motion-safe:animate-pulse': props.pulse !== false && shown(), 'opacity-0': !shown() }}
       style={props.style}
     />

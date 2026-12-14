@@ -3,6 +3,9 @@
 /dist/
 /src/content/docs/
 /public/runtime/
+/public/nacre-shell.webp
+/public/nacre.svg
+/public/showcase/
 /test-results/
 /playwright-report/
 /nacre-site.tar.gz

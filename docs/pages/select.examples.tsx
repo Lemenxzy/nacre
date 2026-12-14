@@ -1,11 +1,12 @@
-import { View, signal } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { Text, View, signal, token } from 'nsh'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
 import { tx } from '../i18n'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
@@ -122,5 +123,88 @@ export function SelectSizes() {
         )
       })}
     </View>
+  )
+}
+
+const inviteTeams = () => [
+  { value: 'support', label: tx('客户支持', 'Support', 'サポート', '客戶支援') },
+  { value: 'sales', label: tx('销售', 'Sales', '営業', '銷售') },
+  { value: 'design', label: tx('设计', 'Design', 'デザイン', '設計') },
+  { value: 'product', label: tx('产品', 'Product', 'プロダクト', '產品') },
+  { value: 'research', label: tx('用户研究', 'Research', 'ユーザー調査', '用戶研究') },
+]
+
+const inviteRoles = () => [
+  { value: 'guest', label: tx('访客', 'Guest', 'ゲスト', '訪客'),
+    hint: tx('仅可查看分享给自己的会话。', 'Can only view chats shared with them.', '共有された会話のみ閲覧できます。', '只可查看分享給自己的對話。') },
+  { value: 'member', label: tx('成员', 'Member', 'メンバー', '成員'),
+    hint: tx('可以查看和回复团队会话。', 'Can view and reply to team chats.', 'チームの会話を閲覧、返信できます。', '可以查看和回覆團隊對話。') },
+  { value: 'admin', label: tx('管理员', 'Admin', '管理者', '管理員'),
+    hint: tx('可以管理团队成员和权限。', 'Can manage members and permissions.', 'メンバーと権限を管理できます。', '可以管理團隊成員及權限。') },
+]
+
+export function InviteCard() {
+  const gap = () => Number(token('control-gap-sm'))
+  const teams = inviteTeams()
+  const roles = inviteRoles()
+  const lang = signal('zh')
+  const team = signal('support')
+  const email = signal('')
+  const access = signal('member')
+  const expires = signal(true)
+  const summary = signal('')
+  const blurred = signal(false)
+  const role = () => roles.find(o => o.value === access())!
+  const group = () => teams.find(o => o.value === team())!.label
+  const expiry = tx('7 天后失效', 'Expire after 7 days', '7 日後に失効', '7 天後失效')
+  const language = tx('语言', 'Language', '言語', '語言')
+  const target = tx('团队', 'Team', 'チーム', '團隊')
+  const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email().trim())
+  const invalid = () => blurred() && !!email().trim() && !valid()
+  const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
+  const invite = () => {
+    const duration = expires() ? expiry : tx('长期有效', 'No expiry', '期限なし', '長期有效')
+    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    email.set('')
+  }
+  return (
+    <Card variant="tile" class="w-96 max-w-full">
+      <SectionHeader
+        icon={<Icon name={summary() ? 'check' : 'user'} size={16} color={summary() ? 'success' : 'primary'} />}
+        title={summary() ? tx('邀请已创建', 'Invitation created', '招待を作成しました', '邀請已建立') : tx('邀请成员', 'Invite a member', 'メンバーを招待', '邀請成員')}
+        hint={summary() || tx('仅在本地预览，不会发送邮件。', 'Local preview only. No email will be sent.', 'プレビューのみで、メールは送信されません。', '僅供本機預覽，不會發送電郵。')} />
+      <View class="flex-row flex-wrap" style={{ gap: gap() * 2 }}>
+        <Field label={language} size="sm" class="grow w-36">
+          <SelectMenu block testID="invite-lang" accessibilityLabel={language}
+            searchable={false} options={LANGS} value={lang()} onChange={lang.set}
+            trigger={<SelectTrigger block accessibilityLabel={language}
+              value={labelOf(lang())} />} />
+        </Field>
+        <Field label={target} size="sm" class="grow w-36">
+          <SelectMenu block searchable testID="invite-team" accessibilityLabel={target}
+            options={teams} value={team()} onChange={team.set}
+            trigger={<SelectTrigger block accessibilityLabel={target} value={group()} />} />
+        </Field>
+      </View>
+      <Field label={tx('邮箱', 'Email', 'メールアドレス', '電郵地址')} size="sm"
+        error={invalid() ? tx('请填写完整的邮箱地址。', 'Enter a valid email address.', '正しいメールアドレスを入力してください。', '請輸入完整的電郵地址。') : null}>
+        <TextField keyboardType="email-address" value={email()} invalid={invalid()} onBlur={() => blurred.set(true)}
+          placeholder="alex@example.com" onChange={edit} />
+      </Field>
+      <View style={{ gap: gap() + 2 }}>
+        <Segmented fill value={access()} onChange={access.set} options={roles}
+          accessibilityLabel={tx('角色', 'Role', 'ロール', '角色')} />
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{role().hint}</Text>
+      </View>
+      <View class="flex-row items-center justify-between">
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{expiry}</Text>
+        <Switch checked={expires()} onChange={expires.set} accessibilityLabel={expiry} />
+      </View>
+      <FormActions size="sm" submitLabel={tx('创建邀请', 'Create invitation', '招待を作成', '建立邀請')} submitDisabled={!valid()}
+        cancelLabel={tx('重置', 'Reset', 'リセット', '重設')} onCancel={() => {
+          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+        }}
+        onSubmit={invite} />
+    </Card>
   )
 }

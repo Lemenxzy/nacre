@@ -1,6 +1,7 @@
 import { Tab, Tabs } from 'nsh/base'
 import { Image, Text, View, cleanup, createMotion, effect, platform, reduceMotion, signal, token, untracked } from 'nsh'
 import type { ImageAsset, ViewRef } from 'nsh'
+import { controlHeight } from './controlMetrics'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { textTooltip } from './HelpTip'
@@ -13,7 +14,7 @@ export const RAIL_TAB_WIDTH = 52
 export const RAIL_TAB_HEIGHT = 46
 const ICON_SIZE = 18
 /** 紧凑档：与 sm 控件同高 28，图标 16（检查器栏头一行） */
-const COMPACT_SIZE = 28
+const compactSize = () => controlHeight('sm', 28)
 const COMPACT_ICON = 16
 /** 短名的最大宽：格宽减两侧 2，超出才截断（四语短名都在 48 以内） */
 const LABEL_MAX = RAIL_TAB_WIDTH - 4
@@ -82,7 +83,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
     }
   }
   // 选中底是整组共用的一层，按序号算位移：格等大等距，不用量
-  const step = () => (small() ? COMPACT_SIZE + COMPACT_GAP : (vertical() ? RAIL_TAB_HEIGHT : RAIL_TAB_WIDTH) + GAP)
+  const step = () => (small() ? compactSize() + COMPACT_GAP : (vertical() ? RAIL_TAB_HEIGHT : RAIL_TAB_WIDTH) + GAP)
   const indexOf = () => props.items.findIndex((item) => item.value === props.value)
   const startIndex = untracked(indexOf)
   // 方向建组时定下，之后不变
@@ -110,7 +111,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
     })
   })
   const layerStyle = () => {
-    const size = small() ? { width: COMPACT_SIZE, height: COMPACT_SIZE } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }
+    const size = small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }
     return { ...size, pointerEvents: 'none' as const, ...selection.style }
   }
   // 焦点区域的入口：当前项，收起（没有当前项）时第一项
@@ -163,7 +164,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
               classList={{ 'hover:bg-hover-tint': !selected(), 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
               onMouseEnter={() => hovered.set(true)}
               onMouseLeave={() => hovered.set(false)}
-              style={small() ? { width: COMPACT_SIZE, height: COMPACT_SIZE } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
+              style={small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
             >
               {/* 按下只缩图标（同图标栏），短名不动 */}
               <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>

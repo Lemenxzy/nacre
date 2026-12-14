@@ -1,4 +1,5 @@
 import { View } from 'nsh'
+import { densityStep, themedGap } from './controlMetrics'
 import { Skeleton, delayed as delayedFor } from './Skeleton'
 
 export type SkeletonRowsShape = 'block' | 'media' | 'lines'
@@ -42,8 +43,8 @@ export function SkeletonRows(props: SkeletonRowsProps) {
   const shown = props.delayed ? delayedFor(() => true) : () => true
   const rows = () => Array.from({ length: Math.max(0, props.count ?? 3) }, (_, i) => i)
   const fixedRow = () => props.shape === 'media' && props.height !== undefined
-  const gap = () => props.gap ?? (fixedRow() ? 0 : DEFAULT_GAP[props.shape])
-  const blockHeight = () => props.height ?? 56
+  const gap = () => props.gap ?? (fixedRow() ? 0 : themedGap(DEFAULT_GAP[props.shape]))
+  const blockHeight = () => props.height ?? 56 + 4 * densityStep()
   /** 行的 testID 是 `<testID>-row-<序号>`，media 的前导图再加 `-leading`，灰条加 `-line-<序号>` */
   const rowID = (i: number, part?: string) => (props.testID ? `${props.testID}-row-${i}${part ? `-${part}` : ''}` : undefined)
   const leading = () => props.leading ?? 'circle'
@@ -59,22 +60,22 @@ export function SkeletonRows(props: SkeletonRowsProps) {
         {(i) => (
           <>
             <If when={props.shape === 'block'}>
-              <Skeleton testID={rowID(i())} pulse={false} class={(props.radius ?? (blockHeight() < 48 ? 'md' : 'lg')) === 'md' ? 'rounded-md' : 'rounded-lg'} style={{ height: blockHeight() }} />
+              <Skeleton testID={rowID(i())} pulse={false} class={props.radius ? (props.radius === 'md' ? 'rounded-md' : 'rounded-lg') : (blockHeight() < 48 ? 'rounded-(--r-detail-md)' : 'rounded-(--r-detail-lg)')} style={{ height: blockHeight() }} />
             </If>
             <If when={props.shape === 'media'}>
               <View testID={rowID(i())} class="flex-row gap-3" classList={{ 'items-center': fixedRow() }} style={fixedRow() ? { height: props.height } : undefined}>
                 <If when={leading() !== 'none'}>
-                  <Skeleton testID={rowID(i(), 'leading')} pulse={false} class={leading() === 'circle' ? 'rounded-full' : 'rounded-md'} style={{ width: size(), height: size() }} />
+                  <Skeleton testID={rowID(i(), 'leading')} pulse={false} class={leading() === 'circle' ? 'rounded-full' : 'rounded-(--r-detail-md)'} style={{ width: size(), height: size() }} />
                 </If>
                 {/* 前导图比两行字高：不定行高时字往下让 4，和图标的视觉中线对齐；没有前导图时两行是一段正文，行距 6 */}
-                <View class="flex-1" classList={{ 'gap-2': leading() !== 'none', 'gap-1.5': leading() === 'none', 'pt-1': !fixedRow() && leading() !== 'none' }}>
+                <View class="flex-1" classList={{ 'gap-2': leading() !== 'none', 'gap-(--control-gap-sm)': leading() === 'none', 'pt-1': !fixedRow() && leading() !== 'none' }}>
                   <Skeleton testID={rowID(i(), 'line-0')} pulse={false} class="h-3 w-1/2" />
                   <Skeleton testID={rowID(i(), 'line-1')} pulse={false} class="h-3 w-4/5" />
                 </View>
               </View>
             </If>
             <If when={props.shape === 'lines'}>
-              <View testID={rowID(i())} class="gap-1.5">
+              <View testID={rowID(i())} class="gap-(--control-gap-sm)">
                 <Skeleton testID={rowID(i(), 'line-0')} pulse={false} class="h-4 w-3/5" />
                 <Skeleton testID={rowID(i(), 'line-1')} pulse={false} class="h-3 w-2/5" />
                 <Skeleton testID={rowID(i(), 'line-2')} pulse={false} class="h-3 w-full" />

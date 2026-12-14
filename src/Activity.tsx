@@ -1,5 +1,5 @@
-import { View, cleanup, computed, context, effect, lifecycle, signal, untracked } from 'nsh'
-import type { Accessor, JSX, Signal } from 'nsh'
+import { View, cleanup, computed, context, effect, keymap, lifecycle, signal, untracked } from 'nsh'
+import type { Accessor, JSX, KeyBindingOptions, Signal } from 'nsh'
 
 /** 所在的页面是否激活：壳把访问过的页面留着、切走时隐藏，隐藏的页面读到 false；不在任何页面里时为激活 */
 export const ActivityContext = context<Accessor<boolean>>(() => true)
@@ -19,6 +19,33 @@ export function whenActive(fn: () => void | (() => void)): void {
     if (!active()) return
     return untracked(fn)
   })
+}
+
+/** 所在窗口是否有键盘焦点：应用在每个窗口的根提供；不提供时（单窗口、手机）为真 */
+export const WindowFocusContext = context<Accessor<boolean>>(() => true)
+
+type KeyHandler = (e: { keystroke: string }) => void
+
+export interface WindowKeymap {
+  bind(keystroke: string, handler: KeyHandler, options?: KeyBindingOptions): () => void
+  bind(bindings: Record<string, KeyHandler>, options?: KeyBindingOptions): () => void
+}
+
+/**
+ * 组件体里调用：同 `keymap.bind`，但处理函数只在所在窗口有焦点时执行。
+ * 应用根（主窗口）里绑的键在每个窗口都会触发，另开窗口聚焦时按的键不该动主窗口的就用它绑
+ */
+export function useWindowKeymap(): WindowKeymap {
+  const focused = WindowFocusContext()
+  const own = (fn: KeyHandler): KeyHandler => (e) => {
+    if (untracked(focused)) fn(e)
+  }
+  return {
+    bind(keys: string | Record<string, KeyHandler>, handler?: KeyHandler | KeyBindingOptions, options?: KeyBindingOptions) {
+      if (typeof keys === 'string') return keymap.bind(keys, own(handler as KeyHandler), options)
+      return keymap.bind(Object.fromEntries(Object.entries(keys).map(([k, fn]) => [k, own(fn)])), handler as KeyBindingOptions | undefined)
+    },
+  }
 }
 
 /**

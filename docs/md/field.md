@@ -19,8 +19,8 @@ import { Field, TextField } from 'nacre'
 export function FieldUsage() {
   const name = signal('')
   return (
-    <Field class="w-65 max-w-full" label="客户姓名" required>
-      <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel="客户姓名" />
+    <Field size="sm" class="w-65 max-w-full" label="客户姓名" required>
+      <TextField placeholder="请输入姓名" value={name()} onChange={(value) => name.set(value)} accessibilityLabel="客户姓名" />
     </Field>
   )
 }
@@ -40,10 +40,10 @@ export function FieldVertical() {
   const reason = signal('')
   return (
     <View class="w-65 max-w-full gap-4">
-      <Field label="分类" required description="选到最细一级">
+      <Field size="sm" label="分类" required description="选到最细一级">
         <SelectTrigger block placeholder="请选择" accessibilityLabel="分类" />
       </Field>
-      <Field label="原因" required error={reason() ? null : '请填写转派原因'}>
+      <Field size="sm" label="原因" required error={reason() ? null : '请填写转派原因'}>
         <TextField
           multiline
           rows={2}

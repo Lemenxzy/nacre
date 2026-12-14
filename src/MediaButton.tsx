@@ -2,6 +2,7 @@ import { View } from 'nsh'
 import { FloatSurface } from './FloatSurface'
 import { Icon } from './Icon'
 import { POINTER } from './motion'
+import { TOUCH } from './textSize'
 import type { JSX, ViewRef } from 'nsh'
 import { TRANSITION } from './motionTokens'
 import { present, slot } from './slot'
@@ -23,7 +24,10 @@ export type MediaButtonProps = {
   selected?: boolean
   /** 不可点：不响应按下、不进 Tab 顺序，读屏读 disabled；外观压到 50% */
   disabled?: boolean
-  /** 圆角，默认 lg（10）；查看器缩略图条用 md（8）；贴着气泡裁切边的图片给 none */
+  /**
+   * 省略时跟随 r-control-md，桌面默认 10。显式传 lg / md 固定为 10 / 8，贴着气泡裁切边的图片给 none。
+   * @default r-control-md
+   */
   radius?: MediaButtonRadius
   /** 1pt 描边框住图片：浅色图片放在浅底上（相册缩略图）时给，图不会被描边挤小 */
   framed?: boolean
@@ -52,7 +56,7 @@ export type MediaButtonProps = {
  */
 export function MediaButton(props: MediaButtonProps) {
   const overlay = slot(() => props.overlay)
-  const radius = () => RADIUS[props.radius ?? 'lg']
+  const radius = () => props.radius ? RADIUS[props.radius] : TOUCH ? 'rounded-(--r-detail-lg)' : 'rounded-(--r-control-md)'
   const inSet = () => props.selected !== undefined
   const style = () => {
     const s: { width?: number; height?: number } = {}
@@ -95,7 +99,7 @@ export function MediaButton(props: MediaButtonProps) {
         <View testID={props.testID ? `${props.testID}-selected` : undefined} class={`absolute inset-0 border-[1.5px] border-foreground ${radius()}`} />
       </If>
       <View class={`absolute inset-0 border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100 ${radius()}`}>
-        <View class={`absolute inset-0 border border-background ${INNER_RADIUS[props.radius ?? 'lg']}`} />
+        <View class={`absolute inset-0 border border-background ${props.radius ? INNER_RADIUS[props.radius] : 'rounded-(--r-detail-md)'}`} />
       </View>
     </View>
   )

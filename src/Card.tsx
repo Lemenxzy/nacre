@@ -1,5 +1,6 @@
 import { Text, View } from 'nsh'
 import type { Bounds, JSX, ViewRef } from 'nsh'
+import { controlHeight, themedGap, themedRadius, tileRadius } from './controlMetrics'
 import { TILE_CLASS, outlineCardStyle, tileStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
@@ -58,10 +59,15 @@ export function Card(props: CardProps) {
   }
   const frame = () => {
     if (variant() === 'tile') return TILE_CLASS
-    // 手机卡片与分组列表同一圆角 24（iOS 26），xs 状态卡仍是小圆角
-    if (variant() === 'muted') return `${TOUCH ? 'rounded-2xl' : 'rounded-lg'} bg-muted`
-    return `border ${size() === 'xs' ? 'rounded-lg' : TOUCH ? 'rounded-3xl' : 'rounded-xl'} ${outline()}`
+    if (variant() === 'muted') return TOUCH ? 'bg-muted' : 'bg-fill-subtle'
+    return `border ${outline()}`
   }
+  const radius = () => {
+    if (variant() === 'tile') return tileRadius()
+    if (variant() === 'muted') return themedRadius(TOUCH ? 18 : 10)
+    return themedRadius(size() === 'xs' ? 10 : TOUCH ? 24 : 14)
+  }
+  const gap = () => props.gap ?? (props.flush ? 0 : themedGap(GAP[size()]))
   const standardOutline = () => variant() === 'outline' && size() !== 'xs' && (props.tone ?? 'neutral') === 'neutral' && (props.surface ?? 'default') === 'default'
   return (
     <View
@@ -71,7 +77,7 @@ export function Card(props: CardProps) {
       onLayout={props.onLayout ? (e) => props.onLayout?.(e) : undefined}
       class={`${frame()} ${props.flush ? '' : PADDING[size()]} ${props.class ?? ''}`}
       classList={props.classList}
-      style={{ gap: props.gap ?? (props.flush ? 0 : GAP[size()]), ...(TOUCH && size() !== 'xs' ? { borderCurve: 'continuous' } : {}), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
+      style={{ gap: gap(), borderRadius: radius(), ...(TOUCH && size() !== 'xs' ? { borderCurve: 'continuous' } : {}), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
     >
       {props.children}
     </View>
@@ -106,6 +112,7 @@ export type SectionHeaderProps = {
  * 字号字重不再各写各的（原有 13 medium / 13 semibold / 16 medium 三种）。行高至少 28（与按钮 sm 同高），操作放得下。
  */
 export function SectionHeader(props: SectionHeaderProps) {
+  const row = () => ({ minHeight: controlHeight('sm', 28) })
   const caption = () => props.size === 'caption'
   // 两种尺寸外壳不同：换尺寸时插槽跟着重建一份，不把同一棵子树挪到新外壳里
   const icon = slot(() => (caption(), props.icon))
@@ -116,9 +123,9 @@ export function SectionHeader(props: SectionHeaderProps) {
       when={caption()}
       else={
         // 操作与标题行：桌面底对齐（28 的按钮与标题同高）；手机按钮 44 高，底对齐时标题沉到按钮下沿，改成居中（有说明时仍底对齐说明行）
-        <View testID={props.testID} class={`min-h-7 flex-row gap-3 ${TOUCH && !props.hint ? 'items-center' : 'items-end'}`}>
+        <View testID={props.testID} style={row()} class={`flex-row gap-3 ${TOUCH && !props.hint ? 'items-center' : 'items-end'}`}>
           <View class="flex-1 min-w-0 gap-0.5">
-            <View class="min-h-7 flex-row items-center gap-1.5">
+            <View style={row()} class="flex-row items-center gap-1.5">
               <If when={present(icon())}>{icon() as JSX.Element}</If>
               {/* 窄了先让 extra（计数、说明）让位，标题最后才截：原先反过来，标题被挤成「Satis…」而「Evaluations 0」完整（2026-12-03 用户截图） */}
               <Text role="header" accessibilityLevel={props.level ?? 3} class={`truncate ${TEXT_SIZE.body} font-semibold text-foreground`} classList={{ 'shrink-0': present(extra()), shrink: !present(extra()) }}>{props.title}</Text>
@@ -129,7 +136,7 @@ export function SectionHeader(props: SectionHeaderProps) {
             <If when={props.hint}>{(hint) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{hint()}</Text>}</If>
           </View>
           <If when={present(action())}>
-            <View class="shrink-0 min-h-7 flex-row items-center gap-2">{action() as JSX.Element}</View>
+            <View style={row()} class="shrink-0 flex-row items-center gap-2">{action() as JSX.Element}</View>
           </If>
         </View>
       }

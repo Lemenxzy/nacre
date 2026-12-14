@@ -1,6 +1,7 @@
 import { View } from 'nsh'
 import type { JSX } from 'nsh'
 import { cancelButton, submitButton } from '../formActionButtons'
+import { controlGap, controlHitSlop } from '../controlMetrics'
 import type { FormActionsProps } from '../FormActions'
 import { present, slot } from '../slot'
 
@@ -8,12 +9,14 @@ import { present, slot } from '../slot'
 export function TouchFormActions(props: FormActionsProps) {
   const leading = slot(() => props.leading)
   const size = () => props.size ?? 'md'
+  // 上下叠放的按钮之间给两边的扩展命中区都留足空间。
+  const gap = () => Math.max(controlGap(size(), 8), 2 * (controlHitSlop(size())?.top ?? 0))
   return (
-    <View testID={props.testID} class={`flex-col items-stretch gap-2 ${props.class ?? ''}`}>
+    <View testID={props.testID} class={`flex-col items-stretch ${props.class ?? ''}`} style={{ gap: gap() }}>
       <If when={present(leading())}>
-        <View class="flex-row items-center gap-2">{leading() as JSX.Element}</View>
+        <View class="flex-row items-center" style={{ gap: controlGap(size(), 8) }}>{leading() as JSX.Element}</View>
       </If>
-      <View class="flex-col-reverse items-stretch gap-2">
+      <View class="flex-col-reverse items-stretch" style={{ gap: gap() }}>
         <If when={props.onCancel}>{cancelButton(props, size)}</If>
         {submitButton(props, size)}
       </View>

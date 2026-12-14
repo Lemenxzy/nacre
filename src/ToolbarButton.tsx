@@ -1,5 +1,7 @@
 import { Text, View } from 'nsh'
 import type { JSX, PressEvent, ViewRef } from 'nsh'
+import { controlGap, controlHeight, controlIcon, controlPadding } from './controlMetrics'
+import { touchSlopForHeight } from './style'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 import { FOCUS_RING, FOCUS_RING_INVERSE, PRESS, POINTER } from './motion'
@@ -62,14 +64,12 @@ export type ToolbarButtonProps = {
 }
 
 /** keypad 桌面 40、触控 44：拨号键是整块触控面，比控件档高（键距 8、键高 44，同 iOS 电话） */
-const HEIGHT = { xs: 'h-(--control-h-xs)', sm: 'h-(--control-h-sm)', md: 'h-(--control-h-md)', keypad: TOUCH ? 'h-11' : 'h-10' } as const
+const HEIGHT = { xs: 'h-(--control-h-xs)', sm: 'h-(--control-h-sm)', md: 'h-(--control-h-md)', keypad: '' } as const
 /** 只图标时宽 = 高；拨号键的宽由 class 给 */
 const WIDTH = { xs: 'w-(--control-h-xs)', sm: 'w-(--control-h-sm)', md: 'w-(--control-h-md)', keypad: '' } as const
-/** 工具栏比独立按钮紧一档：sm 的左右内边距取 xs 档，一行能多放一个钮 */
-const PAD = { xs: 'px-1.5', sm: 'px-(--control-px-xs)', md: 'px-(--control-px-sm)', keypad: 'px-2' } as const
+/** 工具栏的文字按钮沿用小一档的左右留白。拨号键的图标和圆角跟随 lg。 */
+const controlSize = (size: NonNullable<ToolbarButtonProps['size']>) => size === 'keypad' ? 'lg' : size
 const RADIUS = { xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', keypad: 'rounded-(--r-control-lg)' } as const
-/** 带文字时图标 14，只图标时 16（同 IconButton sm） */
-const GLYPH = { xs: { text: 12, icon: 14 }, sm: { text: 14, icon: 16 }, md: { text: 14, icon: 16 }, keypad: { text: 16, icon: 16 } } as const
 
 /**
  * 工具栏按钮：图标 + 文字（可只留图标）、切换态、快捷键提示。只有悬停极淡底，不改光标；
@@ -89,7 +89,17 @@ export function ToolbarButton(props: ToolbarButtonProps) {
   // plain 开态：selected-tint 底 + 前景换选中标记色（底色以外的第二路指示，同 IconButton 开态）
   const fg = (): ColorToken =>
     inverse() ? (on() ? 'primary' : 'primary-foreground') : keypad() ? 'foreground' : control() ? (on() ? 'primary-foreground' : 'foreground') : on() ? 'selection-indicator' : 'muted-foreground'
-  const glyph = () => GLYPH[size()][iconOnly() ? 'icon' : 'text']
+  const metrics = () => controlSize(size())
+  const height = () => keypad() ? (TOUCH ? Math.max(44, controlHeight('md')) : controlHeight('lg') + 4) : controlHeight(metrics())
+  const glyph = () => {
+    if (size() === 'xs') return controlIcon('xs', iconOnly() ? 14 : 12)
+    return controlIcon(metrics(), iconOnly() || keypad() ? 16 : 14)
+  }
+  const padding = () => {
+    if (size() === 'xs') return controlPadding('xs', 6)
+    if (keypad()) return controlPadding('lg', 8)
+    return controlPadding(size() === 'md' ? 'sm' : 'xs')
+  }
   // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着切换态与只图标变
   const iconState = {
     get size() {
@@ -116,11 +126,16 @@ export function ToolbarButton(props: ToolbarButtonProps) {
       tooltip={props.tooltip === null || (props.tooltip === undefined && !props.shortcut) ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
       disabled={props.disabled}
       onPress={(e) => props.onPress?.(e)}
-      style={PRESS_TRANSITION_STYLE}
-      class={`flex-row items-center justify-center gap-1 ${TRANSITION.press} ${props.expanded === undefined ? PRESS : ''} disabled:opacity-40 ${inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${HEIGHT[size()]} ${RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
+      hitSlop={TOUCH ? touchSlopForHeight(height()) : undefined}
+      style={{
+        ...PRESS_TRANSITION_STYLE,
+        height: keypad() ? height() : undefined,
+        gap: Math.max(2, controlGap(metrics(), 4)),
+        paddingHorizontal: iconOnly() ? undefined : padding(),
+      }}
+      class={`flex-row items-center justify-center ${TRANSITION.press} ${props.expanded === undefined ? PRESS : ''} disabled:opacity-40 ${inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${HEIGHT[size()]} ${RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
       classList={{
         [WIDTH[size()]]: iconOnly(),
-        [PAD[size()]]: !iconOnly(),
         'hover:bg-hover-tint active:bg-selected-tint': plain() && !on(),
         'bg-selected-tint': plain() && on(),
         'bg-background border border-border hover:bg-accent': control() && !on(),

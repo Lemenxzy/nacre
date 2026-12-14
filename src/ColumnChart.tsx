@@ -1,6 +1,8 @@
 import { Text, View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
+import { chartGap } from './chartKit'
+import { densityStep, themedRadius } from './controlMetrics'
 import { TEXT_SIZE } from './textSize'
 
 export type ColumnDatum = {
@@ -25,9 +27,13 @@ export type ColumnChartProps = {
   /**
    * 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色
    * （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色
+   * @default 'elapsed'
    */
   emphasis?: 'elapsed' | 'current' | 'all'
-  /** 布局类（高度、flex）；默认 flex-1 撑满父容器 */
+  /**
+   * 布局类（高度、flex），默认撑满父容器
+   * @default 'flex-1'
+   */
   class?: string
   testID?: string
 }
@@ -87,29 +93,35 @@ function Column(props: {
     const current = props.currentIndex()
     return current < 0 || props.index() <= current
   }
+  // 标准主题各档都向外扩 3pt，仅在主动调小主题间距时收回外环。
+  const ring = () => {
+    const offset = Math.min(3, Math.floor(chartGap() / 2))
+    return { borderRadius: themedRadius(10), top: -offset, left: -offset, right: -offset, bottom: -offset }
+  }
   return (
     <View
       testID={props.testID}
-      class={`flex-1 min-w-0 gap-2 ${TRANSITION.fade}`}
+      class={`flex-1 min-w-0 ${TRANSITION.fade}`}
+      style={{ gap: Math.max(4, 8 + densityStep() * 2) }}
       classList={{ 'opacity-40': props.dimmed(), 'opacity-100': !props.dimmed() }}
       onMouseEnter={props.onEnter}
     >
       <View class="flex-1 relative">
         <View
-          class="absolute inset-0 rounded-md overflow-hidden bg-chart-track"
+          class="absolute inset-0 rounded-(--r-detail-md) overflow-hidden bg-chart-track"
           onLayout={(e) => props.index() === 0 && props.onTrackLayout(e.bounds.size.height)}
         >
           <View
             testID={props.testID ? `${props.testID}-bar` : undefined}
-            class="absolute inset-0 rounded-md"
+            class="absolute inset-0 rounded-(--r-detail-md)"
             // 淡的格是同一个主题色淡一档，不用灰（整张图一个强调色，深浅表示已发生 / 未到）
             classList={{ 'bg-brand': strong(), 'bg-brand/30': !strong() }}
             style={motion.style}
           />
         </View>
-        {/* 当前格的环：离底轨 2pt 的 1pt 品牌色描边（Panelo 的 ring-1 ring-offset-2），画在裁切层外面 */}
+        {/* 常规间距下环离底轨 2pt，画在裁切层外面 */}
         <If when={props.datum().current}>
-          <View class="absolute rounded-lg border border-brand" style={{ top: -3, left: -3, right: -3, bottom: -3, pointerEvents: 'none' }} />
+          <View class="absolute border border-brand" style={{ ...ring(), pointerEvents: 'none' }} />
         </If>
       </View>
       {/* 标签不受格宽限制：居中压在格下，左右各伸出半个标签位（格窄时「00:00」不被截成「00…」）；隔几格标一个由 columnLabelStep 保证不相撞 */}
@@ -136,6 +148,14 @@ export function ColumnChart(props: ColumnChartProps) {
   const active = signal<number | null>(null)
   const width = signal(0)
   const trackHeight = signal(0)
+  // 窄卡和长序列至少留半个槽位给柱子，密度放大时不能让间隔挤掉数据。
+  const gap = () => {
+    const count = props.data.length
+    const desired = count > 16 ? Math.max(2, chartGap() - 2) : chartGap()
+    const base = count > 16 ? 4 : 6
+    // 默认间距保持 main 的 4 / 6；只有密度放大后才按宽度收窄，保证每根柱子至少半个槽位
+    return desired > base && width() > 0 && count > 1 ? Math.max(base, Math.min(desired, Math.floor(width() / (2 * count)))) : desired
+  }
   const max = () => props.max ?? Math.max(0, ...props.data.map((d) => d.value))
   const currentIndex = () => props.data.findIndex((d) => d.current === true)
   const step = () => columnLabelStep(props.data.length, width())
@@ -151,7 +171,8 @@ export function ColumnChart(props: ColumnChartProps) {
       accessible
       role="text"
       accessibilityLabel={label()}
-      class={`flex-row items-stretch ${props.data.length > 16 ? 'gap-1' : 'gap-1.5'} ${props.class ?? 'flex-1'}`}
+      class={`flex-row items-stretch ${props.class ?? 'flex-1'}`}
+      style={{ gap: gap() }}
       onLayout={(e) => width.set(e.bounds.size.width)}
       onMouseLeave={() => setActive(null)}
     >

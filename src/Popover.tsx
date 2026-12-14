@@ -14,6 +14,8 @@ export const PopoverInitialFocus = context<((ref: ViewRef) => void) | undefined>
  * 不在 Popover 里时是 undefined
  */
 export const PopoverClose = context<(() => void) | undefined>(undefined)
+/** 外层浮层是否开着：嵌在浮层里的下拉（ComboboxPopover）在外层收起时跟着收起。NSH 0.9 起外层 Popover 关上后里面开着的浮层仍留在屏幕上（FINDINGS 168） */
+export const PopoverOpen = context<(() => boolean) | undefined>(undefined)
 
 export type PopoverPlacement = 'top' | 'bottom' | 'left' | 'right'
 
@@ -157,7 +159,9 @@ export function Popover(props: PopoverProps) {
         class={`${inset()} ${card() ? `rounded-lg ${FOCUS_RING_INSET}` : ''}`}
       >
         <PopoverClose.Provider value={() => props.onOpenChange(false, 'cancel')}>
-          <PopoverInitialFocus.Provider value={registerInitialFocus}>{props.children}</PopoverInitialFocus.Provider>
+          <PopoverOpen.Provider value={() => props.open}>
+            <PopoverInitialFocus.Provider value={registerInitialFocus}>{props.children}</PopoverInitialFocus.Provider>
+          </PopoverOpen.Provider>
         </PopoverClose.Provider>
       </View>
     </BasePopover>

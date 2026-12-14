@@ -1,8 +1,8 @@
 import { mount } from 'nsh'
 import { TOUCH } from 'nacre'
-import { Gallery } from './Gallery'
+import { DesktopGallery } from './gallery/DesktopGallery'
 import { TouchGallery } from './gallery/TouchGallery'
 import { applyInitialTheme } from './gallery/themes'
 
 applyInitialTheme()
-mount(TOUCH ? TouchGallery : Gallery)
+mount(TOUCH ? TouchGallery : DesktopGallery)

@@ -1,6 +1,6 @@
 # 页签 Tabs
 
-> 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
+> 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="pill" 是无分隔线的胶囊文字页签，给二级视图。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
 
 > 手机：切一块区域里几个大分区的一级导航：栏高 44，当前项前景色 + 底部 3pt 品牌色指示条，其余次要色；放不下时整条横向滚动、右缘渐隐。受控 value + onChange。
 
@@ -96,6 +96,46 @@ export function TabsOverflow() {
           {sections().find((s) => s.value === section())?.label ?? ''}
         </Text>
       </View>
+    </View>
+  )
+}
+```
+
+### 胶囊页签
+
+variant="pill" 用于内容区首行的二级视图：没有分隔线和下划线，选中项淡底、正文色、500 字重，其余次要色，悬停只有更浅的底。项高 24、项间距 4，放不下的同样收进「更多」。三层导航的分工：一级 underline、二级 pill、三级卡片内 Segmented。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+import type { TabItem } from 'nacre'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: '客户资料' },
+  { value: 'assets', label: '资产' },
+  { value: 'trading', label: '交易流水' },
+  { value: 'access', label: '账户与权限' },
+  { value: 'marketing', label: '营销' },
+  { value: 'service', label: '服务' },
+]
+
+export function TabsPill() {
+  const section = signal<Section>('profile')
+  return (
+    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+      <Tabs
+        variant="pill"
+        testID="tabs-pill"
+        accessibilityLabel="客户资料分区"
+        items={sections()}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <Text testID="tabs-pill-current" class={`${TEXT_SIZE.body} text-foreground`}>
+        {sections().find((s) => s.value === section())?.label ?? ''}
+      </Text>
     </View>
   )
 }
@@ -296,13 +336,13 @@ export function TabsRailLayouts() {
 
 **该用**
 
-- 一个区域只有一排，二级视图放进内容区首行（Segmented xs 或下拉）
+- 一个区域只有一排下划线页签，二级视图放进内容区首行（pill 页签、Segmented xs 或下拉）
 - 项名两到四个字
 - 在滚动区里吸顶时给根节点一个与面同色的底
 
 **不该用**
 
-- 两排页签叠在一起
+- 两排下划线页签叠在一起
 - 横向滚动放不下的项
 - 当值选择用（用 Segmented）
 
@@ -312,15 +352,15 @@ export function TabsRailLayouts() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'underline' \| 'rail'` | `'underline'` | 页签外观。下划线显示文字和计数；rail 显示图标，支持收起当前面板。 |
+| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
 | `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
 | `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
-| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
+| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
 | `testID` | `string` | — |  |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
-| `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；底部分隔线总是撑满根节点 |
+| `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；underline 的底部分隔线总是撑满根节点 |
 | `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。 |
 | `compact` | `boolean` | — | 已弃用，改用 `size="sm"`（component-standard §1：尺寸不用布尔值表示）；两者都给时以 size 为准。 |

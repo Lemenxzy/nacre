@@ -1,4 +1,5 @@
-import { colorScheme, platform, signal, token } from 'nsh'
+import { colorScheme, platform, signal, token, untracked } from 'nsh'
+import type { ResizeHandleContext, ResizeHandleState } from 'nsh/base'
 import { TRANSITION } from './motionTokens'
 import { TOUCH } from './textSize'
 
@@ -236,11 +237,48 @@ export function focusShadow(shadow: string): string {
 /** 业务高亮的底色：从别处定位到某一行、某张卡时的短暂闪烁，或勾选中的卡；和选中同一档淡色，何时去掉由调用方定 */
 export const HIGHLIGHT_TINT_CLASS = 'bg-selected-tint'
 
+/** 分栏拖动条里的指示线（`ResizablePanelGroup` 的 `handleClass`）：始终是栏边界那根 1pt 发丝线，「能拖」交给居中的小胶囊（`splitThumbClass`） */
+export const SPLIT_HANDLE_CLASS = 'w-px bg-border'
+
 /**
- * 分栏拖动条里的指示线（`ResizablePanelGroup` 的 `handleClass`）：静止 1pt 的 border，指针进拖动带或拖动时加粗到 2pt 并换品牌色
- * （告诉人「这里能拖」，2026-12-03 用户要回这条线）。接指针的是更宽的拖动带（group），所以用 group-hover / group-active
+ * 拖动把手的灰色小胶囊，照 macOS / iPadOS 的分栏 grip：4pt 粗、圆角满、中性灰，静止不显示；
+ * 悬停 24、按下 32、拖动 48 逐级变长，长度与颜色随 TRANSITION.state 渐变（2026-12-10 用户嫌整条品牌色长线难看）。
+ * 长度用 scale-y 缩放固定 48 高的胶囊：过渡只走颜色、透明度、变换，改 h-* 是硬切
  */
-export const SPLIT_HANDLE_CLASS = 'w-px bg-border group-hover:w-0.5 group-hover:bg-brand group-active:w-0.5 group-active:bg-brand'
+const GRIP = `w-1 h-12 rounded-full ${TRANSITION.state}`
+const GRIP_STATE: Record<ResizeHandleState, string> = {
+  idle: 'scale-y-0 opacity-0 bg-control-border',
+  hovered: 'scale-y-50 bg-control-border',
+  pressed: 'scale-y-[0.667] bg-muted-foreground',
+  dragging: 'scale-y-100 bg-muted-foreground',
+}
+
+/** 自己接指针的把手（知道自己处在哪一态）里的胶囊，竖放；横线上的把手自己转 90° */
+export function splitGripClass(state: ResizeHandleState): string {
+  return `${GRIP} ${GRIP_STATE[state]}`
+}
+
+/**
+ * `ResizablePanelGroup` 的 `handleThumbClass`：悬停、按下靠拖动带的 group-hover / group-active，各把手各自响应；
+ * group-active 分不出按下与拖动，拖动由 `renderHandle` 报的状态传进来（同一时刻只有被拖的那根处在 active）。
+ * 横向分栏的胶囊由 NSH 转成横放，一个类名两个方向通用
+ */
+export function splitThumbClass(dragging: boolean): string {
+  const active = dragging ? 'group-active:scale-y-100' : 'group-active:scale-y-[0.667]'
+  return `${GRIP} ${GRIP_STATE.idle} group-hover:scale-y-50 group-hover:opacity-100 group-active:opacity-100 group-active:bg-muted-foreground ${active}`
+}
+
+/** 分栏组里有没有把手在拖：在 `renderHandle` 里调 `track`，`dragging()` 交给 `splitThumbClass` */
+export function createSplitDrag(): { dragging: () => boolean; track: (handle: ResizeHandleContext) => void } {
+  const index = signal<number | null>(null)
+  return {
+    dragging: () => index() !== null,
+    track(handle) {
+      if (handle.state === 'dragging') index.set(handle.index)
+      else if (untracked(index) === handle.index) index.set(null)
+    },
+  }
+}
 
 /** 凸起控件的底与环：白（深色亮一档）、无 1pt 硬线；配 `style={{ boxShadow: raisedShadow() }}` */
 export const RAISED_CLASS = 'bg-raised'

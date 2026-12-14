@@ -1,4 +1,4 @@
-import { Text, View, cleanup, computed, effect, keymap, signal, token, untracked } from 'nsh'
+import { Text, View, cleanup, computed, effect, signal, token, untracked } from 'nsh'
 import { CellRoom } from './cellRoom'
 import { Button } from '../Button'
 import { FOCUS_RING, POINTER } from '../motion'
@@ -15,10 +15,12 @@ import { CheckBox } from '../Checkbox'
 import { popupOpen } from '../menu'
 import type { MenuPoint } from '../menu'
 import { Skeleton, delayed } from '../Skeleton'
-import { useActive } from '../Activity'
+import { useActive, useWindowKeymap } from '../Activity'
 import { uiText } from '../../text'
 import { Pager } from './Pager'
 import type { PagerProps } from './Pager'
+import { LoadMoreBar } from './LoadMoreBar'
+import type { LoadMoreProps } from './LoadMoreBar'
 import { RowActionsCell, SelectionBar, actionsWidth } from './RowActions'
 import { createTableState } from './state'
 import type { QueryTableState } from './state'
@@ -85,9 +87,9 @@ export type QueryTableProps<Row> = {
   onColumnMove?: (order: string[]) => void
   /** 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） */
   onColumnResize?: (key: string, width: number) => void
-  /** 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击也只选中）；详情并排开着时换行即换详情 */
+  /** 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情 */
   onOpen?: (row: Row, index: number) => void
-  /** 为 false 时单击只选中、不打开，打开只走回车与行操作；默认 true */
+  /** 为 false 时单击只选中、不打开，双击或回车才打开；默认 true */
   openOnPress?: boolean
   /** 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 */
   opened?: number | null
@@ -111,6 +113,13 @@ export type QueryTableProps<Row> = {
   onRowContextMenu?: (row: Row, index: number, at: MenuPoint) => void
   onHeaderContextMenu?: (key: string, at: MenuPoint) => void
   pager?: PagerProps
+  /**
+   * 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore；
+   * 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清
+   */
+  loadMore?: LoadMoreProps
+  /** 换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走 */
+  resetKey?: string | number
   /** 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 */
   empty?: JSX.Element
   /** 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 */
@@ -141,6 +150,15 @@ export type QueryTableProps<Row> = {
 export { useCellFit } from './cellRoom'
 
 const SELECT_KEY = '__select'
+/**
+ * 自绘格的排法写在列的 cellClass 上，格子本身就是收在内边距以内的横排：内容直接放进去，truncate 量得到边界。
+ * 不再包一层视图：滚动时可视区里每进来一行、每露出一列都要重建整格（FINDINGS 154），每格少一个视图，滚动的那一帧就少一截。
+ * 自绘格默认是竖排、两个方向居中，换成横排后主轴居中要改回靠左。数字列整排靠右（列的 align 只管默认文字）
+ */
+const CELL_ROW = 'flex-row items-center justify-start'
+const CELL_ROW_END = 'flex-row items-center justify-end'
+/** 离最后一行还剩几行就追加（DataTable 的默认值） */
+const LOAD_MORE_THRESHOLD = 20
 /** 换一批行时可视区里每帧最多换几行（见 shownRows）；格子重的表按实测帧间隔往下收 */
 const SWAP_ROWS = 4
 /** 120Hz 一帧（ADR 0027）：换行那一帧到下一帧的间隔超过它的 1.5 倍，说明这一批行太多、掉了帧 */
@@ -514,11 +532,25 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     }
     return map
   })
+  // 交给 DataTable 的行对象按原行对象记：滚动追加时已加载的几百行不再逐行复制一遍；量宽的列变了整份重建
+  let dataOf = new WeakMap<object, object>()
+  let dataFits: unknown = null
   const tableData = computed(() => {
     const list = shownRows() as readonly object[]
     const fits = fitTexts()
+    if (fits !== dataFits) {
+      dataOf = new WeakMap()
+      dataFits = fits
+    }
     // 每行带上行对象的编号（ROW_REVISION）：DataTable 按行内各字段的哈希决定自绘格要不要重画，行对象换了（重查回来、嵌套字段变了）编号就变，格子一定重画
-    const data: object[] = list.map((row) => ({ ...row, [ROW_REVISION]: revisionOf(row), ...(fits.length === 0 ? {} : Object.fromEntries(fits.map((c) => [c.key, c.fitText?.(row as Row) ?? '']))) }))
+    const data: object[] = list.map((row) => {
+      let entry = dataOf.get(row)
+      if (!entry) {
+        entry = { ...row, [ROW_REVISION]: revisionOf(row), ...(fits.length === 0 ? {} : Object.fromEntries(fits.map((c) => [c.key, c.fitText?.(row as Row) ?? '']))) }
+        dataOf.set(row, entry)
+      }
+      return entry
+    })
     if (displayCount() === list.length) return data
     const out = data.slice()
     if (expandedIndex() >= 0) out.splice(expandedIndex() + 1, 0, ...Array.from({ length: fillerCount() }, () => ({})))
@@ -556,7 +588,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       // 没人接 onColumnResize 时不让拖：受控宽度拖了会弹回，看起来像坏了
       resizable: props.onColumnResize !== undefined,
       align: c.numeric ? 'end' : 'start',
-      cellClass: 'px-3',
+      cellClass: `px-3 ${c.numeric ? CELL_ROW_END : CELL_ROW}`,
       headerClass: 'px-3',
     }))
     // 勾选列固定在最左；表头与行内同一结构（44 宽、勾选框居中），上下对齐
@@ -598,7 +630,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     // 首列的左内边距 = 页面边距（--space-panel）：表头、行内的第一列文字与上面的筛选栏、下面的页脚同一条左缘（tables-1：th / td 的 first:ps-5 与页脚 px-5 同值）
     if (lead) {
       const inset = Math.max(0, (parseFloat(String(token('space-panel'))) || 12) - 12)
-      list[leadIndex] = { ...lead, cellClass: 'px-0', headerClass: 'pl-(--space-panel) pr-3', fitPadding: lead.fitPadding == null ? lead.fitPadding : lead.fitPadding + inset }
+      list[leadIndex] = { ...lead, cellClass: `pl-(--space-panel) pr-3 ${lead.align === 'end' ? CELL_ROW_END : CELL_ROW}`, headerClass: 'pl-(--space-panel) pr-3', fitPadding: lead.fitPadding == null ? lead.fitPadding : lead.fitPadding + inset }
     }
     return list
   })
@@ -672,11 +704,12 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     return () => clearTimeout(timer)
   })
 
-  let lastPage = untracked(() => props.pager?.page)
+  const resetKey = () => props.resetKey ?? props.pager?.page
+  let lastKey = untracked(resetKey)
   effect(() => {
-    const page = props.pager?.page
-    if (page === lastPage) return
-    lastPage = page
+    const key = resetKey()
+    if (key === lastKey) return
+    lastKey = key
     untracked(() => {
       state.active.set(null)
       state.topRow.set(0)
@@ -687,9 +720,26 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   let lastRows = untracked(rows)
   effect(() => {
     const next = rows()
-    if (next === lastRows) return
+    const previous = lastRows
+    if (next === previous) return
     lastRows = next
-    untracked(() => state.selected.set([]))
+    // 滚动追加：原有的行原样在前，新行接在后面，勾选的下标仍指向同样的行
+    const appended = previous.length > 0 && next.length > previous.length && previous.every((row, i) => next[i] === row)
+    if (!appended) untracked(() => state.selected.set([]))
+  })
+  /** 追加的入口：加载态（换另一份结果、分帧换行）里不追加，新的一批会接在旧结果后面 */
+  const loadMore = () => {
+    const more = props.loadMore
+    if (!more || !more.hasMore || more.loading || more.failed || untracked(busy)) return
+    more.onLoadMore()
+  }
+  // 键盘当前行、打开详情的行（详情里的「下一条」）走到离末尾 threshold 行以内也追加：DataTable 只看可视区
+  effect(() => {
+    const more = props.loadMore
+    if (!more?.hasMore || more.loading || more.failed || busy()) return
+    const count = rows().length
+    const at = Math.max(state.active() ?? -1, props.opened ?? -1)
+    if (count > 0 && at >= 0 && at >= count - (more.threshold ?? LOAD_MORE_THRESHOLD)) untracked(loadMore)
   })
 
   const open = (index: number) => {
@@ -729,8 +779,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       return
     }
     state.active.set(row)
-    // 单击即打开（同 macOS 邮件：详情在表格旁边并排显示，单击一行就看它）；带 ⌘ / ⇧ 的点只改选择，openOnPress=false 时单击也只选中
-    if (!e.platform && !e.shift && props.openOnPress !== false) open(row)
+    // 单击即打开（同 macOS 邮件：详情在表格旁边并排显示，单击一行就看它）；带 ⌘ / ⇧ 的点只改选择，openOnPress=false 时单击只选中、双击打开
+    if (!e.platform && !e.shift && (props.openOnPress !== false || e.clicks >= 2)) open(row)
   }
   // 表格自己的方向键落到垫行、合计行上：顺着方向落到相邻的数据行
   const selectDisplay = (display: number | null) => {
@@ -750,6 +800,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const focusInside = signal(false)
   const gridFocus = signal(false)
   const active = useActive()
+  const windowKeys = useWindowKeymap()
   /**
    * 焦点进表格时没有当前行（Tab / Shift+Tab 落进来），就把第一行设成当前行：焦点指示落在行上（淡品牌底），不在内容上叠整块焦点框
    * （component-standard §15 D1 D2；同 WAI-ARIA grid「进入时焦点落在第一格」）。推到下一拍再看：指针按下进来时，DataTable 在按下那一刻
@@ -773,12 +824,12 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     if (!gridFocus() || !active() || popupOpen()) return
     // 行模式的 Tab 交回系统遍历；方向键仍用于表格导航（FINDINGS 92）。
     const leave = () => table?.blur()
-    return keymap.bind({ tab: leave, 'shift+tab': leave }, { when: 'notEditing', overFocused: true, passThrough: true })
+    return windowKeys.bind({ tab: leave, 'shift+tab': leave }, { when: 'notEditing', overFocused: true, passThrough: true })
   })
   effect(() => {
     if (popupOpen() || !active() || props.keyboard === false) return
     if (props.arrowKeys !== 'page' && !focusInside()) return
-    return keymap.bind(
+    return windowKeys.bind(
       {
         up: () => move(-1),
         down: () => move(1),
@@ -842,15 +893,15 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     ) : (
       <EmptyState testID={`${id()}-empty`} size="sm" icon="clipboard-list" title={props.emptyTitle ?? uiText('ui.common.no_data')} description={props.emptyDescription} />
     )
-  const selectionBar = () => !props.pager && !!props.selection && state.selected().length > 0
-  const updatingLine = () => props.loading === true && !props.pager && !covering()
+  const selectionBar = () => !props.pager && !props.loadMore && !!props.selection && state.selected().length > 0
+  const updatingLine = () => props.loading === true && !props.pager && !props.loadMore && !covering()
   /** content 档的总高：根节点的顶线 + 表头 + 行（空表是空态）+ 横向滚动条让位 + 更新提示 + 分页条 / 批量条 */
   const contentHeight = () => {
     const filtered = !!props.onClearFilters
     const empty = EMPTY_BODY + (filtered || props.emptyDescription ? EMPTY_DESCRIPTION : 0) + (filtered ? EMPTY_ACTION : 0)
     const body = rows().length > 0 ? displayCount() * rowHeight() : empty
     const gutter = rows().length > 0 && overflowX() ? SCROLLBAR_GUTTER : 0
-    const footer = props.pager || selectionBar() ? PAGER_HEIGHT : 0
+    const footer = props.pager || props.loadMore || selectionBar() ? PAGER_HEIGHT : 0
     return (props.borderTop === false ? 0 : 1) + headerHeight() + body + gutter + (updatingLine() ? UPDATING_HEIGHT : 0) + footer
   }
   const selectedRows = () => state.selected().flatMap((i) => (i in rows() ? [rows()[i] as Row] : []))
@@ -910,6 +961,9 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         rowClasses={rowClasses()}
         // 只在没有行时交给 DataTable 的加载态（出骨架）：它的 loadingView 叠在表体上，有行时也会吞掉滚轮，旧结果就滚不动了（FINDINGS 160）
         loading={props.loading === true && shownRows().length === 0}
+        hasMore={props.loadMore?.hasMore === true && !props.loadMore.loading && !props.loadMore.failed && !busy()}
+        loadMoreThreshold={props.loadMore?.threshold ?? LOAD_MORE_THRESHOLD}
+        onLoadMore={loadMore}
         verticalScrollbar={props.verticalScrollbar ?? null}
         onRowPress={press}
         onSelectionChange={(e) => selectDisplay(e.selection?.row ?? null)}
@@ -1057,22 +1111,15 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
             const current = untracked(row) as Row
             return column?.render ? column.render(current, untracked(at) as number) : text()
           }
-          // 内容一律包进一个收在格子内边距以内的行：格子本身不约束子节点宽度，不包的话 truncate 量不到边界，
-          // 文字溢出后被格子硬裁、贴着下一列。数字列在这一层靠右（列的 align 只管默认文字）
           // 格子里留给内容的宽：首列左边是页面边距、右边 12，其余列左右各 12（cellClass px-3）
-          const room = () => {
+          // computed：别的列量宽、补满等任何一次重算 columns() 都会通知到这里，宽没变就不往下传，否则格里按它挂的全文提示每次都重建、悬停中的提示被收掉
+          const room = computed(() => {
             const width = columns()[cell.column]?.width
             if (width == null) return undefined
             return width - (cell.key === leadKey() ? (parseFloat(String(token('space-panel'))) || 12) + 12 : CELL_PADDING)
-          }
-          // 首列的左右内边距直接给这一层（不再多包一层）：一格少一个视图，整屏格子重建时省一截
-          return (
-            <CellRoom.Provider value={room}>
-              <View class="flex-1 min-w-0 flex-row items-center" classList={{ 'justify-end': column?.numeric === true, 'pl-(--space-panel) pr-3': cell.key === leadKey() }}>
-                {content}
-              </View>
-            </CellRoom.Provider>
-          )
+          })
+          // 内容直接放进格子，不再包一层：格子自己是横排、带内边距（列的 cellClass，见 CELL_ROW），滚动时每格少建一个视图
+          return <CellRoom.Provider value={room}>{content}</CellRoom.Provider>
         }}
         empty={props.empty ?? emptyView()}
         loadingView={
@@ -1112,7 +1159,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       <If when={rows().length > 0 ? fixedWidth('start') : null}>
         {(offset) => <EdgeShadow side="start" offset={offset()} shown={shadowStart()} />}
       </If>
-      <If when={headerEdgeLeft()}>{(left) => <HeaderEdge left={left()} height={dense() ? 32 : 40} />}</If>
+      <If when={headerEdgeLeft()}>{(left) => <HeaderEdge left={left()} height={headerHeight()} />}</If>
       <If when={rows().length > 0 ? fixedWidth('end') : null}>
         {(offset) => <EdgeShadow side="end" offset={offset()} shown={shadowEnd()} />}
       </If>
@@ -1171,6 +1218,27 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         <View class="flex-row items-center h-12 px-5 border-t border-border">
           <SelectionBar actions={props.selection?.actions(selectedRows()) ?? []} count={state.selected().length} onClear={() => state.selected.set([])} />
         </View>
+      </If>
+      <If when={props.pager ? undefined : props.loadMore}>
+        {(more) => (
+          <LoadMoreBar
+            testID={id()}
+            loaded={rows().length}
+            hasMore={more().hasMore}
+            loading={more().loading}
+            failed={more().failed}
+            total={more().total}
+            updatedAt={more().updatedAt}
+            // 只有底栏的「重试」会调它：上一批失败后 DataTable 不会为同样多的行再报一次
+            onLoadMore={() => props.loadMore?.onLoadMore()}
+            updating={(more().updating === true || props.loading === true) && !pillShown() && !skeletonCovering()}
+            leading={
+              props.selection && state.selected().length > 0 ? (
+                <SelectionBar actions={props.selection.actions(selectedRows())} count={state.selected().length} onClear={() => state.selected.set([])} />
+              ) : undefined
+            }
+          />
+        )}
       </If>
       <If when={props.pager}>
         <Pager

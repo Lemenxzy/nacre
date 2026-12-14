@@ -1,5 +1,5 @@
-import { Text, View, signal, token } from 'nsh'
-import type { JSX, PressEvent, Tokens, ViewRef } from 'nsh'
+import { Text, View, signal } from 'nsh'
+import type { JSX, PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 import { FOCUS_RING, LINK_POINTER, PRESS, POINTER } from './motion'
@@ -8,7 +8,7 @@ import { textTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH, iconSize as renderedIconSize } from './textSize'
-import { touchHitSlop } from './style'
+import { ACTION_RADIUS, controlHitSlop, controlIcon } from './controlMetrics'
 import { slot } from './slot'
 import { takeValueAnchor } from './selectAnchor'
 
@@ -70,7 +70,7 @@ export type ButtonProps = {
 /** components.md §1：主按钮跟品牌主色（ADR 0016）；危险是浅红底红字；link 给外部链接和信息卡里的轻量去处（「定位原话」），配 size="inline" */
 const VARIANTS: Record<ButtonVariant, string> = {
   // 悬停照 reui cn-button-variant-*（components.md Button）
-  // 手机用实心主色：深色下保持饱和色配白字（primary-solid，iOS 深色 tint），桌面仍是 primary
+  // 手机用实心主色 primary-solid（深色下紫色皮肤是饱和色配白字，青色与中性皮肤是近白底配深字），桌面仍是 primary
   primary: TOUCH ? 'bg-primary-solid text-primary-solid-foreground' : 'bg-primary text-primary-foreground hover:bg-primary-hover',
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
   // outline 是 macOS 的凸起按钮：不画 1pt 硬线，0.5pt 环 + 接触影（surface.ts raised）
@@ -106,7 +106,7 @@ const TOUCH_ACTIVE: Partial<Record<ButtonVariant, string>> = {
 const SIZES: Record<ButtonSize, string> = {
   inline: `${TEXT_SIZE.caption} ${TOUCH ? 'min-h-11 min-w-11' : ''} gap-1`,
   xs: `h-(--control-h-xs) px-(--control-px-xs) gap-(--control-gap-xs) ${TEXT_SIZE.small}`,
-  // 手机 sm 是 36 高的常规按钮（iOS 中号按钮），字用正文 16；xs 28 高是 14；点击区由 touchHitSlop 补到 44
+  // 手机 sm 是 36 高的常规按钮（iOS 中号按钮），字用正文 16；xs 28 高是 14；点击区由 controlHitSlop 补到 44
   sm: `h-(--control-h-sm) px-(--control-px-sm) gap-(--control-gap-sm) ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small}`,
   md: `h-(--control-h-md) px-(--control-px-md) gap-(--control-gap-md) ${TEXT_SIZE.body}`,
   lg: `h-(--control-h-lg) px-(--control-px-lg) gap-(--control-gap-lg) ${TEXT_SIZE.body}`,
@@ -130,7 +130,7 @@ const TONES: Record<Exclude<ButtonTone, 'danger'>, { solid: string; soft: string
   // 手机危险实底用 destructive-solid：深色保持饱和红配白字，按下变暗
   destructive: TOUCH
     ? { solid: 'bg-destructive-solid text-destructive-solid-foreground active:opacity-80', soft: VARIANTS.destructive, solidFg: 'destructive-solid-foreground', softFg: 'destructive-text' }
-    : { solid: 'bg-destructive text-destructive-foreground hover:bg-destructive/90', soft: VARIANTS.destructive, solidFg: 'destructive-foreground', softFg: 'destructive-text' },
+    : { solid: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover', soft: VARIANTS.destructive, solidFg: 'destructive-foreground', softFg: 'destructive-text' },
 }
 /** 旧名 danger 归到 destructive */
 const toneOf = (props: ButtonProps) => (props.tone === 'danger' ? 'destructive' : props.tone)
@@ -157,10 +157,7 @@ const SPINNER: Record<ButtonVariant, ColorToken> = {
 }
 
 /** 圆角按档取 token（默认种子：≤ 28 → 8，≥ 32 → 10，component-standard.md §2；胶囊种子取高的一半） */
-// 手机按钮是胶囊（iOS 26、Konsta UI v5、HeroUI Native），桌面按尺寸档圆角
-const RADII: Record<ButtonSize, string> = TOUCH
-  ? { inline: 'rounded-sm', xs: 'rounded-full', sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' }
-  : { inline: 'rounded-sm', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
+const RADII: Record<ButtonSize, string> = { inline: 'rounded-sm', ...ACTION_RADIUS }
 
 /** 有立体的变体：主按钮上沿高光 + 短投影，outline 凸起；其余是填充 / 无底，不加 */
 const SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>> = {
@@ -177,7 +174,7 @@ const PRESSED_SHADOW: Partial<Record<ButtonVariant, () => { boxShadow: string }>
 }
 
 /** 图标尺寸是数字（Icon 的 size），运行时从 token 读，随主题实时变 */
-const iconToken = (size: ButtonSize): number => (size === 'inline' ? 12 : Number(token(`control-icon-${size}` as keyof Tokens)) || 14)
+const iconToken = (size: ButtonSize): number => (size === 'inline' ? 12 : controlIcon(size))
 
 /** 文字按钮：链接、subtle（查看、收起、编辑这类次要文字操作）、行内尺寸。按下 70% 透明度，不缩放（ADR 0020） */
 const textual = (props: ButtonProps) => props.variant === 'link' || props.variant === 'subtle' || props.variant === 'accent' || props.size === 'inline'
@@ -263,7 +260,7 @@ export function Button(props: ButtonProps) {
       accessibilityLabel={props.accessibilityLabel}
       disabled={props.disabled === true || props.loading === true}
       accessibilityState={{ busy: props.loading === true, ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.pressed === undefined ? {} : { pressed: props.pressed }) }}
-      hitSlop={TOUCH && props.size !== 'inline' ? touchHitSlop(props.size ?? 'sm') : undefined}
+      hitSlop={TOUCH && props.size !== 'inline' ? controlHitSlop(props.size ?? 'sm') : undefined}
       tooltip={textTooltip(props.tooltip, 'bottom', props.shortcut)}
       // 提交中不走禁用的 40% 淡出：按钮还是「正在做这件事」，只是不能再点
       classList={{ 'disabled:opacity-40': props.loading !== true, 'disabled:opacity-70': props.loading === true }}

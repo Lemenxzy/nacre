@@ -22,6 +22,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -113,6 +114,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -157,6 +159,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文' },
   { value: 'hk', label: '繁體中文' },
   { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
 ]
 
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
@@ -193,6 +196,107 @@ export function SelectSizes() {
         )
       })}
     </View>
+  )
+}
+```
+
+### Invite a member
+
+Search for a team, choose a role and enter an address. Review the recipient, team, role, language and expiry after creating the invitation locally. No email is sent.
+
+```tsx
+import { Text, View, signal, token } from 'nsh'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+
+const LANGS = [
+  { value: 'zh', label: '简体中文' },
+  { value: 'hk', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
+]
+
+const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
+
+const inviteTeams = () => [
+  { value: 'support', label: 'Support' },
+  { value: 'sales', label: 'Sales' },
+  { value: 'design', label: 'Design' },
+  { value: 'product', label: 'Product' },
+  { value: 'research', label: 'Research' },
+]
+
+const inviteRoles = () => [
+  { value: 'guest', label: 'Guest',
+    hint: 'Can only view chats shared with them.' },
+  { value: 'member', label: 'Member',
+    hint: 'Can view and reply to team chats.' },
+  { value: 'admin', label: 'Admin',
+    hint: 'Can manage members and permissions.' },
+]
+
+export function InviteCard() {
+  const gap = () => Number(token('control-gap-sm'))
+  const teams = inviteTeams()
+  const roles = inviteRoles()
+  const lang = signal('zh')
+  const team = signal('support')
+  const email = signal('')
+  const access = signal('member')
+  const expires = signal(true)
+  const summary = signal('')
+  const blurred = signal(false)
+  const role = () => roles.find(o => o.value === access())!
+  const group = () => teams.find(o => o.value === team())!.label
+  const expiry = 'Expire after 7 days'
+  const language = 'Language'
+  const target = 'Team'
+  const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email().trim())
+  const invalid = () => blurred() && !!email().trim() && !valid()
+  const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
+  const invite = () => {
+    const duration = expires() ? expiry : 'No expiry'
+    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    email.set('')
+  }
+  return (
+    <Card variant="tile" class="w-96 max-w-full">
+      <SectionHeader
+        icon={<Icon name={summary() ? 'check' : 'user'} size={16} color={summary() ? 'success' : 'primary'} />}
+        title={summary() ? 'Invitation created' : 'Invite a member'}
+        hint={summary() || 'Local preview only. No email will be sent.'} />
+      <View class="flex-row flex-wrap" style={{ gap: gap() * 2 }}>
+        <Field label={language} size="sm" class="grow w-36">
+          <SelectMenu block testID="invite-lang" accessibilityLabel={language}
+            searchable={false} options={LANGS} value={lang()} onChange={lang.set}
+            trigger={<SelectTrigger block accessibilityLabel={language}
+              value={labelOf(lang())} />} />
+        </Field>
+        <Field label={target} size="sm" class="grow w-36">
+          <SelectMenu block searchable testID="invite-team" accessibilityLabel={target}
+            options={teams} value={team()} onChange={team.set}
+            trigger={<SelectTrigger block accessibilityLabel={target} value={group()} />} />
+        </Field>
+      </View>
+      <Field label="Email" size="sm"
+        error={invalid() ? 'Enter a valid email address.' : null}>
+        <TextField keyboardType="email-address" value={email()} invalid={invalid()} onBlur={() => blurred.set(true)}
+          placeholder="alex@example.com" onChange={edit} />
+      </Field>
+      <View style={{ gap: gap() + 2 }}>
+        <Segmented fill value={access()} onChange={access.set} options={roles}
+          accessibilityLabel="Role" />
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{role().hint}</Text>
+      </View>
+      <View class="flex-row items-center justify-between">
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{expiry}</Text>
+        <Switch checked={expires()} onChange={expires.set} accessibilityLabel={expiry} />
+      </View>
+      <FormActions size="sm" submitLabel="Create invitation" submitDisabled={!valid()}
+        cancelLabel="Reset" onCancel={() => {
+          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+        }}
+        onSubmit={invite} />
+    </Card>
   )
 }
 ```

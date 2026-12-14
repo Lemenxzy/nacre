@@ -1,5 +1,7 @@
 import { Text, View } from 'nsh'
 import type { ViewRef } from 'nsh'
+import { choiceHeight, controlGap, themedGap, themedRadius } from './controlMetrics'
+import { touchSlopForHeight } from './style'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { IconButton } from './IconButton'
@@ -14,14 +16,14 @@ import { TEXT_SIZE, TOUCH } from './textSize'
 export type TagTone = 'neutral' | 'quiet' | 'success' | 'warning' | 'destructive' | 'info' | 'brand'
 
 /**
- * - `dot`：状态（工单状态、有效性、通话结果）。浅灰底 + 6pt 色点 + 正文色字，彩色只落在点上；列表与详情同一个状态长得一样
- * - `dot-plain`：表格的行内状态，无底、无左右内缩；不给 tone 只显示文字
- * - `text`：分类性的标记（重大、质检严重度、未登录）。浅灰底 + 状态色字
- * - `soft`：需要整块着色才分得清的（通知类型、配置检查结果）。状态色 10% 底 + 状态色字
+ * 一个标签只用一个通道表达语义（底色、字色、色点、图标选一种，不叠加；design-system.md §6「标签」）：
+ * - `dot`：状态（工单状态、有效性、通话结果）。6pt 色点 + 正文色字，无底、无左右内缩；不给 tone 只显示文字
+ * - `text`：等级、警示（重大、质检严重度）。只有状态色字，无底；`quiet` 是弱化的正文
+ * - `soft`：需要整块着色才分得清的（通知类型、配置检查结果）。状态色 10% 底 + 同色字；`neutral` 是灰底正文色字，给分类、属性
  * - `outline`：标签行里的小操作（「+N / 收起」）；也用于灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）。1pt 描边、无底、次要色字
  * - `dashed`：往标签组里加一个（「+ 添加标签」）。虚线描边、无底、次要色字
  */
-export type TagVariant = 'dot' | 'dot-plain' | 'text' | 'soft' | 'outline' | 'dashed'
+export type TagVariant = 'dot' | 'text' | 'soft' | 'outline' | 'dashed'
 
 export type TagProps = {
   label: string
@@ -29,7 +31,7 @@ export type TagProps = {
   variant?: TagVariant
   /** sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） */
   size?: 'sm' | 'md'
-  /** 文字前的小图标（11pt） */
+  /** 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 */
   icon?: IconName
   /** 放不下时截断，悬停看全文；默认保持原宽 */
   truncate?: boolean
@@ -53,7 +55,7 @@ export type TagProps = {
   testID?: string
   /** 根节点的布局类 */
   class?: string
-  /** dot-plain / text 这类无底标签的字重跟随所在列：详情属性值是 500，放进去时给 true */
+  /** dot 的字重跟随所在列：详情属性值是 500，放进去时给 true */
   medium?: boolean
 }
 
@@ -100,16 +102,6 @@ const SOFT: Record<TagTone, string> = {
   brand: 'bg-brand-subtle',
 }
 
-const ICON_COLOR = {
-  neutral: 'text-secondary',
-  quiet: 'muted-foreground',
-  success: 'success-text',
-  warning: 'warning-text',
-  destructive: 'destructive-text',
-  info: 'info-text',
-  brand: 'brand-text',
-} as const
-
 /** 描边类变体：无底、次要色字，悬停 hover-tint、按下 selected-tint（透明底的状态，component-standard.md §3） */
 const LINED: Partial<Record<TagVariant, string>> = {
   outline: 'border border-border',
@@ -120,32 +112,32 @@ const LINED: Partial<Record<TagVariant, string>> = {
 export function Tag(props: TagProps) {
   const tone = () => props.tone ?? 'neutral'
   const look = () => props.variant ?? 'text'
-  const plain = () => look() === 'dot-plain'
+  const plain = () => look() === 'dot'
   const md = () => props.size === 'md'
   const lined = () => LINED[look()] !== undefined
   const selected = () => props.selected === true
   const fill = () => {
     // 选中要比悬停深：有底的标签悬停是 secondary-hover，选中用再深一档的 secondary-pressed；描边类悬停 hover-tint，选中 selected-tint（2026-11-26 组件交互评审：原先悬停比选中还深）
     if (selected()) return lined() ? 'bg-selected-tint' : 'bg-secondary-pressed'
-    if (plain()) return ''
     if (lined()) return LINED[look()] ?? ''
-    if (look() === 'soft') return SOFT[tone()]
-    return tone() === 'quiet' && look() === 'text' ? '' : 'bg-secondary'
+    return look() === 'soft' ? SOFT[tone()] : ''
   }
+  const filled = () => fill() !== ''
   const textColor = () => {
     if (selected()) return 'text-foreground'
     if (lined()) return 'text-muted-foreground'
-    return look() === 'dot' || plain() ? 'text-foreground' : TEXT[tone()]
+    if (plain() || props.icon) return 'text-foreground'
+    return look() === 'soft' && tone() === 'neutral' ? 'text-foreground' : TEXT[tone()]
   }
-  const iconColor = () => (lined() ? 'muted-foreground' : ICON_COLOR[tone()])
   const hover = () => {
     if (selected()) return ''
     if (lined()) return 'hover:bg-hover-tint active:bg-selected-tint'
     return look() === 'soft' ? SOFT_HOVER[tone()] : 'hover:bg-secondary-hover active:bg-secondary-pressed'
   }
   const fits = useCellFit()
-  // 截断的标签悬停看全文；在表格格子里且一定放得下时不挂（换页整屏格子重建，每格一个提示气泡太贵）。预留内边距 12 与色点 12
-  const tip = () => props.tooltip ?? (props.truncate && !fits(props.label ?? '', md() || touchAction() ? 12 : 11, 1, 24) ? props.label : undefined)
+  const gap = () => md() ? controlGap('md') : themedGap(4, 2)
+  // 估算截断时预留内边距、色点或图标和当前间距。
+  const tip = () => props.tooltip ?? (props.truncate && !fits(props.label ?? '', md() || touchAction() ? 12 : 11, 1, 12 + (props.icon ? 12 : 6) + gap()) ? props.label : undefined)
   const pressable = () => props.onPress !== undefined
   /**
    * 可选或可删的标签，整枚不是按钮（按钮里不套按钮）：本体那段是按钮，行尾槽与它并排。
@@ -173,19 +165,17 @@ export function Tag(props: TagProps) {
         accessibilityState={root() ? a11y() : undefined}
         tooltip={split() ? undefined : textTooltip(tip())}
         onPress={root() ? () => props.onPress?.() : undefined}
-        // 手机上可点 / 可删的标签是 32 高的胶囊（Ionic chip、Konsta chip），上下补 6 到 44 的点击区；只读标签 20 / 24、圆角 5
-        hitSlop={root() ? (TOUCH ? { top: 6, bottom: 6 } : { top: 4, bottom: 4 }) : undefined}
-        // scale-allow: 手机 20 高标签的圆角 5，介于 xs 与 sm
-        class={`flex-row items-center ${TOUCH ? (touchAction() ? 'rounded-full' : 'rounded-[5px]') : 'rounded-sm'} ${fill()} ${pressable() || props.onRemove !== undefined ? `${hover()} ${TRANSITION.state}` : ''} ${props.class ?? ''} ${root() ? POINTER : ''}`}
+        // 可操作的触控标签用胶囊，默认高 32，补足 44 的点击区。
+        hitSlop={root() ? (TOUCH ? touchSlopForHeight(choiceHeight('sm')) : { top: 4, bottom: 4 }) : undefined}
+        style={{ gap: gap(), ...(touchAction() ? { height: choiceHeight('sm') } : { borderRadius: themedRadius(TOUCH ? 5 : 6) }) }}
+        class={`flex-row items-center ${touchAction() ? 'rounded-(--r-pill)' : ''} ${fill()} ${pressable() || props.onRemove !== undefined ? `${hover()} ${TRANSITION.state}` : ''} ${props.class ?? ''} ${root() ? POINTER : ''}`}
         classList={{
-          'h-8 min-w-11': touchAction(),
+          'min-w-11': touchAction(),
           'h-6': TOUCH && !touchAction() && md(),
           'h-5': TOUCH ? !touchAction() && !md() : !md(),
           'h-5.5': !TOUCH && md(),
-          'gap-1.5': md(),
-          'gap-1': !md(),
           'px-3': touchAction() && !plain() && !slot(),
-          'px-1.5': !touchAction() && !plain() && !slot() && !(tone() === 'quiet' && look() === 'text'),
+          'px-1.5': !touchAction() && !slot() && (filled() || pressable()),
           'pl-3 pr-0.5': slot() && touchAction(),
           'pl-1.5 pr-0.5': slot() && !touchAction(),
           'shrink min-w-0': props.truncate === true,
@@ -201,21 +191,20 @@ export function Tag(props: TagProps) {
           accessibilityState={inner() || props.selected !== undefined ? a11y() : undefined}
           tooltip={split() ? textTooltip(tip()) : undefined}
           onPress={inner() ? () => props.onPress?.() : undefined}
-          hitSlop={inner() ? (TOUCH ? { top: 6, bottom: 6 } : 4) : undefined}
+          hitSlop={inner() ? (TOUCH ? touchSlopForHeight(choiceHeight('sm')) : 4) : undefined}
           class={`flex-row items-center rounded-xs ${inner() ? POINTER : ''}`}
+          style={{ gap: gap() }}
           classList={{
-            'h-8 min-w-8 justify-center': TOUCH && inner(),
-            'gap-1.5': md(),
-            'gap-1': !md(),
+            'h-full min-w-8 justify-center': TOUCH && inner(),
             'shrink min-w-0': props.truncate === true,
             // 内层按钮左右各让 2：焦点环不贴住、压住首尾的字（负外边距抵消，标签宽度不变；2026-11-27 组件交互复评）
             [`${TRANSITION.state} ${FOCUS_RING} px-0.5 -mx-0.5`]: inner(),
           }}
         >
-          <If when={look() === 'dot' || (plain() && props.tone !== undefined)}>
+          <If when={plain() && props.tone !== undefined}>
             <View class={`shrink-0 w-1.5 h-1.5 rounded-full ${STATUS_DOT[tone()]}`} />
           </If>
-          <If when={props.icon}>{(name) => <Icon name={name()} size={12} color={iconColor()} />}</If>
+          <If when={props.icon}>{(name) => <Icon name={name()} size={12} color="muted-foreground" />}</If>
           <Text
             class={textColor()}
             classList={{
@@ -229,7 +218,7 @@ export function Tag(props: TagProps) {
           </Text>
         </View>
         <If when={slot()}>
-          <View class={`shrink-0 items-center justify-center ${touchAction() ? 'w-8 h-8' : 'w-4 h-4'}`}>
+          <View class={`shrink-0 items-center justify-center ${touchAction() ? 'w-8 h-full' : 'w-4 h-4'}`}>
             <If
               when={props.onRemove}
               else={<If when={selected()}><Icon name="check" size={12} color="foreground" /></If>}

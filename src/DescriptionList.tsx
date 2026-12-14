@@ -1,5 +1,6 @@
 import { Text, View, context } from 'nsh'
 import type { JSX } from 'nsh'
+import { themedRadius } from './controlMetrics'
 import { CopyText } from './CopyText'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
@@ -61,7 +62,7 @@ export function DescriptionList(props: DescriptionListProps) {
   }
   return (
     <Settings.Provider value={settings}>
-      <View testID={props.testID} class={props.class ?? ''} classList={{ 'gap-1.5': settings().density === 'default', 'gap-0.5': settings().density === 'compact' }}>
+      <View testID={props.testID} class={props.class ?? ''} classList={{ 'gap-(--control-gap-sm)': settings().density === 'default', 'gap-0.5': settings().density === 'compact' }}>
         {props.children}
       </View>
     </Settings.Provider>
@@ -189,7 +190,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
     )
     return (
       <View class="p-1" style={{ width: props.span === 2 ? '100%' : '50%' }}>
-        <View class={`flex-1 gap-0.5 px-3 py-2 ${TOUCH ? 'rounded-2xl' : 'rounded-lg'} bg-muted`}>
+        <View style={{ borderRadius: themedRadius(TOUCH ? 18 : 10, 'md') }} class={`flex-1 gap-0.5 px-3 py-2 ${TOUCH ? 'bg-muted' : 'bg-fill-subtle'}`}>
           <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} tooltip={textTooltip(props.label)}>
             {props.label}
           </Text>

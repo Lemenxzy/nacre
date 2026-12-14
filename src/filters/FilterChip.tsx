@@ -1,4 +1,6 @@
 import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { choiceHeight, fieldPadding } from '../controlMetrics'
+import { touchSlopForHeight } from '../style'
 import { FLOAT_INSET } from '../surface'
 import type { JSX, ViewRef } from 'nsh'
 import { useActive } from '../Activity'
@@ -40,10 +42,10 @@ export type FilterChipProps = {
 type Size = NonNullable<FilterChipProps['size']>
 
 /** 两档的几何：xs 高 20（与 Tag / Pill 的行内高度一致）、字 caption；箭头 lane 与 2xs 清除钮同为 16 见方 */
-/** 手机档：可见 32 的胶囊（Ionic chip、Material filter chip），上下补到 44 的点击区；箭头 lane 与清除钮同宽 32 */
+/** 手机档默认可见 32 / 28，视觉高度、圆角随主题，点击区补足 44 */
 const TOUCH_FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
-  sm: { box: 'h-8 gap-1 pl-3 pr-1 rounded-full', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
-  xs: { box: 'h-7 gap-0.5 pl-2.5 pr-0.5 rounded-full', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
+  sm: { box: 'gap-1 pr-1 rounded-(--r-pill)', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
+  xs: { box: 'gap-0.5 pr-0.5 rounded-(--r-pill)', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
 }
 /**
  * 桌面两档的文字都离芯片左沿 13（描边 1 + 左内边距 triggerTextPl() 12）= 菜单文字离浮层左沿 13（MENU_TEXT_INSET：边 1 + 行区内缩 4 + 行内边距 8）：
@@ -51,8 +53,8 @@ const TOUCH_FACE: Record<Size, { box: string; text: string; lane: string; chevro
  * 左内边距取 field-px − 描边：field-px（sm–lg）与菜单行左右内边距一样不随密度变，任何密度都在同一竖线
  */
 const FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
-  sm: { box: 'h-(--control-h-sm) gap-1 pr-1 rounded-(--r-control-sm)', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5 top-1.5', maxValue: 220 },
-  xs: { box: 'h-5 gap-0.5 pr-0.5 rounded-(--r-control-inner-xs)', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 8, clear: 'right-0.5 top-0.5', maxValue: 160 },
+  sm: { box: 'h-(--control-h-sm) gap-1 pr-1 rounded-(--r-control-sm)', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5', maxValue: 220 },
+  xs: { box: 'gap-0.5 pr-0.5 rounded-(--r-control-inner-xs)', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 8, clear: 'right-0.5', maxValue: 160 },
 }
 
 export { TREE_WIDTH } from './menuFit'
@@ -130,11 +132,14 @@ function ChipFace(props: ChipFaceProps) {
       focusable
       disabled={disabled()}
       tooltip={disabled() ? textTooltip(props.disabledReason) : undefined}
-      hitSlop={TOUCH ? { top: 6, bottom: 6 } : props.size === 'xs' ? { top: 2, bottom: 2 } : undefined}
+      hitSlop={TOUCH ? touchSlopForHeight(choiceHeight(props.size)) : props.size === 'xs' ? { top: 2, bottom: 2 } : undefined}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
       class={`max-w-full flex-row items-center ${geo().box} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
-      style={TOUCH ? undefined : { paddingLeft: triggerTextPl() }}
+      style={TOUCH ? { height: choiceHeight(props.size), paddingLeft: fieldPadding(props.size, props.size === 'xs' ? 10 : 12) } : {
+        paddingLeft: triggerTextPl(),
+        height: props.size === 'xs' ? Math.max(20, choiceHeight('xs') - 4) : undefined,
+      }}
       classList={{
         // 打开态底色常亮、不挂 hover（NSH 的 hover 是替换底色，打开时指针还在芯片上会把打开底换回悬停底）
         'border-border': !summary(),
@@ -386,7 +391,7 @@ export function FilterChip(props: FilterChipProps) {
       <If when={clearable()}>
         {/* 叠在芯片箭头 lane 的正中：2xs 16 见方；显隐由外层管，IconButton 的 class 只放布局 */}
         <View
-          class={`absolute ${TOUCH ? 'right-0 top-0 bottom-0 justify-center' : FACE[size()].clear} ${TRANSITION.fade}`}
+          class={`absolute top-0 bottom-0 justify-center ${TOUCH ? 'right-0' : FACE[size()].clear} ${TRANSITION.fade}`}
           classList={{ 'opacity-0': !revealed(), 'opacity-100': revealed() }}
           style={{ pointerEvents: revealed() ? 'auto' : 'none' }}
         >

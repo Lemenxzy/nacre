@@ -1,21 +1,37 @@
 ---
+import { language } from '../language'
+import Catalog from './Catalog.astro'
 import Preview from './Preview.astro'
-const en = Astro.locals.starlightRoute.lang === 'en'
+const { t } = language(Astro.locals.starlightRoute.lang)
 ---
-<div class="nacre-hub playground">
-  <h1 id="_top" class="sr-only">{en ? 'Playground' : '交互画廊'}</h1>
-  <Preview en={en} scene="gallery" />
-</div>
+<script is:inline>
+  if (new URLSearchParams(location.search).get('component')) document.documentElement.dataset.playing = ''
+</script>
+<Catalog interactive />
+<template id="gallery-player">
+  <div class="nacre-hub playground">
+    <h1 id="player-title" class="sr-only">{t('交互画廊', 'Playground', 'ギャラリー', '互動畫廊')}</h1>
+    <Preview scene="gallery" />
+  </div>
+</template>
 <script>
+  const player = document.querySelector<HTMLTemplateElement>('#gallery-player')
+  if (player && 'playing' in document.documentElement.dataset) {
+    document.querySelector('.catalog')?.replaceWith(player.content)
+    document.querySelector('#player-title')!.id = '_top'
+  }
   // 宽屏把设备切换挪进站点顶栏，省掉一整行；按钮和监听都随节点一起走
   const bar = document.querySelector<HTMLElement>('.playground .preview-bar')
   const nav = document.querySelector<HTMLElement>('.nacre-nav')
-  const palette = nav?.querySelector('.nacre-palette')
-  if (bar && nav && palette) {
+  const tools = nav?.querySelector('.nacre-tools')
+  if (bar && nav && tools) {
     const home = bar.parentElement!
     const wide = matchMedia('(min-width: 78rem)')
-    const place = () => { if (wide.matches) nav.insertBefore(bar, palette); else home.prepend(bar) }
-    wide.addEventListener('change', place)
-    place()
+    const place = () => { if (wide.matches) nav.insertBefore(bar, tools); else home.prepend(bar) }
+    // 模板插入后先让预览绑定自己的设备按钮，再把整栏移进页头。
+    customElements.whenDefined('nacre-preview').then(() => {
+      wide.addEventListener('change', place)
+      place()
+    })
   }
 </script>

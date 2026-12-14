@@ -1,4 +1,6 @@
 import { Text, View, createMotion, reduceMotion } from 'nsh'
+import { chartGap, legendSpacing } from './chartKit'
+import { densityStep } from './controlMetrics'
 import { MOTION } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -20,6 +22,8 @@ const RATIO_FILL = {
 } as const
 
 export type RatioTone = keyof typeof RATIO_FILL
+
+const ratioHeight = (size?: ProgressSize) => Math.max(2, (size === 'sm' ? 6 : 8) + densityStep())
 
 export type RatioBarProps = {
   /** 部分占整体的比例，0–1；超界时裁到轨道内 */
@@ -44,10 +48,10 @@ export function RatioBar(props: RatioBarProps) {
       role="text"
       accessibilityLabel={props.label}
       accessibilityValue={{ min: 0, max: 100, now: percent(), text: `${percent()}%` }}
-      class={`rounded-full bg-fill-strong overflow-hidden ${props.class ?? ''}`}
-      classList={{ 'h-1.5': props.size === 'sm', 'h-2': props.size !== 'sm' }}
+      class={`rounded-(--r-pill) bg-fill-strong overflow-hidden ${props.class ?? ''}`}
+      style={{ height: ratioHeight(props.size) }}
     >
-      <View testID={props.testID ? `${props.testID}-fill` : undefined} class={`h-full rounded-full ${RATIO_FILL[props.tone ?? 'neutral']}`} style={{ width: `${ratio() * 100}%` }} />
+      <View testID={props.testID ? `${props.testID}-fill` : undefined} class={`h-full rounded-(--r-pill) ${RATIO_FILL[props.tone ?? 'neutral']}`} style={{ width: `${ratio() * 100}%` }} />
     </View>
   )
 }
@@ -76,7 +80,7 @@ export type SegmentBarProps = {
 }
 
 /**
- * 分段条（Tessel 的预算条、macOS 存储空间条）：一根条按构成分段，段与段之间留 2pt 底色缝，下面一行图例。
+ * 分段条（Tessel 的预算条、macOS 存储空间条）：一根条按构成分段，底色缝默认 2pt，下方是图例。
  * 只读，表示「一个总量由哪几块组成」；单一比例用 RatioBar，任务进度用 Progress。合计为 0 时只画空轨
  */
 export function SegmentBar(props: SegmentBarProps) {
@@ -84,13 +88,14 @@ export function SegmentBar(props: SegmentBarProps) {
   const drawn = () => props.segments.filter((item) => item.value > 0)
   const summary = () => props.segments.map((item) => `${item.label} ${item.text ?? item.value}`).join('，')
   return (
-    <View testID={props.testID} class={`gap-2.5 ${props.class ?? ''}`}>
+    <View testID={props.testID} class={props.class} style={{ gap: chartGap() + 4 }}>
       <View
         accessible
         role="text"
         accessibilityLabel={`${props.label}：${summary()}`}
-        class="flex-row gap-0.5 rounded-full overflow-hidden"
-        classList={{ 'h-1.5': props.size === 'sm', 'h-2': props.size !== 'sm', 'bg-fill-strong': total() === 0 }}
+        class="flex-row rounded-(--r-pill) overflow-hidden"
+        style={{ height: ratioHeight(props.size), gap: Math.max(1, Math.round(chartGap() / 3)) }}
+        classList={{ 'bg-fill-strong': total() === 0 }}
       >
         <Each of={drawn()} key={(item) => item.label}>
           {(item) => (
@@ -103,10 +108,10 @@ export function SegmentBar(props: SegmentBarProps) {
         </Each>
       </View>
       <If when={props.legend !== false}>
-        <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+        <View class="flex-row flex-wrap" style={legendSpacing()}>
           <Each of={props.segments} key={(item) => item.label}>
             {(item) => (
-              <View testID={item().testID} class="flex-row items-center gap-1.5">
+              <View testID={item().testID} class="flex-row items-center gap-(--control-gap-sm)">
                 <View class={`w-2 h-2 rounded-full ${RATIO_FILL[item().tone]}`} />
                 <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{item().label}</Text>
                 <If when={item().text}>
@@ -153,8 +158,8 @@ export function Progress(props: ProgressProps) {
       accessibilityValue={props.indeterminate === true ? undefined : { min: 0, max: max(), now: now(), text: `${Math.round((now() / max()) * 100)}%` }}
       accessibilityState={props.indeterminate === true ? { busy: true } : undefined}
       // 手机：轨道 4 / 6 高，iOS UIProgressView 的 4pt；桌面 2 / 4 的细线
-      class={`rounded-full bg-fill-strong overflow-hidden ${props.class ?? ''}`}
-      classList={TOUCH ? { 'h-1': props.size !== 'md', 'h-1.5': props.size === 'md' } : { 'h-0.5': props.size !== 'md', 'h-1': props.size === 'md' }}
+      class={`rounded-(--r-pill) bg-fill-strong overflow-hidden ${props.class ?? ''}`}
+      style={{ height: Math.max(2, (TOUCH ? 4 : 2) + (props.size === 'md' ? 2 : 0) + densityStep()) }}
     >
       <If when={props.indeterminate === true} else={<Fill ratio={now() / max()} testID={props.testID ? `${props.testID}-fill` : undefined} />}>
         <Breathing testID={props.testID ? `${props.testID}-fill` : undefined} />
@@ -168,7 +173,7 @@ function Fill(props: { ratio: number; testID?: string }) {
   return (
     <View
       testID={props.testID}
-      class={`h-full w-full rounded-full bg-brand-strong ${reduceMotion() ? '' : TRANSITION.state}`}
+      class={`h-full w-full rounded-(--r-pill) bg-brand-strong ${reduceMotion() ? '' : TRANSITION.state}`}
       style={{ transformOrigin: 'left', transform: [{ scaleX: props.ratio }] }}
     />
   )
@@ -182,7 +187,7 @@ function Breathing(props: { testID?: string }) {
   const motion = createMotion({ enter: MOTION.breathe })
   return (
     <View class="h-full w-full items-center">
-      <View testID={props.testID} class="h-full w-2/5 rounded-full bg-brand-strong" style={motion.style} />
+      <View testID={props.testID} class="h-full w-2/5 rounded-(--r-pill) bg-brand-strong" style={motion.style} />
     </View>
   )
 }

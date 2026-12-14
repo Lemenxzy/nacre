@@ -50,7 +50,7 @@ export function SidebarUsage() {
 
 ### Icon rail
 
-rail: a 64-wide column of icons with no expanded state; names are in tooltips (on the right). Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
+rail: a 64-wide column of 36-point cells with 20-point icons and no expanded state; names are in tooltips (on the right). The current page switches to the filled icon when a -filled version exists, on the same neutral fill. Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -304,7 +304,7 @@ export function SidebarAccountMenu() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 24 的头像（含状态点）；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
 | `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |

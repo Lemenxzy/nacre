@@ -1,9 +1,9 @@
 import { TOUCH } from './textSize'
-import { touchHitSlop } from './style'
+import { ACTION_RADIUS, controlHitSlop, controlIcon } from './controlMetrics'
 
 /** 方形图标钮四周都补：可见 28 / 36 的钮点击区到 44 见方 */
 function squareSlop(size: 'xs' | 'sm' | 'md' | 'lg') {
-  const slop = touchHitSlop(size)
+  const slop = controlHitSlop(size)
   return slop ? { ...slop, left: slop.top, right: slop.top } : undefined
 }
 import { View, createMotion, effect, signal, untracked } from 'nsh'
@@ -40,7 +40,7 @@ export type IconButtonProps = {
   testID?: string
   /** 右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge */
   dot?: boolean
-  /** 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 32 / 44 / 48 / 52。手机小图标按钮向外补足 44pt 点击区 */
+  /** 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区 */
   size?: '2xs' | 'xs' | 'sm' | 'md' | 'lg'
   /** 不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮） */
   focusable?: boolean
@@ -66,15 +66,14 @@ export type IconButtonProps = {
  * 打开态不再挂 hover：NSH 的 hover 是替换底色，挂着会让打开态悬停时反而变浅。
  */
 const BOX: Record<NonNullable<IconButtonProps['size']>, string> = { '2xs': TOUCH ? 'w-5 h-5' : 'w-4 h-4', xs: 'w-(--control-h-xs) h-(--control-h-xs)', sm: 'w-(--control-h-sm) h-(--control-h-sm)', md: 'w-(--control-h-md) h-(--control-h-md)', lg: 'w-(--control-h-lg) h-(--control-h-lg)' }
-/** 手机端（触控档 32 / 44 / 48 / 52 的盒子）图标放大到 18 / 20 / 20 / 22，2xs 行内钮 16 */
-const GLYPH: Record<NonNullable<IconButtonProps['size']>, number> = TOUCH ? { '2xs': 16, xs: 18, sm: 20, md: 20, lg: 22 } : { '2xs': 12, xs: 14, sm: 16, md: 16, lg: 18 }
+/** 手机端（触控档 28 / 36 / 44 / 50 的盒子）图标放大到 18 / 20 / 20 / 22，2xs 行内钮 16 */
+// 纯图标按钮比文字旁的图标大一档，保留各端原有的差值。
+const ICON_EXTRA = TOUCH ? { xs: 4, sm: 4, md: 2, lg: 2 } : { xs: 2, sm: 2, md: 0, lg: 2 }
 /** 圆角只看高：≤ 28 → 8，≥ 32 → 10（component-standard.md §2） */
 /** media 的小叉：16 的圆里图标 10，不顶满 */
 const MEDIA_GLYPH: Partial<Record<NonNullable<IconButtonProps['size']>, number>> = { '2xs': 10, xs: 12 }
-// 手机图标钮是圆形（iOS 26 的工具钮），桌面按尺寸档圆角；2xs 嵌在行内，取 inner 档，16 的盒子用 control 档会变成整圆
-const RADIUS: Record<NonNullable<IconButtonProps['size']>, string> = TOUCH
-  ? { '2xs': 'rounded-full', xs: 'rounded-full', sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' }
-  : { '2xs': 'rounded-(--r-control-inner-sm)', xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)', md: 'rounded-(--r-control-md)', lg: 'rounded-(--r-control-lg)' }
+// 2xs 嵌在行内，取内层圆角。
+const RADIUS = { '2xs': TOUCH ? 'rounded-(--r-pill)' : 'rounded-(--r-control-inner-sm)', ...ACTION_RADIUS }
 
 export function IconButton(props: IconButtonProps) {
   const chrome = () => props.surface === 'chrome'
@@ -86,7 +85,11 @@ export function IconButton(props: IconButtonProps) {
   const ghost = () => variant() === 'ghost'
   const size = () => props.size ?? 'sm'
   const inline = () => ghost() && size() === '2xs' && !media() && props.expanded === undefined
-  const glyph = () => (ghost() && media() && MEDIA_GLYPH[size()]) || GLYPH[size()]
+  const glyph = () => {
+    const s = size()
+    if (ghost() && media() && MEDIA_GLYPH[s]) return MEDIA_GLYPH[s]!
+    return s === '2xs' ? (TOUCH ? 16 : 12) : controlIcon(s) + ICON_EXTRA[s]
+  }
   const icon = () => (pressed() && props.pressedIcon ? props.pressedIcon : props.icon)
   // 无底图标钮悬停时图标从 muted-foreground 提到 foreground（Panelo：hover:text-foreground）；图标是着色的图片，跟不了 hover: 类，用信号
   const hovered = signal(false)
