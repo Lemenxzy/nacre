@@ -622,3 +622,19 @@ test('starting the page preview keeps its footer height, so the text below does 
   await run.evaluate((element) => { element.hidden = false })
   expect(await foot()).toBe(running)
 })
+
+test('the introduction embeds the promo video on the site only, in every language', async ({ page, request }) => {
+  for (const [path, title] of [['/guides/intro/', 'Nacre 30-second tour'], ['/zh-cn/guides/intro/', 'Nacre 30 秒介绍视频']]) {
+    await page.goto(path)
+    const video = page.locator('.sl-markdown-content .promo-embed iframe')
+    await expect(video).toHaveCount(1)
+    await expect(video).toHaveAttribute('title', title)
+    await expect(video).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/PMmUAB5CSRU/)
+    const box = await video.boundingBox()
+    expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02)
+  }
+  for (const file of ['/llms-full.txt', '/md/intro.md', '/md/en/intro.md']) {
+    const body = await (await request.get(file)).text()
+    expect(body).not.toContain('iframe')
+  }
+})

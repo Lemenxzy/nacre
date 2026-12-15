@@ -236,3 +236,7 @@ starlight-toc a[aria-current=true] { color: var(--accent); font-weight: 500; }
 /* 组件页预览栏：组件名把设备切换推到右边；只有一种设备的组件，另一个按钮置灰 */
 .preview-bar > strong { margin-inline-end: auto; }
 .preview .mode-switch button:disabled { opacity: .45; cursor: default; }
+
+/* 介绍页的宣传片：16:9，跟正文同宽 */
+.promo-embed { margin: 1.5rem 0; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.promo-embed iframe { display: block; width: 100%; height: 100%; border: 0; }

@@ -91,6 +91,12 @@ function liveExamples(body, page, { lang, en, t }) {
   return out.join('\n')
 }
 
+const PROMO_VIDEO = 'PMmUAB5CSRU'
+function promoEmbed(title) {
+  return '<figure class="promo-embed"><iframe src="https://www.youtube-nocookie.com/embed/' + PROMO_VIDEO + '?rel=0" title="' + title
+    + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>'
+}
+
 if (mode !== '--runtime-only') {
   // NSH 要求打包资源位于原生应用内，站点构建从同一份资源复制到原有 URL。
   cpSync(join(ui, 'example/assets/site'), join(site, 'public'), { recursive: true })
@@ -133,7 +139,9 @@ if (mode !== '--runtime-only') {
       const reference = en && /[\u3400-\u9fff]/.test(related.split('## API\n')[1]?.split('\n## ')[0] ?? '')
         ? related.replace('## API\n', '## API\n\nProperty descriptions follow the Chinese source comments.\n')
         : related
-      write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + liveExamples(reference, page, locale))
+      // 介绍页在网页里多一段 30 秒宣传片；llms.txt 和应用内文档共用的正文不放 iframe。
+      const promo = page.key === 'intro' ? promoEmbed(t('Nacre 30 秒介绍视频', 'Nacre 30-second tour', 'Nacre 30 秒紹介動画', 'Nacre 30 秒介紹影片')) + '\n\n' : ''
+      write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + promo + liveExamples(reference, page, locale))
     }
     const hubs = [
       ['index', 'Home', t('Nacre 组件库', 'Nacre components', 'Nacre コンポーネント', 'Nacre 元件庫'),
