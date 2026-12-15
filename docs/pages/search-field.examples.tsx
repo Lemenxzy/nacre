@@ -16,7 +16,7 @@ export function SearchFieldUsage() {
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
-      <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder={tx('搜索会话', 'Search chats', '会話を検索', '搜尋會話')} />
+      <SearchField testID="search-field-usage" value={keyword()} onChange={(value) => keyword.set(value)} placeholder={tx('搜索会话', 'Search chats', '会話を検索', '搜尋會話')} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join(tx('、', ', ', '、', '、')) || tx('没有匹配的会话', 'No matching chats', '一致する会話はありません', '沒有符合的會話')}</Text>
     </View>
   )
@@ -71,6 +71,17 @@ export function SearchFieldFilled() {
   return (
     <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
       <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}
+
+export function SearchFieldArrow() {
+  const value = signal('')
+  const downs = signal(0)
+  return (
+    <View class="gap-2">
+      <SearchField testID="search-arrow" value={value()} onChange={(v) => value.set(v)} onArrowDown={() => downs.update((n) => n + 1)} placeholder={tx('按 ↓ 交给列表', 'Press ↓ to move to the list', '↓ でリストへ', '按 ↓ 交給列表')} />
+      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{String(downs())}</Text>
     </View>
   )
 }

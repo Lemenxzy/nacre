@@ -190,7 +190,7 @@ export function TreeEditor(props: EditorProps) {
             value={query()}
             onChange={(e) => query.set(e.value)}
             placeholder={props.field.searchPlaceholder ?? uiText('ui.select.search_placeholder')}
-            class={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+            class={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
           />
         </View>
       </If>

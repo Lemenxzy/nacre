@@ -209,6 +209,25 @@ export function SidebarAccountMenu() {
 }
 ```
 
+### Separate screen reader name
+
+When a row ends with extra information (the page it belongs to), accessibilityLabel reads it out too; without it, label is read.
+
+```tsx
+import { Text } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+
+export function SidebarResultLabel() {
+  return (
+    <Sidebar testID="sidebar-result">
+      <SidebarGroup>
+        <SidebarItem testID="sidebar-result-nickname" icon="user" label="Nickname" accessibilityLabel="Nickname, Profile" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Profile</Text>} selected={false} onPress={() => {}} />
+      </SidebarGroup>
+    </Sidebar>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -223,7 +242,7 @@ export function SidebarAccountMenu() {
 
 ## Accessibility
 
-- SidebarItem is a button whose screen reader name is label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.
+- SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.
 - A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).
 - SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role="menu".
 - resizeLabel gives the resize handle’s screen reader name.
@@ -287,6 +306,7 @@ export function SidebarAccountMenu() {
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |

@@ -14,6 +14,7 @@ export const doc: ComponentDoc = {
     { fn: 'SidebarGroups', title: '可折叠分组', description: 'collapsible 让组标题变成开合按钮；open / onOpenChange 受控，开合按钮的读屏名由 expandLabel / collapseLabel 给。侧栏收起时组内项全部显示。' },
     { fn: 'SidebarCollapsible', title: '收成图标', description: 'collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字淡出、悬停提示里给名字；内容固定按展开宽排，只裁切不重排。组与项同样给 collapsed；开合前调 animateLayout(\'spatial\')，右边的内容跟着让位（Panelo sidebars-1、设置页）。' },
     { fn: 'SidebarAccountMenu', title: '侧栏底部账号入口', description: 'SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一行写状态与时长；按下从这一行原地向上长出账号菜单，底行与触发行同位同内容。' },
+    { fn: 'SidebarResultLabel', title: '单独给读屏名', description: '行尾有补充信息（所属页名）时，用 accessibilityLabel 把它一起读出来；不给时读 label。' },
   ],
   keyboard: [
     { keys: 'F6 / Shift+F6', action: '在页面的 FocusRegion 之间前后循环。每个区域有唯一 id 和顺序 order，entry 返回聚焦当前导航项的函数，例如 entry={() => item ? () => item.focus() : null}。空区域返回 null，键盘自动跳过。' },
@@ -42,6 +43,7 @@ export const doc: ComponentDoc = {
       SidebarGroups: { title: 'Collapsible groups', description: 'collapsible turns the group title into a disclosure button; open / onOpenChange are controlled, and expandLabel / collapseLabel give the button’s screen reader name. When the sidebar is collapsed, every item in the group shows.' },
       SidebarCollapsible: { title: 'Collapse to icons', description: 'collapsed: the in-card sidebar shrinks to a 48-wide column of icons; group titles fold away, names fade out and show in tooltips. The content stays laid out at the expanded width and is only clipped, never re-laid out. Pass collapsed to the groups and items too, and call animateLayout(\'spatial\') before toggling so the content on the right moves over with it (Panelo sidebars-1, the settings page).' },
       SidebarAccountMenu: { title: 'Account entry at the bottom of the sidebar', description: 'SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.' },
+      SidebarResultLabel: { title: 'Separate screen reader name', description: 'When a row ends with extra information (the page it belongs to), accessibilityLabel reads it out too; without it, label is read.' },
     },
     keyboard: [
       'Cycle through the page’s FocusRegion boundaries in either direction. Each has a unique id and an order. Use entry={() => item ? () => item.focus() : null} to focus the current destination or skip an empty region.',
@@ -53,7 +55,7 @@ export const doc: ComponentDoc = {
       'Close the account menu and return focus to the account entry',
     ],
     a11y: [
-      'SidebarItem is a button whose screen reader name is label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.',
+      'SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.',
       'A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).',
       'SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role="menu".',
       'resizeLabel gives the resize handle’s screen reader name.',

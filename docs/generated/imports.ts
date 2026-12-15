@@ -37,6 +37,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "highlight": "import { Highlight } from 'nacre'",
   "kbd": "import { Kbd } from 'nacre'",
   "card": "import { Card, SectionHeader } from 'nacre'",
+  "form-group": "import { FormGroup, FormRow } from 'nacre'",
   "divider": "import { Divider } from 'nacre'",
   "scroll-area": "import { ScrollArea } from 'nacre'",
   "disclosure": "import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'",

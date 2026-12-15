@@ -38,6 +38,7 @@ import * as timelineExamples from '../../docs/pages/timeline.examples'
 import * as highlightExamples from '../../docs/pages/highlight.examples'
 import * as kbdExamples from '../../docs/pages/kbd.examples'
 import * as cardExamples from '../../docs/pages/card.examples'
+import * as formGroupExamples from '../../docs/pages/form-group.examples'
 import * as dividerExamples from '../../docs/pages/divider.examples'
 import * as scrollAreaExamples from '../../docs/pages/scroll-area.examples'
 import * as disclosureExamples from '../../docs/pages/disclosure.examples'
@@ -171,6 +172,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 布局与容器
   page({ key: 'card', group: '布局与容器', icon: 'copy', label: '卡片 Card', summary: '一块内容装在一个圆角框里；区块标题 SectionHeader 可在卡片外用。', components: ['Card', 'SectionHeader'], dos: ['tile 卡放 plane 上'], donts: ['手写 rounded-* bg-card border'], sections: [], doc: DOCS['card'], examples: cardExamples }),
+  page({ key: 'form-group', group: '布局与容器', icon: 'sliders-horizontal', label: '分组设置 FormGroup', summary: '设置页的分组卡与一行一项的设置行。', components: ['FormGroup', 'FormRow'], dos: ['一组只放同一件事'], donts: ['卡里再套卡'], sections: [], doc: DOCS['form-group'], examples: formGroupExamples }),
   page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、13 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
   page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: DOCS['scroll-area']!.summary, components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),

@@ -101,3 +101,10 @@ test('SidebarItem 弹层触发器展开：只报 expanded、不当成当前项�
   await app.hover('id:item-expanded')
   expect(app.viewStyle('id:item-expanded')?.backgroundColor).toBe(press)
 })
+
+test('SidebarItem accessibilityLabel：给了就作读屏名，行上仍只显示 label', async () => {
+  const app = await openPage('sidebar')
+  await app.waitFor('id:sidebar-result-nickname')
+  expect(app.accessibility('id:sidebar-result-nickname')?.label).toBe('昵称，个人资料')
+  expect(app.shows('id:sidebar-result-nickname-label >> text:昵称')).toBe(true)
+})

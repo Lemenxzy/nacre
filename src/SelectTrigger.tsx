@@ -185,7 +185,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
           class={`shrink min-w-0 truncate ${text()}`}
           classList={{
             'text-foreground': !!props.value,
-            'text-muted-foreground': !props.value,
+            'text-text-tertiary': !props.value && look() === 'field',
+            'text-muted-foreground': !props.value && look() !== 'field',
             'font-medium tabular-nums': look() !== 'field',
           }}
         >

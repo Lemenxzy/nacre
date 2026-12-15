@@ -1856,3 +1856,12 @@ test('触控端（iOS 底部面板）的选择：面板不贴触发器（铁规�
   expect(texts[0].x - rows[0].x).toBe(texts[1].x - rows[1].x)
   expect(texts[0].x - rows[0].x).toBeLessThanOrEqual(16)
 })
+
+test('FormRow 行尾的 SelectMenu：浮层左缘贴触发器左缘，选项文字与触发器里的值同一竖线', async () => {
+  const app = await openPage('form-group')
+  await reveal(app, 'id:form-lang')
+  await app.press('id:form-lang')
+  await app.waitFor('id:form-lang-select-list-option-en')
+  expect(popupBox(app).x).toBe(app.layout('id:form-lang')!.x)
+  expectTextAligned(app, 'id:form-lang >> text:简体中文', 'id:form-lang-select-list-option-zh-CN >> text:简体中文')
+})

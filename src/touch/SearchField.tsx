@@ -47,7 +47,7 @@ export function TouchSearchField(props: TouchSearchFieldProps) {
         onChange={(e) => props.onChange(e.value)}
         onFocus={() => props.onFocus?.()}
         onBlur={() => props.onBlur?.()}
-        class="flex-1 min-w-0 self-stretch text-m-body text-foreground placeholder:text-muted-foreground"
+        class="flex-1 min-w-0 self-stretch text-m-body text-foreground placeholder:text-text-tertiary"
       />
       <If when={props.value}>
         <IconButton testID={props.testID ? `${props.testID}-clear` : undefined} icon="circle-x" size="xs" label={uiText('ui.common.clear')} onPress={() => props.onChange('')} />

@@ -586,7 +586,7 @@ Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s parag
   editor={editor}
   classes={{
     content: 'px-2 py-1.5',
-    placeholder: 'text-muted-foreground',
+    placeholder: 'text-text-tertiary',
     nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}
@@ -3346,7 +3346,7 @@ export function SearchFieldUsage() {
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
-      <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder="Search chats" />
+      <SearchField testID="search-field-usage" value={keyword()} onChange={(value) => keyword.set(value)} placeholder="Search chats" />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join(', ') || 'No matching chats'}</Text>
     </View>
   )
@@ -3450,12 +3450,33 @@ export function SearchFieldKeyword() {
 }
 ```
 
+### Hand ↓ to a list
+
+onArrowDown runs when ↓ is pressed in the field, to move focus to the results below; without it, ↓ is left alone.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { SearchField, TEXT_SIZE } from 'nacre'
+
+export function SearchFieldArrow() {
+  const value = signal('')
+  const downs = signal(0)
+  return (
+    <View class="gap-2">
+      <SearchField testID="search-arrow" value={value()} onChange={(v) => value.set(v)} onArrowDown={() => downs.update((n) => n + 1)} placeholder="Press ↓ to move to the list" />
+      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{String(downs())}</Text>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | Return | Submit (onCommit; onSubmit takes it when given) |
 | Esc | Clear when there’s text; blur when empty |
+| ↓ | Calls onArrowDown when given |
 
 ## Accessibility
 
@@ -3494,6 +3515,7 @@ export function SearchFieldKeyword() {
 | `onSubmit` | `(value: string) => void` | — | 回车：给了就交给它（查找栏跳到下一处），不再按提交式处理 |
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
+| `onArrowDown` | `() => void` | — | 焦点在框里按 ↓ 时调用；不给时不接管 ↓ |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
 | `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 
@@ -3719,6 +3741,7 @@ export function FieldHorizontal() {
 | `labelWidth` | `number \| 'flex'` | — | horizontal 时标签列宽；flex 是设置行：标签与说明占左边剩余宽度（说明、错误在标签下面），控件贴右。 |
 | `alignTop` | `boolean` | — | horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 |
 | `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） |
+| `labelWeight` | `'medium' \| 'normal'` | — | 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 |
 | `errorTestID` | `string` | — | 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -9123,6 +9146,172 @@ export function CardSectionHeader() {
 
 ---
 
+# FormGroup
+
+> Grouped cards for desktop settings pages: a group of settings sits in one flat card, with an optional title above and a hint below; one setting per row, with a hairline between rows. Use TouchGroup / TouchRow on touch.
+
+Status: experimental · Components: FormGroup, FormRow
+
+## Import
+
+```tsx
+import { FormGroup, FormRow } from 'nacre'
+```
+
+## Usage
+
+```tsx
+import { signal } from 'nsh'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+
+const LANGS = [
+  { value: 'zh-CN', label: '简体中文' },
+  { value: 'zh-HK', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+]
+
+export function FormGroupUsage() {
+  const desktop = signal(true)
+  const lang = signal('zh-CN')
+  return (
+    <FormGroup testID="form-group-basic" title="Notifications" hint="Changes apply right away.">
+      <FormRow testID="form-row-a" label="Desktop notifications" description="Show a system notification for new messages" trailing={<Switch testID="form-switch-a" accessibilityLabel="Desktop notifications" checked={desktop()} onChange={(v) => desktop.set(v)} />} />
+      <FormRow testID="form-row-b" label="Email" detail="agent@example.com" />
+      <FormRow
+        testID="form-row-c"
+        label="Translation language"
+        trailing={
+          <SelectMenu
+            testID="form-lang-select"
+            accessibilityLabel="Translation language"
+            options={LANGS}
+            value={lang()}
+            minWidth={192}
+            onChange={(v) => lang.set(v)}
+            trigger={<SelectTrigger size="md" class="w-48" testID="form-lang" accessibilityLabel="Translation language" value={LANGS.find((l) => l.value === lang())?.label ?? ''} />}
+          />
+        }
+      />
+    </FormGroup>
+  )
+}
+```
+
+## Examples
+
+### Long labels, descriptions and errors
+
+Labels use regular weight and the description sits under the label. Long labels wrap and the trailing control keeps its width and stays on the right. error replaces description.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+
+export function FormGroupLayout() {
+  const a = signal(true)
+  const b = signal(false)
+  return (
+    <View class="w-96 max-w-full">
+      <FormGroup testID="form-group-layout">
+        <FormRow testID="form-row-note" label="Notification permission" description="macOS asks once. You can turn it off any time in System Settings." trailing={<Switch testID="form-switch-note" accessibilityLabel="note" checked={a()} onChange={(v) => a.set(v)} />} />
+        <FormRow testID="form-row-plain" label="Sound alerts" trailing={<Switch testID="form-switch-plain" accessibilityLabel="plain" checked={b()} onChange={(v) => b.set(v)} />} />
+        <FormRow testID="form-row-long" label="Play a sound and show a Dock badge when the current chat gets a new message, even while the window is in the background" trailing={<Switch testID="form-switch-long" accessibilityLabel="long" checked={b()} onChange={(v) => b.set(v)} />} />
+        <FormRow testID="form-row-error" label="Nickname" description="Name clients see" error="Enter a nickname" errorTestID="form-row-error-msg" trailing={<View class="w-64"><TextField size="md" testID="form-nickname" value="" invalid onChange={() => {}} /></View>} />
+      </FormGroup>
+    </View>
+  )
+}
+```
+
+### Full-width content and highlight
+
+content replaces the label and control columns. With a label, the label and description sit above the content; without one, pass accessibilityLabel. highlighted lays a highlight over the row; the caller decides when to clear it.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+
+export function FormGroupContent() {
+  const lit = signal(false)
+  const skin = signal('olo')
+  return (
+    <View class="gap-3">
+      <FormGroup testID="form-group-content" title="Display">
+        <FormRow
+          testID="form-row-content-labeled"
+          label="Theme color"
+          description="Used for primary buttons, focus rings and selection"
+          highlighted={lit()}
+          content={<View testID="form-content-labeled"><SwatchPicker accessibilityLabel="swatch" options={[{ value: 'olo', label: 'Olo', color: '#6e56cf' }, { value: 'whale', label: 'Whale', color: '#00a3a3' }]} value={skin()} onChange={(v) => skin.set(v)} /></View>}
+        />
+        <FormRow testID="form-row-content-bare" accessibilityLabel="Theme" content={<Text>Preview cards</Text>} />
+      </FormGroup>
+      <Button testID="form-row-flash-toggle" size="sm" variant="outline" onPress={() => lit.set(!lit())}>Toggle highlight</Button>
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- Field lays out the label, and TextField takes it as its accessible name; give other controls an accessibilityLabel that matches the label.
+- A row with only full-width content names the content with accessibilityLabel.
+
+## Do / Don’t
+
+**Do**
+
+- Keep one topic per group
+- Write the description under the label in one sentence
+- Space trailing controls 12 apart
+
+**Don’t**
+
+- Nest a card inside the card
+- Make a settings row pressable
+- Mount a dialog inside the card (the card clips it)
+
+## API
+
+### FormGroup
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `title` | `string` | — |  |
+| `hint` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
+
+\* required
+
+### FormRow
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `label` | `string` | — |  |
+| `description` | `string` | — |  |
+| `detail` | `string` | — |  |
+| `trailing` | `JSX.Element` | — |  |
+| `content` | `JSX.Element` | — |  |
+| `accessibilityLabel` | `string` | — |  |
+| `error` | `string \| null` | — |  |
+| `errorTestID` | `string` | — |  |
+| `required` | `boolean` | — |  |
+| `highlighted` | `boolean` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — |  |
+
+\* required
+
+## Related
+
+- Card (card)
+- Field (field)
+- List (list)
+- Tooltip (tooltip)
+
+---
+
 # Divider
 
 > A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.
@@ -12309,6 +12498,25 @@ export function SidebarAccountMenu() {
 }
 ```
 
+### Separate screen reader name
+
+When a row ends with extra information (the page it belongs to), accessibilityLabel reads it out too; without it, label is read.
+
+```tsx
+import { Text } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+
+export function SidebarResultLabel() {
+  return (
+    <Sidebar testID="sidebar-result">
+      <SidebarGroup>
+        <SidebarItem testID="sidebar-result-nickname" icon="user" label="Nickname" accessibilityLabel="Nickname, Profile" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Profile</Text>} selected={false} onPress={() => {}} />
+      </SidebarGroup>
+    </Sidebar>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -12323,7 +12531,7 @@ export function SidebarAccountMenu() {
 
 ## Accessibility
 
-- SidebarItem is a button whose screen reader name is label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.
+- SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.
 - A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).
 - SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role="menu".
 - resizeLabel gives the resize handle’s screen reader name.
@@ -12387,6 +12595,7 @@ export function SidebarAccountMenu() {
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
@@ -15969,7 +16178,7 @@ export function ComposerEditorUsage() {
           onFocus={() => focused.set(true)}
           onBlur={() => focused.set(false)}
           placeholder="Write a message…"
-          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         />
       </ComposerFrame>
     </View>

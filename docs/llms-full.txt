@@ -586,7 +586,7 @@ import { proseClasses } from 'nacre'
   editor={editor}
   classes={{
     content: 'px-2 py-1.5',
-    placeholder: 'text-muted-foreground',
+    placeholder: 'text-text-tertiary',
     nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}
@@ -3346,7 +3346,7 @@ export function SearchFieldUsage() {
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
-      <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder="搜索会话" />
+      <SearchField testID="search-field-usage" value={keyword()} onChange={(value) => keyword.set(value)} placeholder="搜索会话" />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join('、') || '没有匹配的会话'}</Text>
     </View>
   )
@@ -3450,12 +3450,33 @@ export function SearchFieldKeyword() {
 }
 ```
 
+### ↓ 交给列表
+
+onArrowDown 在焦点在框里按 ↓ 时调用，用来把焦点交给下面的结果列表；不给时不接管 ↓。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { SearchField, TEXT_SIZE } from 'nacre'
+
+export function SearchFieldArrow() {
+  const value = signal('')
+  const downs = signal(0)
+  return (
+    <View class="gap-2">
+      <SearchField testID="search-arrow" value={value()} onChange={(v) => value.set(v)} onArrowDown={() => downs.update((n) => n + 1)} placeholder="按 ↓ 交给列表" />
+      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{String(downs())}</Text>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
 |---|---|
 | Return | 提交（onCommit；给了 onSubmit 时交给它） |
 | Esc | 有字时清空，空时失焦 |
+| ↓ | 给了 onArrowDown 时调用它 |
 
 ## 无障碍
 
@@ -3494,6 +3515,7 @@ export function SearchFieldKeyword() {
 | `onSubmit` | `(value: string) => void` | — | 回车：给了就交给它（查找栏跳到下一处），不再按提交式处理 |
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
+| `onArrowDown` | `() => void` | — | 焦点在框里按 ↓ 时调用；不给时不接管 ↓ |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
 | `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 
@@ -3719,6 +3741,7 @@ export function FieldHorizontal() {
 | `labelWidth` | `number \| 'flex'` | — | horizontal 时标签列宽；flex 是设置行：标签与说明占左边剩余宽度（说明、错误在标签下面），控件贴右。 |
 | `alignTop` | `boolean` | — | horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 |
 | `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） |
+| `labelWeight` | `'medium' \| 'normal'` | — | 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 |
 | `errorTestID` | `string` | — | 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -9123,6 +9146,172 @@ export function CardSectionHeader() {
 
 ---
 
+# 分组设置 FormGroup
+
+> 桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。
+
+状态：experimental · 组件：FormGroup、FormRow
+
+## 引入
+
+```tsx
+import { FormGroup, FormRow } from 'nacre'
+```
+
+## 用法
+
+```tsx
+import { signal } from 'nsh'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+
+const LANGS = [
+  { value: 'zh-CN', label: '简体中文' },
+  { value: 'zh-HK', label: '繁體中文' },
+  { value: 'en', label: 'English' },
+]
+
+export function FormGroupUsage() {
+  const desktop = signal(true)
+  const lang = signal('zh-CN')
+  return (
+    <FormGroup testID="form-group-basic" title="通知" hint="改了即生效。">
+      <FormRow testID="form-row-a" label="接收桌面通知" description="新消息到达时弹出系统通知" trailing={<Switch testID="form-switch-a" accessibilityLabel="接收桌面通知" checked={desktop()} onChange={(v) => desktop.set(v)} />} />
+      <FormRow testID="form-row-b" label="邮箱" detail="agent@example.com" />
+      <FormRow
+        testID="form-row-c"
+        label="翻译语言"
+        trailing={
+          <SelectMenu
+            testID="form-lang-select"
+            accessibilityLabel="翻译语言"
+            options={LANGS}
+            value={lang()}
+            minWidth={192}
+            onChange={(v) => lang.set(v)}
+            trigger={<SelectTrigger size="md" class="w-48" testID="form-lang" accessibilityLabel="翻译语言" value={LANGS.find((l) => l.value === lang())?.label ?? ''} />}
+          />
+        }
+      />
+    </FormGroup>
+  )
+}
+```
+
+## 示例
+
+### 长标签、说明与错误
+
+标签用常规字重，说明跟在标签下面；长标签换行，行尾控件不被压缩、仍贴右。error 替换 description。
+
+```tsx
+import { View, signal } from 'nsh'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+
+export function FormGroupLayout() {
+  const a = signal(true)
+  const b = signal(false)
+  return (
+    <View class="w-96 max-w-full">
+      <FormGroup testID="form-group-layout">
+        <FormRow testID="form-row-note" label="通知权限" description="会弹出一次系统授权，之后可随时在系统设置里关闭。" trailing={<Switch testID="form-switch-note" accessibilityLabel="note" checked={a()} onChange={(v) => a.set(v)} />} />
+        <FormRow testID="form-row-plain" label="声音提醒" trailing={<Switch testID="form-switch-plain" accessibilityLabel="plain" checked={b()} onChange={(v) => b.set(v)} />} />
+        <FormRow testID="form-row-long" label="当前会话收到新消息时，即使窗口在后台也播放提示音，并在程序坞显示角标，方便你在处理其他窗口、查阅资料或开会共享屏幕时，也不会漏掉任何一条新消息" trailing={<Switch testID="form-switch-long" accessibilityLabel="long" checked={b()} onChange={(v) => b.set(v)} />} />
+        <FormRow testID="form-row-error" label="昵称" description="客户看到的名字" error="请输入昵称" errorTestID="form-row-error-msg" trailing={<View class="w-64"><TextField size="md" testID="form-nickname" value="" invalid onChange={() => {}} /></View>} />
+      </FormGroup>
+    </View>
+  )
+}
+```
+
+### 整行内容与高亮
+
+content 替换标签列与控件列；给了 label 时标签与说明画在内容上方，不给时必须给 accessibilityLabel。highlighted 为真时叠一层业务高亮底，何时去掉由调用方定。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+
+export function FormGroupContent() {
+  const lit = signal(false)
+  const skin = signal('olo')
+  return (
+    <View class="gap-3">
+      <FormGroup testID="form-group-content" title="显示">
+        <FormRow
+          testID="form-row-content-labeled"
+          label="主题色"
+          description="主按钮、焦点环与选中项的颜色"
+          highlighted={lit()}
+          content={<View testID="form-content-labeled"><SwatchPicker accessibilityLabel="swatch" options={[{ value: 'olo', label: 'Olo', color: '#6e56cf' }, { value: 'whale', label: 'Whale', color: '#00a3a3' }]} value={skin()} onChange={(v) => skin.set(v)} /></View>}
+        />
+        <FormRow testID="form-row-content-bare" accessibilityLabel="主题" content={<Text>预览卡</Text>} />
+      </FormGroup>
+      <Button testID="form-row-flash-toggle" size="sm" variant="outline" onPress={() => lit.set(!lit())}>切换高亮</Button>
+    </View>
+  )
+}
+```
+
+## 无障碍
+
+- 行的标签由 Field 排，TextField 自动继承标签作读屏名；其余控件的 accessibilityLabel 写成和标签同一句。
+- 只有整行内容、没有标签的行，用 accessibilityLabel 给这一组内容起名。
+
+## 该用 / 不该用
+
+**该用**
+
+- 一组只放同一件事的设置
+- 说明写在标签下面，一句话讲清楚
+- 行尾控件之间间距 12
+
+**不该用**
+
+- 在卡里再套卡
+- 给设置行挂 onPress
+- 把弹窗挂在卡里面（卡会裁掉弹窗）
+
+## API
+
+### FormGroup
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `title` | `string` | — |  |
+| `hint` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
+
+\* 必填
+
+### FormRow
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | — |  |
+| `label` | `string` | — |  |
+| `description` | `string` | — |  |
+| `detail` | `string` | — |  |
+| `trailing` | `JSX.Element` | — |  |
+| `content` | `JSX.Element` | — |  |
+| `accessibilityLabel` | `string` | — |  |
+| `error` | `string \| null` | — |  |
+| `errorTestID` | `string` | — |  |
+| `required` | `boolean` | — |  |
+| `highlighted` | `boolean` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — |  |
+
+\* 必填
+
+## 相关
+
+- 卡片 Card（card）
+- 表单字段 Field（field）
+- 列表 List（list）
+- 提示 Tooltip（tooltip）
+
+---
+
 # 分隔线 Divider
 
 > 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
@@ -12309,6 +12498,25 @@ export function SidebarAccountMenu() {
 }
 ```
 
+### 单独给读屏名
+
+行尾有补充信息（所属页名）时，用 accessibilityLabel 把它一起读出来；不给时读 label。
+
+```tsx
+import { Text } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+
+export function SidebarResultLabel() {
+  return (
+    <Sidebar testID="sidebar-result">
+      <SidebarGroup>
+        <SidebarItem testID="sidebar-result-nickname" icon="user" label="昵称" accessibilityLabel="昵称，个人资料" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>个人资料</Text>} selected={false} onPress={() => {}} />
+      </SidebarGroup>
+    </Sidebar>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -12387,6 +12595,7 @@ export function SidebarAccountMenu() {
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
@@ -15968,7 +16177,7 @@ export function ComposerEditorUsage() {
           onFocus={() => focused.set(true)}
           onBlur={() => focused.set(false)}
           placeholder="输入消息…"
-          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         />
       </ComposerFrame>
     </View>

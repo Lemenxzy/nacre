@@ -236,6 +236,8 @@ export type SidebarItemProps = {
   /** 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected */
   expanded?: boolean
   collapsed?: boolean
+  /** 读屏名；不给时用 label */
+  accessibilityLabel?: string
   /** 右侧计数或在线点；收起时叠在图标右上角 */
   trailing?: JSX.Element
   /** sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56
@@ -521,7 +523,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       {/* 按下目标用 NSH 官方的 Button（nsh/base）：按下、键盘焦点、读屏角色由它负责，外观照旧由类名给 */}
       <BaseButton
         testID={props.testID}
-        accessibilityLabel={props.label}
+        accessibilityLabel={props.accessibilityLabel ?? props.label}
         // 当前页用 aria-current（读屏读「当前页」）
         accessibilityState={{ current: current() === true ? 'page' : undefined, expanded: props.expanded }}
         tooltip={textTooltip(props.collapsed ? props.label : undefined, 'right')}

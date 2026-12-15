@@ -45,7 +45,7 @@ import { proseClasses } from 'nacre'
   editor={editor}
   classes={{
     content: 'px-2 py-1.5',
-    placeholder: 'text-muted-foreground',
+    placeholder: 'text-text-tertiary',
     nodes: { paragraph: PROSE_EDITOR.paragraph, image: 'max-h-24 rounded-md' },
     marks: PROSE_EDITOR.marks,
   }}

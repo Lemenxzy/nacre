@@ -4,9 +4,9 @@
 
 Nacre is the component library for [NSH](https://nsh.dev) desktop and touch apps: 160+ components and 330+ live examples, from buttons, fields and filters to tables, overlays, chat and call widgets. Docs and playground: <https://nacre.chuzilaoxu.uk>.
 
-Watch the 30-second tour, with sound: [dark](https://nacre.chuzilaoxu.uk/promo/nacre-en-dark-sound.mp4) · [light](https://nacre.chuzilaoxu.uk/promo/nacre-en-light-sound.mp4).
+▶ Watch the 30-second tour on YouTube: <https://www.youtube.com/watch?v=PMmUAB5CSRU>
 
-- **TSX in, native out.** You write TSX; NSH's Rust runtime draws the native UI.
+- **TSX in, native out.** You write TSX; NSH's Rust runtime draws it with the platform's own views: AppKit on macOS, UIKit on iOS. No Electron, no WebView.
 - **One library for desktop and touch.** Keyboard, focus rings and macOS depth on desktop; touch-sized controls and sheets on iOS and Android, from the same imports.
 - **One TSX file, different looks.** Sizes, radii and colors all come from tokens. Switch brand skins, radius, density, or light and dark without touching component code; a theme generator writes the tokens and CI checks them.
 - **Built for real work.** Beyond buttons and fields: filter bars, query tables with paging, cascaders, command palette, charts, plus chat and call widgets that run in a production support workspace.
@@ -26,9 +26,9 @@ Watch the 30-second tour, with sound: [dark](https://nacre.chuzilaoxu.uk/promo/n
 
 Nacre 是 NSH 桌面与触控应用的组件库，有 160 多个组件、330 多个可运行示例，覆盖按钮、输入框、筛选、表格、弹层，以及会话和电话组件。
 
-30 秒宣传片（带声音）：[深色](https://nacre.chuzilaoxu.uk/promo/nacre-en-dark-sound.mp4) · [浅色](https://nacre.chuzilaoxu.uk/promo/nacre-en-light-sound.mp4)。
+▶ 在 YouTube 看 30 秒宣传片：<https://www.youtube.com/watch?v=PMmUAB5CSRU>
 
-- **TSX 写，原生跑**：界面用 TSX 写，由 NSH 的 Rust 运行时画成原生界面。
+- **TSX 写，原生跑**：界面用 TSX 写，由 NSH 的 Rust 运行时用系统自己的视图来画：macOS 上是 AppKit，iOS 上是 UIKit。不是 Electron，也不是网页视图。
 - **桌面、触控一套库**：桌面有键盘操作、焦点环和 macOS 的层次，iOS 和 Android 上有触控尺寸的控件和底部面板，用同样的导入。
 - **一份 TSX，多种外观**：尺寸、圆角、颜色都来自 token，换品牌皮肤、圆角、密度或明暗都不用改组件代码；主题生成器写出 token，CI 负责校验。
 - **为真实业务而做**：不止按钮和输入框，还有筛选栏、带分页的查询表格、级联选择、命令面板、图表，以及在真实客服工作台里跑着的会话和电话组件。

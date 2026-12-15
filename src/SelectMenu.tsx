@@ -175,7 +175,7 @@ export function SelectMenu(props: SelectMenuProps) {
         popupStartingClass={popupMotion('menu', placement()).starting}
         popupEndingClass={popupMotion('menu').ending}
         searchStyle={{ paddingLeft: menu.search() }}
-        searchClass={`h-9 pr-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        searchClass={`h-9 pr-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         // 有搜索行时它的下边距已经隔开，列表只留下内边距
         listClass={`max-h-66 pb-1 ${searchable() ? '' : 'pt-1'}`}
         itemClass={`h-(--menu-item-h) ${SELECT_ITEM_CLASS}`}

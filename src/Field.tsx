@@ -29,6 +29,8 @@ export type FieldProps = {
   alignTop?: boolean
   /** sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） */
   size?: 'sm' | 'md'
+  /** 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 */
+  labelWeight?: 'medium' | 'normal'
   /** 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） */
   errorTestID?: string
   class?: string
@@ -61,9 +63,10 @@ export function Field(props: FieldProps) {
               </Text>
             </If>
             <Text
-              class="shrink min-w-0 font-medium"
+              class="shrink min-w-0"
               style={touchTextStyle(sm() ? 'group' : 'row')}
               classList={{
+                'font-medium': props.labelWeight !== 'normal',
                 truncate: !TOUCH && !flexible(),
                 [`${TEXT_SIZE.caption} text-muted-foreground`]: sm(),
                 [`${TEXT_SIZE.body} text-foreground`]: !sm() && !horizontal(),

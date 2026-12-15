@@ -296,7 +296,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             searchPrefix={<Icon name="search" size={TOUCH ? 16 : 18} color="muted-foreground" />}
             searchSuffix={<If when={props.loading} else={TOUCH ? undefined : <Kbd>Esc</Kbd>}><Icon name="loader" size={14} color="text-tertiary" /></If>}
             searchBarClass={`flex-row items-center px-4 border-b border-border ${TOUCH ? 'gap-2.5 h-12' : 'gap-3 h-13'}`}
-            searchClass={`flex-1 ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.bodyLg} text-popover-foreground placeholder:text-muted-foreground`}
+            searchClass={`flex-1 ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.bodyLg} text-popover-foreground placeholder:text-text-tertiary`}
             listClass="max-h-105 py-2"
             itemStyle={{ minHeight: rowHeight() }}
             itemClass={`flex-row items-center px-2.5 mx-2 rounded-(--r-menu-item) ${MENU_CURRENT_ROW}`}

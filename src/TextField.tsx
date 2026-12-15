@@ -103,7 +103,7 @@ export function TextField(props: TextFieldProps) {
       {input()}
       <If when={drawnPlaceholder() && count() === 0}>
         {/* 上移 8/3pt：Text 按字阶行高（1.5）把字放在行中间，原生输入框按字体自然行高排，同字号的字低了这么多（模拟器 3x 量得 8px） */}
-        <Text class={`absolute left-0 right-0 ${TEXT_SIZE.body} text-muted-foreground`} accessible={false} style={{ top: -8 / 3, pointerEvents: 'none' }}>
+        <Text class={`absolute left-0 right-0 ${TEXT_SIZE.body} text-text-tertiary`} accessible={false} style={{ top: -8 / 3, pointerEvents: 'none' }}>
           {props.placeholder}
         </Text>
       </If>
@@ -148,8 +148,8 @@ export function TextField(props: TextFieldProps) {
         props.onBlur?.()
       }}
       onContentSizeChange={(e) => props.onContentSizeChange?.(e)}
-      // 占位走 token：原生占位色约 #838383（3.8:1），且和下拉、搜索的 muted-foreground 不一致
-      class={`text-foreground placeholder:text-muted-foreground ${text()}`}
+      // 占位走 token，和下拉、搜索的占位同色（原生占位色是另一个灰）
+      class={`text-foreground placeholder:text-text-tertiary ${text()}`}
       classList={{ 'flex-1 min-w-0': !multiline() || trailing() !== undefined, 'self-stretch': TOUCH && !multiline() }}
       style={multiline() ? { height: props.height ?? (props.rows ?? (TOUCH ? 5 : 3)) * (TOUCH ? 24 : 20) } : undefined}
       // 禁用：不可编辑、退出 Tab 序列（nsh #3038 起禁用的 Input 不再停 Tab、不画焦点环）

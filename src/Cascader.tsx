@@ -260,7 +260,7 @@ export function Cascader(props: CascaderProps) {
               submitBehavior="submit"
               onChange={(e) => query.set(e.value)}
               onSubmit={enter}
-              class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+              class={`flex-1 min-w-0 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
             />
           </View>
           <ContentSwap value={view()} keyOf={(v) => v.key}>

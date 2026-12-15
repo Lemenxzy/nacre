@@ -724,6 +724,11 @@
           "fn": "SearchFieldKeyword",
           "title": "按字段搜索",
           "en": "Search by field"
+        },
+        {
+          "fn": "SearchFieldArrow",
+          "title": "↓ 交给列表",
+          "en": "Hand ↓ to a list"
         }
       ]
     },
@@ -1850,6 +1855,44 @@
       ]
     },
     {
+      "key": "form-group",
+      "kind": "component",
+      "group": "布局与容器",
+      "groupEn": "Layout",
+      "title": "分组设置 FormGroup",
+      "en": "FormGroup",
+      "summary": "桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。",
+      "summaryEn": "Grouped cards for desktop settings pages: a group of settings sits in one flat card, with an optional title above and a hint below; one setting per row, with a hairline between rows. Use TouchGroup / TouchRow on touch.",
+      "components": [
+        "FormGroup",
+        "FormRow"
+      ],
+      "status": "experimental",
+      "related": [
+        "card",
+        "field",
+        "list",
+        "tooltip"
+      ],
+      "examples": [
+        {
+          "fn": "FormGroupUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "FormGroupLayout",
+          "title": "长标签、说明与错误",
+          "en": "Long labels, descriptions and errors"
+        },
+        {
+          "fn": "FormGroupContent",
+          "title": "整行内容与高亮",
+          "en": "Full-width content and highlight"
+        }
+      ]
+    },
+    {
       "key": "divider",
       "kind": "component",
       "group": "布局与容器",
@@ -2345,6 +2388,11 @@
           "fn": "SidebarAccountMenu",
           "title": "侧栏底部账号入口",
           "en": "Account entry at the bottom of the sidebar"
+        },
+        {
+          "fn": "SidebarResultLabel",
+          "title": "单独给读屏名",
+          "en": "Separate screen reader name"
         }
       ]
     },
@@ -3169,5 +3217,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 160
+  "componentCount": 162
 }

@@ -3279,6 +3279,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt）"
     },
     {
+      "name": "labelWeight",
+      "type": "'medium' | 'normal'",
+      "required": false,
+      "doc": "标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景"
+    },
+    {
       "name": "errorTestID",
       "type": "string",
       "required": false,
@@ -3620,6 +3626,90 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
+      "required": false
+    }
+  ],
+  "FormGroup": [
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false
+    }
+  ],
+  "FormRow": [
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "detail",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "trailing",
+      "type": "JSX.Element",
+      "required": false
+    },
+    {
+      "name": "content",
+      "type": "JSX.Element",
+      "required": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | null",
+      "required": false
+    },
+    {
+      "name": "errorTestID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "highlighted",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
       "required": false
     }
   ],
@@ -6108,6 +6198,12 @@ export const API: Record<string, ApiProp[]> = {
       "default": "'sm'"
     },
     {
+      "name": "onArrowDown",
+      "type": "() => void",
+      "required": false,
+      "doc": "焦点在框里按 ↓ 时调用；不给时不接管 ↓"
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
@@ -6742,6 +6838,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "collapsed",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名；不给时用 label"
     },
     {
       "name": "trailing",

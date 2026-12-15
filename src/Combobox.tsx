@@ -227,7 +227,7 @@ export function Combobox(props: ComboboxProps) {
           <>
             <View class={SEARCH_BAR_CLASS} style={{ paddingLeft: menu.search() }}>
               <Icon name="search" size={14} color="muted-foreground" />
-              <Text class={`flex-1 ${TEXT_SIZE.body} text-muted-foreground`}>{props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}</Text>
+              <Text class={`flex-1 ${TEXT_SIZE.body} text-text-tertiary`}>{props.searchPlaceholder ?? uiText('ui.select.search_placeholder')}</Text>
             </View>
             <View style={{ height: reservedHeight() }} />
           </>
@@ -262,7 +262,7 @@ export function Combobox(props: ComboboxProps) {
         }
         searchBarClass={SEARCH_BAR_CLASS}
         searchBarStyle={{ paddingLeft: menu.search() }}
-        searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+        searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         listClass="max-h-66"
         listStyle={!query() && mounted() < props.options.length ? { minHeight: reservedHeight() } : undefined}
         itemClass={`${ITEM_CLASS} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}

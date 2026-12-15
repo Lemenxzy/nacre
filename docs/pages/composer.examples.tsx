@@ -140,7 +140,7 @@ export function ComposerEditorUsage() {
           onFocus={() => focused.set(true)}
           onBlur={() => focused.set(false)}
           placeholder={tx('输入消息…', 'Write a message…', 'メッセージを入力…', '輸入訊息…')}
-          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         />
       </ComposerFrame>
     </View>

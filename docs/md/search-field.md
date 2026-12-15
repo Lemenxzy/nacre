@@ -29,7 +29,7 @@ export function SearchFieldUsage() {
   const matched = () => SESSIONS.filter((name) => name.toLowerCase().includes(keyword().trim().toLowerCase()))
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
-      <SearchField value={keyword()} onChange={(value) => keyword.set(value)} placeholder="搜索会话" />
+      <SearchField testID="search-field-usage" value={keyword()} onChange={(value) => keyword.set(value)} placeholder="搜索会话" />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{matched().join('、') || '没有匹配的会话'}</Text>
     </View>
   )
@@ -133,12 +133,33 @@ export function SearchFieldKeyword() {
 }
 ```
 
+### ↓ 交给列表
+
+onArrowDown 在焦点在框里按 ↓ 时调用，用来把焦点交给下面的结果列表；不给时不接管 ↓。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { SearchField, TEXT_SIZE } from 'nacre'
+
+export function SearchFieldArrow() {
+  const value = signal('')
+  const downs = signal(0)
+  return (
+    <View class="gap-2">
+      <SearchField testID="search-arrow" value={value()} onChange={(v) => value.set(v)} onArrowDown={() => downs.update((n) => n + 1)} placeholder="按 ↓ 交给列表" />
+      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{String(downs())}</Text>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
 |---|---|
 | Return | 提交（onCommit；给了 onSubmit 时交给它） |
 | Esc | 有字时清空，空时失焦 |
+| ↓ | 给了 onArrowDown 时调用它 |
 
 ## 无障碍
 
@@ -177,6 +198,7 @@ export function SearchFieldKeyword() {
 | `onSubmit` | `(value: string) => void` | — | 回车：给了就交给它（查找栏跳到下一处），不再按提交式处理 |
 | `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
+| `onArrowDown` | `() => void` | — | 焦点在框里按 ↓ 时调用；不给时不接管 ↓ |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
 | `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
 

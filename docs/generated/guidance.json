@@ -736,6 +736,10 @@
         {
           "keys": "Esc",
           "action": "有字时清空，空时失焦"
+        },
+        {
+          "keys": "↓",
+          "action": "给了 onArrowDown 时调用它"
         }
       ],
       "a11y": [
@@ -761,6 +765,10 @@
         {
           "keys": "Esc",
           "action": "Clear when there’s text; blur when empty"
+        },
+        {
+          "keys": "↓",
+          "action": "Calls onArrowDown when given"
         }
       ],
       "a11y": [
@@ -1949,6 +1957,40 @@
       ]
     }
   },
+  "form-group": {
+    "zh-CN": {
+      "dos": [
+        "一组只放同一件事的设置",
+        "说明写在标签下面，一句话讲清楚",
+        "行尾控件之间间距 12"
+      ],
+      "donts": [
+        "在卡里再套卡",
+        "给设置行挂 onPress",
+        "把弹窗挂在卡里面（卡会裁掉弹窗）"
+      ],
+      "a11y": [
+        "行的标签由 Field 排，TextField 自动继承标签作读屏名；其余控件的 accessibilityLabel 写成和标签同一句。",
+        "只有整行内容、没有标签的行，用 accessibilityLabel 给这一组内容起名。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Keep one topic per group",
+        "Write the description under the label in one sentence",
+        "Space trailing controls 12 apart"
+      ],
+      "donts": [
+        "Nest a card inside the card",
+        "Make a settings row pressable",
+        "Mount a dialog inside the card (the card clips it)"
+      ],
+      "a11y": [
+        "Field lays out the label, and TextField takes it as its accessible name; give other controls an accessibilityLabel that matches the label.",
+        "A row with only full-width content names the content with accessibilityLabel."
+      ]
+    }
+  },
   "divider": {
     "zh-CN": {
       "dos": [
@@ -2488,7 +2530,7 @@
         }
       ],
       "a11y": [
-        "SidebarItem is a button whose screen reader name is label; the current item (selected) reports aria-current=\"page\" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.",
+        "SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current=\"page\" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.",
         "A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).",
         "SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role=\"menu\".",
         "resizeLabel gives the resize handle’s screen reader name."

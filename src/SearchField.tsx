@@ -33,6 +33,8 @@ export type SearchFieldProps = {
   onBlur?: () => void
   /** xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） */
   size?: 'xs' | 'sm' | 'md' | 'lg'
+  /** 焦点在框里按 ↓ 时调用；不给时不接管 ↓ */
+  onArrowDown?: () => void
   /** 读屏名；不给时是「搜索」（placeholder 不算名字） */
   accessibilityLabel?: string
   /**
@@ -78,7 +80,7 @@ export function SearchField(props: SearchFieldProps) {
   const size = () => props.size ?? 'sm'
   const searchHeight = () => controlHeight(size(), TOUCH_SEARCH[size()].height)
   const focused = signal(false)
-  let offEscape: (() => void) | null = null
+  let offKeys: (() => void) | null = null
 
   const placeholder = () => props.placeholder ?? uiText('ui.common.search')
   const inputWidth = signal(0)
@@ -96,15 +98,15 @@ export function SearchField(props: SearchFieldProps) {
     if (untracked(() => props.value)) clear()
     else input?.blur()
   }
-  const unbindEscape = () => {
-    offEscape?.()
-    offEscape = null
+  const unbindKeys = () => {
+    offKeys?.()
+    offKeys = null
   }
-  cleanup(unbindEscape)
+  cleanup(unbindKeys)
   // 所在页面隐藏（保活）时焦点留在框里也不再收 Esc
   const active = useActive()
   effect(() => {
-    if (!active()) unbindEscape()
+    if (!active()) unbindKeys()
   })
 
   return (
@@ -145,16 +147,16 @@ export function SearchField(props: SearchFieldProps) {
           onFocus={() => {
             noteFieldFocus(input)
             focused.set(true)
-            unbindEscape()
-            if (untracked(active)) offEscape = keymap.bind('escape', escape, { when: 'always' })
+            unbindKeys()
+            if (untracked(active)) offKeys = keymap.bind({ escape, ...(props.onArrowDown ? { down: () => props.onArrowDown?.() } : {}) }, { when: 'always' })
           }}
           onBlur={() => {
             noteFieldBlur(input)
             focused.set(false)
-            unbindEscape()
+            unbindKeys()
             props.onBlur?.()
           }}
-          class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-muted-foreground ${TOUCH ? TEXT_SIZE.body : props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.bodyLg : TEXT_SIZE.body}`}
+          class={`flex-1 min-w-0 ${TOUCH ? 'self-stretch' : ''} text-foreground placeholder:text-text-tertiary ${TOUCH ? TEXT_SIZE.body : props.size === 'md' || props.size === 'lg' ? TEXT_SIZE.bodyLg : TEXT_SIZE.body}`}
         />
         <If when={!TOUCH}>
           {/* 量整句占位的真实宽：外层给足宽，文字才不被搜索框的宽度压住 */}

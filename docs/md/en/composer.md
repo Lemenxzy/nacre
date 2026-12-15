@@ -70,7 +70,7 @@ export function ComposerEditorUsage() {
           onFocus={() => focused.set(true)}
           onBlur={() => focused.set(false)}
           placeholder="Write a message…"
-          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+          class={`flex-1 px-3 pt-2 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         />
       </ComposerFrame>
     </View>

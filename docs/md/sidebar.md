@@ -209,6 +209,25 @@ export function SidebarAccountMenu() {
 }
 ```
 
+### 单独给读屏名
+
+行尾有补充信息（所属页名）时，用 accessibilityLabel 把它一起读出来；不给时读 label。
+
+```tsx
+import { Text } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+
+export function SidebarResultLabel() {
+  return (
+    <Sidebar testID="sidebar-result">
+      <SidebarGroup>
+        <SidebarItem testID="sidebar-result-nickname" icon="user" label="昵称" accessibilityLabel="昵称，个人资料" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>个人资料</Text>} selected={false} onPress={() => {}} />
+      </SidebarGroup>
+    </Sidebar>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -287,6 +306,7 @@ export function SidebarAccountMenu() {
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
 | `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |

@@ -1,5 +1,5 @@
-import { View, signal } from 'nsh'
-import { Avatar, Badge, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { Text, View, signal } from 'nsh'
+import { Avatar, Badge, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, TEXT_SIZE, animateLayout } from 'nacre'
 import { tx } from '../i18n'
 
 const pages = () => [
@@ -145,5 +145,15 @@ export function SidebarAccountMenu() {
         />
       </Sidebar>
     </View>
+  )
+}
+
+export function SidebarResultLabel() {
+  return (
+    <Sidebar testID="sidebar-result">
+      <SidebarGroup>
+        <SidebarItem testID="sidebar-result-nickname" icon="user" label={tx('昵称', 'Nickname', 'ニックネーム', '暱稱')} accessibilityLabel={tx('昵称，个人资料', 'Nickname, Profile', 'ニックネーム、プロフィール', '暱稱，個人資料')} trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('个人资料', 'Profile', 'プロフィール', '個人資料')}</Text>} selected={false} onPress={() => {}} />
+      </SidebarGroup>
+    </Sidebar>
   )
 }

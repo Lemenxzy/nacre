@@ -1447,6 +1447,30 @@
       "from": "src/format.ts",
       "entry": "nacre"
     },
+    "FormGroup": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/FormGroup.tsx",
+      "entry": "nacre"
+    },
+    "FormGroupProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/FormGroup.tsx",
+      "entry": "nacre"
+    },
+    "FormRow": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/FormGroup.tsx",
+      "entry": "nacre"
+    },
+    "FormRowProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/FormGroup.tsx",
+      "entry": "nacre"
+    },
     "getIconStyle": {
       "status": "experimental",
       "kind": "value",

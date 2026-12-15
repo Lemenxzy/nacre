@@ -173,7 +173,7 @@ export function ComposerFrame(props: ComposerFrameProps) {
             onContentSizeChange={(e) => height.set(Math.min(props.maxHeight ?? 108, Math.max(LINE_HEIGHT, e.size.height)))}
             placeholder={props.placeholder}
             disabled={disabled()}
-            class={`flex-1 mx-2 my-1.5 ${TEXT_SIZE.body} text-foreground placeholder:text-muted-foreground`}
+            class={`flex-1 mx-2 my-1.5 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
             style={{ height: height() }}
           />
         )}
