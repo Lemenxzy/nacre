@@ -22,9 +22,9 @@ export function avatarRadius(size: number, shape: AvatarShape = 'circle'): { px:
 /**
  * 圆头像上角标锚点离外框右边（与上 / 下边）的距离：圆周上 45° 那一点（右下、右上），取整到整点。
  * 角标的中心落在这一点上：一半压在圆里、一半露在外面，贴着圆边，不悬在外框角上，也不往脸上压。
- * 24 及以下的小头像首字几乎占满圆心，锚点沿 45° 线再往外推 2pt（每个轴约 1.4），点不压首字（图标栏自己的头像）
+ * 28 及以下的小头像首字几乎占满圆心，锚点沿 45° 线再往外推 2pt（每个轴约 1.4），点不压首字（图标栏自己的头像是 28）
  */
 export function avatarBadgeInset(size: number): number {
-  const push = size <= 24 ? 2 * Math.SQRT1_2 : 0
+  const push = size <= 28 ? 2 * Math.SQRT1_2 : 0
   return Math.round((size / 2) * (1 - Math.SQRT1_2) - push)
 }

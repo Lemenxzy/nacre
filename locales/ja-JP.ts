@@ -92,7 +92,7 @@ export const jaJP: Record<UiTextKey, string> = {
   'ui.table.sort_descending': '{0}の並べ替え、現在は降順',
   'ui.table.page_index': '{0} ページ目',
   'ui.table.updated_at': '{0}に更新',
-  'ui.table.updating': 'データを更新中...',
+  'ui.table.updating': 'データを更新中…',
   'ui.table.settings': 'テーブル設定',
   'ui.table.columns': '表の列',
   'ui.table.density': '行の高さ',

@@ -93,7 +93,7 @@ test('QueryTable 加载态的「数据更新中」同一时刻只出一处：表
   await app.waitFor('text:A 客户 0')
   await app.press('id:loading')
   await app.waitUntil(() => app.viewStyle('id:swap-table-updating')?.effectiveOpacity === 1)
-  expect(app.texts().filter((text) => text === '数据更新中...').length).toBe(1)
+  expect(app.texts().filter((text) => text === '数据更新中…').length).toBe(1)
 })
 
 test('QueryTable 加载态里旧结果仍能滚动查看', async () => {
@@ -160,7 +160,7 @@ test('QueryTable 换另一份结果：按下那一刻就盖上骨架，慢的时
   await clock.runFor(800)
   expect(skeletonShown(app)).toBe(true)
   expect(app.viewStyle('id:swap-table-updating')?.effectiveOpacity).toBe(0)
-  expect(app.texts().filter((text) => text === '数据更新中...').length).toBe(1)
+  expect(app.texts().filter((text) => text === '数据更新中…').length).toBe(1)
   clock.resume()
   await app.press('id:replace')
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)

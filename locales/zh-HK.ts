@@ -92,7 +92,7 @@ export const zhHK: Record<UiTextKey, string> = {
   'ui.table.sort_descending': '{0}排序，目前降序',
   'ui.table.page_index': '第 {0} 頁',
   'ui.table.updated_at': '更新於 {0}',
-  'ui.table.updating': '數據更新中...',
+  'ui.table.updating': '數據更新中…',
   'ui.table.settings': '表格設置',
   'ui.table.columns': '表格列',
   'ui.table.density': '行高',

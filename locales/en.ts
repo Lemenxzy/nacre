@@ -92,7 +92,7 @@ export const en: Record<UiTextKey, string> = {
   'ui.table.sort_descending': 'Sort {0}, currently descending',
   'ui.table.page_index': 'Page {0}',
   'ui.table.updated_at': 'Updated at {0}',
-  'ui.table.updating': 'Updating data...',
+  'ui.table.updating': 'Updating data…',
   'ui.table.settings': 'Table Settings',
   'ui.table.columns': 'Table Columns',
   'ui.table.density': 'Row height',

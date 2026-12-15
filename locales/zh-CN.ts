@@ -91,7 +91,7 @@ export const zhCN = {
   'ui.table.sort_descending': '{0}排序，当前降序',
   'ui.table.page_index': '第 {0} 页',
   'ui.table.updated_at': '更新于 {0}',
-  'ui.table.updating': '数据更新中...',
+  'ui.table.updating': '数据更新中…',
   'ui.table.settings': '表格设置',
   'ui.table.columns': '表格列',
   'ui.table.density': '行高',
