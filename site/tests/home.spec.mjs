@@ -543,7 +543,7 @@ test('窄屏仍可独立点按所有演示选项和三张卡片', async ({ brows
   await context.close()
 })
 
-test('首页宣传片：滚到才加载，按语言与明暗选片，切明暗换片；减弱动效不自动播、给控件', async ({ page }) => {
+test('首页宣传片：滚到才加载，按语言与明暗选片，切明暗换片；有声播放从头开声音、播完回静音循环；减弱动效不自动播、给控件', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' })
   await page.goto('/en/')
   const video = page.locator('.promo-video')
@@ -555,6 +555,20 @@ test('首页宣传片：滚到才加载，按语言与明暗选片，切明暗�
   await page.evaluate((value) => { document.documentElement.dataset.theme = value }, next)
   await expect.poll(() => video.evaluate((el) => el.currentSrc.split('/').pop())).toBe(`nacre-en-${next}.mp4`)
   await expect(page.locator('.promo figcaption a').first()).toHaveAttribute('href', '/en/components/segmented/')
+
+  const sound = page.locator('.promo-sound')
+  await expect(sound).toBeVisible()
+  await expect.poll(() => video.evaluate((el) => el.muted && el.loop)).toBe(true)
+  await sound.click()
+  await expect(sound).toBeHidden()
+  await expect.poll(() => video.evaluate((el) => ({ muted: el.muted, loop: el.loop, controls: el.controls, playing: !el.paused, fromStart: el.currentTime < 5 })))
+    .toEqual({ muted: false, loop: false, controls: true, playing: true, fromStart: true })
+  await video.evaluate((el) => { el.pause() })
+  await expect(sound).toBeVisible()
+  await video.evaluate((el) => { el.currentTime = el.duration - 0.3; return el.play() })
+  await expect.poll(() => video.evaluate((el) => ({ muted: el.muted, loop: el.loop, controls: el.controls })), { timeout: 5000 })
+    .toEqual({ muted: true, loop: true, controls: false })
+  await expect(sound).toBeVisible()
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/ja/')

@@ -135,6 +135,10 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
         <video class="promo-video" data-lang={lang} muted loop playsinline preload="none" width="1440" height="810"
           poster={`/promo/nacre-${lang}-dark.webp`}
           aria-label={t('Nacre 组件宣传片：同一套组件在 macOS 与手机画廊里的样子，改参数、换品牌色、明暗切换', 'Nacre promo: the same components in the macOS and phone galleries, with token edits, brand colors and light and dark modes', 'Nacre 紹介動画：macOS とスマートフォンのギャラリーで同じコンポーネントを使い、トークン・ブランドカラー・ライトとダークを切り替える様子', 'Nacre 元件宣傳片：同一套元件在 macOS 與手機畫廊中的樣子，改參數、換品牌色、明暗切換')}></video>
+        <button class="promo-sound" type="button" hidden>
+          <span aria-hidden="true" set:html={svg['../../../assets/icons/volume.svg']} />
+          {t('有声播放', 'Play with sound', '音声付きで再生', '有聲播放')}
+        </button>
       </div>
       <figcaption>
         <span>{t('片中组件', 'In this video', '登場するコンポーネント', '片中元件')}</span>
@@ -179,27 +183,52 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
 </div>
 
 <script>
-  // 宣传片：按站点明暗选文件（语言在构建时定），进视口才加载播放、离开就暂停；减弱动效时不自动播，给播放控件
+  // 宣传片：按站点明暗选文件（语言在构建时定），进视口才加载、静音循环播放，离开就暂停；减弱动效时不自动播，给播放控件。
+  // 文件自带音轨：点「有声播放」从头开声音播一遍，带控件、不循环；播完回到静音循环
   for (const video of document.querySelectorAll<HTMLVideoElement>('.promo-video')) {
     const lang = video.dataset.lang
+    const sound = video.parentElement!.querySelector<HTMLButtonElement>('.promo-sound')!
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const scheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
     let visible = false
+    let listening = false
+    const autoplay = () => { if (!still.matches && !listening) video.play().catch(() => {}) }
     const load = () => {
       const base = `/promo/nacre-${lang}-${scheme()}`
       video.poster = base + '.webp'
       if (video.dataset.src === base) return
       video.dataset.src = base
       if (!visible) return
+      const at = video.currentTime
       video.src = base + '.mp4'
-      if (!still.matches) video.play().catch(() => {})
+      if (listening) { video.currentTime = at; video.play().catch(() => {}) } else autoplay()
     }
-    video.controls = still.matches
+    const quiet = () => {
+      listening = false
+      video.muted = true
+      video.loop = true
+      video.controls = still.matches
+      sound.hidden = false
+    }
+    sound.addEventListener('click', () => {
+      listening = true
+      if (!video.src) { visible = true; delete video.dataset.src; load() }
+      video.muted = false
+      video.loop = false
+      video.controls = true
+      video.currentTime = 0
+      sound.hidden = true
+      video.play().catch(quiet)
+    })
+    video.addEventListener('pause', () => { if (listening && !video.ended) sound.hidden = false })
+    video.addEventListener('play', () => { if (listening) sound.hidden = true })
+    video.addEventListener('ended', () => { if (!listening) return; quiet(); autoplay() })
+    quiet()
     new MutationObserver(() => { delete video.dataset.src; load() }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (!visible) { video.pause(); return }
-      if (!video.src) { delete video.dataset.src; load() } else if (!still.matches) video.play().catch(() => {})
+      if (!video.src) { delete video.dataset.src; load() } else autoplay()
     }, { rootMargin: '200px 0px' }).observe(video)
     load()
   }
