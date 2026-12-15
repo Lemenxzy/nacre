@@ -3,7 +3,7 @@ import { expect, open, test } from 'nsh/test'
 import { shotOf } from './shotOf'
 
 test('手机导航文档只列一次，底部选择同步更新顶部标题', async () => {
-  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
   await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-navigation')
   expect(app.count('id:touch-go-touch-navigation')).toBe(1)
@@ -16,7 +16,7 @@ test('手机导航文档只列一次，底部选择同步更新顶部标题', as
 
 for (const platform of ['ios', 'android'] as const) {
   test(`手机画廊 ${platform} 从首页打开示例、切换外观并按原路返回`, async () => {
-    const app = await open('../App.tsx', { platform, width: 390, height: 844, colorScheme: 'light' })
+    const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform, width: 390, height: 844, colorScheme: 'light' })
     expect(app.accessibility('id:touch-tab-home')?.selected).toBe(true)
     expect(app.layout('id:touch-open-appearance')!.width).toBeGreaterThanOrEqual(48)
     await app.press('id:touch-open-appearance')
@@ -45,7 +45,7 @@ for (const platform of ['ios', 'android'] as const) {
 }
 
 test('手机布局在窄屏的浅深外观保留首页、主题预览和可操作的选择面板', async () => {
-  const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 390, height: 844, colorScheme: 'light' })
+  const app = await open('../MobilePreview.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'macos', width: 390, height: 844, colorScheme: 'light' })
   for (const scheme of ['light', 'dark'] as const) {
     await app.setColorScheme(scheme)
     await app.waitFor('id:touch-home')
@@ -53,6 +53,12 @@ test('手机布局在窄屏的浅深外观保留首页、主题预览和可操�
     await app.press('id:touch-lab')
     await app.waitFor('id:lab-sample')
     await shotOf(app, `.nsh/shots/touch-lab-${scheme}.png`)
+    await app.press('id:lab-mode-layout')
+    await shotOf(app, `.nsh/shots/touch-layout-${scheme}.png`)
+    await app.press('id:lab-mode-shadow')
+    await shotOf(app, `.nsh/shots/touch-shadow-${scheme}.png`)
+    await app.press('id:lab-toggle')
+    await shotOf(app, `.nsh/shots/touch-expanded-${scheme}.png`)
     await app.press('id:touch-catalog-back')
     await app.press('id:touch-open-appearance')
     await app.waitFor('id:appearance-mode')
@@ -76,7 +82,7 @@ test('手机布局在窄屏的浅深外观保留首页、主题预览和可操�
 })
 
 test('手机目录是一列分组行，窄屏不换列，开关和说明各自对齐，滚动时保留组件名', async () => {
-  const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 390, height: 844, colorScheme: 'light' })
+  const app = await open('../MobilePreview.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'macos', width: 390, height: 844, colorScheme: 'light' })
   await app.press('id:touch-tab-catalog')
   const first = 'id:touch-category-actions'
   const next = 'id:touch-category-input'
@@ -118,7 +124,7 @@ test('手机目录是一列分组行，窄屏不换列，开关和说明各自�
 for (const platform of ['ios', 'android', 'macos'] as const) {
   test(`手机目录 ${platform} 能搜索、操作真实示例、返回并保留搜索结果`, async () => {
     const entry = platform === 'macos' ? '../MobilePreview.tsx' : '../App.tsx'
-    const app = await open(entry, { platform, width: 390, height: 844, colorScheme: 'light' })
+    const app = await open(entry, { host: { params: { lang: 'zh-CN' } }, platform, width: 390, height: 844, colorScheme: 'light' })
     await app.press('id:touch-tab-catalog')
     expect(app.layout('id:touch-category-input')!.height).toBeGreaterThanOrEqual(48)
     await app.press('id:touch-category-input')

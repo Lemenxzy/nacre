@@ -170,6 +170,7 @@
       "selection-foreground": "#0a0e19",
       "selection-indicator": "#007a7a",
       "field": "#f9fafb",
+      "touch-press": "rgba(10,14,25,0.05)",
       "separator": "rgba(60,60,67,0.29)"
     },
     "dark": {
@@ -298,6 +299,7 @@
       "selection-foreground": "#d9dbe3",
       "selection-indicator": "#00b8b8",
       "field": "#1a1c23",
+      "touch-press": "rgba(255,255,255,0.10)",
       "separator": "rgba(79,84,101,0.65)"
     }
   }

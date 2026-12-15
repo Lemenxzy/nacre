@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import type { ColorToken, IconName } from './Icon'
 import { IconButton } from './IconButton'
 import { uiText } from '../text'
-import { controlGap, themedRadius } from './controlMetrics'
+import { controlGap, controlHeight, themedRadius } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 
@@ -103,9 +103,15 @@ export function Alert(props: AlertProps) {
   const titled = () => !!props.title
   // variant 优先，没给时兼容已弃用的 inline
   const inline = () => (props.variant ?? (props.inline ? 'inline' : 'default')) === 'inline'
-  const stacked = () => (TOUCH && !inline()) || titled()
-  // 竖排与横排各放一处：换排法时重建一份放到新位置，不把同一棵子树挪来挪去
-  const actions = slot(() => (stacked(), props.actions))
+  // 竖排与横排各放一处：换排法时重建一份放到新位置，不把同一棵子树挪来挪去（排法由 inline、title 和端决定）
+  const actions = slot(() => (inline(), titled(), props.actions))
+  // 手机上只有带操作时才竖排（操作排在文字下面）；没有操作的提示条是一行图标 + 文字，不留竖排的上下大内边距
+  const stacked = () => (TOUCH && !inline() && present(actions())) || titled()
+  // 手机关闭钮（sm 36）对齐首行中线：首行高 24（标题 body 或正文 smallLoose 的 22 加上 py-0.5），钮往上挪半个差值，下沿同样收回，不撑高
+  const dismissOffset = () => {
+    const first = (props.size ?? 'md') === 'md' && !titled() ? 2 + 11 : 12
+    return first - controlHeight('sm') / 2
+  }
   const icon = () => ICON[tone()]
   return (
     <View
@@ -113,7 +119,7 @@ export function Alert(props: AlertProps) {
       role={announce() === 'assertive' ? 'alert' : undefined}
       accessibilityLiveRegion={live()}
       style={TOUCH && props.size !== 'xs' ? { gap: controlGap('sm', 8), borderRadius: themedRadius(14) } : { gap: gap() }}
-      class={`flex-row ${stacked() ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `pl-(--control-px-sm) pr-2 ${stacked() ? 'py-3' : 'py-2'}` : size().frame} ${fill()} ${props.class ?? ''}`}
+      class={`flex-row ${stacked() || (TOUCH && props.size !== 'xs' && !inline()) ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `pl-(--control-px-sm) pr-2 ${stacked() ? 'py-3' : 'py-2'}` : size().frame} ${fill()} ${props.class ?? ''}`}
     >
       <View class="flex-1 min-w-0 flex-row items-start" style={{ gap: gap() }} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
         <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
@@ -141,15 +147,17 @@ export function Alert(props: AlertProps) {
         <View class="shrink-0 flex-row items-center gap-2">{actions() as JSX.Element}</View>
       </If>
       <If when={props.dismissible}>
-        <IconButton
-          testID={props.testID ? `${props.testID}-dismiss` : undefined}
-          icon="close"
-          size={TOUCH ? 'sm' : size().dismiss}
-          surface={inverse() ? 'inverse' : 'card'}
-          iconColor={inverse() ? 'primary-foreground' : 'muted-foreground'}
-          label={props.dismissLabel ?? uiText('ui.common.close')}
-          onPress={() => props.onDismiss?.()}
-        />
+        <View class="shrink-0" style={TOUCH && props.size !== 'xs' && !inline() ? { marginTop: dismissOffset(), marginBottom: dismissOffset() } : undefined}>
+          <IconButton
+            testID={props.testID ? `${props.testID}-dismiss` : undefined}
+            icon="close"
+            size={TOUCH ? 'sm' : size().dismiss}
+            surface={inverse() ? 'inverse' : 'card'}
+            iconColor={inverse() ? 'primary-foreground' : 'muted-foreground'}
+            label={props.dismissLabel ?? uiText('ui.common.close')}
+            onPress={() => props.onDismiss?.()}
+          />
+        </View>
       </If>
     </View>
   )

@@ -29,8 +29,8 @@ const issueTypes = () => [
 
 export function FilterBarCollapsed() {
   const fields: FilterField[] = [
-    { key: 'ticket', label: 'Ticket number', type: 'text' },
-    { key: 'account', label: 'Account number', type: 'int' },
+    { key: 'ticket', label: 'Ticket ID', type: 'text' },
+    { key: 'account', label: 'Account ID', type: 'int' },
     {
       key: 'status',
       label: 'Status',
@@ -76,7 +76,7 @@ const issueTypes = () => [
 export function FilterBarUsage() {
   const fields: FilterField[] = [
     { key: 'customer', label: 'Customer', type: 'text' },
-    { key: 'ticketNo', label: 'Ticket number', type: 'text' },
+    { key: 'ticketNo', label: 'Ticket ID', type: 'text' },
     {
       key: 'state',
       label: 'Status',
@@ -278,8 +278,8 @@ import type { FilterField, FilterValues } from 'nacre'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
-    { key: 'nickname', label: 'Customer nickname', type: 'text' },
-    { key: 'accountNo', label: 'Account number', type: 'int' },
+    { key: 'nickname', label: 'Nickname', type: 'text' },
+    { key: 'accountNo', label: 'Account ID', type: 'int' },
   ]
   const values = signal<FilterValues>({})
   const field = signal('nickname')

@@ -1,6 +1,20 @@
 # Nacre
 
-Native TSX components for [NSH](https://nsh.dev) apps on desktop and touch: buttons, fields, filters, tables, overlays, chat and call widgets, one semantic token set for light and dark. Docs and a live playground: <https://nacre.chuzilaoxu.uk>.
+**Write components in TSX. Native UI powered by Rust.**
+
+Nacre is the component library for [NSH](https://nsh.dev) desktop and touch apps: 160+ components and 330+ live examples, from buttons, fields and filters to tables, overlays, chat and call widgets. Docs and playground: <https://nacre.chuzilaoxu.uk>.
+
+Watch the 30-second tour, with sound: [dark](https://nacre.chuzilaoxu.uk/promo/nacre-en-dark-sound.mp4) · [light](https://nacre.chuzilaoxu.uk/promo/nacre-en-light-sound.mp4).
+
+- **TSX in, native out.** You write TSX; NSH's Rust runtime draws the native UI.
+- **One library for desktop and touch.** Keyboard, focus rings and macOS depth on desktop; touch-sized controls and sheets on iOS and Android, from the same imports.
+- **One TSX file, different looks.** Sizes, radii and colors all come from tokens. Switch brand skins, radius, density, or light and dark without touching component code; a theme generator writes the tokens and CI checks them.
+- **Built for real work.** Beyond buttons and fields: filter bars, query tables with paging, cascaders, command palette, charts, plus chat and call widgets that run in a production support workspace.
+- **Accessible and tested.** Every interactive element has a role and a name, text contrast is checked at 4.5:1 in light and dark, and every public component has behavior tests that CI requires.
+- **Four languages built in.** Component text ships in Simplified Chinese, Traditional Chinese, English and Japanese, and follows the app's language.
+- **Motion that respects the user.** Components share semantic motion recipes and fall back to a fade, or no motion, when Reduce Motion is on.
+- **Try before you install.** The playground runs the real components in your browser, and every example copies as runnable TSX.
+- **Ready for AI assistants.** An MCP server, `llms.txt`, a component JSON catalog and "Copy for AI" on every page give coding agents the right component and API.
 
 > 公开仓库 <https://github.com/Lemenxzy/nacre> 是单向镜像：组件库在一个上游应用仓库里开发，改动合并后用 `scripts/sync-nacre.ts` 同步到这里。API 稳定前版本停在 0.x，不打 tag。
 >
@@ -8,7 +22,23 @@ Native TSX components for [NSH](https://nsh.dev) apps on desktop and touch: butt
 
 **Contributing.** This repository is a one-way mirror: Nacre is developed inside an upstream app repository and synced here with `scripts/sync-nacre.ts`. Issues and pull requests are welcome. Pull requests are reviewed here; an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
 
-Nacre 是用于 NSH 原生 TSX 应用的组件库。它提供按钮、输入框、筛选、表格、弹层和触控控件，另有会话和电话组件。0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+**用 TSX 写组件，Rust 驱动原生体验。**
+
+Nacre 是 NSH 桌面与触控应用的组件库，有 160 多个组件、330 多个可运行示例，覆盖按钮、输入框、筛选、表格、弹层，以及会话和电话组件。
+
+30 秒宣传片（带声音）：[深色](https://nacre.chuzilaoxu.uk/promo/nacre-en-dark-sound.mp4) · [浅色](https://nacre.chuzilaoxu.uk/promo/nacre-en-light-sound.mp4)。
+
+- **TSX 写，原生跑**：界面用 TSX 写，由 NSH 的 Rust 运行时画成原生界面。
+- **桌面、触控一套库**：桌面有键盘操作、焦点环和 macOS 的层次，iOS 和 Android 上有触控尺寸的控件和底部面板，用同样的导入。
+- **一份 TSX，多种外观**：尺寸、圆角、颜色都来自 token，换品牌皮肤、圆角、密度或明暗都不用改组件代码；主题生成器写出 token，CI 负责校验。
+- **为真实业务而做**：不止按钮和输入框，还有筛选栏、带分页的查询表格、级联选择、命令面板、图表，以及在真实客服工作台里跑着的会话和电话组件。
+- **无障碍、有测试**：每个可交互元素都有角色和名字，文字对比度在浅深两套下都按 4.5:1 检查；每个公开组件都有行为测试，CI 强制覆盖。
+- **自带四种语言**：组件文案有简体中文、繁体中文、英文、日文，跟随应用语言切换。
+- **动效照顾用户**：组件共用语义动效配方，系统开了「减弱动态效果」就只淡入淡出或不播。
+- **装之前先试**：在线画廊在浏览器里运行真组件，每个示例都能复制成可运行的 TSX。
+- **给 AI 用的入口齐全**：MCP 服务、`llms.txt`、组件 JSON 目录，每个组件页都能「复制给 AI」，编程助手能找对组件和 API。
+
+0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 
@@ -46,9 +76,13 @@ mount(() => {
 
 默认文案使用简体中文，可通过 `setUiLocale` 切换繁体中文、英语或日语。开发态 `assertTheme()` 在当前外观缺少自定义 token 时抛出含键路径的错误。内建键可由 NSH 兜底，系统字体在运行时用空值表示，CI 的文件比对覆盖这些声明。
 
+## 移动端
+
+iOS、Android 和触控预览共用[移动端设计规范](docs/md/mobile.md)和[手机验收说明](docs/mobile.md)。在 `csp-ui` MCP 中，给 `get_rules` 和 `get_tokens` 都传 `{"device":"touch"}`。英文版见 [Mobile design guidelines](docs/md/en/mobile.md)。
+
 ## 画廊与验证
 
-在线文档与交互画廊：<https://nacre.chuzilaoxu.uk>（中英文文档、全文搜索、桌面与触控画廊）。
+[在线文档与交互画廊](https://nacre.chuzilaoxu.uk/) 和桌面、手机画廊均默认使用英语。可切换到简体中文、繁体中文或日语。站点无语言前缀的链接和 `/en/` 都显示英文，其他语言的入口为 `/zh-cn/`、`/zh-hk/` 和 `/ja/`。接入 Nacre 的应用仍自行设置组件语言。
 
 站点源码在 `site/`，真实示例来自 Nacre 画廊。自行构建需要 Node.js 22.23.4+ 和与本仓库固定版本一致、已安装 Web 组件的 NSH CLI。在 `site/` 运行 `npm ci`、`npm run build`。本地浏览用 `npm run preview`，浏览器回归用 `npx playwright install chromium` 和 `npm test`。测试会将从文档复制的代码保存为 `test-results/select-consumer.tsx`，可用 `node scripts/check-example.mjs test-results/select-consumer.tsx` 在临时应用里验证。部署到有项目成员鉴权的 HTTPS 域名时，可在构建前用 `NACRE_SITE_ORIGIN` 指定站点源地址。
 

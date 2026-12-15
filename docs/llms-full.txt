@@ -31,7 +31,7 @@ export function CallPanelHeaderExample() {
       </View>
       <If when={dialer()} else={<Button size="sm" onPress={() => dialer.set(true)}>打开拨号盘</Button>}>
         <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-          <CallPanelHeader title={hotline} subtitle="+852 5555 0100"
+          <CallPanelHeader testID="demo-dialer-header" title={hotline} subtitle="+852 5555 0100"
             actions={<IconButton icon="close" label="关闭" onPress={() => dialer.set(false)} />} />
         </View>
       </If>
@@ -356,7 +356,7 @@ export function InlineLinkUsage() {
 
 # 介绍
 
-> Nacre 为 NSH 原生 TSX 应用提供通用控件、可切换主题，以及可单独导入的会话和电话组件。
+> 用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
 
 应用里的界面只用这里的组件，颜色只用主题里的语义 token；缺的组件先补进组件库再用。
 
@@ -364,7 +364,7 @@ export function InlineLinkUsage() {
 
 - **一套设计系统，多种风格**：组件的尺寸、圆角、颜色都来自 token；换品牌主题（中性 / 青 / 紫 / 琥珀）和风格种子（圆角、密度）不改组件代码（ADR 0015 / 0016）。
 - **克制**：品牌色只出现在「我的、当前的、要马上处理的、链接」四类位置；主色实心只给关键动作。
-- **桌面优先**：macOS 的凸凹、焦点环、键盘操作；每个可交互元素都有读屏名。
+- **桌面、触控都原生**：桌面有 macOS 的凸凹、焦点环和键盘操作，手机有触控尺寸的控件和底部面板，同一套导入；每个可交互元素都有读屏名。
 
 ## 给 AI 编程助手
 
@@ -482,6 +482,8 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 - 先用 get_rules 了解原生交互和样式约束。用 list_components 浏览分类，或用 search_components 查找“多选 筛选”。
 
+- 做手机界面时，给 get_rules 和 get_tokens 都传 {"device":"touch"}。前者读取移动端设计规范，后者返回触控主题参数。也可直接读取 nacre://rules/touch。
+
 - 用 get_component 查询组件名或页面 key。只查属性时传 part 为 api，只看该用、不该用和无障碍时传 guidance。要看结构化字段时传 format 为 json。
 
 - 用以下参数调用 get_component，只取横排表单示例。示例函数名见组件 JSON 的 examples。
@@ -543,7 +545,7 @@ setUiText((key) => (key === 'ui.table.empty_filtered' ? t('records_filter_empty'
 
 ## 字阶
 
-代码里写 `TEXT_SIZE.<档>`，它按端取桌面或手机的字阶类（字号不是主题 token，换不了，只能在类名层分端）。字号与行高打包在一个类里，不再叠 `leading-*`：叠的值不随端变，手机上反而更紧。
+代码里写 `TEXT_SIZE.<档>`，它按端取桌面或手机的字阶类。手机数据页还可用 `touchTextStyle(role)` 读取可选的字号主题，见「移动端设计规范」。字号与行高打包在一个类里，不再叠 `leading-*`：叠的值不随端变，手机上反而更紧。
 
 | `TEXT_SIZE` | 桌面 字号 / 行高 | 手机 | 用在 |
 |---|---|---|---|
@@ -590,6 +592,56 @@ import { proseClasses } from 'nacre'
   }}
 />
 ```
+
+---
+
+# 移动端设计规范
+
+> 用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
+
+## 先选组件
+
+手机界面用 `nacre` 的公开组件和语义颜色。跨端页面共享数据与操作，布局按设备安排。按钮、输入框、选项和弹层的状态反馈交给组件处理。
+
+- 顶栏用 `TouchNavigationBar`，标题居中。一级目的地用 `TouchTabBar`，选中值和页内容共用状态。滚动内容底部用 `touchTabBarInset()` 留出安全区和浮栏空间。详情页保留返回入口。
+- 列表用 `TouchGroup` 包一组 `TouchRow`。说明放 `description`，行尾开关放 `trailing`，成对的标签和值用 `TouchValueRow`。进入下一级或选择时整行可点。
+- 选择用 `SelectMenu`、`ComboboxPopover`、`Cascader`。手机上用底部面板。单选点行提交，多选确认后提交，取消或下滑关闭时丢弃草稿。级联逐级返回。
+- 自定义面板用 `TouchSheet`。取消和返回共用标题栏起始侧，固定的确认操作留在底部。工具图标用 `TouchAction`，提供可读名称和展开状态。
+
+## 尺寸与形状
+
+将 `touchStructureTokens(seed)` 合入主题的 `cssVars.theme`。标准预设下，`xs / sm / md / lg` 按钮、单行输入框与选择框的可见高度依次为 28 / 36 / 44 / 50 pt。常规操作用 `sm`，主要操作用 `md`。分段、搜索和芯片有自己的可见高度。
+
+普通触控目标至少 44 pt，较小的控件由组件补足命中区。`TouchAction` 默认 48 × 48 pt。按压反馈只覆盖可见区域。行尾操作常显，清除按钮可独立点按。
+
+按钮、图标按钮、搜索框、分段轨道和滑块使用 `r-pill`。分段选项保留内圆角。单行输入框和选择框使用 `r-control-*` 和实色底。圆角、内边距和密度随主题变化。
+
+## 字阶与间距
+
+通用文本用 `TEXT_SIZE`，多行说明用 `smallLoose`，聊天正文用 `body`，让字号和行高一起变化。数据页可以在触控尺寸之后合入 `TOUCH_PAGE_TOKENS`，保留原有浅深色表。未启用时保持原主题。
+
+在 `TEXT_SIZE` 上叠加 `touchTextStyle(role)`。以 `m-text-size` 的 16px 为基准。页面、区块和导航标题用 `page`、`section`、`navigation`，组名用 `group`，行标题和正文用 `row`、`body`，说明和注释用 `supporting`、`caption`，指标用 `metric` 搭配等宽数字。聊天正文、固定高度控件和图表轴沿用各自字阶。
+
+布局用 `touchPageValue(key)` 取值。组名用 `touchContentInset()` 与卡内首行文字对齐。标准数据页采用以下间距。
+
+- 页面左右边距 · `m-page-inset` · 16px
+- 卡片内边距 · `m-card-inset` · 16px
+- 分组之间 · `m-section-gap` · 20px
+- 行内上下各留 · `m-row-inset-y` · 12px
+- 相关内容之间 · `m-content-gap` · 8px
+- 标题与说明之间 · `m-label-gap` · 4px
+
+## 表面与投影
+
+页面用 `plane`，分组用 `card`。已有分组的内容直接放到页面上。独立卡片用 `Card` 的 `tile` 变体。`m-tile-shadow` 控制卡片外影模糊半径，默认 10px。`m-float-shadow` 控制浮层外影，默认 9px。设为 0 关闭对应外影，光照预设保留内高光。`m-press-overlay` 为 1 时行和工具按钮使用 `touch-press` 蒙层。
+
+表单和选择面板使用实底，底部导航和轻量操作由组件选择系统玻璃或回退材质。分组列表靠留白和从文字起始处对齐的分隔线区分行。
+
+## 在手机上检查
+
+在窄屏、浅色和深色下检查长译文、较大字号、按压和禁用状态。检查最后一行能滚到浮栏上方、键盘弹出后仍可操作、切换时草稿不丢失、返回后列表位置正确。检查读屏名称、选中状态和系统减少动态效果设置。
+
+用 csp-ui MCP 查移动端规则和主题参数时，给 `get_rules` 和 `get_tokens` 传 `{"device":"touch"}`。用 `get_component` 按组件名查示例和 API。
 
 ---
 
@@ -1574,8 +1626,8 @@ export function InviteCard() {
 | `prefix` | `string` | — | 值前的前缀（「热线：」），muted 色 |
 | `leading` | `JSX.Element` | — | 值前的附加元素（在线点、图标） |
 | `trailing` | `JSX.Element` | — | 占掉箭头位置的元素（给了就不画箭头）。可清除的选择框放一个同宽的空位，清除钮叠在触发器外层： 清除钮放进触发器里，按它会连带打开浮层 |
-| `variant` | `'field' \| 'filled' \| 'ghost'` | `'field'` | - `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速） |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt） |
+| `variant` | `'field' \| 'filled' \| 'ghost'` | — | - `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速） |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | — | xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt） |
 | `textSize` | `'small'` | — | 值与前缀的字号，默认按 size 取。`small`（12pt）给和同排小号按钮并排、要同一字号的触发器（登录页右上角的语言切换，原先是 sm 的文字按钮）； 选项行仍是 13pt，对齐的是左缘 |
 | `invalid` | `boolean` | — | 展示错误状态并向读屏报告字段无效。 |
 | `disabled` | `boolean` | — | 禁用触发器。 |
@@ -7090,7 +7142,7 @@ export function AvatarPressable() {
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — |  |
 | `size` | `number` | — |  |
-| `shape` | `'circle' \| 'rounded'` | `'circle'` | 形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
+| `shape` | `'circle' \| 'rounded'` | — | 形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | 右下角的角标（在线点、渠道）：圆头像上中心落在圆周右下 45° 处，圆角方形贴右下角 |
 | `topBadge` | `JSX.Element` | — | 右上角的角标，可与右下角 badge 同时显示（在线状态和来源渠道）：圆头像上中心落在圆周右上 45° 处，圆角方形贴右上角 |
@@ -8694,7 +8746,7 @@ export function HighlightMatches() {
 
 # 键帽 Kbd
 
-> 在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
+> 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
 
 状态：stable · 组件：Kbd
 
@@ -9032,12 +9084,12 @@ export function CardSectionHeader() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `CardVariant` | `'outline'` | tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16； outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14； muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。 |
-| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小 |
+| `variant` | `CardVariant` | `'outline'` | tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 |
+| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。 |
 | `tone` | `'neutral' \| 'success'` | `'neutral'` | outline 的描边与底色；success 标出需要关注的状态 |
 | `surface` | `'default' \| 'secondary' \| 'inverse'` | `'default'` | outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底 |
 | `accessibilityLabel` | `string` | — | 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 |
-| `gap` | `number` | — | 子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0 |
+| `gap` | `number` | — | 子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0 |
 | `flush` | `boolean` | — | 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。 行要裁进圆角时再加 `class="overflow-hidden"` |
 | `class` | `string` | — |  |
 | `classList` | `Record<string, boolean \| null \| undefined>` | — | 随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }` |
@@ -9106,7 +9158,7 @@ export function DividerUsage() {
 
 ### 竖向
 
-vertical：工具条里把两组操作隔开，高度跟随父行（父行要有确定高度）。
+vertical：工具条里把两组操作隔开，不给 length 时高度跟随父行（父行要有确定高度）；给 length（sm 12、md 16）时定长并在父行里垂直居中。
 
 ```tsx
 import { View } from 'nsh'
@@ -9119,6 +9171,26 @@ export function DividerVertical() {
       <IconButton icon="reply" size="sm" label="引用回复" />
       <Divider testID="demo-divider-v" vertical />
       <IconButton icon="trash" size="sm" label="撤回" />
+    </View>
+  )
+}
+```
+
+### 定长竖线
+
+父行比线高时（顶栏、工具条）给 length，线定长并在行内垂直居中。
+
+```tsx
+import { View } from 'nsh'
+import { Divider, IconButton } from 'nacre'
+
+export function DividerFixed() {
+  return (
+    <View class="h-10 flex-row items-center gap-2">
+      <IconButton icon="minus" label="缩小" />
+      <IconButton icon="plus" label="放大" />
+      <Divider testID="demo-divider-fixed" vertical length="md" />
+      <IconButton icon="trash" label="删除" />
     </View>
   )
 }
@@ -9196,6 +9268,7 @@ export function DividerInCard() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `vertical` | `boolean` | — |  |
+| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -9409,21 +9482,21 @@ export function ScrollAreaOnScroll() {
 
 > 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 
-状态：stable · 组件：Disclosure、DisclosureRow
+状态：stable · 组件：Disclosure、DisclosureContent、DisclosureRow
 
 ## 引入
 
 ```tsx
-import { Disclosure, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 ```
 
 ## 用法
 
-受控 expanded + onPress；展开的内容写 pl-4.5，与标题文字对齐。
+受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 21；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -9431,7 +9504,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -9446,7 +9519,7 @@ export function DisclosureUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -9455,13 +9528,13 @@ export function DisclosureGroups() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="整体结果" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text></DisclosureContent>
       </If>
       <Disclosure title="实时命中" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-4.5 gap-1">
+        <DisclosureContent class="gap-1">
           {['开户', '出金', '投诉'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$命中关键词：${word}`}</Text>)}
-        </View>
+        </DisclosureContent>
       </If>
       <Disclosure title="禁用的分组" expanded={false} disabled onPress={() => {}} />
     </View>
@@ -9650,7 +9723,7 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -9658,7 +9731,7 @@ export function DisclosureLongTitle() {
     <View class="w-50 max-w-full gap-2">
       <Disclosure title="港股开户 · 未解决 · 近 30 天 · 二线支持" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -9685,7 +9758,7 @@ export function DisclosureLongTitle() {
 **该用**
 
 - 默认展开最常用的一组
-- 展开内容缩进 18 与标题文字对齐
+- 展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐
 - 记录行一次只展开一条
 - 同一处的几块折叠标题用同一个 variant 和箭头位置
 - 分组标题上的操作（清空、新建）放 actions
@@ -9718,6 +9791,19 @@ export function DisclosureLongTitle() {
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+
+\* 必填
+
+### DisclosureContent
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
+| `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
+| `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* 必填
 
@@ -9876,10 +9962,10 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
 | `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
-| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串单行截断，节点原样放 |
+| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
 | `accessibilityLabel` | `string` | — | 头部的读屏名；不给时读行内文字 |

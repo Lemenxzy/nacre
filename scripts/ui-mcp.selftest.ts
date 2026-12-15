@@ -121,6 +121,21 @@ try {
     check(`可读 ${resource.uri}`, content?.mimeType === resource.mimeType && content?.text.length > 0)
   }
   check('规则与工具同源', (await read('nacre://rules')).text === rules)
+  check('不传设备和原有桌面调用一致', await call('get_rules', { device: 'desktop' }) === rules)
+  const mobileRules = await call('get_rules', { device: 'touch' })
+  check('移动端规则可通过资源读取', (await read('nacre://rules/touch')).text === mobileRules)
+  const mobile = JSON.parse(await call('get_tokens', { device: 'touch', kind: 'structure', format: 'json' }))
+  const touchTheme = mobile.structure
+  const heights = ['xs', 'sm', 'md', 'lg'].map(size => parseInt(touchTheme['control-h-' + size])).join(' / ')
+  for (const locale of ['zh-CN', 'en']) {
+    const guide = await call('get_rules', { device: 'touch', locale })
+    const file = locale === 'en' ? 'docs/md/en/mobile.md' : 'docs/md/mobile.md'
+    check('移动端规范和画廊、离线文档一致 ' + locale,
+      guide === readFileSync(join(ROOT, file), 'utf8') && guide === (await read('nacre://docs/' + locale + '/mobile')).text
+      && guide === await call('get_component', { name: 'mobile', locale }))
+    check('移动端规范采用触控控件和页面参数 ' + locale,
+      guide.includes(heights) && Object.keys(touchTheme).filter(key => key.startsWith('m-')).every(key => guide.includes(key)))
+  }
   check('英文资源与画廊 Markdown 一致', (await read('nacre://docs/en/button')).text === en && en === readFileSync(join(ROOT, 'docs/md/en/button.md'), 'utf8'))
   check('旧地址资源也能访问', (await read('nacre://docs/zh-CN/menu-content')).text === byKey)
   check('英文目录与磁盘一致', (await read('nacre://index/en')).text === readFileSync(join(ROOT, 'docs/llms.en.txt'), 'utf8'))
@@ -157,12 +172,14 @@ try {
   check('按分类列举', actions.includes('## Actions') && !actions.includes('## Inputs'))
   const selected = JSON.parse(await call('get_tokens', { format: 'json', kind: 'color', theme: 'whale', query: 'selection-indicator' }))
   check('JSON 颜色含两种外观并按名称过滤', selected.theme === 'whale' && selected.colors['selection-indicator'].light && selected.colors['selection-indicator'].dark && !selected.colors.background && !selected.structure)
+  check('手机控件和页面 token 单独按端查询', mobile.structure['control-h-sm'] === '36px' &&
+    mobile.structure['m-text-size'] === '16px' && mobile.structure['m-tile-shadow'] === '10px' && mobile.structure['m-press-overlay'] === '1' && !structure.includes('m-tile-shadow'))
   const compact = await call('get_tokens', { preset: 'compact', query: 'control-h', kind: 'structure' })
   check('按预设和名称查 token', compact.includes('--control-h-sm') && !compact.includes('--field-px') && compact !== await call('get_tokens', { preset: 'standard', query: 'control-h', kind: 'structure' }))
   for (const uri of ['nacre://docs/en/../../exports', 'nacre://examples/en/field/missing', 'nacre://tokens/missing']) {
     check('未知资源返回 -32002', (await request('resources/read', { uri })).error?.code === -32002)
   }
-  for (const [name, args] of [['get_tokens', { theme: '../exports' }], ['get_component', { name: 'field', example: 'missing' }], ['get_component', {}], ['get_rules', { foo: true }]]) {
+  for (const [name, args] of [['get_tokens', { theme: '../exports' }], ['get_component', { name: 'field', example: 'missing' }], ['get_component', {}], ['get_rules', { foo: true }], ['get_rules', { device: 'other' }]]) {
     check(`${name} 拒绝非法参数`, (await request('tools/call', { name, arguments: args })).result?.isError)
   }
 

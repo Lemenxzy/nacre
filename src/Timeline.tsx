@@ -4,7 +4,8 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import { Tag } from './Tag'
 import type { TagTone } from './Tag'
-import { TEXT_SIZE } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
+import { estimateTextWidth } from './HelpTip'
 import { uiText } from '../text'
 
 /** 节点圆点的颜色：default 次要字色；strong 主题强调色 brand-strong（最新一条 / 当前进展，带出主题，对白底 ≥ 3:1，component-standard §15 D3）；muted 三级字色；subtle 空心圈（control-border 描边，对底 ≥ 3:1；不抢眼的历史，靠空心而不是浅色区分）；success / warning / destructive 状态。
@@ -142,24 +143,58 @@ function Marker(props: { marker: TimelineMarker; current: boolean; testID?: stri
 const reachedMarker = (marker: TimelineMarker) => marker === 'success' || marker === 'done'
 const pendingMarker = (marker: TimelineMarker) => marker === 'subtle' || marker === 'end' || marker === 'muted'
 
+/** 横排 fill 连线：间隔说明两侧各至少留这么长的线，没有说明时整段至少 32 */
+const MIN_LINE = 8
+/** 连线左右的外边距（mx-3） */
+const CONNECTOR_MARGIN = 12
+
 /**
  * 横排步骤条：圆点 + 标题（+ tag）一行，content 在下；连线在两步之间（fill 撑满并可带 gap 说明，compact 定宽 20、可折行）。
- * compact 折行时连线与它后面那一步是一个整体一起换行，不会单独剩一段横线在行首或行尾
+ * compact 折行时连线与它后面那一步是一个整体一起换行，不会单独剩一段横线在行首或行尾。
+ * fill 在容器放不下（手机宽度）时自动退成折行排法：连线收成短线、说明留在线中间，和后一步一起换行，不溢出容器
  */
 function HorizontalTimeline(props: TimelineProps) {
   const fill = () => (props.connector ?? 'fill') === 'fill'
   const steps = computed(() => props.items.some((item) => item.marker !== undefined && STEP_MARKERS.includes(item.marker)))
   const column = () => (steps() ? 14 : 10)
+  const width = signal(0)
+  const stepWidths = signal<Record<string, number>>({})
+  const measure = (id: string, w: number) => {
+    if (untracked(stepWidths)[id] !== w) stepWidths.update((all) => ({ ...all, [id]: w }))
+  }
+  // fill 要的最小宽：各步原宽 + 每段连线的最小宽（外边距 + 说明 + 两侧最短线；没有说明时 32）。量齐了才判断
+  const required = computed(() => {
+    const widths = stepWidths()
+    if (props.items.some((item) => widths[item.id] === undefined)) return 0
+    return props.items.reduce((sum, item, i) => {
+      const own = widths[item.id] ?? 0
+      if (i === 0) return sum + own
+      const gap = props.items[i - 1]?.gap
+      const line = gap ? estimateTextWidth(gap, TOUCH ? 14 : 12) + 2 * 8 + 2 * MIN_LINE : 32
+      return sum + own + 2 * CONNECTOR_MARGIN + line
+    }, 0)
+  })
+  const wrapped = () => fill() && width() > 0 && required() > width() + 0.5
+  const spread = () => fill() && !wrapped()
   return (
-    <View testID={props.testID} role="list" class="flex-row items-start" classList={{ 'flex-wrap gap-y-2': !fill() }}>
+    <View testID={props.testID} role="list" class="flex-row items-start" classList={{ 'flex-wrap gap-y-2': !spread() }} onLayout={(e) => width.set(e.bounds.size.width)}>
       <Each of={props.items} key={(item) => item.id}>
         {(item, index) => {
           const marker = () => item().marker ?? 'default'
           const line = () => (reachedMarker(marker()) ? 'bg-presence-online' : 'bg-border')
           const gap = () => (index() > 0 ? props.items[index() - 1]?.gap : undefined)
           const labelled = () => item().content !== undefined
+          // 折行排法里只有 fill 退下来的才带说明（compact 本来不放说明）
+          const wrapGap = () => (fill() ? gap() : undefined)
+          const lineID = (part: string) => (props.testID ? `${props.testID}-line-${index()}-${part}` : undefined)
           const step = () => (
-            <View testID={item().testID} accessibilityState={item().current === true || marker() === 'current' ? { current: 'step' } : undefined} class="gap-1" classList={{ 'shrink-0': fill(), 'shrink min-w-0': !fill() }}>
+            <View
+              testID={item().testID}
+              accessibilityState={item().current === true || marker() === 'current' ? { current: 'step' } : undefined}
+              class="gap-1"
+              classList={{ 'shrink-0': spread(), 'shrink min-w-0': !spread() }}
+              onLayout={spread() ? (e) => measure(item().id, e.bounds.size.width) : undefined}
+            >
               <View class="h-5 min-w-0 flex-row items-center gap-2">
                 <View class="shrink-0 items-center justify-center" style={{ width: column() }}>
                   <Marker marker={marker()} current={item().current === true} testID={item().testID ? `${item().testID}-dot` : undefined} />
@@ -190,19 +225,36 @@ function HorizontalTimeline(props: TimelineProps) {
               else={step()}
             >
               <If
-                when={fill()}
+                when={spread()}
                 else={
-                  // compact：连线和后一步包成一块，折行时一起走；独占一行还放不下时标题截断，不越出容器右缘
+                  // 折行（compact，或 fill 放不下）：连线和后一步包成一块，折行时一起走；独占一行还放不下时标题截断，不越出容器右缘
                   <View class="shrink min-w-0 flex-row items-start">
-                    <View class="shrink-0 mx-2 h-5 justify-center"><View class={`h-px w-5 ${line()}`} /></View>
+                    <View testID={props.testID ? `${props.testID}-connector-${index()}` : undefined} class="shrink-0 mx-2 h-5 flex-row items-center gap-1">
+                      <View testID={lineID('a')} class={`h-px ${wrapGap() ? 'w-2' : 'w-5'} ${line()}`} />
+                      <If when={wrapGap()}>
+                        {(text) => (
+                          <>
+                            <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>{text()}</Text>
+                            <View testID={lineID('b')} class={`h-px w-2 ${line()}`} />
+                          </>
+                        )}
+                      </If>
+                    </View>
                     {step()}
                   </View>
                 }
               >
-                <View class="mx-3 h-5 min-w-8 flex-1 flex-row items-center gap-2">
-                  <View class={`h-px flex-1 ${line()}`} />
-                  <If when={gap()}>{(text) => <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>{text()}</Text>}</If>
-                  <View class={`h-px flex-1 ${line()}`} />
+                {/* 没有说明时一整段线；有说明时说明两侧各一段，各自至少 8 */}
+                <View testID={props.testID ? `${props.testID}-connector-${index()}` : undefined} class="mx-3 h-5 min-w-8 flex-1 flex-row items-center" classList={{ 'gap-2': !!gap() }}>
+                  <View testID={lineID('a')} class={`h-px flex-1 ${line()}`} style={gap() ? { minWidth: MIN_LINE } : undefined} />
+                  <If when={gap()}>
+                    {(text) => (
+                      <>
+                        <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>{text()}</Text>
+                        <View testID={lineID('b')} class={`h-px flex-1 ${line()}`} style={{ minWidth: MIN_LINE }} />
+                      </>
+                    )}
+                  </If>
                 </View>
                 {step()}
               </If>

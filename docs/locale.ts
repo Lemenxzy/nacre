@@ -7,6 +7,8 @@
 import type { ComponentDoc, Doc, DocExample, GuideDoc } from './types'
 
 export type DocLocale = 'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'
+/** 画廊与文档站的初始语言。组件库由宿主应用独立设置。 */
+export const DEFAULT_GALLERY_LOCALE: DocLocale = 'en'
 export const DOC_LOCALES: readonly DocLocale[] = ['zh-CN', 'zh-HK', 'en', 'ja-JP']
 export const LOCALE_LABELS: Record<DocLocale, string> = { 'zh-CN': '简体中文', 'zh-HK': '繁體中文', en: 'English', 'ja-JP': '日本語' }
 

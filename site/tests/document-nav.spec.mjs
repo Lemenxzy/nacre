@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { pages } from '../src/catalog.mjs'
 
 test('窄屏页尾让两个链接分行以保留完整单词，前后翻页保持当前语言', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
@@ -22,14 +23,32 @@ test('窄屏页尾让两个链接分行以保留完整单词，前后翻页保�
   await expect(page).toHaveURL(/\/ja\/guides\/quick-start\/$/)
 })
 
+test('切换语言后，文档指南和组件分组标题使用同一种语言', async ({ page }) => {
+  await page.goto('/components/filter/')
+  const sidebar = page.locator('nav.sidebar')
+  for (const [lang, guides, group] of [
+    ['en', 'Guides', 'Lists and queries'],
+    ['zh-CN', '指南', '列表与查询'],
+    ['zh-HK', '指南', '列表與查詢'],
+    ['ja-JP', 'ガイド', 'リストと検索'],
+  ]) {
+    if (lang !== 'en') {
+      await page.locator('.nacre-language').click()
+      await page.locator(`.nav-languages a[hreflang="${lang}"]`).click()
+    }
+    await expect(sidebar.getByText(guides, { exact: true })).toBeVisible()
+    await expect(sidebar.getByText(group, { exact: true })).toBeVisible()
+  }
+})
+
 test('组件面包屑无需脚本即可返回当前语言的目录和分类', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
   const page = await context.newPage()
-  for (const prefix of ['', '/en']) {
+  for (const prefix of ['/zh-cn', '/en']) {
     await page.goto(prefix + '/components/select/')
-    const path = page.getByRole('navigation', { name: prefix ? 'Breadcrumbs' : '面包屑' })
+    const path = page.getByRole('navigation', { name: prefix === '/en' ? 'Breadcrumbs' : '面包屑' })
     await expect(path.getByRole('link').first()).toHaveAttribute('href', prefix + '/components/')
-    const group = prefix ? 'Inputs & selection' : '输入与选择'
+    const group = prefix === '/en' ? 'Inputs & selection' : '输入与选择'
     await path.getByRole('link', { name: group }).click()
     await expect(page.locator('.catalog-layout section:target h2')).toHaveText(group)
     await expect(page.locator('.catalog-layout section:target a[href="' + prefix + '/components/select/"]')).toBeVisible()
@@ -38,7 +57,7 @@ test('组件面包屑无需脚本即可返回当前语言的目录和分类', as
 })
 
 test('通过键盘切换文档分组，恢复折叠状态时仍可见当前页', async ({ page }) => {
-  await page.goto('/guides/typography/')
+  await page.goto('/zh-cn/guides/typography/')
   const sidebar = page.locator('nav.sidebar')
   const guides = sidebar.locator('summary').filter({ hasText: '指南' })
   await guides.press('Enter')
@@ -46,7 +65,7 @@ test('通过键盘切换文档分组，恢复折叠状态时仍可见当前页',
   await sidebar.getByRole('link', { name: 'AI 与 MCP' }).press('Enter')
   await expect(page).toHaveURL(/\/guides\/ai\/$/)
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveText('AI 与 MCP')
-  await page.goto('/guides/i18n/')
+  await page.goto('/zh-cn/guides/i18n/')
   await expect(sidebar.locator('a[aria-current="page"]')).toBeVisible()
   await page.getByRole('navigation', { name: '面包屑' }).getByRole('link', { name: '指南' }).click()
   await expect(page).toHaveURL(/\/guides\/quick-start\/$/)
@@ -105,15 +124,39 @@ test('从视觉画廊筛选并运行组件，返回后保留搜索、排序和�
 })
 
 test('收藏在双语文档和交互画廊中共用，取消收藏会立即清空列表', async ({ page }) => {
-  await page.goto('/playground/')
+  await page.goto('/zh-cn/playground/')
   const grid = page.locator('.catalog-layout')
-  await grid.locator('li[data-key=charts] .tile-star').click()
+  const card = grid.locator('li[data-key=charts]')
+  const count = pages.find(item => item.key === 'charts').examples.length
+  await expect(card.getByRole('link')).toContainText(`展示 · ${count} 个示例`)
+  const star = card.getByRole('button')
+  await star.press('Space')
+  await expect(star).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/\/playground\/$/)
   await page.goto('/en/components/#favorites')
   await expect(grid.locator('li:visible')).toHaveCount(1)
   await expect(grid.locator('li:visible a')).toHaveAttribute('href', '/en/components/charts/')
+  await expect(card.getByRole('link')).toContainText(`Display · ${count} examples`)
+  await expect(star).toHaveAttribute('aria-pressed', 'true')
   await grid.getByRole('button', { name: 'Favorite Charts' }).click()
   await expect(grid.locator('li:visible')).toHaveCount(0)
   await expect(grid.locator('.catalog-unstarred')).toBeVisible()
+})
+
+test('触屏点星标保留画廊，点卡片打开对应的触控示例', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await ctx.newPage()
+  await page.goto('/en/playground/')
+  const card = page.locator('.catalog-layout li[data-key=touch-sheet]')
+  await card.getByRole('button').tap()
+  await expect(card.getByRole('button')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await page.locator('[data-category=favorites]').tap()
+  const link = card.getByRole('link')
+  await expect(link).toContainText('1 example · Touch')
+  await link.tap()
+  await expect(page).toHaveURL(/playground\/\?component=touch-sheet&mode=touch/)
+  await ctx.close()
 })
 
 test('首页、画廊、文档与二级页切换时导航和工具位置一致', async ({ page }) => {
@@ -159,7 +202,7 @@ test('点击切页时导航和搜索框从首个可见帧起就不移位', async
   })
   await page.goto('/')
   let initial
-  for (const route of ['/', '/playground/', '/guides/quick-start/', '/guides/ai/']) {
+  for (const route of ['/', '/en/playground/', '/en/guides/quick-start/', '/en/guides/ai/']) {
     if (route !== '/') await page.locator(`.nacre-sections a[href="${route}"]`).click()
     await page.waitForURL(url => url.pathname === route)
     const positions = await page.evaluate(async () => {
@@ -175,7 +218,7 @@ test('点击切页时导航和搜索框从首个可见帧起就不移位', async
 })
 
 test('搜索打开后能直接输入，也能通过方向键和回车打开快捷入口', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   await page.keyboard.press('ControlOrMeta+k')
   const input = page.locator('site-search input')
   await expect(input).toBeFocused()
@@ -196,7 +239,7 @@ test('搜索打开后能直接输入，也能通过方向键和回车打开快�
 test('三段外观选择和紧凑菜单共用系统偏好', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const theme = page.locator('.nav-theme')
   await theme.getByRole('radio', { name: '深色' }).check()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -236,7 +279,7 @@ for (const [locale, prefix, label, title, field] of [
 }
 
 test('侧栏中英文名称组成同一个可导航的条目，切换页面后仍能识别当前项', async ({ page }) => {
-  await page.goto('/components/icon-button/')
+  await page.goto('/zh-cn/components/icon-button/')
   const sidebar = page.locator('nav.sidebar')
   const icon = sidebar.getByRole('link', { name: '图标钮 IconButton', exact: true })
   await expect(icon).toHaveAttribute('aria-current', 'page')

@@ -69,7 +69,8 @@ export function RadioGroup(props: { accessibilityLabel?: string; direction?: 'ro
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       class={`${props.direction === 'row' ? 'flex-row flex-wrap' : 'gap-0'} ${props.class ?? ''}`}
-      style={props.direction === 'row' ? { columnGap: themedGap(16), rowGap: themedGap(8) } : undefined}
+      // 横排：手机字阶更大、圆点到文字 12，项间 16 分不清哪个字属于哪个圆点，拉到 24（组内近、组间远）；桌面仍是 16
+      style={props.direction === 'row' ? { columnGap: themedGap(TOUCH ? 24 : 16), rowGap: themedGap(8) } : undefined}
     >
       {props.children}
     </BaseRadioGroup>

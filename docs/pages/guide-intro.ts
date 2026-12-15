@@ -4,14 +4,14 @@ export const doc: GuideDoc = {
   kind: 'guide',
   key: 'intro',
   title: '介绍',
-  summary: 'Nacre 为 NSH 原生 TSX 应用提供通用控件、可切换主题，以及可单独导入的会话和电话组件。',
+  summary: '用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。',
   markdown: `应用里的界面只用这里的组件，颜色只用主题里的语义 token；缺的组件先补进组件库再用。
 
 ## 设计原则
 
 - **一套设计系统，多种风格**：组件的尺寸、圆角、颜色都来自 token；换品牌主题（中性 / 青 / 紫 / 琥珀）和风格种子（圆角、密度）不改组件代码（ADR 0015 / 0016）。
 - **克制**：品牌色只出现在「我的、当前的、要马上处理的、链接」四类位置；主色实心只给关键动作。
-- **桌面优先**：macOS 的凸凹、焦点环、键盘操作；每个可交互元素都有读屏名。
+- **桌面、触控都原生**：桌面有 macOS 的凸凹、焦点环和键盘操作，手机有触控尺寸的控件和底部面板，同一套导入；每个可交互元素都有读屏名。
 
 ## 给 AI 编程助手
 
@@ -31,14 +31,14 @@ export const doc: GuideDoc = {
 `,
   en: {
     title: 'Introduction',
-    summary: 'Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.',
+    summary: 'Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.',
     markdown: `App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
 ## Principles
 
 - **One design system, several styles**: sizes, radii and colors all come from tokens; switching the brand theme (Neutral / Teal / Violet / Amber) or a style seed (radius, density) changes no component code (ADR 0015 / 0016).
 - **Restraint**: the brand color appears only where something is *mine*, *current*, *needs attention now*, or a *link*; solid primary is for key actions only.
-- **Desktop first**: macOS depth, focus rings and keyboard operation; every interactive element has an accessible name.
+- **Native on desktop and touch**: macOS depth, focus rings and keyboard operation on desktop, touch-sized controls and sheets on phones, from the same imports; every interactive element has an accessible name.
 
 ## For AI coding assistants
 

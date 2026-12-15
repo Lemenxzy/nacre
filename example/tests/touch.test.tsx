@@ -146,7 +146,7 @@ test('触控端：级联搜索把叶子和所属路径分两行显示，选择�
 })
 
 test('TouchRow content：复合内容整行可点、上下各 12；读屏念卡片上的全部内容；不可点的字段行没有按钮语义', async () => {
-  const app = await open('../App.tsx', { colorScheme: 'light', platform: 'ios', width: 390, height: 844 })
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'ios', width: 390, height: 844 })
   await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-data')
   await app.press('id:touch-go-list')

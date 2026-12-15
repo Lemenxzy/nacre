@@ -33,7 +33,7 @@ export function DividerUsage() {
 
 ### 竖向
 
-vertical：工具条里把两组操作隔开，高度跟随父行（父行要有确定高度）。
+vertical：工具条里把两组操作隔开，不给 length 时高度跟随父行（父行要有确定高度）；给 length（sm 12、md 16）时定长并在父行里垂直居中。
 
 ```tsx
 import { View } from 'nsh'
@@ -46,6 +46,26 @@ export function DividerVertical() {
       <IconButton icon="reply" size="sm" label="引用回复" />
       <Divider testID="demo-divider-v" vertical />
       <IconButton icon="trash" size="sm" label="撤回" />
+    </View>
+  )
+}
+```
+
+### 定长竖线
+
+父行比线高时（顶栏、工具条）给 length，线定长并在行内垂直居中。
+
+```tsx
+import { View } from 'nsh'
+import { Divider, IconButton } from 'nacre'
+
+export function DividerFixed() {
+  return (
+    <View class="h-10 flex-row items-center gap-2">
+      <IconButton icon="minus" label="缩小" />
+      <IconButton icon="plus" label="放大" />
+      <Divider testID="demo-divider-fixed" vertical length="md" />
+      <IconButton icon="trash" label="删除" />
     </View>
   )
 }
@@ -123,6 +143,7 @@ export function DividerInCard() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `vertical` | `boolean` | — |  |
+| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 

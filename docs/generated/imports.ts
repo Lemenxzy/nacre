@@ -39,7 +39,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "card": "import { Card, SectionHeader } from 'nacre'",
   "divider": "import { Divider } from 'nacre'",
   "scroll-area": "import { ScrollArea } from 'nacre'",
-  "disclosure": "import { Disclosure, DisclosureRow } from 'nacre'",
+  "disclosure": "import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'",
   "record-disclosure": "import { RecordDisclosure, joinRecordParts } from 'nacre'",
   "pane-header": "import { PaneHeader, PageIntro, PaneStack } from 'nacre'",
   "list": "import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'",

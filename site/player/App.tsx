@@ -10,7 +10,7 @@ import { TrafficReport } from '../../docs/pages/segmented.examples'
 import { Gallery } from '../../example/Gallery'
 import { TouchGallery } from '../../example/gallery/TouchGallery'
 import { hasTouchPage } from '../../example/gallery/TouchCatalog'
-import { setGalleryLocale } from '../../example/gallery/lang'
+import { applyInitialLocale } from '../../example/gallery/lang'
 import { DESKTOP_PAGES, PAGES } from '../../example/gallery/pages'
 import { PRESETS, applyInitialTheme, applyPreset, applyPreviewTokens, applyScheme, preset } from '../../example/gallery/themes'
 import type { PresetKey } from '../../example/gallery/themes'
@@ -34,9 +34,7 @@ host.on('nacre.palette', (value) => {
 if (params.sample && !params.doc) {
   host.on('nacre.tokens', (tokens) => applyPreviewTokens(tokens as Record<string, string>))
 }
-const lang = params.lang
-const locale = lang === 'en' || lang === 'ja-JP' || lang === 'zh-HK' ? lang : 'zh-CN'
-setGalleryLocale(locale)
+const locale = applyInitialLocale(params.lang)
 applyScheme(scheme)
 host.on('nacre.scheme', (value) => {
   if (value === 'dark' || value === 'light') applyScheme(value)

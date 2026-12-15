@@ -122,6 +122,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'ai', group: '开始', icon: 'sparkles', label: 'AI 接入', summary: DOCS.ai!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.ai }),
   page({ key: 'i18n', group: '开始', icon: 'globe', label: '多语言', summary: DOCS.i18n!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.i18n }),
   page({ key: 'typography', group: '开始', icon: 'file', label: '字阶与正文排版', summary: DOCS.typography!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.typography }),
+  page({ key: 'mobile', group: '开始', icon: 'file', label: '移动端设计规范', summary: DOCS.mobile!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.mobile }),
   page({ key: 'overview', group: '开始', icon: 'dashboard', label: '总览', get summary() { return tx('全部组件铺在一页，是组件库的基线：库测试、截图与 UI 评分都开这一页。改组件先对照这里。', 'All components on one page for baseline tests, screenshots and UI reviews.', 'テスト・スクリーンショット・UI レビューで使うコンポーネント一覧です。', '所有元件的總覽，供基線測試、截圖與介面評審使用。') }, components: [], dos: [], donts: [], sections: OVERVIEW }),
 
   // 基础

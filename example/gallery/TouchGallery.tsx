@@ -1,7 +1,7 @@
 import { Image, Text, View, safeArea, signal } from 'nsh'
 import { createNavStack, NavPage, NavStack } from 'nsh/base'
-import { Icon, ToastHost, TouchAction, TouchNavigationBar, TouchTabBar } from 'nacre'
-import logo from '../assets/site/nacre.svg'
+import { touchPageValue, touchTextStyle, Icon, ToastHost, TouchAction, TouchNavigationBar, TouchTabBar } from 'nacre'
+import { brandLogo } from './brandArt'
 import { tx } from '../../docs/i18n'
 import { g } from './lang'
 import { createCatalogState } from './catalogData'
@@ -34,9 +34,9 @@ export function TouchGallery(props: { initialPage?: string; onNavigate?: (key: s
       props.onNavigate?.(route === 'root' ? tab() : route.split('#')[0]!)
     }}>{route => {
       if (route === 'root') return <NavPage headerVisible={false} class="flex-1 bg-plane">
-        <View class="flex-row pl-5 pr-2 items-center pt-2 pb-2 gap-2">
-          <If when={home()}><Image src={logo} accessible={false} class="w-7 h-7" /></If>
-          <Text role="header" class="flex-1 text-m-large font-semibold text-foreground">{title()}</Text>
+        <View class="flex-row pr-2 items-center pt-2 pb-2 gap-2" style={{ paddingLeft: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
+          <If when={home()}><Image src={brandLogo()} accessible={false} class="w-7 h-7" /></If>
+          <Text role="header" class="flex-1 text-foreground" style={touchTextStyle('page')}>{title()}</Text>
           <TouchAction testID="touch-open-appearance" expanded={appearance()} label={g('外观')} onPress={() => appearance.set(true)}>
             <View class="w-9 h-9 rounded-full bg-card items-center justify-center"><Icon name="sliders-horizontal" size={20} /></View>
           </TouchAction>

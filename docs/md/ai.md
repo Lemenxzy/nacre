@@ -30,6 +30,8 @@
 
 - 先用 get_rules 了解原生交互和样式约束。用 list_components 浏览分类，或用 search_components 查找“多选 筛选”。
 
+- 做手机界面时，给 get_rules 和 get_tokens 都传 {"device":"touch"}。前者读取移动端设计规范，后者返回触控主题参数。也可直接读取 nacre://rules/touch。
+
 - 用 get_component 查询组件名或页面 key。只查属性时传 part 为 api，只看该用、不该用和无障碍时传 guidance。要看结构化字段时传 format 为 json。
 
 - 用以下参数调用 get_component，只取横排表单示例。示例函数名见组件 JSON 的 examples。

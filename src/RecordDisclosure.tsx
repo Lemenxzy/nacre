@@ -21,13 +21,13 @@ const isParts = (value: unknown): value is readonly RecordPart[] =>
 export type RecordDisclosureProps = {
   expanded: boolean
   onToggle: () => void
-  /** 主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 */
+  /** 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 */
   title: readonly RecordPart[] | JSX.Element
   /** 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 */
   status?: JSX.Element
   /** 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 */
   meta?: string | JSX.Element
-  /** 摘要（小记、诉求）：字符串单行截断，节点原样放 */
+  /** 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 */
   summary?: string | JSX.Element
   /** 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 */
   pending?: boolean
@@ -88,7 +88,7 @@ export function RecordDisclosure(props: RecordDisclosureProps) {
                         <Text class={`shrink-0 px-1 ${TEXT_SIZE.small} text-muted-foreground`}>·</Text>
                       </If>
                       <View testID={typeof part() === 'object' ? (part() as { testID?: string }).testID : undefined} class="shrink min-w-0">
-                        <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{partText(part())}</Text>
+                        <Text class={`truncate ${TEXT_SIZE.small} text-foreground tabular-nums`}>{partText(part())}</Text>
                       </View>
                     </>
                   )}

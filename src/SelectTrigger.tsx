@@ -95,7 +95,12 @@ export function SelectTrigger(props: SelectTriggerProps) {
   // 前缀（「排序：」）、行首图标（地球）占的宽：值离左沿超出左内边距 field-px（桌面 xs–lg 都是 13，style.ts）的那段。
   // 留宽 = 最长选项 + 这段，换值时触发器不变宽也不截断（菜单里不为它加缩进，选项照常从左边排）
   const lead = signal(0)
+  // 手机 ghost 在行首：静止没有底，用户看到的左边是图标或值文字；左内边距用负外边距挂出去，对齐所在内容的左缘，点击区与按下底色不变。
+  // 只在自己排在父节点最左时挂（挂出去后左缘是负的，判断仍成立）：排在别的控件后面（标题行尾操作区）时照常，不往前一个控件里伸
+  const leftX = signal(Infinity)
+  const touchHang = () => (TOUCH && look() === 'ghost' && leftX() <= 0.5 ? { marginLeft: -Number(token(`field-px-${size()}`)) } : {})
   const floor = () => ({
+    ...touchHang(),
     gap: controlGap(size(), size() === 'xs' ? 4 : size() === 'sm' ? 6 : 8),
     ...(minWidth && !TOUCH && props.block !== true ? { minWidth: minWidth() + lead() } : {}),
   })
@@ -124,6 +129,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       accessibilityState={{ ...(open() === undefined ? {} : { expanded: open() }), ...(props.invalid ? { invalid: true } : {}) }}
       disabled={props.disabled}
       onLayout={(e) => {
+        if (TOUCH) leftX.set(e.bounds.origin.x)
         anchor?.onWidth?.(e.bounds.size.width)
         props.onLayout?.(e)
       }}

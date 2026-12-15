@@ -7,7 +7,7 @@ export const doc: GuideDoc = {
   summary: '字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。',
   markdown: `## 字阶
 
-代码里写 \`TEXT_SIZE.<档>\`，它按端取桌面或手机的字阶类（字号不是主题 token，换不了，只能在类名层分端）。字号与行高打包在一个类里，不再叠 \`leading-*\`：叠的值不随端变，手机上反而更紧。
+代码里写 \`TEXT_SIZE.<档>\`，它按端取桌面或手机的字阶类。手机数据页还可用 \`touchTextStyle(role)\` 读取可选的字号主题，见「移动端设计规范」。字号与行高打包在一个类里，不再叠 \`leading-*\`：叠的值不随端变，手机上反而更紧。
 
 | \`TEXT_SIZE\` | 桌面 字号 / 行高 | 手机 | 用在 |
 |---|---|---|---|
@@ -60,7 +60,7 @@ import { proseClasses } from 'nacre'
     summary: 'Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.',
     markdown: `## Type scale
 
-Write \`TEXT_SIZE.<step>\` in code; it picks the desktop or phone class (font size is not a theme token, so it can’t be swapped and is chosen at the class level). Size and line height come together in one class; don’t stack \`leading-*\` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
+Write \`TEXT_SIZE.<step>\` in code; it picks the desktop or phone class. Mobile data pages can also use \`touchTextStyle(role)\` with the optional type tokens in the mobile design guidelines. Size and line height come together in one class; don’t stack \`leading-*\` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
 
 | \`TEXT_SIZE\` | Desktop size / line height | Phone | Used for |
 |---|---|---|---|

@@ -101,6 +101,13 @@ export function avatarInitials(name: string, size = 28): string {
 export function Avatar(props: AvatarProps) {
   // 默认尺寸按端：桌面 28（reui 列表密度），手机 40（Ionic iOS 列表头像、antd-mobile List 的 40–44）
   const size = () => props.size ?? (TOUCH ? 40 : 28)
+  /** 手机两字母首字的字号：本档（≤ 24 → 12、≤ 32 → 14、≤ 40 → 16）放不下时按 0.4 倍头像宽收；单字不收 */
+  const touchInitialsSize = () => {
+    if (!TOUCH || avatarInitials(props.name, size()).length < 2) return undefined
+    const scale = size() <= 24 ? 12 : size() <= 32 ? 14 : size() <= 40 ? 16 : 20
+    const fit = Math.floor(size() * 0.4)
+    return fit < scale ? fit : undefined
+  }
   const shape = () => props.shape ?? 'circle'
   const radius = () => avatarRadius(size(), shape()).class
   // 圆头像的角标锚在圆周 45° 处（离外框边 inset），角标自身居中在锚点上：不管角标多大都压在圆边上
@@ -136,7 +143,8 @@ export function Avatar(props: AvatarProps) {
               <Text
                 testID={props.fallbackTestID}
                 class="font-semibold"
-                style={{ color: token(fg()) as string }}
+                // 手机字阶大一档：两个拉丁字母在小头像里会顶出圆形，按头像宽收字号（约 0.4 倍，不大于本档字号）；单个字照常
+                style={{ color: token(fg()) as string, ...(touchInitialsSize() ? { fontSize: touchInitialsSize() } : {}) }}
                 // 首字随头像分档：≤ 24 → 11，≤ 32 → 12，≤ 40 → 13，更大 16（Panelo：22–28 的头像 10 / 600）
                 classList={{ [TEXT_SIZE.caption]: size() <= 24, [TEXT_SIZE.small]: size() > 24 && size() <= 32, [TEXT_SIZE.body]: size() > 32 && size() <= 40, [TEXT_SIZE.title]: size() > 40 }}
               >

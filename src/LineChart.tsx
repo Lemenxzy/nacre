@@ -1,8 +1,7 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
 import { controlRadius } from './controlMetrics'
-import { columnLabelStep } from './ColumnChart'
 import { estimateTextWidth } from './HelpTip'
-import { TEXT_SIZE } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
 import { CHART_DOT, axisTop, chartColor, chartGap, chartInk, chartStroke, createDrawIn, legendSpacing, linePath, segments } from './chartKit'
 import type { ChartTone, Point } from './chartKit'
 
@@ -45,8 +44,12 @@ export type LineChartProps = {
   testID?: string
 }
 
-/** 横轴一个标签连同两侧留白（同 ColumnChart） */
-const LABEL_SLOT = 40
+/** 横轴相邻两个标签之间至少留的空 */
+const LABEL_GAP = 8
+/** 刻度隔格（同 ColumnChart）：1 / 2 / 3 / 4 / 6 / 8 / 12 */
+const NICE_STEPS = [1, 2, 3, 4, 6, 8, 12]
+/** 横轴标签的字号（caption：桌面 11、手机 12），估宽用 */
+const LABEL_FONT = TOUCH ? 12 : 11
 const DEFAULT_TONES: ChartTone[] = ['brand', 'chart-2', 'chart-3', 'chart-4', 'chart-5']
 
 const toneOf = (series: readonly LineSeries[], i: number): ChartTone => series[i].tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]
@@ -86,7 +89,51 @@ export function LineChart(props: LineChartProps) {
     ? width / 2 : padX() + (i * (width - padX() * 2)) / (count() - 1)
   const yOf = (value: number, height: number) => height <= padTop() + padBottom()
     ? height / 2 : padTop() + (1 - Math.min(1, Math.max(0, value / (top() || 1)))) * (height - padTop() - padBottom())
-  const step = () => columnLabelStep(count(), size().width)
+  // 横轴标签：首个贴图区左缘左对齐、末个贴右缘右对齐，其余居中压在点下。
+  // 宽先按字估、排出来后用量到的宽；隔格的步长把首末向里收的那段算进去，仍放不下时让倒数第二个让位
+  const measured = signal<Record<number, number>>({})
+  const labelWidth = (i: number) => measured()[i] ?? Math.ceil(estimateTextWidth(props.labels[i] ?? '', LABEL_FONT * 1.1))
+  const step = () => {
+    const width = size().width
+    if (count() <= 1 || width <= 0) return 1
+    const pitch = (width - padX() * 2) / (count() - 1)
+    const widest = Math.max(...props.labels.map((_, i) => labelWidth(i)))
+    const shift = Math.max(0, widest / 2 - padX())
+    const need = Math.ceil((widest + LABEL_GAP + shift) / Math.max(1, pitch))
+    return NICE_STEPS.find((s) => s >= need) ?? need
+  }
+  const labelLeft = (i: number) => {
+    const width = size().width
+    const w = labelWidth(i)
+    if (i === 0) return 0
+    if (i === count() - 1) return Math.max(0, width - w)
+    return Math.max(0, Math.min(width - w, xOf(i, width) - w / 2))
+  }
+  /** 要显示的标签：按步长隔格，当前格总显示；相撞时普通标签让位给首、末与当前格（末格撞上时让倒数第二个让位） */
+  const shownLabels = computed(() => {
+    const n = count()
+    const current = props.current
+    const hasCurrent = current !== undefined && current >= 0 && current < n
+    const candidates: number[] = []
+    for (let i = 0; i < n; i++) {
+      if (hasCurrent && i === current) candidates.push(i)
+      else if (i % step() === 0 && (!hasCurrent || Math.abs(i - current!) >= step())) candidates.push(i)
+    }
+    const pinned = (i: number) => i === 0 || (hasCurrent && i === current)
+    const kept: number[] = []
+    const collides = (a: number, b: number) => labelLeft(b) < labelLeft(a) + labelWidth(a) + LABEL_GAP
+    for (const i of candidates) {
+      const isLast = i === n - 1
+      while (kept.length > 0 && collides(kept[kept.length - 1]!, i)) {
+        const prev = kept[kept.length - 1]!
+        // 末格或当前格撞上前一个普通标签：前一个让位；否则自己让位
+        if ((isLast || pinned(i)) && !pinned(prev)) kept.pop()
+        else break
+      }
+      if (kept.length === 0 || !collides(kept[kept.length - 1]!, i)) kept.push(i)
+    }
+    return new Set(kept)
+  })
   const setActive = (index: number | null) => {
     if (untracked(active) === index) return
     active.set(index)
@@ -220,27 +267,28 @@ export function LineChart(props: LineChartProps) {
           />
         </View>
       </View>
-      {/* 横轴标签：居中压在点下，隔几格标一个（同 ColumnChart 的步长）；当前格总标，邻近的让位 */}
-      <View class="h-4 relative" style={{ marginLeft: gutter(), marginTop: -4 }}>
+      {/* 横轴标签：首个左对齐、末个右对齐、其余居中压在点下；不显示的透明占位，量宽不受影响 */}
+      <View testID={props.testID ? `${props.testID}-labels` : undefined} class="h-4 relative" style={{ marginLeft: gutter(), marginTop: -4 }}>
         <Each of={props.labels} key={(_, i) => String(i)}>
-          {(text, index) => {
-            const shown = () => {
-              const i = index()
-              const current = props.current
-              if (current === i) return true
-              if (i % step() !== 0) return false
-              return current === undefined || current < 0 || Math.abs(i - current) >= step()
-            }
-            return (
+          {(text, index) => (
+            <View
+              testID={props.testID ? `${props.testID}-label-${index()}` : undefined}
+              class="absolute top-0"
+              style={{ left: labelLeft(index()), opacity: shownLabels().has(index()) ? 1 : 0 }}
+              onLayout={(e) => {
+                const w = Math.ceil(e.bounds.size.width)
+                if (w > 0 && untracked(measured)[index()] !== w) measured.update((all) => ({ ...all, [index()]: w }))
+              }}
+            >
               <Text
-                class={`absolute top-0 text-center ${TEXT_SIZE.caption} tabular-nums`}
+                class={`${TEXT_SIZE.caption} tabular-nums`}
                 classList={{ 'font-semibold text-foreground': props.current === index(), 'text-muted-foreground': props.current !== index() }}
-                style={{ left: Math.max(-gutter(), Math.min(size().width - LABEL_SLOT, xOf(index(), size().width) - LABEL_SLOT / 2)), width: LABEL_SLOT, numberOfLines: 1 }}
+                style={{ numberOfLines: 1 }}
               >
-                {shown() ? text() : ''}
+                {text()}
               </Text>
-            )
-          }}
+            </View>
+          )}
         </Each>
       </View>
     </View>

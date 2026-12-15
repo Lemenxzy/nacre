@@ -11,7 +11,7 @@ import { listing, component, exampleCode, markdownOf, pages, pageOf, type Locale
 import { canonicalPageKey } from '../docs/page-aliases.ts'
 import { apiTable } from './ui-docs-markdown.ts'
 import { API } from '../example/gallery/api.generated.ts'
-import { STYLE_PRESETS, structureTokens } from '../src/style.ts'
+import { STYLE_PRESETS, TOUCH_PAGE_TOKENS, structureTokens, touchStructureTokens } from '../src/style.ts'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PROTOCOL = '2025-06-18'
@@ -98,6 +98,7 @@ const TOOLS: Tool[] = [
       type: 'object',
       properties: {
         format: { type: 'string', enum: ['markdown', 'json'] },
+        device: { type: 'string', enum: ['desktop', 'touch'], description: '结构默认取桌面，touch 取手机控件和可选的数据页排版、间距、投影' },
         preset: { type: 'string', enum: Object.keys(STYLE_PRESETS), description: '结构风格，默认 standard' },
         query: { type: 'string', description: '只返回名称包含该词的 token' },
         kind: { type: 'string', enum: ['color', 'structure', 'all'], description: '默认 all' },
@@ -109,17 +110,24 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_rules',
-    description: '取在本仓库用 Nacre 写界面必须遵守的规则（只用组件库、颜色只用语义 token、缺组件先补进库并写文档与测试、NSH 不是 React 等）。开始写任何界面代码前先读一遍。',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    description: '读取 Nacre 组件用法。手机和触控预览传 device=touch，返回移动端设计规范，支持中英文。省略设备或传 desktop 保留原有组件库规则。',
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        device: { type: 'string', enum: ['desktop', 'touch'] },
+        locale: { ...LOCALE_PROP, description: '移动端规范的语言，默认 zh-CN' },
+      },
+    },
     run: rules,
   },
 ]
 
-function rules() {
+function rules(args: Record<string, string> = {}) {
+  if (args.device === 'touch') return markdownOf('mobile', localeOf(args))!
   return readFileSync(join(PKG, 'skills/csp-ui/SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '')
 }
 
-function tokens({ kind = 'all', theme = 'olo', preset = 'standard', query = '', format }: Record<string, string>) {
+function tokens({ device = 'desktop', kind = 'all', theme = 'olo', preset = 'standard', query = '', format }: Record<string, string>) {
   const seed = STYLE_PRESETS[preset as keyof typeof STYLE_PRESETS]
   const match = (key: string) => key.toLowerCase().includes(query.toLowerCase())
   const colors: Record<string, { light: string; dark: string }> = {}
@@ -131,7 +139,7 @@ function tokens({ kind = 'all', theme = 'olo', preset = 'standard', query = '', 
     }
   }
   const structure = kind === 'color' ? {} : Object.fromEntries(
-    Object.entries(structureTokens(seed)).filter(([key]) => match(`--${key}`)),
+    Object.entries(device === 'touch' ? { ...touchStructureTokens(seed), ...TOUCH_PAGE_TOKENS } : structureTokens(seed)).filter(([key]) => match(`--${key}`)),
   )
   if (format === 'json') {
     return {
@@ -149,6 +157,7 @@ function tokens({ kind = 'all', theme = 'olo', preset = 'standard', query = '', 
   }
   if (Object.keys(structure).length) {
     out.push(`# 结构 token（${preset}）`, '')
+    if (device === 'touch') out.push('手机画廊在 touchStructureTokens() 上叠加 TOUCH_PAGE_TOKENS。m- 前缀用于可选的数据页，正文按角色调用 touchTextStyle()。聊天正文沿用 TEXT_SIZE.body。', '')
     if (!query) out.push('同一行用相同尺寸档。控件用 `h-(--control-h-sm)` 和 `rounded-(--r-control-sm)`，按钮用 `px-(--control-px-sm)`，有描边的输入框用 `px-(--field-inset-sm)`，无描边的触发器用 `pl-(--field-px-sm)`。字号用 `TEXT_SIZE`。', '')
     out.push('| token | 值 |', '|---|---|')
     for (const [key, value] of Object.entries(structure)) out.push(`| \`--${key}\` | ${value} |`)
@@ -192,6 +201,7 @@ function searchHits(query: string, locale: Locale = 'zh-CN') {
 // 仅匹配登记的资源。URI 不参与文件路径拼接。
 const resources = [
   { uri: 'nacre://rules', name: 'Nacre rules', mimeType: 'text/markdown', read: rules },
+  { uri: 'nacre://rules/touch', name: 'Nacre mobile guidelines', mimeType: 'text/markdown', read: () => rules({ device: 'touch' }) },
   { uri: 'nacre://catalog', name: 'Component catalog', mimeType: 'application/json', read: () => readFileSync(join(PKG, 'docs/generated/catalog.json'), 'utf8') },
   ...['en', 'zh-CN'].map((locale) => ({
     uri: `nacre://index/${locale}`, name: `Nacre index (${locale})`, mimeType: 'text/markdown',
@@ -241,7 +251,7 @@ function handle(msg: Message): void {
         protocolVersion: PROTOCOL,
         capabilities: { tools: {}, resources: {} },
         serverInfo: { name: 'csp-ui', version: '0.3.0' },
-        instructions: 'Nacre 是 NSH 原生 TSX 应用（桌面与触控）的组件库。写界面前先 get_rules；不确定用哪个组件先 search_components；用某个组件前 get_component 看示例与 API。',
+        instructions: 'Nacre 是 NSH 原生 TSX 应用（桌面与触控）的组件库。用 get_rules 查规范，get_tokens 查主题。手机、移动端和触控预览给两者传 device=touch。用 search_components 选型，get_component 查看示例与 API。',
       })
     case 'ping':
       return reply(id, {})

@@ -247,6 +247,12 @@
       "from": "src/Card.tsx",
       "entry": "nacre"
     },
+    "CardSurface": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/cardSurface.ts",
+      "entry": "nacre"
+    },
     "CardVariant": {
       "status": "stable",
       "kind": "type",
@@ -922,6 +928,18 @@
     "Disclosure": {
       "status": "experimental",
       "kind": "value",
+      "from": "src/Disclosure.tsx",
+      "entry": "nacre"
+    },
+    "DisclosureContent": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Disclosure.tsx",
+      "entry": "nacre"
+    },
+    "DisclosureContentProps": {
+      "status": "experimental",
+      "kind": "type",
       "from": "src/Disclosure.tsx",
       "entry": "nacre"
     },
@@ -3415,10 +3433,10 @@
       "from": "src/textSize.ts",
       "entry": "nacre"
     },
-    "TOUCH_CELL": {
+    "TOUCH_PAGE_TOKENS": {
       "status": "experimental",
       "kind": "value",
-      "from": "src/touch/list.tsx",
+      "from": "src/style.ts",
       "entry": "nacre"
     },
     "TouchAction": {
@@ -3451,6 +3469,12 @@
       "from": "src/touch/Cascader.tsx",
       "entry": "nacre"
     },
+    "touchCell": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/list.tsx",
+      "entry": "nacre"
+    },
     "TouchComboboxSheet": {
       "status": "experimental",
       "kind": "value",
@@ -3475,6 +3499,12 @@
       "from": "src/touch/Form.tsx",
       "entry": "nacre"
     },
+    "touchContentInset": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/page.ts",
+      "entry": "nacre"
+    },
     "TouchGroup": {
       "status": "experimental",
       "kind": "value",
@@ -3497,6 +3527,12 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
+      "entry": "nacre"
+    },
+    "touchPageValue": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/page.ts",
       "entry": "nacre"
     },
     "TouchRow": {
@@ -3587,6 +3623,12 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
+      "entry": "nacre"
+    },
+    "touchTextStyle": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/page.ts",
       "entry": "nacre"
     },
     "TouchTrigger": {

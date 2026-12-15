@@ -22,7 +22,7 @@ const teams = () => [
 export function FilterBarUsage() {
   const fields: FilterField[] = [
     { key: 'customer', label: tx('客户', 'Customer', '顧客', '客戶'), type: 'text' },
-    { key: 'ticketNo', label: tx('工单号', 'Ticket number', 'チケット番号', '工單號'), type: 'text' },
+    { key: 'ticketNo', label: tx('工单号', 'Ticket ID', 'チケット番号', '工單號'), type: 'text' },
     {
       key: 'state',
       label: tx('状态', 'Status', 'ステータス', '狀態'),
@@ -152,8 +152,8 @@ export function FilterChipCompact() {
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
-    { key: 'nickname', label: tx('客户昵称', 'Customer nickname', '顧客のニックネーム', '客戶暱稱'), type: 'text' },
-    { key: 'accountNo', label: tx('账户号', 'Account number', '口座番号', '賬戶號'), type: 'int' },
+    { key: 'nickname', label: tx('客户昵称', 'Nickname', '顧客のニックネーム', '客戶暱稱'), type: 'text' },
+    { key: 'accountNo', label: tx('账户号', 'Account ID', '口座番号', '賬戶號'), type: 'int' },
   ]
   const values = signal<FilterValues>({})
   const field = signal('nickname')
@@ -224,8 +224,8 @@ export function FilterBarOverflow() {
 
 export function FilterBarCollapsed() {
   const fields: FilterField[] = [
-    { key: 'ticket', label: tx('工单号', 'Ticket number', 'チケット番号', '工單號'), type: 'text' },
-    { key: 'account', label: tx('账户号', 'Account number', '口座番号', '賬戶號'), type: 'int' },
+    { key: 'ticket', label: tx('工单号', 'Ticket ID', 'チケット番号', '工單號'), type: 'text' },
+    { key: 'account', label: tx('账户号', 'Account ID', '口座番号', '賬戶號'), type: 'int' },
     {
       key: 'status',
       label: tx('状态', 'Status', 'ステータス', '狀態'),

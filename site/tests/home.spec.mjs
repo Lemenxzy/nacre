@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 for (const en of [false, true]) {
-  const prefix = en ? '/en' : ''
+  const prefix = en ? '/en' : '/zh-cn'
   const locale = en ? 'en' : 'zh-CN'
   test(`${locale} 首页可直达画廊、组件分类和 AI 资料`, async ({ page, request }) => {
     await page.goto(prefix + '/')
@@ -24,14 +24,14 @@ for (const en of [false, true]) {
     for (const [route, key] of [['components/field', 'field'], ['guides/ai', 'ai']]) {
       await page.goto(`${prefix}/${route}/`)
       await page.getByRole('button', { name: en ? 'Copy for AI' : '复制给 AI' }).click()
-      const md = readFileSync(`../docs/md${prefix}/${key}.md`, 'utf8')
+      const md = readFileSync(`../docs/md${en ? '/en' : ''}/${key}.md`, 'utf8')
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(md)
     }
   })
 }
 
 test('点击首页预览图即可运行真实控件', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   let resume
   const loading = new Promise(resolve => { resume = resolve })
   await page.route('**/runtime/?**', async route => {
@@ -48,7 +48,7 @@ test('点击首页预览图即可运行真实控件', async ({ page }) => {
 })
 
 test('滚动到示例即可填写邀请，重置和提交都会清空邮箱', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const lab = page.locator('.home-lab')
   await expect(lab.locator('iframe')).toHaveCount(0)
   await page.mouse.wheel(0, await lab.evaluate(el => el.offsetTop - 80))
@@ -92,7 +92,7 @@ test('邀请卡可搜索团队、核对权限和邀请摘要，重置后恢复�
   await expect(card.getByText('Enter a valid email address.')).toBeVisible()
   await email.fill('lee@example.com')
   await card.getByRole('button', { name: 'Create invitation' }).click()
-  const summary = card.getByText('lee@example.com · Research · Admin · 简体中文 · No expiry')
+  const summary = card.getByText('lee@example.com · Research · Admin · English · No expiry')
   await expect(summary).toBeVisible()
   await card.getByRole('button', { name: 'Reset' }).click()
   await expect(summary).toBeHidden()
@@ -131,7 +131,7 @@ for (const mode of ['desktop', 'touch']) {
   test(`${mode} 邀请卡和欢迎语的控件间距随滑块变化并可还原`, async ({ browser, baseURL }) => {
     const touch = mode === 'touch'
     const page = await browser.newPage({ baseURL, hasTouch: touch })
-    await page.goto(`/?mode=${mode}#workbench`)
+    await page.goto(`/zh-cn/?mode=${mode}#workbench`)
     const lab = page.locator('.home-lab')
     const card = lab.frameLocator('iframe')
     const space = lab.getByRole('slider', { name: '元素间距' })
@@ -161,7 +161,7 @@ for (const mode of ['desktop', 'touch']) {
 
   test(`${mode} 柱形和底轨随主题变化，保留周期、数值和命中位置`, async ({ browser, baseURL }) => {
     const page = await browser.newPage({ baseURL, hasTouch: mode === 'touch' })
-    await page.goto(`/?mode=${mode}&sample=segmented#workbench`)
+    await page.goto(`/zh-cn/?mode=${mode}&sample=segmented#workbench`)
     const lab = page.locator('.home-lab')
     const card = lab.frameLocator('iframe')
     const first = card.getByTestId('report-chart-column-0')
@@ -253,7 +253,7 @@ test('直达示例时遵循省流量设置，按需加载邀请卡', async ({ pa
 })
 
 for (const en of [false, true]) {
-  const prefix = en ? '/en' : ''
+  const prefix = en ? '/en' : '/zh-cn'
   test(`${en ? 'en' : 'zh-CN'} 切示例后可独立复制 TSX、整页文档和 MCP 地址`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto(prefix + '/')
@@ -262,7 +262,7 @@ for (const en of [false, true]) {
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
     for (const [key, name] of [['select', 'SelectMenu'], ['segmented', 'Segmented'], ['button', 'Button']]) {
       await lab.getByRole('radio', { name, exact: true }).check()
-      const md = readFileSync(`../docs/md${prefix}/${key}.md`, 'utf8')
+      const md = readFileSync(`../docs/md${en ? '/en' : ''}/${key}.md`, 'utf8')
       const source = await lab.locator('pre:visible').textContent()
       expect(source).toContain("from 'nacre'")
       expect(md).toContain(source)
@@ -283,7 +283,7 @@ test('剪贴板拒绝写入时保留代码与复制入口，可手动复制', as
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('Denied'))
   })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   await page.getByRole('radio', { name: 'TSX' }).check()
   const copy = page.getByRole('button', { name: '复制代码' })
   await copy.click()
@@ -293,11 +293,11 @@ test('剪贴板拒绝写入时保留代码与复制入口，可手动复制', as
 })
 
 test('组件索引按组件、示例与旧名查找，清空时恢复分类', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const filter = page.getByRole('searchbox', { name: '筛选组件' })
   for (const [query, key] of [['selectmenu', 'select'], ['ButtonUsage', 'button'], ['chat-composer', 'composer']]) {
     await filter.fill(query)
-    const result = page.locator(`.category-grid a[href="/components/${key}/"]`)
+    const result = page.locator(`.category-grid a[href="/zh-cn/components/${key}/"]`)
     await expect(result).toBeVisible()
     if (key === 'select') await expect(result).toHaveText('SelectMenu')
   }
@@ -323,7 +323,7 @@ test('慢帧下光流与贝壳能暂停、恢复，搜索和减少动态效果�
       }
     }
   })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   if (!await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) {
     await expect(page.locator('[data-motion]')).toBeHidden()
     return
@@ -362,16 +362,16 @@ test('浏览器没有 WebGL 时显示静态封面，文档和代码仍可使用'
       return type === 'webgl2' ? null : original.call(this, type, ...args)
     }
   })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   await expect(page.locator('[data-motion]')).toBeHidden()
   await expect(page.locator('.nacre-hero canvas')).toHaveCSS('background-image', /nacre-shell\.webp/)
   await page.getByRole('radio', { name: 'TSX' }).check()
   await expect(page.locator('.lab-code:visible pre:visible')).toContainText('InviteCard')
-  await expect(page.locator('.home-lab').getByRole('link', { name: '查看 API' })).toHaveAttribute('href', '/components/select/')
+  await expect(page.locator('.home-lab').getByRole('link', { name: '查看 API' })).toHaveAttribute('href', '/zh-cn/components/select/')
 })
 
 test('精选折线图随指针更新，点流光直接到对应示例', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const featured = page.locator('.home-featured')
   const hour = featured.locator('.plot-readout text').first()
   await expect(hour).toHaveText('15:00')
@@ -388,7 +388,7 @@ test('精选折线图随指针更新，点流光直接到对应示例', async ({
 
 test('减少动态效果时演示默认静止，手动播放后可用键盘接管', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const plot = page.getByRole('slider', { name: '按小时查看会话量' })
   await plot.scrollIntoViewIfNeeded()
   await expect(plot).toHaveAttribute('aria-valuenow', '15')
@@ -401,7 +401,7 @@ test('减少动态效果时演示默认静止，手动播放后可用键盘接�
 
 test('主题参数即时改变组件，切换视图、外观和重置都保留输入', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/#workbench')
+  await page.goto('/zh-cn/#workbench')
   const lab = page.locator('.home-lab')
   const card = lab.frameLocator('iframe')
   const email = card.getByRole('textbox', { name: '邮箱' })
@@ -436,7 +436,7 @@ test('主题参数即时改变组件，切换视图、外观和重置都保留�
 
 test('触控主题同时改变分段、开关、表单按钮和多行输入，重置不影响内容', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, hasTouch: true })
-  await page.goto('/?mode=touch#workbench')
+  await page.goto('/zh-cn/?mode=touch#workbench')
   const lab = page.locator('.home-lab')
   const card = lab.frameLocator('iframe')
   const slider = name => lab.getByRole('slider', { name })
@@ -498,7 +498,7 @@ test('触控与桌面各自保存主题值，未加载时拖动也能启动真�
 
 test('精选演示在时间轴尽头往返，点击折线不抢焦点，暂停后保持当前小时', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const plot = page.getByRole('slider', { name: '按小时查看会话量' })
   const dock = page.locator('.feature-dock')
   await plot.scrollIntoViewIfNeeded()
@@ -541,4 +541,26 @@ test('窄屏仍可独立点按所有演示选项和三张卡片', async ({ brows
     await page.goBack()
   }
   await context.close()
+})
+
+test('首页宣传片：滚到才加载，按语言与明暗选片，切明暗换片；减弱动效不自动播、给控件', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' })
+  await page.goto('/en/')
+  const video = page.locator('.promo-video')
+  expect(await video.evaluate((el) => el.currentSrc)).toBe('')
+  await video.scrollIntoViewIfNeeded()
+  await expect.poll(() => video.evaluate((el) => el.currentSrc.split('/').pop())).toBe(`nacre-en-${await page.evaluate(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))}.mp4`)
+  await expect.poll(() => video.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true)
+  const next = await page.evaluate(() => (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'))
+  await page.evaluate((value) => { document.documentElement.dataset.theme = value }, next)
+  await expect.poll(() => video.evaluate((el) => el.currentSrc.split('/').pop())).toBe(`nacre-en-${next}.mp4`)
+  await expect(page.locator('.promo figcaption a').first()).toHaveAttribute('href', '/en/components/segmented/')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/ja/')
+  const still = page.locator('.promo-video')
+  await still.scrollIntoViewIfNeeded()
+  await expect.poll(() => still.evaluate((el) => el.currentSrc.split('/').pop())).toMatch(/^nacre-ja-JP-(light|dark)\.mp4$/)
+  await page.waitForTimeout(800)
+  expect(await still.evaluate((el) => ({ paused: el.paused, controls: el.controls }))).toEqual({ paused: true, controls: true })
 })

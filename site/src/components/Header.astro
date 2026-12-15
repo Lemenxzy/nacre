@@ -25,7 +25,7 @@ const routes = [
   { to: 'guides/quick-start', label: t('文档', 'Docs', 'ドキュメント', '文件'), active: path.startsWith('components') || (path.startsWith('guides/') && path !== 'guides/ai') },
   { to: 'guides/ai', label: t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP'), active: path === 'guides/ai' },
 ]
-const translation = /^(components|guides)\//.test(path) && await getEntry('docs', (en ? '' : 'en/') + path)
+const translation = /^(components|guides)\//.test(path) && await getEntry('docs', language(en ? 'zh-CN' : 'en').prefix + path)
 const here = Astro.locals.starlightRoute.headings
 const there = translation ? (await render(translation)).headings : []
 const anchors = Object.fromEntries(here.flatMap((heading, index) => {

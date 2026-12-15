@@ -2017,7 +2017,7 @@
     "zh-CN": {
       "dos": [
         "默认展开最常用的一组",
-        "展开内容缩进 18 与标题文字对齐",
+        "展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐",
         "记录行一次只展开一条",
         "同一处的几块折叠标题用同一个 variant 和箭头位置",
         "分组标题上的操作（清空、新建）放 actions"
@@ -2049,7 +2049,7 @@
     "en": {
       "dos": [
         "Expand the most-used group by default",
-        "Indent expanded content 18 to align with the heading text",
+        "Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text",
         "Expand only one record row at a time",
         "Give the collapsible headings in one place the same variant and chevron position",
         "Put actions on a group heading (Clear, New) in actions"

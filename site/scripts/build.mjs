@@ -5,7 +5,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXAMPLE_CODE } from '../../docs/generated/examples.ts'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n.ts'
-import { DOC_LOCALES, LOCALE_LABELS, proseIsEnglish } from '../../docs/locale.ts'
+import { DEFAULT_GALLERY_LOCALE, DOC_LOCALES, LOCALE_LABELS, proseIsEnglish } from '../../docs/locale.ts'
 import { structureTokens, touchStructureTokens } from '../../src/style.ts'
 import { groupLabels } from '../../docs/groups.ts'
 import { pages, pagePath } from '../src/catalog.mjs'
@@ -108,7 +108,7 @@ if (mode !== '--runtime-only') {
   mkdirSync(content, { recursive: true })
   cpSync(join(ui, 'src/style.ts'), join(content, '_style.ts'))
   const locales = DOC_LOCALES.map(lang => ({ lang, label: LOCALE_LABELS[lang], en: proseIsEnglish(lang) }))
-  writeFileSync(join(content, '_locales.json'), JSON.stringify({ locales, groupLabels }))
+  writeFileSync(join(content, '_locales.json'), JSON.stringify({ defaultLocale: DEFAULT_GALLERY_LOCALE, locales, groupLabels }))
   writeFileSync(join(content, '_tokens.json'), JSON.stringify({ desktop: structureTokens(), touch: touchStructureTokens() }))
   const { languages, language } = await import('../src/language.ts')
   // Only the three examples mounted by player/App.tsx belong in the homepage.
@@ -152,8 +152,12 @@ if (mode !== '--runtime-only') {
     }
   }
   execFileSync(process.execPath, [join(site, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: site, stdio: 'inherit' })
-  // 首页的 AI 入口和「复制给 AI」读取同一套生成物，保留 llms.txt 中的相对路径。
   const dist = join(site, 'dist')
+  // 无语言前缀的入口直接提供英文 HTML，保留旧链接里的查询、章节锚点和无 JS 访问。
+  // 在 Pagefind 索引之后写入，搜索和站点地图只收录带语言前缀的页面。
+  const primary = join(dist, language(DEFAULT_GALLERY_LOCALE).prefix)
+  for (const entry of readdirSync(primary)) cpSync(join(primary, entry), join(dist, entry), { recursive: true })
+  // 首页的 AI 入口和「复制给 AI」读取同一套生成物，保留 llms.txt 中的相对路径。
   for (const file of ['llms.txt', 'llms.en.txt', 'llms-full.txt', 'llms-full.en.txt', 'md', 'generated/catalog.json', 'tokens.md']) {
     cpSync(join(docs, file), join(dist, file), { recursive: true })
   }

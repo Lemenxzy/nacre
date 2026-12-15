@@ -2,6 +2,7 @@ import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { Avatar, Button, Cascader, DropdownMenu, GrowMenu, GrowMenuFooter, Highlight, IconButton, Segmented, SelectMenu, SelectTrigger } from 'nacre'
 import type { CascaderNode } from 'nacre'
+import { tx } from '../../docs/i18n'
 import { Section } from './Section'
 
 export const AGENTS = [
@@ -26,7 +27,7 @@ export const TREE: CascaderNode[] = [
 
 /** 菜单与选择的基线：下拉菜单全部变体（图标、快捷键、勾选、分隔、组标题、危险项、禁用）；选择框打开态；可搜索组合框；级联 */
 export function MenuSection() {
-  const lang = signal('zh')
+  const lang = signal(tx('zh', 'en', 'en', 'hk'))
   const one = signal<string[]>(['a'])
   const path = signal<string[]>([])
   const last = signal('')

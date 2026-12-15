@@ -9,7 +9,8 @@ export const doc: ComponentDoc = {
   components: ['Divider'],
   usage: { fn: 'DividerUsage', title: '用法', description: '横向：父容器给宽，线撑满；上下的间距由父容器的 gap 决定。' },
   examples: [
-    { fn: 'DividerVertical', title: '竖向', description: 'vertical：工具条里把两组操作隔开，高度跟随父行（父行要有确定高度）。' },
+    { fn: 'DividerVertical', title: '竖向', description: 'vertical：工具条里把两组操作隔开，不给 length 时高度跟随父行（父行要有确定高度）；给 length（sm 12、md 16）时定长并在父行里垂直居中。' },
+    { fn: 'DividerFixed', title: '定长竖线', description: '父行比线高时（顶栏、工具条）给 length，线定长并在行内垂直居中。' },
     { fn: 'DividerMeta', title: '元信息行', description: '一行里的时间、渠道、坐席用竖线隔开，比「·」更清楚地分成几段。' },
     { fn: 'DividerInCard', title: '卡片里的分组', description: '同一张卡片里的两组字段用一根线分开；卡片与卡片之间不画线。', wide: true },
   ],
@@ -22,7 +23,8 @@ export const doc: ComponentDoc = {
     summary: 'A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.',
     examples: {
       DividerUsage: { title: 'Usage', description: 'Horizontal: the parent sets the width and the line fills it; the spacing above and below comes from the parent’s gap.' },
-      DividerVertical: { title: 'Vertical', description: 'vertical: separates two groups of actions in a toolbar; its height follows the parent row (which needs a definite height).' },
+      DividerVertical: { title: 'Vertical', description: 'vertical: separates two groups of actions in a toolbar; without length its height follows the parent row (which needs a definite height); with length (sm 12, md 16) it has a fixed height and is centered in the row.' },
+      DividerFixed: { title: 'Fixed length', description: 'When the parent row is taller than the line (a title bar, a toolbar), pass length: the line has a fixed length and is centered in the row.' },
       DividerMeta: { title: 'Metadata row', description: 'Vertical lines separate the time, channel and agent in one row, splitting it into segments more clearly than “·”.' },
       DividerInCard: { title: 'Groups in a card', description: 'A single line separates two groups of fields in one card; don’t draw lines between cards.' },
     },

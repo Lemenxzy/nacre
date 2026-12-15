@@ -17,14 +17,6 @@ const labels: Record<string, { name: string; detail: string }> = {
 }
 const apiLabel = t('查看 API', 'Read API', 'API を見る', '查看 API')
 const total = componentCount
-const screens = [
-  { key: 'chat', label: t('会话', 'Conversations', '会話', '對話'), alt: t('客服应用会话页：会话列表、消息流与客户资料', 'Support app conversation screen: conversation list, message thread and customer profile', '会話一覧、メッセージ、顧客情報', '客服應用對話頁，包含對話列表、訊息和客戶資料'),
-    components: [['sidebar', 'Sidebar'], ['list', 'ListRow'], ['chat-message', 'ChatMessage'], ['chat-timeline', 'ChatDatePill'], ['chat-system-line', 'ChatSystemLine'], ['composer', 'ComposerFrame'], ['avatar', 'Avatar'], ['badge', 'Badge'], ['disclosure', 'Disclosure'], ['search-field', 'SearchField']] },
-  { key: 'dashboard', label: t('工作看板', 'Dashboard', 'ダッシュボード', '工作看板'), alt: t('客服应用看板：坐席概况、指标卡与满意度图表', 'Support app dashboard: agent summary, KPI cards and satisfaction charts', 'ダッシュボードの担当者、指標、満足度グラフ', '客服應用看板，包含客服概況、指標卡和滿意度圖表'),
-    components: [['stat-card', 'StatCard'], ['segmented', 'Segmented'], ['tag', 'Tag'], ['card', 'Card'], ['tooltip', 'HelpTip'], ['avatar', 'Avatar']] },
-  { key: 'records-list', label: t('会话记录', 'Records', '会話履歴', '對話記錄'), alt: t('客服应用会话记录：筛选栏、数据表与分页', 'Support app conversation records: filter bar, data table and pagination', '履歴画面のフィルター、データ表、ページ切替', '客服應用對話記錄，包含篩選欄、資料表和分頁'),
-    components: [['filter', 'FilterBar'], ['table', 'QueryTable'], ['table', 'Pager'], ['select', 'SelectTrigger'], ['filter', 'KeywordSearch']] },
-]
 const icons: Record<string, string> = {
   基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
   列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat',
@@ -134,26 +126,21 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
     </div>
   </section>
 
-  <section class="home-showcase" aria-labelledby="showcase-title">
+  <section class="home-promo" aria-labelledby="promo-title">
     <header class="home-section-head">
-      <h2 id="showcase-title">{t('从组件到工作台', 'Inside the workspace', 'アプリでの使用例', '從元件到工作台')}</h2>
-      <fieldset class="showcase-tabs nacre-segments">
-        <legend class="sr-only">{t('选择界面', 'Choose a screen', '画面を選択', '選擇介面')}</legend>
-        {screens.map(({ key, label }, index) => <label><input type="radio" name="showcase" value={key} checked={index === 0} /><span>{label}</span></label>)}
-      </fieldset>
+      <h2 id="promo-title">{t('画廊一览', 'Gallery tour', 'ギャラリー紹介', '畫廊一覽')}</h2>
     </header>
-    <div class="showcase">
-      {screens.map(({ key, label, alt, components }) => <figure class="showcase-screen" data-screen={key}>
-        <div class="showcase-window">
-          <img class="shot-light" src={`/showcase/${key}-light-1440.webp`} srcset={`/showcase/${key}-light-960.webp 960w, /showcase/${key}-light-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height="888" alt={alt} loading="lazy" decoding="async" />
-          <img class="shot-dark" src={`/showcase/${key}-dark-1440.webp`} srcset={`/showcase/${key}-dark-960.webp 960w, /showcase/${key}-dark-1440.webp 1440w`} sizes="(max-width: 80rem) 100vw, 74rem" width="1440" height="888" alt={alt} loading="lazy" decoding="async" />
-        </div>
-        <figcaption>
-          <span>{t('相关组件', `Used in ${label}`, '使用コンポーネント', '相關元件')}</span>
-          <ul>{components.map(([page, name]) => <li><a href={url('components/' + page)} lang="en">{name}</a></li>)}</ul>
-        </figcaption>
-      </figure>)}
-    </div>
+    <figure class="promo">
+      <div class="promo-window">
+        <video class="promo-video" data-lang={lang} muted loop playsinline preload="none" width="1440" height="810"
+          poster={`/promo/nacre-${lang}-dark.webp`}
+          aria-label={t('Nacre 组件宣传片：同一套组件在 macOS 与手机画廊里的样子，改参数、换品牌色、明暗切换', 'Nacre promo: the same components in the macOS and phone galleries, with token edits, brand colors and light and dark modes', 'Nacre 紹介動画：macOS とスマートフォンのギャラリーで同じコンポーネントを使い、トークン・ブランドカラー・ライトとダークを切り替える様子', 'Nacre 元件宣傳片：同一套元件在 macOS 與手機畫廊中的樣子，改參數、換品牌色、明暗切換')}></video>
+      </div>
+      <figcaption>
+        <span>{t('片中组件', 'In this video', '登場するコンポーネント', '片中元件')}</span>
+        <ul>{[['segmented', 'Segmented'], ['select', 'SelectMenu'], ['switch', 'Switch'], ['button', 'Button'], ['slider', 'Slider']].map(([page, name]) => <li><a href={url('components/' + page)} lang="en">{name}</a></li>)}</ul>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="home-catalog" aria-labelledby="catalog-title">
@@ -192,6 +179,30 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
 </div>
 
 <script>
+  // 宣传片：按站点明暗选文件（语言在构建时定），进视口才加载播放、离开就暂停；减弱动效时不自动播，给播放控件
+  for (const video of document.querySelectorAll<HTMLVideoElement>('.promo-video')) {
+    const lang = video.dataset.lang
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const scheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+    let visible = false
+    const load = () => {
+      const base = `/promo/nacre-${lang}-${scheme()}`
+      video.poster = base + '.webp'
+      if (video.dataset.src === base) return
+      video.dataset.src = base
+      if (!visible) return
+      video.src = base + '.mp4'
+      if (!still.matches) video.play().catch(() => {})
+    }
+    video.controls = still.matches
+    new MutationObserver(() => { delete video.dataset.src; load() }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (!visible) { video.pause(); return }
+      if (!video.src) { delete video.dataset.src; load() } else if (!still.matches) video.play().catch(() => {})
+    }, { rootMargin: '200px 0px' }).observe(video)
+    load()
+  }
   import '../art/pearl'
   for (const disclosure of document.querySelectorAll<HTMLButtonElement>('.lab-imports')) {
     disclosure.hidden = false

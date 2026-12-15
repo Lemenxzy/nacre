@@ -23,6 +23,10 @@ const title = interactive
   ? t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊')
   : t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄')
 const starred = t('我的收藏', 'Favorites', 'お気に入り', '我的收藏')
+const devices: Record<string, string> = {
+  touch: t('触控', 'Touch', 'タッチ', '觸控'),
+  desktop: t('桌面', 'Desktop', 'デスクトップ', '桌面'),
+}
 const gallery = url('playground')
 const index = url('components')
 const tileUrl = (page: (typeof components)[number]) => interactive
@@ -70,13 +74,18 @@ const tileUrl = (page: (typeof components)[number]) => interactive
             const order = featured.indexOf(page.key)
             const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
             const search = [label, page.key, page.title, page.en, ...page.components, ...page.examples.map(example => example.fn), ...aliases].join(' ').toLowerCase()
+            const count = page.examples.length
+            const examples = t(`${count} 个示例`, `${count} ${count === 1 ? 'example' : 'examples'}`, `使用例 ${count} 件`, `${count} 個範例`)
+            const device = page.device && devices[page.device]
             const name = titleOf(page, en)
             const display = componentLabel(name)
             return <li data-key={page.key} data-group={group} data-order={order < 0 ? featured.length : order} data-name={page.components[0]} data-search={search}>
               <a class="tile-link" href={tileUrl(page)} title={en ? page.summaryEn : page.summary}>
-                <TileArt name={page.key} group={group} />
-                <strong>{display.label}{display.identifier && <span lang="en"> {display.identifier}</span>}</strong>
-                <small>{label}{page.device && ' · ' + (page.device === 'touch' ? t('触控', 'Touch', 'タッチ', '觸控') : t('桌面', 'Desktop', 'デスクトップ', '桌面'))}</small>
+                <TileArt name={page.key} icon={icon} />
+                <span class="tile-caption">
+                  <strong>{display.label} {display.identifier && <span lang="en">{display.identifier}</span>}</strong>
+                  <small>{label} · {examples}{device && ' · ' + device}</small>
+                </span>
               </a>
               <button hidden class="tile-star" type="button" aria-pressed="false" aria-label={(t('收藏', 'Favorite ', 'お気に入りに追加 ', '收藏')) + name}>
                 <span aria-hidden="true" set:html={icon('star')} />
@@ -85,7 +94,7 @@ const tileUrl = (page: (typeof components)[number]) => interactive
           })}</ul>
         </section>)}
         <p class="catalog-empty" role="status" hidden>{t('没有匹配的组件。', 'No component matches that name.', '該当するコンポーネントがありません。', '沒有符合的元件。')}</p>
-        <p class="catalog-unstarred" hidden>{t('点击组件右下角的星标，就能在这里找到它。', 'Use the star on a component to save it here.', '星を押すと、ここに追加できます。', '按元件右下角的星號，即可在這裏找到它。')}</p>
+        <p class="catalog-unstarred" hidden>{t('点击组件右上角的星标，就能在这里找到它。', 'Use the star on a component to save it here.', '星を押すと、ここに追加できます。', '按元件右上角的星號，即可在這裏找到它。')}</p>
       </div>
     </div>
   </div>

@@ -23,6 +23,17 @@ export function DividerVertical() {
   )
 }
 
+export function DividerFixed() {
+  return (
+    <View class="h-10 flex-row items-center gap-2">
+      <IconButton icon="minus" label={tx('缩小', 'Zoom out', '縮小', '縮小')} />
+      <IconButton icon="plus" label={tx('放大', 'Zoom in', '拡大', '放大')} />
+      <Divider testID="demo-divider-fixed" vertical length="md" />
+      <IconButton icon="trash" label={tx('删除', 'Delete', '削除', '刪除')} />
+    </View>
+  )
+}
+
 export function DividerMeta() {
   return (
     <View class="h-4 flex-row items-center gap-2">

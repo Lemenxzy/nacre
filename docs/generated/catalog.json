@@ -91,8 +91,8 @@
       "groupEn": "Getting started",
       "title": "介绍",
       "en": "Introduction",
-      "summary": "Nacre 为 NSH 原生 TSX 应用提供通用控件、可切换主题，以及可单独导入的会话和电话组件。",
-      "summaryEn": "Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.",
+      "summary": "用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。",
+      "summaryEn": "Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.",
       "components": []
     },
     {
@@ -137,6 +137,17 @@
       "en": "Type scale and prose",
       "summary": "字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。",
       "summaryEn": "Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.",
+      "components": []
+    },
+    {
+      "key": "mobile",
+      "kind": "guide",
+      "group": "开始",
+      "groupEn": "Getting started",
+      "title": "移动端设计规范",
+      "en": "Mobile design guidelines",
+      "summary": "用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。",
+      "summaryEn": "Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.",
       "components": []
     },
     {
@@ -1751,7 +1762,7 @@
       "groupEn": "Display",
       "title": "键帽 Kbd",
       "en": "Kbd",
-      "summary": "在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。",
+      "summary": "在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。",
       "summaryEn": "Shows a shortcut in tooltips, help and empty states: a gray keycap 20 tall and at least 20 wide. Icon buttons and menu items use their own shortcut; don’t assemble one by hand.",
       "components": [
         "Kbd"
@@ -1867,6 +1878,11 @@
           "en": "Vertical"
         },
         {
+          "fn": "DividerFixed",
+          "title": "定长竖线",
+          "en": "Fixed length"
+        },
+        {
           "fn": "DividerMeta",
           "title": "元信息行",
           "en": "Metadata row"
@@ -1929,6 +1945,7 @@
       "summaryEn": "Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.",
       "components": [
         "Disclosure",
+        "DisclosureContent",
         "DisclosureRow"
       ],
       "status": "stable",
@@ -3152,5 +3169,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 159
+  "componentCount": 160
 }

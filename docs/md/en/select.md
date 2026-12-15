@@ -28,7 +28,7 @@ const LANGS = [
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectUsage() {
-  const lang = signal('zh')
+  const lang = signal('en')
   return (
     <SelectMenu
       testID="demo-select-lang"
@@ -120,8 +120,8 @@ const LANGS = [
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectPrefix() {
-  const lang = signal('zh')
-  const line = signal('zh')
+  const lang = signal('en')
+  const line = signal('en')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <SelectMenu
@@ -168,7 +168,7 @@ export function SelectSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
-        const lang = signal('zh')
+        const lang = signal('en')
         return (
           <SelectMenu
             testID={`demo-select-size-${size}`}
@@ -182,7 +182,7 @@ export function SelectSizes() {
         )
       })}
       {(['filled', 'ghost'] as const).map((variant) => {
-        const lang = signal('zh')
+        const lang = signal('en')
         return (
           <SelectMenu
             testID={`demo-select-${variant}`}
@@ -238,7 +238,7 @@ export function InviteCard() {
   const gap = () => Number(token('control-gap-sm'))
   const teams = inviteTeams()
   const roles = inviteRoles()
-  const lang = signal('zh')
+  const lang = signal('en')
   const team = signal('support')
   const email = signal('')
   const access = signal('member')
@@ -293,7 +293,7 @@ export function InviteCard() {
       </View>
       <FormActions size="sm" submitLabel="Create invitation" submitDisabled={!valid()}
         cancelLabel="Reset" onCancel={() => {
-          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+          edit(''); lang.set('en'); team.set('support'); access.set('member'); expires.set(true)
         }}
         onSubmit={invite} />
     </Card>
@@ -340,8 +340,8 @@ export function InviteCard() {
 | `prefix` | `string` | — | Muted text before the value, such as a field name. |
 | `leading` | `JSX.Element` | — | Element before the value, such as an icon or status dot. |
 | `trailing` | `JSX.Element` | — | Replaces the arrow. For a clear action, reserve this space and place the clear button outside the trigger. |
-| `variant` | `'field' \| 'filled' \| 'ghost'` | `'field'` | Use field in a form, filled for a toolbar filter, or ghost for a text-only trigger. |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | Desktop heights are 24, 28, 32 and 36 points from xs to lg. Touch uses the corresponding device tokens. |
+| `variant` | `'field' \| 'filled' \| 'ghost'` | — | Use field in a form, filled for a toolbar filter, or ghost for a text-only trigger. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | — | Desktop heights are 24, 28, 32 and 36 points from xs to lg. Touch uses the corresponding device tokens. |
 | `textSize` | `'small'` | — | Text size of the value and prefix, taken from size by default. Use small (12pt) beside small buttons in the same row. Options stay at 13pt and still line up on the left edge. |
 | `invalid` | `boolean` | — | Marks the field as invalid visually and for assistive technology. |
 | `disabled` | `boolean` | — | Disables the trigger. |

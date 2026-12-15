@@ -156,6 +156,12 @@ export function Tag(props: TagProps) {
   const root = () => pressable() && !split()
   const inner = () => pressable() && split()
   const touchAction = () => TOUCH && (pressable() || !!props.onRemove)
+  /**
+   * 触控端可点、可删的纯文字标签（text、quiet 的 soft：静止没有底也没有描边）：用户看到的边就是文字，
+   * 左右内边距用负外边距挂出去，文字对齐所在内容的边；点击区与按下、选中的底色仍是整颗胶囊。
+   * 按静止外观判断，不看 selected：选中出底色时不挪位
+   */
+  const bareAction = () => touchAction() && !plain() && !lined() && (look() === 'text' || (look() === 'soft' && tone() === 'quiet'))
   return (
     <If when={props.label}>
       <View
@@ -177,6 +183,9 @@ export function Tag(props: TagProps) {
           'px-3': touchAction() && !plain() && !slot(),
           'px-1.5': !touchAction() && !slot() && (filled() || pressable()),
           'pl-3 pr-0.5': slot() && touchAction(),
+          // 挂出去的量与上面的内边距相同：无槽左右各 12，有槽只挂左边（右边是删除钮或勾）
+          '-mx-3': bareAction() && !slot(),
+          '-ml-3': bareAction() && slot(),
           'pl-1.5 pr-0.5': slot() && !touchAction(),
           'shrink min-w-0': props.truncate === true,
           'shrink-0': props.truncate !== true,
@@ -195,7 +204,9 @@ export function Tag(props: TagProps) {
           class={`flex-row items-center rounded-xs ${inner() ? POINTER : ''}`}
           style={{ gap: gap() }}
           classList={{
-            'h-full min-w-8 justify-center': TOUCH && inner(),
+            // 可选、可删的触控标签本体至少 32 宽；纯文字的（挂出内边距的）文字靠左，和内容边对齐，其余居中
+            'h-full min-w-8': TOUCH && inner(),
+            'justify-center': TOUCH && inner() && !bareAction(),
             'shrink min-w-0': props.truncate === true,
             // 内层按钮左右各让 2：焦点环不贴住、压住首尾的字（负外边距抵消，标签宽度不变；2026-11-27 组件交互复评）
             [`${TRANSITION.state} ${FOCUS_RING} px-0.5 -mx-0.5`]: inner(),

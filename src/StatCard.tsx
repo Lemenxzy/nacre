@@ -11,6 +11,7 @@ import { densityStep, themedGap, themedRadius, tileRadius } from './controlMetri
 import { TILE_CLASS, TILE_SURFACE, tileStyle } from './surface'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { touchCardPadding, touchTextStyle } from './touch/page'
 import { present, slot } from './slot'
 
 /**
@@ -91,7 +92,7 @@ const iconBox = (radius: number) => {
 function StatLabel(props: { label: string; help?: string; testID?: string }) {
   return (
     <View class="flex-row items-center shrink min-w-0" style={{ gap: labelGap() }}>
-      <Text class={`shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}>{props.label}</Text>
+      <Text style={touchTextStyle('supporting')} class={`shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}>{props.label}</Text>
       <If when={props.help}>{(help) => <HelpTip text={help()} testID={props.testID ? `${props.testID}-help` : undefined} />}</If>
     </View>
   )
@@ -177,7 +178,8 @@ export function StatCardGroup(props: StatCardGroupProps) {
   const fits = signal(new Map<object, boolean>())
   const tops = signal(new Map<object, number>())
   const state: StatGroupState = {
-    joined: untracked(() => props.joined === true),
+    // 手机上指标卡是各自带圆角和投影的小卡，拼成一块会圆角互顶：拼接式只在桌面生效，手机照常分开排
+    joined: untracked(() => props.joined === true) && !TOUCH,
     reportTop: (card, height) =>
       tops.update((map) => {
         if (map.get(card) === height) return map
@@ -199,7 +201,7 @@ export function StatCardGroup(props: StatCardGroupProps) {
   }
   return (
     <StatGroup.Provider value={state}>
-      <StatGroupRow testID={props.testID} class={props.class} joined={props.joined === true} read={() => props.children} />
+      <StatGroupRow testID={props.testID} class={props.class} joined={props.joined === true && !TOUCH} read={() => props.children} />
     </StatGroup.Provider>
   )
 }
@@ -375,6 +377,10 @@ function TrayStatCard(props: StatCardProps) {
 export function StatCard(props: StatCardProps) {
   if (!TOUCH && props.variant === 'tray') return TrayStatCard(props)
   const viz = slot(() => props.viz)
+  // 手机同排几张卡：标题行高度取组里最高的那张（迷你走势图、图标块、趋势块高度不同），大数落在同一条线上
+  const group = TOUCH ? StatGroup() : undefined
+  const self = {}
+  if (group) cleanup(() => group.reportTop(self, undefined))
   // 桌面变差不标红（Panelo：变差是灰的，只有变好上色）；手机保留红色，和右上的趋势方块一致
   const toneClass = () => {
     const ink = deltaInk(props.delta?.tone)
@@ -400,14 +406,22 @@ export function StatCard(props: StatCardProps) {
       hoverStyle={props.onPress && props.selected !== true ? { borderColor: token('text-tertiary') as string } : undefined}
       activeStyle={props.onPress && props.selected !== true ? { borderColor: token('control-border') as string } : undefined}
       // 选中边写进内联样式：tileStyle 的深色内联描边会盖掉 border-foreground 类（评分系列 B 第五轮：深色下选中看不出来）
-      style={{ ...tileStyle(), borderRadius: tileRadius(), ...(props.selected === true ? { borderColor: token('foreground') as string } : {}) }}
+      style={{ ...tileStyle(), ...touchCardPadding(), borderRadius: tileRadius(), ...(props.selected === true ? { borderColor: token('foreground') as string } : {}) }}
       // 焦点环和描边之间留 2pt 底色间隙：选中卡聚焦时选中描边仍在、焦点环在外圈，两者同时看得出（原先焦点阴影盖掉了选中描边，2026-11-27 组件交互复评）
       focusVisibleStyle={props.onPress ? {
         ...(props.selected === true ? { borderColor: token('foreground') as string } : {}),
         boxShadow: [`0 0 0 2px ${token('background') as string}`, `0 0 0 3.5px ${token('ring') as string}`, tileStyle().boxShadow].filter((v) => v && v !== 'none').join(', '),
       } : undefined}
     >
-      <View class="flex-row items-start justify-between" style={{ gap: themedGap(8) }}>
+      {/* 同组各卡的标题行取最高的那张，大数落在同一高度：minHeight 放外层，量里面按内容排的那行（和托盘卡一样），
+          内容变矮（去掉小图）时报的高度跟着降，不会被自己的 minHeight 撑住只增不减 */}
+      <View style={{ minHeight: group ? group.topHeight() || undefined : undefined }}>
+      <View
+        testID={props.testID && group ? `${props.testID}-head` : undefined}
+        class="flex-row items-start justify-between"
+        style={{ gap: themedGap(8) }}
+        onLayout={group ? (e) => group.reportTop(self, Math.ceil(e.bounds.size.height)) : undefined}
+      >
         <View class="flex-row items-center shrink min-w-0" style={{ gap: themedGap(8) }}>
           <If when={props.icon}>
             {(name) => (
@@ -433,9 +447,10 @@ export function StatCard(props: StatCardProps) {
           )}
         </If>
       </View>
+      </View>
       <View class="flex-row flex-wrap items-center gap-y-0.5 mt-1" style={{ columnGap: themedGap(8) }}>
         <If when={props.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
-          <Text class={`${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-muted-foreground font-normal': props.muted === true, [TOUCH ? 'font-medium' : 'font-semibold']: props.muted !== true }}>
+          <Text style={props.muted ? undefined : touchTextStyle('metric')} class={`${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-muted-foreground font-normal': props.muted === true, [TOUCH ? 'font-medium' : 'font-semibold']: props.muted !== true }}>
             {props.value ?? ''}
           </Text>
         </If>

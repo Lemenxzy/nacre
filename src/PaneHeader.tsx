@@ -63,17 +63,19 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
       when={(props.back.variant ?? (props.back.compact ? 'icon' : 'labeled')) === 'labeled'}
       else={<IconButton icon="arrow-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" onPress={() => props.back.onPress()} />}
     >
-      {/* 上一层标题可能很长（通话详情），返回先收缩截断，标题和右侧按钮不被挤出；完整文字在悬停提示与读屏名里 */}
+      {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；完整文字在悬停提示与读屏名里。
+          返回标签用次级色：它是去处，不和当前标题抢层级 */}
       <View
         testID={props.testID}
         role="button"
         accessibilityLabel={props.back.label}
         tooltip={textTooltip(props.back.label)}
-        class={`flex-row items-center gap-1 h-(--control-h-sm) pl-1 pr-2 -ml-2 min-w-0 shrink max-w-[45%] rounded-(--r-control-sm) hover:bg-muted active:bg-secondary-hover focus-visible:ring-[1.5px] focus-visible:ring-ring ${POINTER}`}
+        style={{ flexShrink: 1000 }}
+        class={`flex-row items-center gap-1 h-(--control-h-sm) pl-1 pr-2 -ml-2 min-w-0 max-w-[45%] rounded-(--r-control-sm) hover:bg-muted active:bg-secondary-hover focus-visible:ring-[1.5px] focus-visible:ring-ring ${POINTER}`}
         onPress={() => props.back.onPress()}
       >
         <Icon name="chevron-left" size={14} color="muted-foreground" />
-        <Text class={`min-w-0 shrink truncate ${TEXT_SIZE.small} font-medium text-foreground`}>{props.back.label}</Text>
+        <Text class={`min-w-0 shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.back.label}</Text>
       </View>
     </If>
   )
@@ -87,7 +89,8 @@ function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; 
     return typeof v === 'string' || typeof v === 'number' ? String(v) : undefined
   }
   return (
-    <View class="flex-1 min-w-0 flex-row items-baseline gap-2">
+    // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
+    <View class="grow shrink basis-auto min-w-0 flex-row items-baseline gap-2">
       <If
         when={props.copy}
         else={

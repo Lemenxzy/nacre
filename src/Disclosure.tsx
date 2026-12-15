@@ -3,7 +3,8 @@ import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { Chevron, FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
-import { TEXT_SIZE, TOUCH } from './textSize'
+import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
+import { touchSlopForHeight } from './style'
 import { present, slot } from './slot'
 
 /**
@@ -66,7 +67,9 @@ const BUTTON: Record<DisclosureVariant, string> = {
 /**
  * 展开收起的标题行：箭头 + 可选前置图标 + 标题 + 紧跟标题的小字 + 行尾附加，整段是一个展开按钮；`actions` 在按钮外、同一行。
  * 没有底，按下文字淡到 70%（文字按钮不缩放），焦点环 2pt，禁用 40%；`section` 变体箭头带 20pt 悬停底。
- * 箭头在行首时，箭头后的 18（12 + 间距 6）是正文的缩进：分组下的说明行写 `pl-4.5` 与标题文字对齐。
+ * 标题文字前面的箭头、leading 和间距就是正文的缩进（默认变体箭头在行首：桌面 18、手机 21）：展开的内容放进 `DisclosureContent`，
+ * 传同样的 variant / chevron 和 leading 宽，与标题文字左缘对齐。
+ * 手机上标题行可见高度照文字，不撑到 44：点击区由 hitSlop 上下补足，和组间距、行尾操作的中线不受影响。
  * 只管标题这一行，内容的开合由调用方用 `Collapsible` 或 `If` 接 `expanded`。
  */
 export function Disclosure(props: DisclosureProps) {
@@ -80,6 +83,8 @@ export function Disclosure(props: DisclosureProps) {
   /** 排出来的文字（截断时只到省略号前）与标题相同就是没截断，悬停不弹和自己一样的提示（component-standard §6）；拿不到排版结果时照旧给提示 */
   const laidOut = signal<string | null>(null)
   const truncated = () => laidOut() !== props.title
+  // 手机：按量到的可见高补点击区到 44（布局不变高）
+  const height = signal(0)
   const chevron = () => (
     <If
       when={variant() === 'section'}
@@ -109,7 +114,9 @@ export function Disclosure(props: DisclosureProps) {
         disabled={props.disabled}
         tooltip={textTooltip(props.tooltip)}
         onPress={() => props.onPress()}
-        class={`group grow shrink min-w-0 self-stretch flex-row items-center gap-1.5 ${TOUCH ? 'min-h-11 py-1 rounded-md' : BUTTON[variant()]} ${TRANSITION.fade} active:opacity-70 disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+        hitSlop={TOUCH && height() > 0 ? touchSlopForHeight(height()) : undefined}
+        onLayout={TOUCH ? (e) => height.set(e.bounds.size.height) : undefined}
+        class={`group grow shrink min-w-0 self-stretch flex-row items-center gap-1.5 ${BUTTON[variant()]} ${TRANSITION.fade} active:opacity-70 disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
       >
         <If when={props.chevron !== 'end'}>{chevron()}</If>
         <If when={present(leading())}>
@@ -142,6 +149,34 @@ export function Disclosure(props: DisclosureProps) {
       <If when={present(actions())}>
         <View class="shrink-0 flex-row items-center gap-1">{actions() as JSX.Element}</View>
       </If>
+    </View>
+  )
+}
+
+/** 标题行里排在标题文字前面的宽度，也就是展开内容要缩进的量：行首箭头（section 是 20 的底，其余是箭头本身：桌面 12、手机 15）+ 间距 6，
+ *  有 leading 时再加 leading 宽 + 6；箭头在行尾时只剩 leading 那段 */
+function disclosureIndent(variant: DisclosureVariant, chevron: 'start' | 'end', leading: number | undefined): number {
+  const arrow = chevron === 'end' ? 0 : (variant === 'section' ? 20 : iconSize(12)) + 6
+  return arrow + (leading !== undefined && leading > 0 ? leading + 6 : 0)
+}
+
+export type DisclosureContentProps = {
+  /** 和上面 Disclosure 的 variant 一致，默认 `default` */
+  variant?: DisclosureVariant
+  /** 和上面 Disclosure 的 chevron 一致，默认 `start` */
+  chevron?: 'start' | 'end'
+  /** 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 */
+  leading?: number
+  class?: string
+  testID?: string
+  children?: JSX.Element
+}
+
+/** Disclosure 展开后的内容：按 variant、箭头位置和 leading 宽缩进到标题文字的左缘，不再手写 `pl-4.5` */
+export function DisclosureContent(props: DisclosureContentProps) {
+  return (
+    <View testID={props.testID} class={props.class} style={{ paddingLeft: disclosureIndent(props.variant ?? 'default', props.chevron ?? 'start', props.leading) }}>
+      {props.children}
     </View>
   )
 }

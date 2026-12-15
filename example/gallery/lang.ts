@@ -1,7 +1,7 @@
 import { groupLabels } from '../../docs/groups'
 import { setUiLocale, uiLocale } from 'nacre'
 import { DOCS } from '../../docs/pages'
-import type { DocLocale } from '../../docs/locale'
+import { DEFAULT_GALLERY_LOCALE, DOC_LOCALES, type DocLocale } from '../../docs/locale'
 
 /**
  * 画廊的语言：和组件库同一个（`setUiLocale`），库内文案、示例数据（`tx`）、文档正文一起切换。
@@ -9,6 +9,13 @@ import type { DocLocale } from '../../docs/locale'
  */
 export const galleryLocale = (): DocLocale => uiLocale()
 export const setGalleryLocale = (locale: DocLocale) => setUiLocale(locale)
+
+/** 三端在 mount 前统一设置语言，嵌入预览优先使用宿主页传入的语言。 */
+export function applyInitialLocale(lang: unknown): DocLocale {
+  const locale = DOC_LOCALES.find(value => value === lang) ?? DEFAULT_GALLERY_LOCALE
+  setGalleryLocale(locale)
+  return locale
+}
 
 /** 中文 → [英文, 日文, 繁中] */
 const WORDS: Record<string, [string, string, string]> = {
@@ -50,6 +57,7 @@ const WORDS: Record<string, [string, string, string]> = {
   ...groupLabels,
   'AI 接入': ['AI integration', 'AI 連携', 'AI 接入'],
   介绍: ['Introduction', 'はじめに', '介紹'],
+  移动端设计规范: ['Mobile design guidelines', 'モバイルデザインガイド', '流動版設計規範'],
   快速开始: ['Quick start', 'クイックスタート', '快速開始'],
   多语言: ['Internationalization', '多言語', '多語言'],
   首页: ['Home', 'ホーム', '首頁'],

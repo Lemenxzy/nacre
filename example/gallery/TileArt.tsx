@@ -2,7 +2,7 @@ import { Image, Text, View, token } from 'nsh'
 import { Avatar, Badge, CheckMark, Icon, Kbd, ProgressRing, RadioMark, RatioBar, Tag, withAlpha } from 'nacre'
 import gallery from '../../docs/gallery.json'
 import { tx } from '../../docs/i18n'
-import shell from '../assets/site/nacre-shell.webp'
+import { brandShell } from './brandArt'
 import type { GalleryPage } from './pages'
 
 const { series } = gallery
@@ -89,7 +89,7 @@ function Sample(props: { page: GalleryPage }) {
     <If when={page.key === 'grow-menu'}><Icon name="chevrons-up-down" color="muted-foreground" size={13} /></If>
   </View>
   if (page.key === 'media-viewer' || page.key === 'media-button') return <View class="rounded-lg p-1 border border-border bg-card">
-    <Image src={shell} accessible={false} class="h-14 w-24 rounded-md bg-brand/10" style={{ objectFit: 'cover' }} />
+    <Image src={brandShell()} accessible={false} class="h-14 w-24 rounded-md bg-brand/10" style={{ objectFit: 'cover' }} />
   </View>
   if (page.key === 'tabs' || page.key === 'segmented') return <View class="flex-row items-center bg-fill-strong rounded-lg gap-2 p-0.5 pr-2">
     <View class="bg-card px-3 py-1.5 rounded-md"><Icon name="monitor" size={15} color="brand" /></View>

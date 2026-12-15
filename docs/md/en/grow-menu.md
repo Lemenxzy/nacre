@@ -130,7 +130,7 @@ export function GrowMenuCollapsed() {
   const open = signal(false)
   /** 键盘（Enter / Space）打开时菜单焦点落到第一行 */
   const byKeyboard = signal(false)
-  const lang = signal('zh-CN')
+  const lang = signal('en')
   let trigger: ViewRef | undefined
   const pick = (value: string) => {
     lang.set(value)

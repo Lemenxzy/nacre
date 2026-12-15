@@ -5,6 +5,7 @@ import type { JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
+import { EdgeSlotContext } from './edgeSlot'
 
 /** 内容可以登记首个焦点，等原生浮层完成定位后再聚焦。 */
 export const PopoverInitialFocus = context<((ref: ViewRef) => void) | undefined>(undefined)
@@ -160,7 +161,10 @@ export function Popover(props: PopoverProps) {
       >
         <PopoverClose.Provider value={() => props.onOpenChange(false, 'cancel')}>
           <PopoverOpen.Provider value={() => props.open}>
-            <PopoverInitialFocus.Provider value={registerInitialFocus}>{props.children}</PopoverInitialFocus.Provider>
+            <PopoverInitialFocus.Provider value={registerInitialFocus}>
+              {/* 浮层不在触发器所在行里：行尾槽位（edgeSlot.ts）到这里为止 */}
+              <EdgeSlotContext.Provider value={undefined}>{props.children}</EdgeSlotContext.Provider>
+            </PopoverInitialFocus.Provider>
           </PopoverOpen.Provider>
         </PopoverClose.Provider>
       </View>

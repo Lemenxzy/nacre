@@ -62,7 +62,8 @@ export function InlineAction(props: InlineActionProps) {
       onPress={() => {
         if (!props.disabled) props.onPress?.()
       }}
-      class={`${TOUCH ? 'min-h-11 min-w-11 justify-center' : ''} rounded-sm ${props.padded === false ? '' : 'px-1.5'} ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${props.class ?? ''} ${POINTER}`}
+      // 手机：默认的 6pt 左右内边距用负外边距挂出去，文字留在原位、和外部文字或内容边对齐，按下底色与点击区不变
+      class={`${TOUCH ? 'min-h-11 min-w-11 justify-center' : ''} rounded-sm ${props.padded === false ? '' : TOUCH ? 'px-1.5 -mx-1.5' : 'px-1.5'} ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${props.class ?? ''} ${POINTER}`}
     >
       {props.children}
     </View>

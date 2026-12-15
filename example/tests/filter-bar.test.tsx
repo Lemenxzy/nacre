@@ -16,8 +16,27 @@ test('手机「列表与数据」提供筛选栏和独立条件，桌面查询�
   expect(app.shows('id:example-FilterChipCompact')).toBe(true)
 })
 
+for (const width of [320, 414]) {
+  test(`英文筛选栏在 ${width} 宽切换长字段后仍可输入和清空`, async () => {
+    const app = await open('../App.tsx', { platform: 'ios', width, height: 844 })
+    await app.press('id:touch-tab-catalog')
+    await app.press('id:touch-category-data')
+    await app.press('id:touch-go-filter')
+    await app.press(`${SCOPE} >> id:filter-search-field`)
+    await app.press('id:filter-search-field-select-list-option-account')
+    await app.waitFor(`${SCOPE} >> id:filter-search-field >> text:Account ID`)
+    const input = `${SCOPE} >> id:filter-search`
+    await app.type(input, '1234')
+    await app.waitFor(`${input}-clear`)
+    expect(app.shows(input)).toBe(true)
+    expect(app.value(input)).toBe('1234')
+    await app.press(`${input}-clear`)
+    await app.waitUntil(() => app.value(input) === '')
+  })
+}
+
 test('手机筛选：切换关键词字段，多选勾一下就生效，返回和取消日期都保留已提交的条件', async () => {
-  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
   await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-data')
   await app.press('id:touch-go-filter')

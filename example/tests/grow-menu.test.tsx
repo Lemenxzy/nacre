@@ -82,7 +82,7 @@ test('GrowMenu 不变形：一出现就是面板宽度、不透明（ADR 0020）
 })
 
 test('GrowMenu：减少动态效果时直接开合', async () => {
-  const app = await open('../App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
   await app.waitFor('id:gallery-topbar')
   await app.press('id:gallery-go-grow-menu')
   await app.press('text:打开账号菜单')

@@ -20,6 +20,7 @@ import { pageAliases } from '../docs/page-aliases.ts'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { ComponentDoc, Doc } from '../docs/types.ts'
+import * as style from '../src/style.ts'
 import { DOC_LOCALES, chromeOf, localizeDoc, pick } from '../docs/locale.ts'
 import type { DocLocale } from '../docs/locale.ts'
 import { apiTable, usageNotes } from './ui-docs-markdown.ts'
@@ -37,8 +38,8 @@ const entries: Record<string, { entry: string }> = JSON.parse(readFileSync(join(
 const order = [...readFileSync(join(PAGES, 'index.ts'), 'utf8').matchAll(/from '\.\/([\w-]+)'/g)].map((m) => m[1])
 const docs: Doc[] = []
 for (const name of order) {
-  const mod = (await import(pathToFileURL(join(PAGES, `${name}.ts`)).href)) as { doc: Doc }
-  docs.push(mod.doc)
+  const mod = (await import(pathToFileURL(join(PAGES, `${name}.ts`)).href)) as { doc: Doc | ((tokens: typeof style) => Doc) }
+  docs.push(typeof mod.doc === 'function' ? mod.doc(style) : mod.doc)
 }
 const fileOf = new Map(docs.map((d, i) => [d.key, order[i]]))
 
@@ -278,8 +279,8 @@ const catalog = docs.map((d) => {
 function indexOfDocs(en: boolean) {
   const lines = [
     '# Nacre', '',
-    en ? '> Native TSX for NSH. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.'
-      : '> NSH 原生 TSX 组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。',
+    en ? '> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.'
+      : '> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。',
     '',
   ]
   for (const group of GROUPS) {

@@ -182,7 +182,8 @@
       "field": "#fafafa",
       "separator": "rgba(60,60,67,0.29)",
       "destructive-hover": "#c1382f",
-      "menu-current-foreground": "#18181b"
+      "menu-current-foreground": "#18181b",
+      "touch-press": "rgba(10,14,25,0.05)"
     },
     "dark": {
       "background": "#1d1d22",
@@ -310,7 +311,8 @@
       "brand-text-chrome": "#ccccff",
       "plane": "#1c1c1f",
       "destructive-hover": "#ff786b",
-      "menu-current-foreground": "#fafafa"
+      "menu-current-foreground": "#fafafa",
+      "touch-press": "rgba(255,255,255,0.10)"
     }
   }
 }

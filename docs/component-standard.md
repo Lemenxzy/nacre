@@ -2,7 +2,9 @@
 
 Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色和风格参数见[设计 token](tokens.md)。本指南中的路径均相对组件包根目录。
 
-**基线**是组件库画廊（`example/App.tsx`）：每个组件的全部变体 × 尺寸 × 状态，浅深各一屏。改组件先跑 `nsh test example/ui.test.tsx --target macos --filter baseline`，和改前的截图并排看。
+[移动端设计规范](md/mobile.md)适用于手机和触控预览。桌面与手机共用公开 API、语义色和组件状态，各端使用自己的尺寸和交互。触控示例与验收见[手机画廊](mobile.md)。
+
+**桌面基线**是组件库画廊（`example/App.tsx`）：每个组件的全部变体 × 尺寸 × 状态，浅深各一屏。改组件先跑 `nsh test example/ui.test.tsx --target macos --filter baseline`，和改前的截图并排看。
 
 新增通用组件或扩展交互时，在对应画廊文档写明参考的上游组件（链接到具体用法或源码）、沿用的行为，以及为原生桌面有意做的区别。没有直接参照就说明原生契约或业务来源；仅使用 ReUI 的颜色、尺寸，不等于复刻了其键盘和焦点行为。
 
@@ -13,7 +15,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 | `variant` | 结构外观（有没有底 / 边 / 凸起）与显示形态（只显示图标、折叠功能、行内排布） | 不叫 `look`、`kind`、`style`；**显示形态不用布尔值**（`compact`、`inline`），改用 `variant` 或专门的枚举名（`variant` 已表示结构外观时另起名，如 ToolbarButton 的 `display`） |
 | `tone` | 语义色 | `neutral` `quiet` `brand` `success` `warning` `destructive` `info`；危险与出错一律叫 `destructive`（Button 旧名 `danger`、Badge 旧名 `attention`、Toast 旧参数 `kind` 的 `error` 仍兼容、已标弃用） |
 | `size` | 尺寸档 | 只用 §2 的名字；不用布尔值（`compact`、`inline`）表示尺寸 |
-| `density` | 密度 | 只有 `default`（默认）/ `compact` 两档（QueryTable、DescriptionList、TableDensity）；旧名 `dense`、`comfortable` 仍兼容、已标弃用。风格种子的密度（`structureTokens`）挪控件高与按钮内边距，输入类左右内边距 `field-px`（sm–lg）固定 13 不跟着挪（带 1pt 真描边的输入框用 `field-inset` = 12，值离外缘同为 13），见 [tokens.md](tokens.md) |
+| `density` | 密度 | 只有 `default`（默认）/ `compact` 两档（QueryTable、DescriptionList、TableDensity）；旧名 `dense`、`comfortable` 仍兼容、已标弃用。风格种子的密度（`structureTokens`）挪控件高与按钮内边距，桌面输入类左右内边距 `field-px`（sm–lg）固定 13 不跟着挪（带 1pt 真描边的输入框用 `field-inset` = 12，值离外缘同为 13），见 [tokens.md](tokens.md) |
 | `value` / `onChange(value)` | 取值 | 受控：`value` 是值本身（不收 Signal / 取值函数），回调参数是新值，不传事件对象；文本输入另有 `defaultValue`。Segmented、CheckBox、CheckRow、Switch 都按这条（2026-11-23 统一，原 `CheckBox onToggle`、`Segmented value={signal}` 已去掉） |
 | `onPress` `onSubmit(value)` `onCommit(value)` | 动作 / 回车 / 提交式搜索 | 勾选也走 `onChange(checked)`，不用 `onToggle` |
 | `disabled` `invalid` `loading` | 禁用 / 出错 / 进行中 | 同时报给读屏（`accessibilityState`） |
@@ -35,7 +37,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 ## 2. 尺寸档
 
-macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8）。
+下表及其后的指针规则适用于桌面。移动端读取 `touchStructureTokens(seed)`。macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8）。
 
 | size | 高 | 字 | 随字图标 | 纯图标钮图标 | 内边距 按钮 / 输入 | 圆角 |
 |---|---|---|---|---|---|---|
@@ -122,7 +124,7 @@ macOS 默认控件 28、最小 20（HIG）；指针命中下限 24（WCAG 2.5.8�
 ## 8. 可访问性
 
 - 所有可交互元素有 role 与名字；下拉触发器的名字带字段名（「语言：简体中文」）。
-- 命中区桌面 ≥ 24（推荐 28），将来手机 44。
+- 命中区桌面 ≥ 24（推荐 28），手机按[触控目标](md/mobile.md#尺寸与形状)验收。
 - 文字 ≥ 4.5:1；非文本指示与控件边界 ≥ 3:1；浅深都测。
 
 ## 9. 菜单与选择（HIG）

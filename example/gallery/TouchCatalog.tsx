@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed } from 'nsh'
-import { Button, Icon, Segmented, TouchGroup, TouchRow, TouchSearchField, touchTabBarInset } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchGroup, TouchRow, TouchSearchField, touchTabBarInset } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { g } from './lang'
 import type { CatalogState } from './catalogData'
@@ -32,13 +32,13 @@ export function TouchCategory(props: CatalogProps & { route: string }) {
   const pages = computed(() => state.results().filter(p => props.route === 'favorites'
     ? state.favorites().includes(p.key) : !group || p.group === group.group))
   return <Scroll testID={`touch-category-page-${group?.key ?? props.route}`} class="flex-1">
-    <View class="pt-2 pb-8 gap-4">
+    <View class="pt-2 pb-8" style={{ gap: touchPageValue('m-section-gap') }}>
       <If when={pages().length > 0} else={
-        <Text class="mx-8 my-6 text-m-body text-muted-foreground">
+        <Text class="my-6 text-muted-foreground" style={{ ...touchTextStyle('body'), marginHorizontal: touchContentInset() }}>
           {tx('在组件页点星标，收藏会显示在这里。', 'Star a component to save it here.', 'コンポーネントに星を付けるとここに表示されます。', '在元件頁點星號，收藏會顯示在這裡。')}
         </Text>
       }>
-        <View class="mx-4">
+        <View style={{ marginHorizontal: touchPageValue('m-page-inset') }}>
           <Segmented fill testID="touch-order" accessibilityLabel={tx('排序', 'Sort', '並べ替え', '排序')}
             options={[{ value: 'featured', label: tx('精选优先', 'Featured', 'おすすめ順', '精選優先') }, { value: 'name', label: 'A – Z' }]}
             value={state.order()} onChange={state.order.set} />
@@ -52,15 +52,15 @@ export function TouchCategory(props: CatalogProps & { route: string }) {
 export function TouchCatalog(props: CatalogProps) {
   const state = props.state
   return <View class="flex-1 gap-3">
-    <View class="px-4">
+    <View style={{ paddingHorizontal: touchPageValue('m-page-inset') }}>
       <TouchSearchField testID="touch-catalog-search" surface="card" placeholder={g('搜索组件')} value={state.query()} onChange={state.query.set} />
     </View>
     <Scroll testID="touch-catalog-list" keyboardShouldPersistTaps="handled" class="flex-1">
-      <View class="pt-1 gap-6" style={{ paddingBottom: touchTabBarInset() }}>
+      <View class="pt-1" style={{ gap: touchPageValue('m-section-gap'), paddingBottom: touchTabBarInset() }}>
         <If when={!state.query().trim()} else={
           <If when={state.results().length} else={
-            <View class="mx-8 items-start gap-2">
-              <Text accessibilityLiveRegion="polite" class="text-m-body text-muted-foreground">{tx('没有匹配的组件', 'No matching components', '一致するコンポーネントはありません', '沒有相符的元件')}</Text>
+            <View class="items-start" style={{ marginHorizontal: touchContentInset(), gap: touchPageValue('m-content-gap') }}>
+              <Text accessibilityLiveRegion="polite" class="text-muted-foreground" style={touchTextStyle('body')}>{tx('没有匹配的组件', 'No matching components', '一致するコンポーネントはありません', '沒有相符的元件')}</Text>
               <Button testID="touch-catalog-clear-query" variant="link" class="px-0" onPress={state.clear}>{tx('清除搜索', 'Clear search', '検索をクリア', '清除搜尋')}</Button>
             </View>
           }>
@@ -85,7 +85,7 @@ export function TouchCatalog(props: CatalogProps) {
 
 export function TouchGuides(props: { onOpen: CatalogProps['onOpen']; onBrowse: () => void }) {
   return <Scroll class="flex-1" testID="touch-guides">
-    <View class="gap-6 pt-1" style={{ paddingBottom: touchTabBarInset() }}>
+    <View class="pt-1" style={{ gap: touchPageValue('m-section-gap'), paddingBottom: touchTabBarInset() }}>
       <TouchGroup title={tx('指南', 'Guides', 'ガイド', '指南')}>
         <Each of={guides} key={page => page.key}>
           {page => <TouchRow testID={`touch-guide-${page().key}`} label={touchLabel(page())} chevron

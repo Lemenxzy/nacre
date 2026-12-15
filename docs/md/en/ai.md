@@ -30,6 +30,8 @@ Reload the client and verify that csp-ui lists five tools. It reads local files 
 
 - Read get_rules for interaction and styling conventions. Use list_components to browse groups or search_components to find relevant pages.
 
+- For mobile UI, pass {"device":"touch","locale":"en"} to get_rules and {"device":"touch"} to get_tokens. The English guide is also available at nacre://docs/en/mobile.
+
 - Call get_component with a component name or page key. Set part to api for props or guidance for do’s, don’ts and accessibility. Set format to json for structured data.
 
 - These get_component arguments fetch just the horizontal field example. The examples array in the component JSON lists the available function names.

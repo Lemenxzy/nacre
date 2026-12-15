@@ -1,5 +1,6 @@
 import { TOUCH } from './textSize'
-import { ACTION_RADIUS, controlHitSlop, controlIcon } from './controlMetrics'
+import { ACTION_RADIUS, controlHeight, controlHitSlop, controlIcon } from './controlMetrics'
+import { useEdgeHang } from './edgeSlot'
 
 /** 方形图标钮四周都补：可见 28 / 36 的钮点击区到 44 见方 */
 function squareSlop(size: 'xs' | 'sm' | 'md' | 'lg') {
@@ -91,6 +92,13 @@ export function IconButton(props: IconButtonProps) {
     return s === '2xs' ? (TOUCH ? 16 : 12) : controlIcon(s) + ICON_EXTRA[s]
   }
   const icon = () => (pressed() && props.pressedIcon ? props.pressedIcon : props.icon)
+  // 在行尾槽位里且贴着右缘（edgeSlot.ts）：无底图标钮静止时看到的边是图标，盒子比图标多出的右半边挂出去
+  const edgeHang = useEdgeHang()
+  const hang = () => {
+    if (!ghost() || !card()) return {}
+    const box = size() === '2xs' ? (TOUCH ? 20 : 16) : controlHeight(size() as 'xs' | 'sm' | 'md' | 'lg')
+    return edgeHang.style(Math.max(0, Math.floor((box - glyph()) / 2)))
+  }
   // 无底图标钮悬停时图标从 muted-foreground 提到 foreground（Panelo：hover:text-foreground）；图标是着色的图片，跟不了 hover: 类，用信号
   const hovered = signal(false)
   // 开关换态的弹一下：只在 pressed 真的变了时播，首次挂载不播；减少动态效果时 createMotion 不播。
@@ -145,9 +153,10 @@ export function IconButton(props: IconButtonProps) {
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : TOUCH ? squareSlop(size() as 'xs' | 'sm' | 'md' | 'lg') : undefined}
       onPress={(e) => props.onPress?.(e)}
+      onLayout={edgeHang.onLayout ? (e) => edgeHang.onLayout!(e.bounds) : undefined}
       onMouseEnter={() => hovered.set(true)}
       onMouseLeave={() => hovered.set(false)}
-      style={{ ...PRESS_TRANSITION_STYLE, ...(variant() === 'primary' ? { boxShadow: primaryShadow() } : variant() === 'float' ? { boxShadow: floatShadow() } : {}) }}
+      style={{ ...PRESS_TRANSITION_STYLE, ...hang(), ...(variant() === 'primary' ? { boxShadow: primaryShadow() } : variant() === 'float' ? { boxShadow: floatShadow() } : {}) }}
       focusVisibleStyle={variant() === 'primary' ? { boxShadow: focusShadow(primaryShadow()) } : variant() === 'float' ? { boxShadow: focusShadow(floatShadow()) } : undefined}
       activeStyle={props.disabled || props.loading ? undefined : variant() === 'primary' ? { boxShadow: pressedShadow('primary') } : variant() === 'float' ? { boxShadow: pressedShadow('raised') } : undefined}
       class={`group relative items-center justify-center ${TRANSITION.press} ${inline() ? 'active:opacity-70' : props.expanded === undefined && !chromeGlyphPress() ? PRESS_ICON : ''} ${ghost() && inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${BOX[size()]} ${props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
@@ -171,7 +180,7 @@ export function IconButton(props: IconButtonProps) {
         'bg-foreground/55 hover:bg-foreground/70 active:bg-foreground/80': ghost() && media(),
       }}
     >
-      <View style={toggleMotion.style}>
+      <View testID={props.testID ? `${props.testID}-glyph` : undefined} style={toggleMotion.style}>
         <View class={chromeGlyphPress() ? `${TRANSITION.state} group-active:scale-90` : ''} style={chromeGlyphPress() ? { transitionProperty: 'transform' } : undefined}>
           <If when={props.loading ? 'loader' : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
           <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>

@@ -63,6 +63,8 @@ function Column(props: {
   emphasis: Accessor<'elapsed' | 'current' | 'all'>
   /** 当前格的位置，没有时 -1 */
   currentIndex: Accessor<number>
+  /** 首格标签左对齐、末格右对齐，不越出图的左右边 */
+  edge: Accessor<'start' | 'end' | undefined>
   onEnter: () => void
   testID?: string
 }) {
@@ -124,12 +126,23 @@ function Column(props: {
           <View class="absolute border border-brand" style={{ ...ring(), pointerEvents: 'none' }} />
         </If>
       </View>
-      {/* 标签不受格宽限制：居中压在格下，左右各伸出半个标签位（格窄时「00:00」不被截成「00…」）；隔几格标一个由 columnLabelStep 保证不相撞 */}
+      {/* 标签不受格宽限制：居中压在格下，左右各伸出半个标签位（格窄时「00:00」不被截成「00…」）；首格只向右伸、末格只向左伸，不越出图边；隔几格标一个由 columnLabelStep 保证不相撞 */}
       <View class="h-4 relative">
         <Text
-          class={`absolute top-0 text-center ${TEXT_SIZE.caption} tabular-nums`}
-          classList={{ 'font-semibold text-foreground': props.datum().current === true, 'text-muted-foreground': props.datum().current !== true }}
-          style={{ left: -LABEL_SLOT / 2, right: -LABEL_SLOT / 2, numberOfLines: 1 }}
+          testID={props.testID ? `${props.testID}-label` : undefined}
+          class={`absolute top-0 ${TEXT_SIZE.caption} tabular-nums`}
+          classList={{
+            'font-semibold text-foreground': props.datum().current === true,
+            'text-muted-foreground': props.datum().current !== true,
+            'text-center': props.edge() === undefined,
+            'text-left': props.edge() === 'start',
+            'text-right': props.edge() === 'end',
+          }}
+          style={{
+            left: props.edge() === 'start' ? 0 : props.edge() === 'end' ? -LABEL_SLOT : -LABEL_SLOT / 2,
+            right: props.edge() === 'end' ? 0 : props.edge() === 'start' ? -LABEL_SLOT : -LABEL_SLOT / 2,
+            numberOfLines: 1,
+          }}
         >
           {props.showLabel() || props.datum().current ? props.datum().label : ''}
         </Text>
@@ -190,6 +203,7 @@ export function ColumnChart(props: ColumnChartProps) {
             dimmed={() => active() !== null && active() !== index()}
             emphasis={() => props.emphasis ?? 'elapsed'}
             currentIndex={currentIndex}
+            edge={() => (props.data.length < 2 ? undefined : index() === 0 ? 'start' : index() === props.data.length - 1 ? 'end' : undefined)}
             onEnter={() => setActive(index())}
           />
         )}

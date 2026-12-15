@@ -1,4 +1,4 @@
-import { Text, View, announce, platform, screenReaderEnabled, signal } from 'nsh'
+import { Text, View, announce, platform, screenReaderEnabled, signal, token } from 'nsh'
 import type { AutoCapitalize, InputRef, JSX, KeyboardType } from 'nsh'
 import { Input } from 'nsh/base'
 import { noteFieldBlur, noteFieldFocus } from './focusMemory'
@@ -10,6 +10,8 @@ import { TEXT_SIZE, TOUCH } from './textSize'
 import { CONTROL_RADIUS, controlGap, controlHeight, controlHitSlop, fieldPadding, themedRadius } from './controlMetrics'
 import { slot } from './slot'
 import { TRANSITION } from './motionTokens'
+import { CardSurface } from './cardSurface'
+import { TouchSheetSurface } from './touch/sheetSurface'
 
 export type TextFieldProps = {
   value?: string
@@ -83,17 +85,20 @@ export function TextField(props: TextFieldProps) {
   const hasFooter = () => multiline() && (footer() !== undefined || counted())
   // 多行编辑区的基准留白与单行框不同。高度增量平分到上下，触控卡片上方多留 2pt。
   const multilinePadding = () => controlHeight(size(), TOUCH ? 20 : big() ? 16 : 12) / 2
-  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录），出错仍描红边
-  const card = () => TOUCH && multiline()
+  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录），出错仍描红边。
+  // 放在卡片色的面上（Card、卡片色的面板）时卡片和底同色、框看不见：退成和单行框一样的浅灰实底与 field-inset 内边距
+  const onCard = CardSurface() || TouchSheetSurface()
+  const card = () => TOUCH && multiline() && !onCard
+  const touchFill = () => TOUCH && multiline() && onCard
   // 手机多行的受控值超出上限（外部回填的长文本）：计数变红，提示要删；桌面计数配色不变
-  const over = () => card() && props.maxLength !== undefined && count() > props.maxLength
+  const over = () => TOUCH && multiline() && props.maxLength !== undefined && count() > props.maxLength
   const counter = () => (
     <Text class={`shrink-0 ${TEXT_SIZE.caption} tabular-nums`} classList={{ 'text-destructive': over(), 'text-warning-text': !over() && warn(), 'text-muted-foreground': !over() && !warn() }}>{`${count()}/${props.maxLength}`}</Text>
   )
   // iOS 真机上多行 Input 的原生占位不显示（FINDINGS 118）：手机多行不传 placeholder，空值时自己叠一行灰字，不接点按
-  const drawnPlaceholder = () => card() && !!props.placeholder
-  // 手机多行固定包一层（card() 由端与 multiline 定，建时判断一次）：输入框只建一个，占位叠在它上面
-  const inputArea = () => (card() ? (
+  const drawnPlaceholder = () => TOUCH && multiline() && !!props.placeholder
+  // 手机多行固定包一层（由端与 multiline 定，建时判断一次）：输入框只建一个，占位叠在它上面
+  const inputArea = () => (TOUCH && multiline() ? (
     <View class="relative" classList={{ 'flex-1 min-w-0': trailing() !== undefined }}>
       {input()}
       <If when={drawnPlaceholder() && count() === 0}>
@@ -162,8 +167,8 @@ export function TextField(props: TextFieldProps) {
       class={`${card() ? `border ${props.invalid ? "" : FIELD_IDLE_BORDER} bg-card ${TRANSITION.color}` : FIELD_BOX_BASE_SHAPE} ${card() ? '' : CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
       style={multiline() ? {
         gap: Math.max(2, controlGap(size(), 4)),
-        ...(TOUCH ? { borderCurve: 'continuous' as const, borderRadius: themedRadius(24, size()) } : {}),
-        paddingHorizontal: fieldPadding(size(), TOUCH ? 16 : big() ? 10 : 8),
+        ...(card() ? { borderCurve: 'continuous' as const, borderRadius: themedRadius(24, size()) } : {}),
+        paddingHorizontal: touchFill() ? Number(token(`field-inset-${size()}`)) : fieldPadding(size(), TOUCH ? 16 : big() ? 10 : 8),
         paddingTop: multilinePadding() + (TOUCH ? 2 : 0),
         paddingBottom: Math.max(0, multilinePadding() - (TOUCH ? 2 : 0)),
       } : {

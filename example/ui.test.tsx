@@ -33,16 +33,17 @@ test('uiText: setUiLocale switches the built-in defaults, follows a signal, reso
   expect(uiText('ui.common.close')).toBe('关闭')
 })
 
-test('desktop gallery opens on its own nsh.json', async () => {
+test('desktop gallery opens in English, including built-in component text', async () => {
   const app = await open('./App.tsx', { platform: 'macos' })
   await app.waitFor('id:ui-gallery')
   await app.waitFor('id:gallery-page-overview')
+  expect(app.texts()).toContain('Open gallery')
   await app.press('id:gallery-baseline')
-  expect(app.texts()).toContain('总计 120 条')
+  expect(app.texts()).toContain('Total 120 records')
 })
 
 const openGallery = async (clock = false) => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1100, height: 520, clock: clock ? {} : null })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1100, height: 520, clock: clock ? {} : null })
   await app.press('id:gallery-go-baseline')
   return app
 }
@@ -127,7 +128,7 @@ test('screenshots', async () => {
  * 输入框先打字进去，拍的是聚焦态；改了组件后重跑 `nsh test packages/ui/example/ui.test.tsx --target macos --filter baseline` 对照。
  */
 test('gallery baseline: every screen, light and dark, focused input', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1100, height: 900, reducedMotion: true, clock: { time: Date.UTC(2026, 10, 27, 12) } })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1100, height: 900, reducedMotion: true, clock: { time: Date.UTC(2026, 10, 27, 12) } })
   await app.press('id:gallery-go-baseline')
   await app.waitFor('id:gallery-field')
   await app.type('id:field-live', '聚焦')
@@ -150,7 +151,7 @@ test('gallery baseline: every screen, light and dark, focused input', async () =
 
 // 宽 1140：画廊的壳是内容卡 + 卡内导航（ADR 0029），正文比原来窄约 20，1100 时筛选栏的第三枚芯片会被收进「更多」
 const openTall = async (clock = false) => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1140, height: 1400, clock: clock ? {} : null })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1140, height: 1400, clock: clock ? {} : null })
   await app.press('id:gallery-go-baseline')
   return app
 }
@@ -370,7 +371,7 @@ test('StatCard: delta text (no trend square on desktop, ADR 0028), sub-metrics w
 })
 
 test('画廊外壳：左侧按分类换页，顶栏换品牌主题后 token 跟着变，首页与基线相互独立', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
   await app.waitFor('id:gallery-page-overview')
   expect(app.shows('id:btn-primary')).toBe(false)
   await app.press('id:gallery-go-baseline')
@@ -390,7 +391,7 @@ test('画廊外壳：左侧按分类换页，顶栏换品牌主题后 token 跟�
 })
 
 test('画廊导航：按分类列出组件家族，搜索按页名与组件名过滤', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
   await app.waitFor('id:gallery-page-overview')
   for (const group of ['基础', '操作', '输入与选择', '展示', '布局与容器', '列表与查询', '导航', '菜单', '浮层', '反馈']) expect(app.texts()).toContain(group)
   await app.press('id:gallery-go-checkbox')
@@ -412,8 +413,16 @@ test('画廊导航：按分类列出组件家族，搜索按页名与组件名�
 })
 
 
-test('风格预设：紧凑 / 圆润改种子，主按钮高度跟着变，标准回到默认', async () => {
+// 1280 宽时，英文工具栏把预设收在外观面板中。
+async function openStyleGallery() {
   const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  await app.press('id:gallery-tune')
+  await app.waitFor('id:gallery-style')
+  return app
+}
+
+test('风格预设：紧凑 / 圆润改种子，主按钮高度跟着变，标准回到默认', async () => {
+  const app = await openStyleGallery()
   await app.press('id:gallery-go-baseline')
   await app.waitFor('id:btn-primary')
   const h = () => app.layout('id:btn-primary')?.height
@@ -427,7 +436,7 @@ test('风格预设：紧凑 / 圆润改种子，主按钮高度跟着变，标�
 })
 
 test('组件页「由 token 决定」：表与尺寸标签随风格种子实时变', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  const app = await openStyleGallery()
   await app.press('id:gallery-go-baseline')
   await app.waitFor('id:btn-primary')
   // 每个控件页的「更多」里都有 token 表；停在分段页，读 sm 档那张卡里的高（28 → 圆润 32）
@@ -447,7 +456,7 @@ test('组件页「由 token 决定」：表与尺寸标签随风格种子实时�
 })
 
 test('表格行高随密度种子：紧凑 −4、圆润 +4', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  const app = await openStyleGallery()
   await app.press('id:gallery-go-baseline')
   await app.waitFor('id:btn-primary')
   await app.press('id:gallery-go-table')
@@ -461,7 +470,7 @@ test('表格行高随密度种子：紧凑 −4、圆润 +4', async () => {
 })
 
 test('光照预设：StatCard 等小卡换 lit 配方、输入框换井填充；回到标准恢复', async () => {
-  const app = await open('./App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 860 })
+  const app = await openStyleGallery()
   await app.waitFor('id:gallery-topbar')
   await app.press('id:gallery-go-text-field')
   await app.waitFor('id:demo-textfield-md-box')

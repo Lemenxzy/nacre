@@ -4,7 +4,7 @@
 
 ## Type scale
 
-Write `TEXT_SIZE.<step>` in code; it picks the desktop or phone class (font size is not a theme token, so it can’t be swapped and is chosen at the class level). Size and line height come together in one class; don’t stack `leading-*` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
+Write `TEXT_SIZE.<step>` in code; it picks the desktop or phone class. Mobile data pages can also use `touchTextStyle(role)` with the optional type tokens in the mobile design guidelines. Size and line height come together in one class; don’t stack `leading-*` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
 
 | `TEXT_SIZE` | Desktop size / line height | Phone | Used for |
 |---|---|---|---|

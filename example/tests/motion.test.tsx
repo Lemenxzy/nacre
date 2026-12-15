@@ -70,7 +70,7 @@ test('ContentSwap：连续切换只演到最新的，不排队', async () => {
 })
 
 test('ContentSwap：减少动态效果时直接换，没有离场期', async () => {
-  const app = await open('../App.tsx', { colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
   await app.waitFor('id:gallery-topbar')
   await app.press('id:gallery-go-motion')
   await app.waitFor('id:demo-swap')

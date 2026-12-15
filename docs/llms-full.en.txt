@@ -31,7 +31,7 @@ export function CallPanelHeaderExample() {
       </View>
       <If when={dialer()} else={<Button size="sm" onPress={() => dialer.set(true)}>Open dialer</Button>}>
         <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-          <CallPanelHeader title={hotline} subtitle="+852 5555 0100"
+          <CallPanelHeader testID="demo-dialer-header" title={hotline} subtitle="+852 5555 0100"
             actions={<IconButton icon="close" label="Close" onPress={() => dialer.set(false)} />} />
         </View>
       </If>
@@ -356,7 +356,7 @@ export function InlineLinkUsage() {
 
 # Introduction
 
-> Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.
+> Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 
 App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
@@ -364,7 +364,7 @@ App screens use only these components, and only the semantic color tokens of the
 
 - **One design system, several styles**: sizes, radii and colors all come from tokens; switching the brand theme (Neutral / Teal / Violet / Amber) or a style seed (radius, density) changes no component code (ADR 0015 / 0016).
 - **Restraint**: the brand color appears only where something is *mine*, *current*, *needs attention now*, or a *link*; solid primary is for key actions only.
-- **Desktop first**: macOS depth, focus rings and keyboard operation; every interactive element has an accessible name.
+- **Native on desktop and touch**: macOS depth, focus rings and keyboard operation on desktop, touch-sized controls and sheets on phones, from the same imports; every interactive element has an accessible name.
 
 ## For AI coding assistants
 
@@ -482,6 +482,8 @@ Reload the client and verify that csp-ui lists five tools. It reads local files 
 
 - Read get_rules for interaction and styling conventions. Use list_components to browse groups or search_components to find relevant pages.
 
+- For mobile UI, pass {"device":"touch","locale":"en"} to get_rules and {"device":"touch"} to get_tokens. The English guide is also available at nacre://docs/en/mobile.
+
 - Call get_component with a component name or page key. Set part to api for props or guidance for do’s, don’ts and accessibility. Set format to json for structured data.
 
 - These get_component arguments fetch just the horizontal field example. The examples array in the component JSON lists the available function names.
@@ -543,7 +545,7 @@ English and Japanese often run 30%–100% longer than Chinese. Components leave 
 
 ## Type scale
 
-Write `TEXT_SIZE.<step>` in code; it picks the desktop or phone class (font size is not a theme token, so it can’t be swapped and is chosen at the class level). Size and line height come together in one class; don’t stack `leading-*` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
+Write `TEXT_SIZE.<step>` in code; it picks the desktop or phone class. Mobile data pages can also use `touchTextStyle(role)` with the optional type tokens in the mobile design guidelines. Size and line height come together in one class; don’t stack `leading-*` on it: a stacked value doesn’t change per platform and ends up tighter on phones.
 
 | `TEXT_SIZE` | Desktop size / line height | Phone | Used for |
 |---|---|---|---|
@@ -590,6 +592,56 @@ Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s parag
   }}
 />
 ```
+
+---
+
+# Mobile design guidelines
+
+> Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
+
+## Choose components
+
+Use the public `nacre` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.
+
+- Use `TouchNavigationBar` for a centered title and `TouchTabBar` for root destinations. Keep selection and page content in sync. Reserve `touchTabBarInset()` at the bottom of scroll content. Keep Back available on detail pages.
+- Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.
+- Use `SelectMenu`, `ComboboxPopover` or `Cascader`. On phones these open a bottom sheet. Single selection commits on tap. Multiple selection commits on confirmation. Cancel or swipe down to discard drafts. Go back one level at a time in a cascade.
+- Use `TouchSheet` for custom panels. Cancel and Back share the leading slot. Keep confirmation at the bottom. Give each `TouchAction` an accessible label and expose its expanded state when applicable.
+
+## Sizes and shapes
+
+Merge `touchStructureTokens(seed)` into `cssVars.theme`. For the standard preset, `xs / sm / md / lg` buttons, single-line fields and select triggers are 28 / 36 / 44 / 50 pt tall. Use `sm` for regular actions and `md` for primary actions. Segments, search fields and chips have their own visible heights.
+
+Aim for a touch target of at least 44 pt. Small controls extend their hit area. `TouchAction` defaults to 48 × 48 pt. Keep pressed feedback inside the visible surface. Keep trailing actions visible and clear buttons independently tappable.
+
+Buttons, icon buttons, search fields, segment tracks and thumbs use `r-pill`. Segment options retain their inner corners. Single-line inputs and select triggers use `r-control-*` and a solid fill. Radius, padding and density follow the theme.
+
+## Type and spacing
+
+Use `TEXT_SIZE` with `smallLoose` for multi-line hints and `body` for chat text. Keep size and line height together. Data pages can layer `TOUCH_PAGE_TOKENS` over the touch structure while preserving the light and dark palettes. Existing themes retain their defaults.
+
+Apply `touchTextStyle(role)` over `TEXT_SIZE`. The `m-text-size` reference is 16px. Use `page`, `section` and `navigation` for headings, `group` for group labels, `row` and `body` for rows, `supporting` and `caption` for secondary text, and `metric` with tabular figures for metrics. Chat, fixed-height controls and chart axes keep their type scales.
+
+Read spacing with `touchPageValue(key)`. Align group labels with the first row using `touchContentInset()`. The data page defaults are listed below.
+
+- Page inset · `m-page-inset` · 16px
+- Card inset · `m-card-inset` · 16px
+- Section gap · `m-section-gap` · 20px
+- Row padding per side · `m-row-inset-y` · 12px
+- Content gap · `m-content-gap` · 8px
+- Label gap · `m-label-gap` · 4px
+
+## Surfaces and shadows
+
+Use `plane` behind `card` groups. Place existing groups directly on the page. Use the `tile` variant of `Card` for standalone cards. `m-tile-shadow` sets the card blur to 10px and `m-float-shadow` sets the floating surface blur to 9px. Zero removes the respective outer shadow. The lit preset keeps its inner highlight. Set `m-press-overlay` to 1 for a `touch-press` overlay on rows and toolbar actions.
+
+Forms and pickers have solid surfaces. Floating navigation and lightweight actions use system glass or its fallback where appropriate. Use whitespace and dividers aligned with the text to separate rows.
+
+## Verify on a phone
+
+Check narrow screens, long translations, large type, pressed and disabled states in light and dark mode. Verify that the last row scrolls above the tab bar, actions remain reachable with the keyboard open, switching preserves drafts and Back restores scroll position. Review accessible names, selection and reduced motion.
+
+Pass `{"device":"touch"}` to `get_rules` and `get_tokens` in the csp-ui MCP server for phone rules and tokens. Use `get_component` for examples and API details.
 
 ---
 
@@ -1262,7 +1314,7 @@ const LANGS = [
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectUsage() {
-  const lang = signal('zh')
+  const lang = signal('en')
   return (
     <SelectMenu
       testID="demo-select-lang"
@@ -1354,8 +1406,8 @@ const LANGS = [
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectPrefix() {
-  const lang = signal('zh')
-  const line = signal('zh')
+  const lang = signal('en')
+  const line = signal('en')
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <SelectMenu
@@ -1402,7 +1454,7 @@ export function SelectSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
-        const lang = signal('zh')
+        const lang = signal('en')
         return (
           <SelectMenu
             testID={`demo-select-size-${size}`}
@@ -1416,7 +1468,7 @@ export function SelectSizes() {
         )
       })}
       {(['filled', 'ghost'] as const).map((variant) => {
-        const lang = signal('zh')
+        const lang = signal('en')
         return (
           <SelectMenu
             testID={`demo-select-${variant}`}
@@ -1472,7 +1524,7 @@ export function InviteCard() {
   const gap = () => Number(token('control-gap-sm'))
   const teams = inviteTeams()
   const roles = inviteRoles()
-  const lang = signal('zh')
+  const lang = signal('en')
   const team = signal('support')
   const email = signal('')
   const access = signal('member')
@@ -1527,7 +1579,7 @@ export function InviteCard() {
       </View>
       <FormActions size="sm" submitLabel="Create invitation" submitDisabled={!valid()}
         cancelLabel="Reset" onCancel={() => {
-          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+          edit(''); lang.set('en'); team.set('support'); access.set('member'); expires.set(true)
         }}
         onSubmit={invite} />
     </Card>
@@ -1574,8 +1626,8 @@ export function InviteCard() {
 | `prefix` | `string` | — | Muted text before the value, such as a field name. |
 | `leading` | `JSX.Element` | — | Element before the value, such as an icon or status dot. |
 | `trailing` | `JSX.Element` | — | Replaces the arrow. For a clear action, reserve this space and place the clear button outside the trigger. |
-| `variant` | `'field' \| 'filled' \| 'ghost'` | `'field'` | Use field in a form, filled for a toolbar filter, or ghost for a text-only trigger. |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | Desktop heights are 24, 28, 32 and 36 points from xs to lg. Touch uses the corresponding device tokens. |
+| `variant` | `'field' \| 'filled' \| 'ghost'` | — | Use field in a form, filled for a toolbar filter, or ghost for a text-only trigger. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | — | Desktop heights are 24, 28, 32 and 36 points from xs to lg. Touch uses the corresponding device tokens. |
 | `textSize` | `'small'` | — | Text size of the value and prefix, taken from size by default. Use small (12pt) beside small buttons in the same row. Options stay at 13pt and still line up on the left edge. |
 | `invalid` | `boolean` | — | Marks the field as invalid visually and for assistive technology. |
 | `disabled` | `boolean` | — | Disables the trigger. |
@@ -7090,7 +7142,7 @@ export function AvatarPressable() {
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — |  |
 | `size` | `number` | — |  |
-| `shape` | `'circle' \| 'rounded'` | `'circle'` | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
+| `shape` | `'circle' \| 'rounded'` | — | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | An element at the bottom right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. |
 | `topBadge` | `JSX.Element` | — | An element at the top right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. Use it alongside the bottom-right badge for separate status and channel indicators. |
@@ -9032,12 +9084,12 @@ export function CardSectionHeader() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `CardVariant` | `'outline'` | tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16； outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14； muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。 |
-| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小 |
+| `variant` | `CardVariant` | `'outline'` | tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 |
+| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。 |
 | `tone` | `'neutral' \| 'success'` | `'neutral'` | outline 的描边与底色；success 标出需要关注的状态 |
 | `surface` | `'default' \| 'secondary' \| 'inverse'` | `'default'` | outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底 |
 | `accessibilityLabel` | `string` | — | 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 |
-| `gap` | `number` | — | 子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0 |
+| `gap` | `number` | — | 子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0 |
 | `flush` | `boolean` | — | 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。 行要裁进圆角时再加 `class="overflow-hidden"` |
 | `class` | `string` | — |  |
 | `classList` | `Record<string, boolean \| null \| undefined>` | — | 随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }` |
@@ -9106,7 +9158,7 @@ export function DividerUsage() {
 
 ### Vertical
 
-vertical: separates two groups of actions in a toolbar; its height follows the parent row (which needs a definite height).
+vertical: separates two groups of actions in a toolbar; without length its height follows the parent row (which needs a definite height); with length (sm 12, md 16) it has a fixed height and is centered in the row.
 
 ```tsx
 import { View } from 'nsh'
@@ -9119,6 +9171,26 @@ export function DividerVertical() {
       <IconButton icon="reply" size="sm" label="Quote reply" />
       <Divider testID="demo-divider-v" vertical />
       <IconButton icon="trash" size="sm" label="Revoke" />
+    </View>
+  )
+}
+```
+
+### Fixed length
+
+When the parent row is taller than the line (a title bar, a toolbar), pass length: the line has a fixed length and is centered in the row.
+
+```tsx
+import { View } from 'nsh'
+import { Divider, IconButton } from 'nacre'
+
+export function DividerFixed() {
+  return (
+    <View class="h-10 flex-row items-center gap-2">
+      <IconButton icon="minus" label="Zoom out" />
+      <IconButton icon="plus" label="Zoom in" />
+      <Divider testID="demo-divider-fixed" vertical length="md" />
+      <IconButton icon="trash" label="Delete" />
     </View>
   )
 }
@@ -9196,6 +9268,7 @@ export function DividerInCard() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `vertical` | `boolean` | — |  |
+| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -9409,21 +9482,21 @@ export function ScrollAreaOnScroll() {
 
 > Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.
 
-Status: stable · Components: Disclosure, DisclosureRow
+Status: stable · Components: Disclosure, DisclosureContent, DisclosureRow
 
 ## Import
 
 ```tsx
-import { Disclosure, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 ```
 
 ## Usage
 
-Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.
+Controlled expanded + onPress; put the expanded content in DisclosureContent to line up with the heading text: with the default variant and a leading chevron it indents 18 on desktop and 21 on phones; for another variant, a trailing chevron or a leading node, pass it the same variant / chevron and the leading width.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -9431,7 +9504,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -9446,7 +9519,7 @@ Each group opens and closes on its own; expand the most-used group by default, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -9455,13 +9528,13 @@ export function DisclosureGroups() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="Overall result" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text></DisclosureContent>
       </If>
       <Disclosure title="Live matches" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-4.5 gap-1">
+        <DisclosureContent class="gap-1">
           {['Account opening', 'Withdrawal', 'Complaint'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Matched keyword: ${word}`}</Text>)}
-        </View>
+        </DisclosureContent>
       </If>
       <Disclosure title="Disabled group" expanded={false} disabled onPress={() => {}} />
     </View>
@@ -9650,7 +9723,7 @@ Phone: The title truncates to one line and shows in full once expanded; it never
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -9658,7 +9731,7 @@ export function DisclosureLongTitle() {
     <View class="w-50 max-w-full gap-2">
       <Disclosure title="HK stock account opening · Unresolved · Last 30 days · Tier 2 support" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -9685,7 +9758,7 @@ export function DisclosureLongTitle() {
 **Do**
 
 - Expand the most-used group by default
-- Indent expanded content 18 to align with the heading text
+- Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text
 - Expand only one record row at a time
 - Give the collapsible headings in one place the same variant and chevron position
 - Put actions on a group heading (Clear, New) in actions
@@ -9718,6 +9791,19 @@ export function DisclosureLongTitle() {
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+
+\* required
+
+### DisclosureContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
+| `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
+| `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* required
 
@@ -9876,10 +9962,10 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
 | `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
-| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串单行截断，节点原样放 |
+| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
 | `accessibilityLabel` | `string` | — | 头部的读屏名；不给时读行内文字 |
@@ -10969,8 +11055,8 @@ const issueTypes = () => [
 
 export function FilterBarCollapsed() {
   const fields: FilterField[] = [
-    { key: 'ticket', label: 'Ticket number', type: 'text' },
-    { key: 'account', label: 'Account number', type: 'int' },
+    { key: 'ticket', label: 'Ticket ID', type: 'text' },
+    { key: 'account', label: 'Account ID', type: 'int' },
     {
       key: 'status',
       label: 'Status',
@@ -11016,7 +11102,7 @@ const issueTypes = () => [
 export function FilterBarUsage() {
   const fields: FilterField[] = [
     { key: 'customer', label: 'Customer', type: 'text' },
-    { key: 'ticketNo', label: 'Ticket number', type: 'text' },
+    { key: 'ticketNo', label: 'Ticket ID', type: 'text' },
     {
       key: 'state',
       label: 'Status',
@@ -11218,8 +11304,8 @@ import type { FilterField, FilterValues } from 'nacre'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
-    { key: 'nickname', label: 'Customer nickname', type: 'text' },
-    { key: 'accountNo', label: 'Account number', type: 'int' },
+    { key: 'nickname', label: 'Nickname', type: 'text' },
+    { key: 'accountNo', label: 'Account ID', type: 'int' },
   ]
   const values = signal<FilterValues>({})
   const field = signal('nickname')
@@ -12960,7 +13046,7 @@ export function GrowMenuCollapsed() {
   const open = signal(false)
   /** 键盘（Enter / Space）打开时菜单焦点落到第一行 */
   const byKeyboard = signal(false)
-  const lang = signal('zh-CN')
+  const lang = signal('en')
   let trigger: ViewRef | undefined
   const pick = (value: string) => {
     lang.set(value)

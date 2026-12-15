@@ -10,6 +10,7 @@ import { FOCUS_RING } from '../motion'
 import { ToastLayer } from './Toast'
 import { present, slot } from '../slot'
 import { TouchSheetSurface } from './sheetSurface'
+import { EdgeSlotContext } from '../edgeSlot'
 
 export type TouchSheetAction = TouchNavigationAction
 
@@ -45,6 +46,9 @@ export type TouchSheetFrameProps = {
 /** 带停靠档位的选择面板。共用 TouchSheet 的面、遮罩和选项材质，顶栏、滚动与底部安全区由内容布局。 */
 export function TouchSheetFrame(props: TouchSheetFrameProps) {
   return (
+    // 面板挂在调用处的树里（常和触发按钮并排写在行尾操作里）：宿主节点绝对定位、不占位，不在那一行里多出一格间距，
+    // 行尾按钮仍是贴边的那一个（edgeSlot.ts）
+    <View class="absolute">
     <TouchSheetSurface.Provider value={true}>
       <Sheet
         open={props.open}
@@ -62,9 +66,11 @@ export function TouchSheetFrame(props: TouchSheetFrameProps) {
         popupStyle={{ borderCurve: 'continuous' }}
         backdropClass="bg-scrim"
       >
-        {props.children}
+        {/* 面板浮在页面之上：所在行的行尾槽位（edgeSlot.ts）到这里为止，面板里的按钮按面板自己的排版 */}
+        <EdgeSlotContext.Provider value={undefined}>{props.children}</EdgeSlotContext.Provider>
       </Sheet>
     </TouchSheetSurface.Provider>
+    </View>
   )
 }
 

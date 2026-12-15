@@ -178,7 +178,9 @@ function TouchHelpTip(props: HelpTipProps) {
       onPress={() => {
         AlertDialog.show({ description: props.text, actions: [{ id: 'ok', label: uiText('ui.common.ok'), role: 'cancel' }] }).catch(() => {})
       }}
-      class={`w-11 h-11 shrink-0 rounded-full items-center justify-center active:opacity-50 ${FOCUS_RING}`}
+      // 可见 20（图标 16），不撑高所在行；点击区由 hitSlop 四周各补 12 到 44
+      hitSlop={12}
+      class={`w-5 h-5 shrink-0 rounded-full items-center justify-center active:opacity-50 ${FOCUS_RING}`}
     >
       <Icon name="info" size={16} color="muted-foreground" />
     </View>

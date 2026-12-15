@@ -1,7 +1,7 @@
 import { Image, Text, View, windowSize } from 'nsh'
 import type { JSX } from 'nsh'
 import { Button, FOCUS_RING, IconButton } from 'nacre'
-import logo from '../assets/site/nacre.svg'
+import { brandLogo } from './brandArt'
 import { tx } from '../../docs/i18n'
 import { Gallery } from '../Gallery'
 import { g } from './lang'
@@ -48,7 +48,7 @@ function NavigationBar(props: Navigation) {
       </If>
       <View testID="desktop-home" role="button" accessibilityLabel={g('首页')} onPress={() => props.onNavigate('overview')}
         class={`flex-row items-center gap-2 rounded-lg pr-2 ${FOCUS_RING}`}>
-        <Image src={logo} accessible={false} class="w-7 h-7" />
+        <Image src={brandLogo()} accessible={false} class="w-7 h-7" />
         <If when={windowSize().width >= 620 && (windowSize().width < 1100 || windowSize().width >= 1180)}>
           <Text class="text-heading font-bold text-foreground">Nacre</Text>
         </If>

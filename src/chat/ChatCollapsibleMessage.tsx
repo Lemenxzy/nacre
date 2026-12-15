@@ -41,12 +41,13 @@ export function ChatCollapsibleMessage(props: ChatCollapsibleMessageProps) {
         </View>
       </View>
       <If when={overflowing()}>
-        {/* 说明色 + 上下箭头：静止就看得出是可点的切换、不像紧接着的正文；不用品牌色（应用内操作不占强调色，design-system §4.3） */}
+        {/* 说明色 + 上下箭头：静止就看得出是可点的切换、不像紧接着的正文；不用品牌色（应用内操作不占强调色，design-system §4.3）。
+            两端都用 inline：没有左右内边距，文字和正文共用左边；触控端 inline 自带 44pt 最小点击高度 */}
         <Button
           testID={props.testID ? `${props.testID}-toggle` : undefined}
           variant="subtle"
-          size={TOUCH ? 'md' : 'inline'}
-          class="mt-1"
+          size="inline"
+          class={TOUCH ? '' : 'mt-1'}
           trailingIcon={props.open ? 'chevron-up' : 'chevron-down'}
           expanded={props.open}
           onPress={toggle}

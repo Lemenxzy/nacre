@@ -15,7 +15,7 @@ export function CallPanelHeaderExample() {
       </View>
       <If when={dialer()} else={<Button size="sm" onPress={() => dialer.set(true)}>{tx('打开拨号盘', 'Open dialer', 'ダイヤルを開く', '開啟撥號盤')}</Button>}>
         <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-          <CallPanelHeader title={hotline} subtitle="+852 5555 0100"
+          <CallPanelHeader testID="demo-dialer-header" title={hotline} subtitle="+852 5555 0100"
             actions={<IconButton icon="close" label={tx('关闭', 'Close', '閉じる', '關閉')} onPress={() => dialer.set(false)} />} />
         </View>
       </If>

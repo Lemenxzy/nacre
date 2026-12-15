@@ -132,10 +132,10 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
 | `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
-| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串单行截断，节点原样放 |
+| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
 | `accessibilityLabel` | `string` | — | 头部的读屏名；不给时读行内文字 |

@@ -5,7 +5,7 @@ import amber from '../../theme/amber.json'
 import whale from '../../theme/whale.json'
 import neutral from '../../theme/neutral.json'
 import { assertTheme, TOUCH } from 'nacre'
-import { DEFAULT_SEED, LIT_FIELD, structureTokens, touchStructureTokens } from 'nacre'
+import { TOUCH_PAGE_TOKENS, DEFAULT_SEED, LIT_FIELD, structureTokens, touchStructureTokens } from 'nacre'
 import { setSurface } from 'nacre'
 import { STYLE_PRESETS, presetOf } from 'nacre'
 import type { DensitySeed, RadiusSeed, StylePreset, StyleSeed } from 'nacre'
@@ -66,6 +66,10 @@ export function applyPreviewTokens(tokens: Record<string, string>): void {
   apply()
 }
 
+export function galleryStructure(s: StyleSeed) {
+  return TOUCH ? { ...touchStructureTokens(s), ...TOUCH_PAGE_TOKENS } : structureTokens(s)
+}
+
 function apply(): void {
   const p = PRESETS.find((x) => x.key === preset()) ?? PRESETS[0]!
   const s = seed()
@@ -73,7 +77,7 @@ function apply(): void {
   setSurface(lit ? 'lit' : 'standard')
   setTheme({
     cssVars: {
-      theme: { ...p.vars.theme, ...(TOUCH ? touchStructureTokens(s) : structureTokens(s)), ...previewTokens },
+      theme: { ...p.vars.theme, ...galleryStructure(s), ...previewTokens },
       light: lit ? { ...p.vars.light, field: LIT_FIELD.light } : p.vars.light,
       dark: lit ? { ...p.vars.dark, field: LIT_FIELD.dark } : p.vars.dark,
     },

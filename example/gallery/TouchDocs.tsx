@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed, signal } from 'nsh'
-import { Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { chromeOf, localizeDoc } from '../../docs/locale'
 import { examplesForDevice, type ComponentDoc } from '../../docs/types'
@@ -23,7 +23,7 @@ const PHONE_LAYOUT: Record<string, PhoneLayout> = {
   StatCardUsage: 'bare', StatCardDetail: 'bare', StatCardSelectable: 'bare', StatCardStates: 'bare', CardTile: 'bare',
   // 示例自带描边框（会话流、空态区、列表框、输入外框…）：套进白卡后两层圆角不同心，只留两侧边距放在灰底上
   ...Object.fromEntries([
-    'CardUsage', 'CardSurfaces', 'CardFlush',
+    'CardUsage', 'CardSurfaces', 'CardFlush', 'InviteCard', 'TrafficReport', 'ReplyEditor',
     'FilterBarUsage', 'FilterBarOverflow',
     'SkeletonCard',
     'TabsUsage', 'TabsOverflow', 'ComposerUsage', 'ComposerStreaming', 'ComposerDisabled',
@@ -52,20 +52,20 @@ function ApiList(props: { components: string[] }) {
   const required = signal(false)
   const tables = computed(() => apiTables(props.components, query(), required()))
   return <View class="flex-1 gap-3">
-    <View class="mx-4 flex-row items-center gap-2">
+    <View class="flex-row items-center" style={{ marginHorizontal: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
       <View class="flex-1"><TouchSearchField testID="touch-api-search" surface="card" value={query()} onChange={query.set}
         placeholder={tx('搜索属性和类型', 'Find a prop or type', '属性・型を検索', '搜尋屬性和類型')} /></View>
       <Button testID="touch-required" variant="subtle" pressed={required()} onPress={() => required.set(!required())}>{c().required}</Button>
     </View>
     <Scroll class="flex-1" testID="touch-api" keyboardShouldPersistTaps="handled">
-      <View class="gap-6 pt-2 pb-8">
+      <View class="pt-2 pb-8" style={{ gap: touchPageValue('m-section-gap') }}>
         <Each of={tables()} key={table => table.name}>
           {table => <TouchGroup title={table().name}>
             <If when={!table().rows.length}><TouchRow label={c().noProps} /></If>
             <Each of={table().rows} key={row => row.name}>
               {row => <TouchRow testID={`prop-${table().name}-${row().name}`} content={
-                <View class="gap-1">
-                  <Text class="text-m-body font-medium text-foreground">{row().name + (row().required ? ' · ' + c().required : '')}</Text>
+                <View style={{ gap: touchPageValue('m-label-gap') }}>
+                  <Text class="text-foreground" style={touchTextStyle('row')}>{row().name + (row().required ? ' · ' + c().required : '')}</Text>
                   <Text class="text-m-small font-mono text-text-secondary">{row().type}</Text>
                   <If when={row().default}><Text class="text-m-small text-muted-foreground">{c().default + ' · ' + row().default}</Text></If>
                   <If when={row().doc}><Text class="text-m-small text-text-secondary">{row().doc}</Text></If>
@@ -95,10 +95,10 @@ function Guidance(props: { doc: ComponentDoc; onOpen: (key: string) => void }) {
   ].filter(section => section.lines.length)
   const related = doc.related?.map(pageAt).filter((page): page is GalleryPage => !!page) ?? []
   return <Scroll class="flex-1" testID="touch-guidance">
-    <View class="pt-2 pb-8 gap-6">
-      <Text class="px-5 text-m-body text-foreground">{doc.touchSummary ?? phoneText(doc.summary)}</Text>
+    <View class="pt-2 pb-8" style={{ gap: touchPageValue('m-section-gap') }}>
+      <Text class="text-foreground" style={{ ...touchTextStyle('body'), paddingHorizontal: touchContentInset() }}>{doc.touchSummary ?? phoneText(doc.summary)}</Text>
       <If when={PAGE_IMPORTS[doc.key]}>{code =>
-        <View class="mx-4 px-2 pb-2 bg-card rounded-2xl"><CodeBlock phone testID="touch-import" code={code()} /></View>}
+        <View class="px-2 pb-2 bg-card rounded-3xl" style={{ marginHorizontal: touchPageValue('m-page-inset'), borderCurve: 'continuous' }}><CodeBlock phone testID="touch-import" code={code()} /></View>}
       </If>
       <Each of={sections}>{section => <TouchGroup title={section().title}>
         <Each of={section().lines}>{line => <TouchRow label={line()} />}</Each>
@@ -116,8 +116,8 @@ export function TouchDocs(props: { page: GalleryPage; anchor?: string; state: Ca
   const page = props.page
   const doc = localizeDoc(page.doc!, galleryLocale()).doc
   if (doc.kind === 'guide') return <Scroll testID={'touch-detail-' + page.key} class="flex-1">
-    <View class="mx-4 mt-2 mb-8 p-4 rounded-3xl bg-card gap-4" style={{ borderCurve: 'continuous' }}>
-      <Text class="text-m-body font-medium text-foreground">{doc.summary}</Text>
+    <View class="mt-2 mb-8 rounded-3xl bg-card" style={{ marginHorizontal: touchPageValue('m-page-inset'), padding: touchPageValue('m-card-inset'), gap: touchPageValue('m-section-gap'), borderCurve: 'continuous' }}>
+      <Text class="text-foreground" style={touchTextStyle('row')}>{doc.summary}</Text>
       <Prose phone markdown={doc.markdown} testID="touch-guide-body" />
     </View>
   </Scroll>
@@ -129,7 +129,7 @@ export function TouchDocs(props: { page: GalleryPage; anchor?: string; state: Ca
   const target = examples.findIndex(ex => ex.fn === props.anchor)
   if (target > 0) examples.unshift(...examples.splice(target, 1))
   return <View class="flex-1 gap-3">
-    <View class="flex-row items-center pl-4 pr-2 gap-1">
+    <View class="flex-row items-center pr-2 gap-1" style={{ paddingLeft: touchPageValue('m-page-inset') }}>
       <View class="flex-1">
         <Segmented testID="touch-doc-tab" fill tabs accessibilityLabel={touchLabel(page)} value={tab()} onChange={tab.set}
           options={[{ value: 'examples', label: c().examples }, { value: 'usage', label: c().description }, { value: 'api', label: 'API' }]} />
@@ -141,8 +141,8 @@ export function TouchDocs(props: { page: GalleryPage; anchor?: string; state: Ca
     </View>
     <View class="flex-1" classList={{ hidden: tab() !== 'examples' }}>
       <Scroll testID={'touch-detail-' + page.key} class="flex-1" keyboardShouldPersistTaps="handled">
-        <View class="gap-6 pb-8">
-          <View class="px-5 gap-1">
+        <View class="pb-8" style={{ gap: touchPageValue('m-section-gap') }}>
+          <View style={{ paddingHorizontal: touchContentInset(), gap: touchPageValue('m-label-gap') }}>
             <Text class="text-m-caption text-text-secondary">{page.components.join(' · ')}</Text>
             <Text class="text-m-small text-muted-foreground">{doc.touchSummary ?? phoneText(doc.summary)}</Text>
           </View>

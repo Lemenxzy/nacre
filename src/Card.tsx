@@ -1,21 +1,24 @@
 import { Text, View } from 'nsh'
 import type { Bounds, JSX, ViewRef } from 'nsh'
+import { touchCardPadding, touchPageValue, touchTextStyle } from './touch/page'
 import { controlHeight, themedGap, themedRadius, tileRadius } from './controlMetrics'
 import { TILE_CLASS, outlineCardStyle, tileStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
+import { createEdgeSlot, slotIn } from './edgeSlot'
+import { CardSurface } from './cardSurface'
 
 export type CardVariant = 'tile' | 'outline' | 'muted'
 export type CardSize = 'md' | 'sm' | 'xs'
 
 export type CardProps = {
   /**
-   * tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16；
-   * outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14；
-   * muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。
+   * tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。
+   * outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。
+   * muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。
    */
   variant?: CardVariant
-  /** md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小 */
+  /** md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。 */
   size?: CardSize
   /** outline 的描边与底色；success 标出需要关注的状态 */
   tone?: 'neutral' | 'success'
@@ -23,7 +26,7 @@ export type CardProps = {
   surface?: 'default' | 'secondary' | 'inverse'
   /** 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 */
   accessibilityLabel?: string
-  /** 子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0 */
+  /** 子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0 */
   gap?: number
   /**
    * 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。
@@ -77,12 +80,21 @@ export function Card(props: CardProps) {
       onLayout={props.onLayout ? (e) => props.onLayout?.(e) : undefined}
       class={`${frame()} ${props.flush ? '' : PADDING[size()]} ${props.class ?? ''}`}
       classList={props.classList}
-      style={{ gap: gap(), borderRadius: radius(), ...(TOUCH && size() !== 'xs' ? { borderCurve: 'continuous' } : {}), ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}) }}
+      style={{
+        gap: gap(), borderRadius: radius(),
+        ...(size() === 'md' && !props.flush ? touchCardPadding() : {}),
+        ...(TOUCH && size() !== 'xs' ? { borderCurve: 'continuous' } : {}),
+        ...(variant() === 'tile' ? tileStyle() : standardOutline() ? outlineCardStyle() : {}),
+      }}
     >
-      {props.children}
+      {/* 卡片色的面（outline 默认底、tile）：里面的手机多行输入框退成浅灰实底，不和卡同色 */}
+      <CardSurface.Provider value={variant() === 'tile' || (variant() === 'outline' && (props.tone ?? 'neutral') === 'neutral' && (props.surface ?? 'default') === 'default')}>
+        {props.children}
+      </CardSurface.Provider>
     </View>
   )
 }
+
 
 export type SectionHeaderProps = {
   title: string
@@ -112,31 +124,34 @@ export type SectionHeaderProps = {
  * 字号字重不再各写各的（原有 13 medium / 13 semibold / 16 medium 三种）。行高至少 28（与按钮 sm 同高），操作放得下。
  */
 export function SectionHeader(props: SectionHeaderProps) {
+  // 触控端行尾槽：操作区里贴着右缘的无底按钮把右内边距挂出去，文字对齐内容右缘（edgeSlot.ts）；只包操作这一个插槽，桌面不提供
+  const edge = TOUCH ? createEdgeSlot() : undefined
+  const measureEdge = edge ? (e: { bounds: Bounds }) => edge.measure(e.bounds) : undefined
   const row = () => ({ minHeight: controlHeight('sm', 28) })
   const caption = () => props.size === 'caption'
   // 两种尺寸外壳不同：换尺寸时插槽跟着重建一份，不把同一棵子树挪到新外壳里
   const icon = slot(() => (caption(), props.icon))
   const extra = slot(() => (caption(), props.extra))
-  const action = slot(() => (caption(), props.action))
+  const action = slotIn(edge, () => (caption(), props.action))
   return (
     <If
       when={caption()}
       else={
         // 操作与标题行：桌面底对齐（28 的按钮与标题同高）；手机按钮 44 高，底对齐时标题沉到按钮下沿，改成居中（有说明时仍底对齐说明行）
         <View testID={props.testID} style={row()} class={`flex-row gap-3 ${TOUCH && !props.hint ? 'items-center' : 'items-end'}`}>
-          <View class="flex-1 min-w-0 gap-0.5">
+          <View class="flex-1 min-w-0" style={{ gap: touchPageValue('m-label-gap', 2) }}>
             <View style={row()} class="flex-row items-center gap-1.5">
               <If when={present(icon())}>{icon() as JSX.Element}</If>
               {/* 窄了先让 extra（计数、说明）让位，标题最后才截：原先反过来，标题被挤成「Satis…」而「Evaluations 0」完整（2026-12-03 用户截图） */}
-              <Text role="header" accessibilityLevel={props.level ?? 3} class={`truncate ${TEXT_SIZE.body} font-semibold text-foreground`} classList={{ 'shrink-0': present(extra()), shrink: !present(extra()) }}>{props.title}</Text>
+              <Text role="header" style={touchTextStyle('section')} accessibilityLevel={props.level ?? 3} class={`truncate ${TEXT_SIZE.body} font-semibold text-foreground`} classList={{ 'shrink-0': present(extra()), shrink: !present(extra()) }}>{props.title}</Text>
               <If when={present(extra())}>
                 <View class="shrink min-w-0 flex-row overflow-hidden">{extra() as JSX.Element}</View>
               </If>
             </View>
-            <If when={props.hint}>{(hint) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{hint()}</Text>}</If>
+            <If when={props.hint}>{(hint) => <Text style={touchTextStyle('supporting')} class={`${TEXT_SIZE.small} text-muted-foreground`}>{hint()}</Text>}</If>
           </View>
           <If when={present(action())}>
-            <View style={row()} class="shrink-0 flex-row items-center gap-2">{action() as JSX.Element}</View>
+            <View style={row()} class="shrink-0 flex-row items-center gap-2" onLayout={measureEdge}>{action() as JSX.Element}</View>
           </If>
         </View>
       }
@@ -150,7 +165,7 @@ export function SectionHeader(props: SectionHeaderProps) {
             <View class="shrink min-w-0 flex-row overflow-hidden">{extra() as JSX.Element}</View>
           </If>
           <If when={present(action())}>
-            <View class="ml-auto shrink-0 flex-row items-center gap-2">{action() as JSX.Element}</View>
+            <View class="ml-auto shrink-0 flex-row items-center gap-2" onLayout={measureEdge}>{action() as JSX.Element}</View>
           </If>
         </View>
         <If when={props.hint}>{(hint) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{hint()}</Text>}</If>

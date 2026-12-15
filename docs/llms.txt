@@ -1,14 +1,15 @@
 # Nacre
 
-> NSH 原生 TSX 组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。
+> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。
 
 ## 开始
 
-- [介绍](md/intro.md): Nacre 为 NSH 原生 TSX 应用提供通用控件、可切换主题，以及可单独导入的会话和电话组件。
+- [介绍](md/intro.md): 用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
 - [快速开始](md/quick-start.md): 在应用里引入组件、套主题、写第一个界面；以及改组件库要遵守的规则。
 - [AI 接入](md/ai.md): 从画廊复制示例，或让编程助手通过 csp-ui MCP 查询组件、用法和主题。
 - [多语言](md/i18n.md): 组件库自带四语文案（简中、繁中、英文、日文），跟随应用的语言；文档有中英两份，示例数据随画廊语言切换。
 - [字阶与正文排版](md/typography.md): 字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。
+- [移动端设计规范](md/mobile.md): 用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
 
 ## 基础
 
@@ -53,14 +54,14 @@
 - [描述列表 DescriptionList (DescriptionItem, CopyButton, RevealableValue, CopyText)](md/description-list.md): 只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。
 - [时间轴 Timeline](md/timeline.md): 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
 - [高亮 Highlight](md/highlight.md): 搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。
-- [键帽 Kbd](md/kbd.md): 在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
+- [键帽 Kbd](md/kbd.md): 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
 
 ## 布局与容器
 
 - [卡片 Card (SectionHeader)](md/card.md): 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
 - [分隔线 Divider](md/divider.md): 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
 - [滚动区 ScrollArea](md/scroll-area.md): 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
-- [展开收起 Disclosure (DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
+- [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 - [记录条 RecordDisclosure (joinRecordParts)](md/record-disclosure.md): 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
 - [栏头 PaneHeader (PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 

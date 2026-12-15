@@ -1,5 +1,6 @@
 import { expect, open, test } from 'nsh/test'
 import type { App } from 'nsh/test'
+import { pressTouchCategory } from './gallery'
 import { shotOf } from './shotOf'
 
 function inside(app: App, container: string, selector: string) {
@@ -14,14 +15,9 @@ function inside(app: App, container: string, selector: string) {
 
 for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
   test(`手机示例在 ${width}pt 保留完整的消息、引用和发送操作`, async () => {
-    const app = await open('../MobilePreview.tsx', { platform: 'macos', width, height: 780, colorScheme: scheme })
+    const app = await open('../MobilePreview.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'macos', width, height: 780, colorScheme: scheme })
     await app.press('id:touch-tab-catalog')
-    // 「对话」一类在目录末尾、被底部标签栏压住一截（NSH 0.9 按下被盖住的点直接报错）：先把它滚到标签栏上方
-    const category = app.layout('id:touch-category-chat')!
-    const tabs = app.layout('id:touch-tab-catalog')!
-    const overlap = category.y + category.height - tabs.y
-    if (overlap > 0) await app.scroll('id:touch-category-chat', overlap + 16)
-    await app.press('id:touch-category-chat')
+    await pressTouchCategory(app, 'chat')
     await app.press('id:touch-go-chat-message')
     await app.waitFor('id:demo-chat-out-2')
     inside(app, 'example-ChatMessageUsage', 'id:demo-chat')
@@ -43,7 +39,8 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
     await app.press('id:demo-chat-quoting-dismiss')
     await app.waitFor('id:demo-chat-quoting', { state: 'gone' })
     expect(app.layout('id:demo-delivery-failed')!.width).toBeGreaterThanOrEqual(44)
-    expect(app.layout('id:demo-collapsible-toggle')!.height).toBeGreaterThanOrEqual(44)
+    // inline 切换钮可见只有一行字高（不撑高消息），44 的点击区由 hitSlop 补（nsh/test 量不到 hitSlop）
+    expect(app.layout('id:demo-collapsible-toggle')!.height).toBeLessThan(44)
     await app.press('id:demo-collapsible-toggle')
     expect(app.accessibility('id:demo-collapsible-toggle')?.expanded).toBe(true)
     await app.back()
@@ -58,7 +55,7 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
 
 test('窄屏里两张媒体缩略图换行，手机目录不列桌面专属的命令面板', async () => {
   // 手动时钟会在每一步完成原生导航动画，点按落在已经推入的详情页。
-  const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 320, height: 740, colorScheme: 'light', clock: {} })
+  const app = await open('../MobilePreview.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'macos', width: 320, height: 740, colorScheme: 'light', clock: {} })
   await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-visual')
   await app.press('id:touch-go-media-button')
@@ -81,4 +78,17 @@ test('窄屏里两张媒体缩略图换行，手机目录不列桌面专属的�
   await app.waitFor('id:touch-category-page-menus')
   expect(app.shows('id:touch-go-dropdown-menu')).toBe(true)
   expect(app.shows('id:touch-go-grow-menu')).toBe(false)
+})
+
+test('手机端 ChatCollapsibleMessage 的「展开全文」与正文左边对齐', async () => {
+  const app = await open('../MobilePreview.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'macos', width: 390, height: 844 })
+  await app.press('id:touch-tab-catalog')
+  await pressTouchCategory(app, 'chat')
+  await app.press('id:touch-go-chat-message')
+  await app.waitFor('id:demo-collapsible-toggle')
+  const body = app.layout('id:demo-collapsible')!
+  const label = app.layout('id:demo-collapsible-toggle >> text:展开全文')!
+  expect(Math.abs(label.x - body.x)).toBeLessThanOrEqual(1)
+  // 收起钮可见只有一行字高，点击区由 hitSlop 补到 44：文字与正文同一左缘，按钮不把消息撑高
+  expect(app.layout('id:demo-collapsible-toggle')!.height).toBeLessThan(44)
 })

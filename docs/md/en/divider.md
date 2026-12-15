@@ -33,7 +33,7 @@ export function DividerUsage() {
 
 ### Vertical
 
-vertical: separates two groups of actions in a toolbar; its height follows the parent row (which needs a definite height).
+vertical: separates two groups of actions in a toolbar; without length its height follows the parent row (which needs a definite height); with length (sm 12, md 16) it has a fixed height and is centered in the row.
 
 ```tsx
 import { View } from 'nsh'
@@ -46,6 +46,26 @@ export function DividerVertical() {
       <IconButton icon="reply" size="sm" label="Quote reply" />
       <Divider testID="demo-divider-v" vertical />
       <IconButton icon="trash" size="sm" label="Revoke" />
+    </View>
+  )
+}
+```
+
+### Fixed length
+
+When the parent row is taller than the line (a title bar, a toolbar), pass length: the line has a fixed length and is centered in the row.
+
+```tsx
+import { View } from 'nsh'
+import { Divider, IconButton } from 'nacre'
+
+export function DividerFixed() {
+  return (
+    <View class="h-10 flex-row items-center gap-2">
+      <IconButton icon="minus" label="Zoom out" />
+      <IconButton icon="plus" label="Zoom in" />
+      <Divider testID="demo-divider-fixed" vertical length="md" />
+      <IconButton icon="trash" label="Delete" />
     </View>
   )
 }
@@ -123,6 +143,7 @@ export function DividerInCard() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `vertical` | `boolean` | — |  |
+| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 

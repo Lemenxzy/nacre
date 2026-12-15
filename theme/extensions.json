@@ -543,6 +543,11 @@
       "light": "#f9fafb",
       "dark": "#1a1c23"
     },
+    "touch-press": {
+      "note": "手机上的按压蒙层。叠在卡片底色上，文字和图标保持原来的对比度",
+      "light": "rgba(10,14,25,0.05)",
+      "dark": "rgba(255,255,255,0.10)"
+    },
     "separator": {
       "note": "手机分组列表、导航栏、tab 栏的发丝分隔线（一个物理像素粗，packages/ui touch/list.tsx hairline）；取 UIKit separator，桌面不用",
       "light": "rgba(60,60,67,0.29)",

@@ -6,11 +6,35 @@ import { pages, pagePath } from '../src/catalog.mjs'
 import { render as renderTokens } from '../scripts/site-tokens.mjs'
 
 test('all canonical pages ship in all four languages with all component API tables', async () => {
-  for (const language of ['', 'en/', 'zh-hk/', 'ja/']) for (const page of pages) {
+  for (const language of ['', 'en/', 'zh-cn/', 'zh-hk/', 'ja/']) for (const page of pages) {
     const html = readFileSync(join('dist', language, pagePath(page), 'index.html'), 'utf8')
     expect(html).toContain('data-pagefind-body')
     for (const component of page.components) expect(html).toContain('>' + component + '</h3>')
     if (page.kind === 'component') expect(html).toContain('/playground/?component=' + page.key)
+  }
+})
+
+test('unprefixed pages use English without relying on JavaScript or the browser language', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'zh-CN', javaScriptEnabled: false })
+  const page = await context.newPage()
+  for (const path of ['/', '/playground/', '/components/', '/components/select/', '/guides/quick-start/']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('.nav-languages a[aria-current=true]')).toHaveText('English')
+    await expect(page.locator('.nacre-sections a').first()).toHaveText('Playground')
+  }
+  await context.close()
+})
+
+test('unprefixed playground passes English to desktop and touch, preserving the page on language change', async ({ page }) => {
+  for (const mode of ['desktop', 'touch']) {
+    await page.goto('/playground/?component=button&mode=' + mode)
+    const save = page.frameLocator('iframe').getByTestId('example-ButtonUsage')
+    await expect(save.getByText('Save', { exact: true })).toBeVisible()
+    await page.locator('.nacre-language').click()
+    await page.locator('.nav-languages a[hreflang="zh-CN"]').click()
+    await expect(page).toHaveURL(new RegExp('/zh-cn/playground/\\?component=button&mode=' + mode))
+    await expect(save.getByText('保存', { exact: true })).toBeVisible()
   }
 })
 
@@ -113,7 +137,7 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
 })
 
 test('a component page runs only its own examples, wide components stretch, and the gallery is not loaded', async ({ page }) => {
-  await page.goto('/components/table/')
+  await page.goto('/zh-cn/components/table/')
   const frame = page.frameLocator('nacre-preview iframe')
   await expect(frame.getByTestId('site-table-doc-sample')).toBeVisible()
   await expect(frame.getByTestId('ui-gallery')).toHaveCount(0)
@@ -126,7 +150,7 @@ test('a component page runs only its own examples, wide components stretch, and 
 })
 
 test('a component page preview lays out all its examples, and each example renders live above its folded code', async ({ page }) => {
-  await page.goto('/components/icon-button/')
+  await page.goto('/zh-cn/components/icon-button/')
   const titles = ['用法', '外观', '状态', '尺寸', '表面', '自带图标', '带快捷键的提示']
   // 页首预览是这一页的画廊：全部示例同时铺开，没有示例下拉
   await expect(page.locator('nacre-preview [data-example]')).toHaveCount(0)
@@ -147,7 +171,7 @@ test('a component page preview lays out all its examples, and each example rende
 })
 
 test('Dialog opens its confirmation example on desktop; the searchable sheet belongs to the touch preview', async ({ page }, testInfo) => {
-  await page.goto('/components/dialog/')
+  await page.goto('/zh-cn/components/dialog/')
   const preview = page.locator('nacre-preview')
   const frame = page.frameLocator('nacre-preview iframe')
   await frame.getByTestId('demo-dialog-confirm-open').click()
@@ -176,8 +200,8 @@ test('Dialog opens its confirmation example on desktop; the searchable sheet bel
   await preview.scrollIntoViewIfNeeded()
   await frame.getByRole('button', { name: 'Language' }).click()
   await expect(frame.getByRole('dialog', { name: 'Language' })).toBeVisible()
-  await frame.getByRole('radio', { name: 'English', exact: true }).click()
-  await expect(frame.getByRole('button', { name: /English/ })).toBeVisible()
+  await frame.getByRole('radio', { name: '简体中文', exact: true }).click()
+  await expect(frame.getByRole('button', { name: /简体中文/ })).toBeVisible()
 })
 
 test('scrolling the touch doc preview keeps examples clear of both phone safe areas', async ({ page }) => {
@@ -212,7 +236,7 @@ test('touch-only examples join the preview only in touch mode', async ({ page })
 test('one real InviteCard opens a desktop listbox and a touch sheet on demand', async ({ page }) => {
   const requests = []
   page.on('request', r => { if (r.url().includes('/runtime/')) requests.push(r.url()) })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const poster = page.locator('.poster-img')
   await expect(poster).toBeVisible()
   await expect.poll(() => poster.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
@@ -265,7 +289,7 @@ test('on a desktop browser the touch preview is an iPhone 17 Pro: 402×874 scree
 })
 
 test('the embedded gallery keeps only examples on a component page and links to the component docs for the rest', async ({ page }) => {
-  await page.goto('/playground/?component=icon-button&mode=desktop')
+  await page.goto('/zh-cn/playground/?component=icon-button&mode=desktop')
   const frame = page.frameLocator('iframe')
   await expect(frame.getByTestId('example-IconButtonUsage')).toBeVisible()
   // 引入、键盘与无障碍、该用 / 不该用、API 只在组件文档页
@@ -280,7 +304,7 @@ test('the embedded gallery keeps only examples on a component page and links to 
 })
 
 test('the full gallery restores component, device and language through history and refresh', async ({ page }) => {
-  await page.goto('/playground/?component=select&mode=desktop')
+  await page.goto('/zh-cn/playground/?component=select&mode=desktop')
   const frame = page.frameLocator('iframe')
   await expect(frame.getByTestId('example-SelectUsage')).toBeVisible()
   const preset = frame.getByTestId('gallery-preset')
@@ -304,7 +328,7 @@ test('the full gallery restores component, device and language through history a
 })
 
 test('the touch player keeps old picker links and exposes the new home, catalog and guides', async ({ page }) => {
-  await page.goto('/playground/?component=touch-picker&mode=touch')
+  await page.goto('/zh-cn/playground/?component=touch-picker&mode=touch')
   const frame = page.frameLocator('.frame-slot iframe')
   await expect(frame.getByTestId('demo-touch-tags')).toBeVisible()
   await expect(page.locator('.preview-status')).not.toContainText('此设备没有该页面')
@@ -427,7 +451,7 @@ test('the touch sample exposes one actionable trigger and returns focus after se
   const trigger = frame.getByRole('button', { name: /Language/ })
   await expect(trigger).toHaveCount(1)
   await trigger.click()
-  await frame.getByRole('radio', { name: 'English', exact: true }).click()
+  await frame.getByRole('radio', { name: '简体中文', exact: true }).click()
   await expect(trigger).toHaveAttribute('aria-expanded','false')
   await expect(trigger).toBeFocused()
   await ctx.close()
@@ -447,7 +471,7 @@ test('a broken runtime can be retried without changing the selected sample', asy
 
 test('reduced motion keeps the artwork still and Chinese search reports an empty result', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/zh-cn/')
   const hero = page.locator('.nacre-hero')
   await page.locator('.hero-word').hover()
   await expect(hero).toHaveAttribute('data-shader', /^(still|none)$/)
@@ -466,13 +490,13 @@ test('reduced motion keeps the artwork still and Chinese search reports an empty
 
 
 test('both languages explain every prop in the three lab examples', async ({ page }) => {
-  for (const prefix of ['', '/en']) for (const key of ['select', 'segmented', 'button']) {
+  for (const prefix of ['/zh-cn', '/en']) for (const key of ['select', 'segmented', 'button']) {
     await page.goto(prefix + '/components/' + key + '/')
     const descriptions = await page.locator('.nacre-api-table tbody tr td:last-child').allTextContents()
     expect(descriptions.length).toBeGreaterThan(0)
     expect(descriptions.every(value => value.trim())).toBe(true)
-    if (prefix) expect(descriptions.join(' ')).not.toMatch(/[\u3400-\u9fff]/)
-    await expect(page.locator('.copy button').first()).toHaveAttribute('title', prefix ? 'Copy to clipboard' : '复制代码')
+    if (prefix === '/en') expect(descriptions.join(' ')).not.toMatch(/[\u3400-\u9fff]/)
+    await expect(page.locator('.copy button').first()).toHaveAttribute('title', prefix === '/en' ? 'Copy to clipboard' : '复制代码')
   }
 })
 
@@ -501,7 +525,7 @@ test('site colors come only from the component library tokens', () => {
 })
 
 test('the header palette recolors the shell, persists, and stays in sync with the gallery both ways', async ({ page }) => {
-  await page.goto('/playground/?component=button&mode=desktop')
+  await page.goto('/zh-cn/playground/?component=button&mode=desktop')
   const frame = page.frameLocator('iframe')
   const preset = frame.getByTestId('gallery-preset')
   await expect(preset.getByRole('radio', { name: '紫' })).toHaveAttribute('aria-checked', 'true')
@@ -516,7 +540,7 @@ test('the header palette recolors the shell, persists, and stays in sync with th
   await expect(page.locator('.nacre-palette input[value=amber]')).toBeChecked()
   await page.waitForTimeout(1500)
   await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
-  await page.goto('/components/')
+  await page.goto('/zh-cn/components/')
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
   await page.locator('.nav-colors summary').click()
   await page.locator('.nacre-palette label', { hasText: '紫' }).click()
@@ -538,7 +562,7 @@ test('the catalog filters by component name and says when nothing matches', asyn
 })
 
 test('a component page runs its usage example when the preview scrolls into view; with Save-Data only on request', async ({ page }) => {
-  await page.goto('/components/button/')
+  await page.goto('/zh-cn/components/button/')
   await expect(page.locator('.doc-status')).toHaveText('stable')
   await expect(page.frameLocator('.doc-preview iframe').getByTestId('site-button-tile-ButtonUsage').getByText('保存', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/components\/button\/$/)
@@ -562,11 +586,11 @@ test('a component page runs its usage example when the preview scrolls into view
 test('after a fresh load the full gallery takes keyboard input without a click', async ({ page }) => {
   await page.goto('/playground/?component=button&mode=desktop')
   await expect(page.frameLocator('iframe').getByTestId('example-ButtonUsage')).toBeVisible()
-  await expect(page.locator('.preview-status')).toHaveText('画廊已就绪')
+  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
   await page.keyboard.press('ArrowDown')
   await expect(page).toHaveURL(/component=icon-button/)
   await page.reload()
-  await expect(page.locator('.preview-status')).toHaveText('画廊已就绪')
+  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
   await page.keyboard.press('ArrowUp')
   await expect(page).toHaveURL(/component=button/)
 })

@@ -5,20 +5,24 @@ import { CheckMark } from '../Checkbox'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { present, slot } from '../slot'
+import { touchContentInset, touchPageValue, touchPressOverlay, touchTextStyle } from './page'
 import { TouchSheetSurface } from './sheetSurface'
 
 /** 发丝线粗细：一个物理像素（3x 屏 0.33pt），随屏幕密度变 */
 export const hairline = (): number => 1 / pixelRatio()
 
 /**
- * 分组里一行的外层：左缩 16 的发丝分隔线（iOS inset grouped，线从文字起点画到右边），最后一行不画。
+ * 分组里一行的外层：左缩一个组内边距（`m-card-inset`，默认 16）的发丝分隔线（iOS inset grouped，线从文字起点画到右边），最后一行不画。
  * 线不用 border 画：iOS 上带左外边距的视图加底边框，会在组顶多描一道不受圆角裁切的细线（FINDINGS 102）；
- * 改成外层铺分隔线色、底部留一个物理像素的内边距露出来，里层 `TOUCH_CELL` 铺卡片底盖住其余部分。
- * 外层吃掉了左 16，里层伸回去，按下高亮仍铺满整宽、文字从 16 起。
+ * 改成外层铺分隔线色、底部留一个物理像素的内边距露出来，里层 `touchCell()` 铺卡片底盖住其余部分。
+ * 外层吃掉了左边距，里层伸回去，按下高亮仍铺满整宽、文字和自画线的行（TouchRow）从同一个组内边距起。
  */
-export const touchSeparator = (): string => `ml-4 bg-separator pb-[${hairline()}px] last:pb-0`
-/** 配 `touchSeparator` 的里层：伸回外层吃掉的左 16，自己带 px-4 和卡片底 */
-export const TOUCH_CELL = '-ml-4 px-4 bg-card'
+export const touchSeparator = (): string => `ml-[${touchPageValue('m-card-inset')}px] bg-separator pb-[${hairline()}px] last:pb-0`
+/** 配 `touchSeparator` 的里层：伸回外层吃掉的组内边距，自己带同样的左右内边距和卡片底 */
+export const touchCell = (): string => {
+  const inset = touchPageValue('m-card-inset')
+  return `-ml-[${inset}px] px-[${inset}px] bg-card`
+}
 /** 通栏发丝线（导航栏下沿、tab 栏上沿、输入区上沿） */
 export const hairlineTop = (): string => `border-t-[${hairline()}px] border-separator`
 export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-separator`
@@ -34,12 +38,16 @@ export function TouchGroup(props: { testID?: string; title?: string; hint?: stri
   return (
     <View testID={props.testID} class="gap-1.5">
       <If when={props.title}>
-        <Text role="header" class="text-m-small font-medium text-muted-foreground" classList={{ 'px-8': !plain(), 'px-4': plain() }}>{props.title}</Text>
+        <Text role="header" class="text-m-small font-medium text-muted-foreground" style={{ ...touchTextStyle('group'), marginHorizontal: touchContentInset(plain()) }}>{props.title}</Text>
       </If>
       {/* iOS 26 的分组列表圆角约 24（Konsta UI v5 同值），连续曲率 */}
-      <View class="overflow-hidden" classList={{ 'bg-card': !sheet, 'mx-4 rounded-3xl': !plain() }} style={plain() ? undefined : { borderCurve: 'continuous' }}>{props.children}</View>
+      {/* 行的分隔线画在每行下沿、末行靠 last: 去掉；末行后面跟着不渲染的兄弟（关着的 TouchSheet）时 last: 落空，
+          所以组底再往里收一根发丝线高并裁掉：不管末行有没有画线，组的下沿都没有多余的线 */}
+      <View testID={props.testID ? `${props.testID}-body` : undefined} class="overflow-hidden" classList={{ 'bg-card': !sheet, 'rounded-3xl': !plain() }} style={plain() ? undefined : { marginHorizontal: touchPageValue('m-page-inset'), borderCurve: 'continuous' }}>
+        <View style={{ marginBottom: -hairline() }}>{props.children}</View>
+      </View>
       <If when={props.hint}>
-        <Text class="text-m-caption text-muted-foreground" classList={{ 'px-8': !plain(), 'px-4': plain() }}>{props.hint}</Text>
+        <Text class="text-m-caption text-muted-foreground" style={{ ...touchTextStyle('caption'), marginHorizontal: touchContentInset(plain()) }}>{props.hint}</Text>
       </If>
     </View>
   )
@@ -94,15 +102,18 @@ export function TouchRow(props: TouchRowProps) {
   // 有说明时行首对齐标题那一行
   const leadingTop = () => !!props.description && !hasContent()
   const pressable = () => !!props.onPress
+  const active = () => pressable() && !props.disabled
   const hasRole = () => pressable() || props.checked !== undefined
   // 分隔线从文字起点画起（iOS 设置页：有行首图标时线让过图标）。量文字列在行里的 x，外层左缩这么多、里层伸回来；
-  // 分隔线交给外层（touchSeparator 固定左缩 16）时按 16 伸回
-  const textX = signal(16)
+  // 分隔线交给外层（touchSeparator 左缩一个组内边距）时按同一个值伸回
+  const contentInset = () => touchPageValue('m-card-inset')
+  const rowInset = () => touchPageValue('m-row-inset-y', hasContent() ? 12 : 10)
+  const textOffset = signal(0)
   const selfLine = () => !props.pressedByParent && !props.separatorByParent
-  const inset = () => (selfLine() && props.leading ? textX() : 16)
+  const inset = () => selfLine() ? contentInset() + (props.leading ? textOffset() : 0) : contentInset()
   const cell = (
       <View
-        style={{ marginLeft: sheet && selfLine() ? 0 : -inset() }}
+        style={{ paddingHorizontal: contentInset(), marginLeft: sheet && selfLine() ? 0 : -inset() }}
         role={props.checked !== undefined ? props.checkRole ?? 'radio' : pressable() ? 'button' : undefined}
         testID={props.testID}
         // 调用方给的读屏名总是生效（只读的小记卡也要念状态与分类）；标题 + 说明拼出来的读屏名只给有角色、且显示着标题列的行，
@@ -115,40 +126,44 @@ export function TouchRow(props: TouchRowProps) {
         disabled={props.disabled}
         onPress={props.onPress}
         onLongPress={props.onLongPress}
-        class={`relative min-h-12 px-4 flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        class={`relative min-h-12 flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{
           'bg-card': !sheet,
-          'active:bg-chrome-press': sheet && pressable() && !props.disabled,
-          'active:bg-highlight': !sheet && pressable() && !props.disabled,
-          'group-active:bg-highlight': !!props.pressedByParent && !props.disabled,
+          group: touchPressOverlay() && !props.pressedByParent && active(),
+          'active:bg-chrome-press': !touchPressOverlay() && sheet && active(),
+          'active:bg-highlight': !touchPressOverlay() && !sheet && active(),
+          'group-active:bg-highlight': !touchPressOverlay() && !!props.pressedByParent && !props.disabled,
         }}
       >
+        <If when={touchPressOverlay() && (pressable() || props.pressedByParent) && !props.disabled}>
+          <View accessible={false} class="absolute inset-0 pointer-events-none group-active:bg-touch-press" />
+        </If>
         {/* 选中只靠行尾打勾、不铺底色（iOS 设置页惯例）：底色叠在一组卡片里像按下没松开 */}
         {/* 置灰只淡内容：卡片底半透明会透出外层铺的分隔线色，整组成了灰块（接待状态切换中三行一起灰，像全选了） */}
         <View class="flex-1 min-w-0 flex-row items-center gap-3" classList={{ 'opacity-40': !!props.disabled }}>
           {/* 有说明时行首对齐标题那一行（iOS 惯例）：同字号的不可见占位字撑出标题行高，色点在这一行里居中 */}
           <If when={present(leading())}>
             {/* 行首只建一份：对齐方式换成类名切换，不分两个分支各读一次插槽 */}
-            <View class="shrink-0 flex-row items-center" classList={{ 'self-start py-2.5': leadingTop(), 'justify-center': !leadingTop() }}>
+            <View class="shrink-0 flex-row items-center" style={{ paddingVertical: leadingTop() ? rowInset() : 0 }} classList={{ 'self-start': leadingTop(), 'justify-center': !leadingTop() }}>
               <If when={leadingTop()}>
-                <Text class="w-0 text-m-body opacity-0" accessible={false}>{'\u200b'}</Text>
+                <Text class="w-0 text-m-body opacity-0" style={touchTextStyle('row')} accessible={false}>{'\u200b'}</Text>
               </If>
               {leading() as JSX.Element}
             </View>
           </If>
           <If
             when={!hasContent()}
-            else={<View class="flex-1 min-w-0 justify-center py-3">{content() as JSX.Element}</View>}
+            else={<View class="flex-1 min-w-0 justify-center" style={{ paddingVertical: rowInset() }}>{content() as JSX.Element}</View>}
           >
-            <View class="flex-1 min-w-0 justify-center py-2.5 gap-0.5" onLayout={(e) => { if (e.bounds.origin.x > 0) textX.set(16 + e.bounds.origin.x) }}>
-              <Text class="text-m-body" classList={{ 'text-destructive-text text-center': !!props.destructive, 'text-foreground': !props.destructive }}>
+            <View class="flex-1 min-w-0 justify-center gap-0.5" style={{ paddingVertical: rowInset() }} onLayout={(e) => textOffset.set(e.bounds.origin.x)}>
+              <Text class="text-m-body" style={touchTextStyle('row')} classList={{ 'text-destructive-text text-center': !!props.destructive, 'text-foreground': !props.destructive }}>
                 {props.label ?? ''}
               </Text>
-              <If when={props.description}>{(detail) => <Text class="text-m-small text-muted-foreground">{detail()}</Text>}</If>
+              <If when={props.description}>{(detail) => <Text class="text-m-small text-muted-foreground" style={touchTextStyle('supporting')}>{detail()}</Text>}</If>
             </View>
           </If>
           <If when={props.detail}>
-            <Text class={`max-w-[42%] text-right text-m-body tabular-nums ${props.detailClass ?? 'text-muted-foreground'}`}>{props.detail}</Text>
+            <Text style={touchTextStyle('body')} class={`max-w-[42%] text-right text-m-body tabular-nums ${props.detailClass ?? 'text-muted-foreground'}`}>{props.detail}</Text>
           </If>
           <If when={present(trailing())}><View class="shrink-0 items-end justify-center">{trailing() as JSX.Element}</View></If>
           <If when={props.checked !== undefined}>

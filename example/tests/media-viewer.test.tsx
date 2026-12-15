@@ -54,3 +54,11 @@ test('MediaViewer：actions 拿到当前项，Esc 与关闭钮关闭', async () 
   await app.press('id:viewer-close')
   await app.waitFor('id:media-viewer', { state: 'gone' })
 })
+
+test('MediaViewer：顶栏里的竖线 16 高、与操作按钮垂直居中，不被拉满顶栏', async () => {
+  const app = await openViewer(2)
+  const line = app.layout('id:viewer-divider')!
+  const button = app.layout('id:viewer-action-save')!
+  expect(line.height).toBe(16)
+  expect(Math.abs(line.y + line.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(0.5)
+})

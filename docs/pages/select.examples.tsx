@@ -11,7 +11,7 @@ const LANGS = [
 const labelOf = (value: string) => LANGS.find((o) => o.value === value)?.label
 
 export function SelectUsage() {
-  const lang = signal('zh')
+  const lang = signal(tx('zh', 'en', 'ja', 'hk'))
   return (
     <SelectMenu
       testID="demo-select-lang"
@@ -55,8 +55,8 @@ export function SelectTones() {
 }
 
 export function SelectPrefix() {
-  const lang = signal('zh')
-  const line = signal('zh')
+  const lang = signal(tx('zh', 'en', 'ja', 'hk'))
+  const line = signal(tx('zh', 'en', 'ja', 'hk'))
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <SelectMenu
@@ -95,7 +95,7 @@ export function SelectSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => {
-        const lang = signal('zh')
+        const lang = signal(tx('zh', 'en', 'ja', 'hk'))
         return (
           <SelectMenu
             testID={`demo-select-size-${size}`}
@@ -109,7 +109,7 @@ export function SelectSizes() {
         )
       })}
       {(['filled', 'ghost'] as const).map((variant) => {
-        const lang = signal('zh')
+        const lang = signal(tx('zh', 'en', 'ja', 'hk'))
         return (
           <SelectMenu
             testID={`demo-select-${variant}`}
@@ -147,7 +147,7 @@ export function InviteCard() {
   const gap = () => Number(token('control-gap-sm'))
   const teams = inviteTeams()
   const roles = inviteRoles()
-  const lang = signal('zh')
+  const lang = signal(tx('zh', 'en', 'ja', 'hk'))
   const team = signal('support')
   const email = signal('')
   const access = signal('member')
@@ -202,7 +202,7 @@ export function InviteCard() {
       </View>
       <FormActions size="sm" submitLabel={tx('创建邀请', 'Create invitation', '招待を作成', '建立邀請')} submitDisabled={!valid()}
         cancelLabel={tx('重置', 'Reset', 'リセット', '重設')} onCancel={() => {
-          edit(''); lang.set('zh'); team.set('support'); access.set('member'); expires.set(true)
+          edit(''); lang.set(tx('zh', 'en', 'ja', 'hk')); team.set('support'); access.set('member'); expires.set(true)
         }}
         onSubmit={invite} />
     </Card>

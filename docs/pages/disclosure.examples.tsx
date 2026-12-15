@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Disclosure, DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { Button, Disclosure, DisclosureContent, DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
 import { tx } from '../i18n'
 
 export function DisclosureUsage() {
@@ -8,7 +8,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title={tx('质检结果', 'QA results', '品質チェック結果', '質檢結果')} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('服务态度 5 分 · 问题已解决 · 无违规用语', 'Service attitude 5 · Issue resolved · No prohibited language', '対応態度 5 点 · 問題解決済み · 不適切な表現なし', '服務態度 5 分 · 問題已解決 · 無違規用語')}</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('服务态度 5 分 · 问题已解决 · 无违规用语', 'Service attitude 5 · Issue resolved · No prohibited language', '対応態度 5 点 · 問題解決済み · 不適切な表現なし', '服務態度 5 分 · 問題已解決 · 無違規用語')}</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -21,13 +21,13 @@ export function DisclosureGroups() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title={tx('整体结果', 'Overall result', '総合結果', '整體結果')} expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('本次会话满意度 4.8，首次响应 12 秒', 'Chat satisfaction 4.8, first response in 12 s', 'このチャットの満足度 4.8、初回応答 12 秒', '本次會話滿意度 4.8，首次回應 12 秒')}</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('本次会话满意度 4.8，首次响应 12 秒', 'Chat satisfaction 4.8, first response in 12 s', 'このチャットの満足度 4.8、初回応答 12 秒', '本次會話滿意度 4.8，首次回應 12 秒')}</Text></DisclosureContent>
       </If>
       <Disclosure title={tx('实时命中', 'Live matches', 'リアルタイム検出', '即時命中')} count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-4.5 gap-1">
+        <DisclosureContent class="gap-1">
           {[tx('开户', 'Account opening', '口座開設', '開戶'), tx('出金', 'Withdrawal', '出金', '出金'), tx('投诉', 'Complaint', '苦情', '投訴')].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('命中关键词：', 'Matched keyword: ', '検出キーワード：', '命中關鍵詞：')}${word}`}</Text>)}
-        </View>
+        </DisclosureContent>
       </If>
       <Disclosure title={tx('禁用的分组', 'Disabled group', '無効なグループ', '停用的分組')} expanded={false} disabled onPress={() => {}} />
     </View>
@@ -77,7 +77,7 @@ export function DisclosureLongTitle() {
     <View class="w-50 max-w-full gap-2">
       <Disclosure title={tx('港股开户 · 未解决 · 近 30 天 · 二线支持', 'HK stock account opening · Unresolved · Last 30 days · Tier 2 support', '香港株口座開設 · 未解決 · 過去 30 日 · 二次サポート', '港股開戶 · 未解決 · 近 30 天 · 二線支援')} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text></DisclosureContent>
       </If>
     </View>
   )

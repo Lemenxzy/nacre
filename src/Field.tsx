@@ -1,6 +1,7 @@
 import { Text, View, context, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from './Icon'
+import { touchPageValue, touchTextStyle } from './touch/page'
 import { themedGap } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
@@ -46,7 +47,7 @@ export function Field(props: FieldProps) {
   const width = signal(0)
   const columnWidth = () => typeof props.labelWidth === 'number' ? props.labelWidth : 96
   const columnGap = () => themedGap(16)
-  const labelGap = () => themedGap(TOUCH ? 8 : 6, 2)
+  const labelGap = () => touchPageValue('m-label-gap', themedGap(TOUCH ? 8 : 6, 2))
   const horizontal = () => props.orientation === 'horizontal' && (!TOUCH || width() >= columnWidth() + columnGap() + 160)
   const flexible = () => horizontal() && props.labelWidth === 'flex'
   const labelRow = () => (
@@ -61,12 +62,14 @@ export function Field(props: FieldProps) {
             </If>
             <Text
               class="shrink min-w-0 font-medium"
+              style={touchTextStyle(sm() ? 'group' : 'row')}
               classList={{
                 truncate: !TOUCH && !flexible(),
                 [`${TEXT_SIZE.caption} text-muted-foreground`]: sm(),
                 [`${TEXT_SIZE.body} text-foreground`]: !sm() && !horizontal(),
-                [`${TEXT_SIZE.body} text-muted-foreground`]: !sm() && horizontal() && !flexible(),
-                [`${TEXT_SIZE.body} text-foreground`]: !sm() && flexible(),
+                // 横排标签统一说明色：手机上定宽与 flex（设置行）同一种颜色，flex 只影响布局；桌面 flex 仍是前景色（设置页）
+                [`${TEXT_SIZE.body} text-muted-foreground`]: !sm() && horizontal() && (TOUCH || !flexible()),
+                [`${TEXT_SIZE.body} text-foreground`]: !sm() && flexible() && !TOUCH,
               }}
             >
               {label()}
@@ -89,7 +92,8 @@ export function Field(props: FieldProps) {
     >
       {(error) => (
         <View class="flex-row items-start gap-1">
-          <View class="h-4 justify-center">
+          {/* 图标框与说明文字首行同高（桌面 small 16、手机 20），图标落在首行中线上 */}
+          <View testID={props.errorTestID ? `${props.errorTestID}-icon` : undefined} class={`${TOUCH ? 'h-5' : 'h-4'} justify-center`}>
             <Icon name="warning" size={12} color="destructive-text" />
           </View>
           <Text accessibilityLiveRegion="polite" testID={props.errorTestID} class={`flex-1 min-w-0 ${TEXT_SIZE.small} text-destructive-text`}>

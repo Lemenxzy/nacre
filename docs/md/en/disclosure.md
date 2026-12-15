@@ -2,21 +2,21 @@
 
 > Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.
 
-Status: stable · Components: Disclosure, DisclosureRow
+Status: stable · Components: Disclosure, DisclosureContent, DisclosureRow
 
 ## Import
 
 ```tsx
-import { Disclosure, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 ```
 
 ## Usage
 
-Controlled expanded + onPress; write the expanded content with pl-4.5 so it aligns with the heading text.
+Controlled expanded + onPress; put the expanded content in DisclosureContent to line up with the heading text: with the default variant and a leading chevron it indents 18 on desktop and 21 on phones; for another variant, a trailing chevron or a leading node, pass it the same variant / chevron and the leading width.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -24,7 +24,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -39,7 +39,7 @@ Each group opens and closes on its own; expand the most-used group by default, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -48,13 +48,13 @@ export function DisclosureGroups() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="Overall result" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text></DisclosureContent>
       </If>
       <Disclosure title="Live matches" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-4.5 gap-1">
+        <DisclosureContent class="gap-1">
           {['Account opening', 'Withdrawal', 'Complaint'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Matched keyword: ${word}`}</Text>)}
-        </View>
+        </DisclosureContent>
       </If>
       <Disclosure title="Disabled group" expanded={false} disabled onPress={() => {}} />
     </View>
@@ -243,7 +243,7 @@ Phone: The title truncates to one line and shows in full once expanded; it never
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -251,7 +251,7 @@ export function DisclosureLongTitle() {
     <View class="w-50 max-w-full gap-2">
       <Disclosure title="HK stock account opening · Unresolved · Last 30 days · Tier 2 support" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -278,7 +278,7 @@ export function DisclosureLongTitle() {
 **Do**
 
 - Expand the most-used group by default
-- Indent expanded content 18 to align with the heading text
+- Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text
 - Expand only one record row at a time
 - Give the collapsible headings in one place the same variant and chevron position
 - Put actions on a group heading (Clear, New) in actions
@@ -311,6 +311,19 @@ export function DisclosureLongTitle() {
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+
+\* required
+
+### DisclosureContent
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
+| `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
+| `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* required
 

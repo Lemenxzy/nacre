@@ -2,9 +2,10 @@ import { colorScheme, platform, signal, token, untracked } from 'nsh'
 import type { ResizeHandleContext, ResizeHandleState } from 'nsh/base'
 import { TRANSITION } from './motionTokens'
 import { TOUCH } from './textSize'
+import { touchPageOverride } from './touch/page'
 
 /**
- * 卡内小卡（看板指标卡、图表卡）的面：圆角 16（比内容卡 14 大一档，小卡离卡缘有 34 的留白，不受内外圆角同心约束）：层级靠亮度阶梯 + 投影，不靠描边（ADR 0009）。
+ * 看板指标卡、图表卡的触控默认表面（ADR 0009）。Card 和 StatCard 的圆角由 tileRadius() 跟随控件，触控默认 18。
  * 浅色：白卡放在 `plane` 上，不画线，0.5pt 发丝环 + 近处一层接触影 + 远处一层软投影；
  * 深色：投影看不见，`card` 比 `plane` 亮一档，加 1pt 亮边，上沿 1pt 内高光（光从上方来）。
  * 1pt 边框两种外观都在（浅色透明），选中态换描边色时不挪版面。
@@ -33,8 +34,8 @@ export function setSurface(seed: 'standard' | 'lit'): void {
 }
 export const getSurface = (): 'standard' | 'lit' => surfaceSeed()
 
-const LIT_LIGHT = 'inset 0 0.5px 0 rgba(255,255,255,0.85), 0 8px 20px -8px rgba(0,0,0,0.08)'
-const LIT_DARK = 'inset 0 0.5px 0 rgba(255,255,255,0.06), inset 0 6px 12px rgba(255,255,255,0.025), 0 8px 20px -8px rgba(0,0,0,0.24)'
+const LIT_LIGHT = 'inset 0 0.5px 0 rgba(255,255,255,0.85)'
+const LIT_DARK = 'inset 0 0.5px 0 rgba(255,255,255,0.06), inset 0 6px 12px rgba(255,255,255,0.025)'
 const LIT_EDGE = { light: 'rgba(0,0,0,0.06)', dark: 'rgba(255,255,255,0.06)' }
 
 /** outline 卡在 lit 下：只加弱顶部内高光，边降到 6%；standard 下为空 */
@@ -44,9 +45,29 @@ export function outlineCardStyle(): Record<string, string> {
   return { boxShadow: dark ? 'inset 0 0.5px 0 rgba(255,255,255,0.06)' : 'inset 0 0.5px 0 rgba(255,255,255,0.85)', borderColor: dark ? LIT_EDGE.dark : LIT_EDGE.light }
 }
 
+// 手机数据页使用轻量单层外投影。系统玻璃在 glassControlStyle 提前返回。
+function pageShadow(kind: 'tile' | 'float') {
+  const blur = touchPageOverride(kind === 'tile' ? 'm-tile-shadow' : 'm-float-shadow')
+  if (blur === undefined) return undefined
+  if (!blur) return 'none'
+  const dark = colorScheme() === 'dark'
+  const color = kind === 'tile'
+    ? dark ? 'rgba(0,0,0,0.16)' : 'rgba(43,62,92,0.08)'
+    : dark ? 'rgba(0,0,0,0.33)' : 'rgba(43,62,92,0.14)'
+  return `0 2px ${blur}px 0 ${color}`
+}
+
 export function tileShadow(lifted = false): string {
   if (!TOUCH) return 'none'
-  if (surfaceSeed() === 'lit') return colorScheme() === 'dark' ? LIT_DARK : LIT_LIGHT
+  const shadow = pageShadow('tile')
+  if (surfaceSeed() === 'lit') {
+    // 光照主题保留内高光，调节投影只改变外侧的柔影。
+    const dark = colorScheme() === 'dark'
+    const inset = dark ? LIT_DARK : LIT_LIGHT
+    const outer = shadow ?? (dark ? '0 8px 20px -8px rgba(0,0,0,0.24)' : '0 8px 20px -8px rgba(0,0,0,0.08)')
+    return outer === 'none' ? inset : inset + ', ' + outer
+  }
+  if (shadow) return shadow
   if (colorScheme() === 'dark') return lifted ? DARK_LIFTED : DARK_REST
   return lifted ? LIGHT_LIFTED : LIGHT_REST
 }
@@ -58,8 +79,10 @@ export function tileShadow(lifted = false): string {
 export function tileStyle(lifted = false): Record<string, string> {
   // 桌面平面板：只有类名里的发丝边，内联不叠投影与渐变（ADR 0028）
   if (!TOUCH) return { boxShadow: 'none' }
+  const boxShadow = tileShadow(lifted)
+  if (surfaceSeed() !== 'lit' && touchPageOverride('m-tile-shadow') !== undefined) return { boxShadow }
   return {
-    boxShadow: tileShadow(lifted),
+    boxShadow,
     ...(surfaceSeed() === 'lit' ? { borderColor: colorScheme() === 'dark' ? LIT_EDGE.dark : LIT_EDGE.light } : {}),
     // 渐变两端走 token（tile-top / tile-bottom）：换主题时跟着变，不写死颜色（ADR 0014）
     backgroundImage: `linear-gradient(180deg, ${token('tile-top') as string} 0%, ${token('tile-bottom') as string} 100%)`,
@@ -85,7 +108,7 @@ export const FLOAT_CONTROL_CLASS = 'bg-popover border border-foreground/10 hover
 
 /** 只要浮层的投影（带悬停底色的圆形浮钮：内联底色会盖掉 hover: 类） */
 export function floatShadow(): string {
-  return colorScheme() === 'dark' ? FLOAT_DARK : FLOAT_LIGHT
+  return pageShadow('float') ?? (colorScheme() === 'dark' ? FLOAT_DARK : FLOAT_LIGHT)
 }
 
 /** 浮层玻璃的背景模糊（浮层、手机玻璃条共用一份） */

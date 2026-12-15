@@ -1,14 +1,15 @@
 # Nacre
 
-> Native TSX for NSH. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.
+> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.
 
 ## Getting started
 
-- [Introduction](md/en/intro.md): Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.
+- [Introduction](md/en/intro.md): Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 - [Quick start](md/en/quick-start.md): Import components into the app, apply a theme, build a first screen; and the rules for changing the library.
 - [AI integration](md/en/ai.md): Copy examples from the gallery or let your coding assistant look up components and themes with csp-ui MCP.
 - [Internationalization](md/en/i18n.md): The library ships its own text in four languages (Simplified Chinese, Traditional Chinese, English, Japanese) and follows the app’s language; the docs exist in Chinese and English, and example data switches with the gallery’s language.
 - [Type scale and prose](md/en/typography.md): Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.
+- [Mobile design guidelines](md/en/mobile.md): Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
 
 ## Foundations
 
@@ -60,7 +61,7 @@
 - [Card (SectionHeader)](md/en/card.md): The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.
 - [Divider](md/en/divider.md): A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.
 - [ScrollArea](md/en/scroll-area.md): Content scrolls when it overflows. Each mouse-wheel notch glides over 100–200 ms on native desktops. Trackpads follow the gesture. The web gallery uses browser scrolling, and phones use system scrolling.
-- [Disclosure (DisclosureRow)](md/en/disclosure.md): Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.
+- [Disclosure (DisclosureContent, DisclosureRow)](md/en/disclosure.md): Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.
 - [RecordDisclosure (joinRecordParts)](md/en/record-disclosure.md): One expandable item in a record list (calls, voicemails, chats, tickets): no card, a hairline between items; the head is a main line + a trailing status + a chevron, with an optional meta line and summary line, and the content mounts on first expand.
 - [PaneHeader (PageIntro, PaneStack)](md/en/pane-header.md): The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
 

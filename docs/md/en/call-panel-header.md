@@ -31,7 +31,7 @@ export function CallPanelHeaderExample() {
       </View>
       <If when={dialer()} else={<Button size="sm" onPress={() => dialer.set(true)}>Open dialer</Button>}>
         <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-          <CallPanelHeader title={hotline} subtitle="+852 5555 0100"
+          <CallPanelHeader testID="demo-dialer-header" title={hotline} subtitle="+852 5555 0100"
             actions={<IconButton icon="close" label="Close" onPress={() => dialer.set(false)} />} />
         </View>
       </If>

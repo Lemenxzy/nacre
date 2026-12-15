@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import { noteFieldBlur, noteFieldFocus } from './focusMemory'
-import { themedGap, themedRadius } from './controlMetrics'
+import { controlHeight, themedGap, themedRadius } from './controlMetrics'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
@@ -12,6 +12,8 @@ import { uiText } from '../text'
 import { present, slot } from './slot'
 
 const LINE_HEIGHT = 18
+/** 手机输入框字阶 text-m-body 的行高（tailwind.json：16 × 1.5） */
+const TOUCH_BODY_LINE = 24
 
 /** 输入框上方的一枚引用（引用的消息、选中的文字） */
 export type ComposerChip = {
@@ -95,6 +97,9 @@ export function ComposerFrame(props: ComposerFrameProps) {
   let composerInput: InputRef | undefined
   const focused = () => !disabled() && (props.focused ?? inputFocused())
   const height = signal(LINE_HEIGHT)
+  // 手机横排：行尾的发送 / 停止钮底部抬起半个「单行输入块（行高 + 上下 6）与钮高」的差，单行时和输入行同一中线；
+  // 多行时钮仍贴底，中线对着最后一行。单行高是输入框字阶 text-m-body 的行高（16 × 1.5），不取量到的内容高：一打开就是多行时量不到单行
+  const sendLift = () => (TOUCH && props.align !== 'center' ? Math.max(0, (TOUCH_BODY_LINE + 12 - controlHeight('xs')) / 2) : 0)
   const stopping = () => props.streaming === true && props.onStop !== undefined
   const inline = () => props.stacked !== true
   // 底栏只在上下排时有：横排不读，免得建出看不见的子树；判断与渲染用同一份（slot.ts）
@@ -174,23 +179,25 @@ export function ComposerFrame(props: ComposerFrameProps) {
         )}
         <If when={inline()}>
           {props.trailing}
-          <If when={stopping()}>
-            <IconButton icon="stop" variant="secondary" size={TOUCH ? 'xs' : 'md'} round class={TOUCH ? 'mr-1.5' : ''} testID={sub('stop')} label={props.stopLabel ?? uiText('ui.composer.stop')} onPress={() => props.onStop?.()} />
-          </If>
-          <If when={!stopping() && props.onSend}>
-            <IconButton
-              icon={props.sendIcon ?? 'send'}
-              variant="primary"
-              // 手机：可见 32 的圆（主流 IM 的发送钮 32–36），hitSlop 补到 44；桌面 32 档的 md
-              size={TOUCH ? 'xs' : 'md'}
-              round
-              class={TOUCH ? 'mr-1.5' : ''}
-              testID={sub('send')}
-              label={props.sendLabel ?? uiText('ui.composer.send')}
-              disabled={disabled() || props.canSend === false}
-              onPress={() => props.onSend?.()}
-            />
-          </If>
+          <View class="flex-row items-end" style={{ marginBottom: sendLift() }}>
+            <If when={stopping()}>
+              <IconButton icon="stop" variant="secondary" size={TOUCH ? 'xs' : 'md'} round class={TOUCH ? 'mr-1.5' : ''} testID={sub('stop')} label={props.stopLabel ?? uiText('ui.composer.stop')} onPress={() => props.onStop?.()} />
+            </If>
+            <If when={!stopping() && props.onSend}>
+              <IconButton
+                icon={props.sendIcon ?? 'send'}
+                variant="primary"
+                // 手机：可见 32 的圆（主流 IM 的发送钮 32–36），hitSlop 补到 44；桌面 32 档的 md
+                size={TOUCH ? 'xs' : 'md'}
+                round
+                class={TOUCH ? 'mr-1.5' : ''}
+                testID={sub('send')}
+                label={props.sendLabel ?? uiText('ui.composer.send')}
+                disabled={disabled() || props.canSend === false}
+                onPress={() => props.onSend?.()}
+              />
+            </If>
+          </View>
         </If>
       </View>
       <If when={!inline() && present(footer())}>

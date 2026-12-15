@@ -122,7 +122,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
       accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
       tooltip={props.truncate === true && text() ? textTooltip(text()) : undefined}
       class={`shrink min-w-0 ${TOUCH && roomy() ? TEXT_SIZE.body : TEXT_SIZE.small} ${TOUCH ? '' : 'leading-4.5'} tabular-nums`}
-      classList={{ truncate: props.truncate === true, 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'text-foreground': !!text(), 'text-text-tertiary': !text() }}
+      classList={{ truncate: props.truncate === true, 'py-px': !TOUCH && roomy(), 'text-foreground': !!text(), 'text-text-tertiary': !text() }}
     >
       {text() || (props.emptyText ?? EMPTY_VALUE)}
     </Text>
@@ -226,7 +226,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
     <View class={`flex-row items-start gap-2.5 ${rowHeight()}`}>
       <Text
         class={`shrink-0 ${TEXT_SIZE.small} ${TOUCH ? '' : 'leading-4.5'} text-muted-foreground`}
-        classList={{ truncate: truncateLabel(), 'py-px': !TOUCH && roomy(), 'pt-2.5': TOUCH && copyable(), 'pt-0.5': TOUCH && !copyable() && roomy() }}
+        classList={{ truncate: truncateLabel(), 'py-px': !TOUCH && roomy(), 'pt-0.5': TOUCH && roomy() }}
         style={{ width: width() }}
         tooltip={truncateLabel() ? textTooltip(props.label) : undefined}
       >
@@ -235,7 +235,8 @@ export function DescriptionItem(props: DescriptionItemProps) {
       <If
         when={textMode}
         else={
-          <View testID={props.testID} class={`flex-1 min-w-0 flex-row flex-wrap items-center gap-x-1.5 gap-y-1 ${rowHeight()}`}>
+          // 换行容器默认把行贴顶：content-center 让一行的内容在行高里居中，矮的值（行内按钮）和标签同一中线
+          <View testID={props.testID} class={`flex-1 min-w-0 flex-row flex-wrap items-center content-center gap-x-1.5 gap-y-1 ${rowHeight()}`}>
             {wrapCopy ? (
               <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID}>
                 {props.children}

@@ -7,6 +7,9 @@ test('RadioRow：点一项选中、同组其他项取消；整行组同样；禁
   await app.waitFor('id:example-RadioUsage')
   expect(app.accessibility('label:是')?.checked).toBe('true')
   expect(app.accessibility('label:否')?.checked).toBe('false')
+  // 桌面横排项间距 16（圆点到文字 8）；手机拉到 24 的在 touch-alignment 23
+  const yes = app.layout('label:是')!
+  expect(app.layout('label:否')!.x - (yes.x + yes.width)).toBe(16)
   await app.press('label:否')
   expect(app.accessibility('label:否')?.checked).toBe('true')
   expect(app.accessibility('label:是')?.checked).toBe('false')

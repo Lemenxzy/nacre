@@ -230,7 +230,7 @@ function DesktopLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
               <IconButton icon="plus" label={uiText('ui.media.zoom_in')} shortcut="⌘=" testID="viewer-zoom-in" disabled={zoom() >= ZOOM_MAX} onPress={() => zoomBy(ZOOM_STEP)} />
             </View>
           </If>
-          <Divider vertical class="h-4 mx-1" />
+          <Divider vertical length="md" testID="viewer-divider" class="mx-1" />
           <Each of={[...(v.actions ?? [])]} key={(action) => action.key}>
             {(action) => (
               <IconButton

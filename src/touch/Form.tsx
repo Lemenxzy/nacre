@@ -6,7 +6,8 @@ import { Icon } from '../Icon'
 import { TEXT_SIZE } from '../textSize'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
-import { TOUCH_CELL, hairlineTop, touchSeparator } from './list'
+import { touchPageValue, touchPressOverlay, touchTextStyle } from './page'
+import { hairlineTop, touchCell, touchSeparator } from './list'
 import { Button } from '../Button'
 import { uiText } from '../../text'
 
@@ -28,6 +29,7 @@ export type TouchValueRowProps = {
  * 放在 TouchGroup 里，行间分隔由组负责。
  */
 export function TouchValueRow(props: TouchValueRowProps) {
+  const active = () => !!props.onPress && !props.disabled
   return (
     <View class={touchSeparator()}>
       <View
@@ -37,18 +39,22 @@ export function TouchValueRow(props: TouchValueRowProps) {
         disabled={props.disabled}
         accessibilityState={{ invalid: !!props.invalid, disabled: !!props.disabled }}
         onPress={props.onPress}
-        class={`min-h-12 ${TOUCH_CELL} py-3 flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
-        classList={{ 'active:bg-highlight': !!props.onPress && !props.disabled }}
+        style={{ paddingVertical: touchPageValue('m-row-inset-y', 12) }}
+        class={`relative min-h-12 ${touchCell()} flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        classList={{ group: active() && touchPressOverlay(), 'active:bg-highlight': active() && !touchPressOverlay() }}
       >
+        <If when={active() && touchPressOverlay()}>
+          <View accessible={false} class="absolute inset-0 pointer-events-none group-active:bg-touch-press" />
+        </If>
         {/* 置灰只淡内容：整行 40% 会让卡片底半透明、透出外层铺的分隔线色，成了一条灰带（同 TouchRow） */}
         <View class="flex-1 min-w-0 flex-row items-center gap-3" classList={{ 'opacity-40': !!props.disabled }}>
         <View class="max-w-[48%] flex-row items-center gap-1">
-          <Text class={`shrink min-w-0 ${TEXT_SIZE.body}`} classList={{ 'text-foreground': !props.invalid, 'text-destructive-text': !!props.invalid }}>
+          <Text style={touchTextStyle('row')} class={`shrink min-w-0 ${TEXT_SIZE.body}`} classList={{ 'text-foreground': !props.invalid, 'text-destructive-text': !!props.invalid }}>
             {props.label}
           </Text>
           {props.labelAccessory}
         </View>
-        <Text class={`flex-1 min-w-0 text-right ${TEXT_SIZE.body}`} classList={{ 'text-text-secondary': !!props.value, 'text-muted-foreground': !props.value }}>
+        <Text style={touchTextStyle('body')} class={`flex-1 min-w-0 text-right ${TEXT_SIZE.body}`} classList={{ 'text-text-secondary': !!props.value, 'text-muted-foreground': !props.value }}>
           {props.value || props.placeholder || ''}
         </Text>
         <If when={props.onPress}><Icon name="chevron-right" size={14} color="text-tertiary" /></If>
@@ -149,7 +155,8 @@ export function TouchComposer(props: TouchComposerProps) {
             focusOnOpen.set(true)
             props.onExpand?.()
           }}
-          class={`min-h-12 px-4 flex-row items-center gap-2.5 ${FOCUS_RING_INSET} ${TRANSITION.state} active:bg-highlight`}
+          class={`min-h-12 px-4 flex-row items-center gap-2.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+          classList={{ 'active:bg-touch-press': touchPressOverlay(), 'active:bg-highlight': !touchPressOverlay() }}
         >
           <Icon name="pencil" size={18} color="muted-foreground" />
           <Text class={`flex-1 min-w-0 ${TEXT_SIZE.body}`} classList={{ 'text-foreground': !!preview(), 'text-muted-foreground': !preview() }} style={{ numberOfLines: 1 }}>

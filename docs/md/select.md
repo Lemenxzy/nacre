@@ -340,8 +340,8 @@ export function InviteCard() {
 | `prefix` | `string` | — | 值前的前缀（「热线：」），muted 色 |
 | `leading` | `JSX.Element` | — | 值前的附加元素（在线点、图标） |
 | `trailing` | `JSX.Element` | — | 占掉箭头位置的元素（给了就不画箭头）。可清除的选择框放一个同宽的空位，清除钮叠在触发器外层： 清除钮放进触发器里，按它会连带打开浮层 |
-| `variant` | `'field' \| 'filled' \| 'ghost'` | `'field'` | - `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速） |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt） |
+| `variant` | `'field' \| 'filled' \| 'ghost'` | — | - `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速） |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | — | xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt） |
 | `textSize` | `'small'` | — | 值与前缀的字号，默认按 size 取。`small`（12pt）给和同排小号按钮并排、要同一字号的触发器（登录页右上角的语言切换，原先是 sm 的文字按钮）； 选项行仍是 13pt，对齐的是左缘 |
 | `invalid` | `boolean` | — | 展示错误状态并向读屏报告字段无效。 |
 | `disabled` | `boolean` | — | 禁用触发器。 |

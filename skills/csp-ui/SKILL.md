@@ -1,11 +1,15 @@
 ---
 name: csp-ui
-description: 用 Nacre（NSH 原生 TSX 组件库）写界面代码时读：查有哪些组件、某个组件怎么用（示例、API、键盘与无障碍）、样式该用哪个 token、缺组件怎么补进库。写或改 app/ 下任何 .tsx 视图、加控件、加浮层、加表单、改 packages/ui 之前用。触发词：组件、控件、按钮、输入框、下拉、菜单、对话框、表格、列表、筛选、标签、徽标、toast、token、packages/ui、画廊、组件库。
+description: 用 Nacre（NSH 原生 TSX 组件库）写界面代码时读：查有哪些组件、某个组件怎么用（示例、API、键盘与无障碍）、样式该用哪个 token、缺组件怎么补进库。适用于使用 Nacre 的桌面和移动端界面、文档、画廊及组件库本身。触发词：组件、控件、按钮、输入框、下拉、菜单、对话框、表格、列表、筛选、标签、徽标、toast、token、packages/ui、画廊、组件库。
 ---
 
 # csp-ui
 
 Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组件设计与验收依据见 `docs/component-standard.md`。
+
+## 先选设备
+
+手机、移动端和触控预览都使用 [移动端设计规范](../../docs/md/mobile.md)。给 `get_rules` 和 `get_tokens` 传 `{"device":"touch"}`，也可读 `nacre://rules/touch`。组件仍用 `get_component` 查。选择面板、触控目标、输入框和分段以触控规范为准。桌面锚定菜单的几何、悬停和快捷键仅适用于对应的桌面控件。
 
 ## 先查文档，再写代码
 
@@ -30,9 +34,10 @@ Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组�
 - **浮层用库的 `Popover`**：挂在触发器上的浮层（表单、日历、说明卡、面板）从 `nacre` 导入 `Popover`（`surface` 选 menu / card），不要直接用 `nsh/base` 的 `Popover` 拼 `FLOAT_CLASS`、`floatStyle()`、`popupMotion()` 和关闭、归焦逻辑。
 - **颜色只用语义 token**：`bg-background`、`text-muted-foreground`、`border-border`、`bg-selection` 等（`get_tokens` 或 `theme.json`）。不写 `bg-zinc-100`、`text-[#666]`、`rgba(...)`；`nsh check` 不拦，靠自觉。
 - **品牌色四类位置**：品牌青（`primary` / `brand`）只用于「我的、当前的、要马上处理的、链接」。菜单族的指针和方向键共用一行 `menu-current` 淡底，不加内环，已选值保留勾。自绘菜单行复用 `MENU_CURRENT_ROW`，勾用 `menu-indicator`。
-- **尺寸走结构 token**：优先直接传组件的 `size`；自己排版时用 `h-(--control-h-sm)`、`rounded-(--r-control-sm)`，内边距按钮类 `px-(--control-px-sm)`；输入类的值离外缘同样是 13：有 1pt 描边的（输入框、搜索框）`px-(--field-inset-sm)`（描边 1 + 12），没有描边的触发器 `pl-(--field-px-sm)`（13），不自写 `pl-*`。同一行的控件用同一尺寸档（xs / sm / md / lg = 24 / 28 / 32 / 36）。
-- **下拉对齐是铁规**：凡是「触发器 + 展开的列表」（选择框、组合框、级联、筛选芯片与条件胶囊、关键词搜索的字段切换、每页条数、显示当前值并写回的菜单 `DropdownMenu selectLike`，以及以后新增的同类；纯动作菜单、右键菜单不贴触发器，只守行的几何）：菜单选项一律从菜单左边排，选项文字（或行首的状态点、图标）离浮层左缘 13（边 1 + 行区内缩 4 + 行内边距 8），勾在行尾，字段式触发器的行尾勾对着上下箭头；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐，不停在两边都不齐的位置（`dropdownFit.ts` 的 `createDropdownFit`，新下拉必须接它）；浮层里不为了对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标在值前面时也一样），确实要对齐时挪浮层的位置（2026-12-09 定）。输入类控件的值离外缘同样是 13：有 1pt 描边的是描边 1 加 `field-inset` 12，没有描边的触发器用 `field-px` 13；没有前缀的选择框，值与选项文字自然在同一竖线上；新触发器用它们，不自写 `pl-*`。差一个渲染像素就是缺陷。量坐标的断言加进 `example/tests/dropdown-alignment.test.tsx`。
-- **字号经 `TEXT_SIZE`**：`TEXT_SIZE.heading`（页面标题）/ `.title`（区块、弹窗标题）/ `.body` / `.small` / `.caption`，它按端取桌面或手机字阶（字号不是主题 token，换不了，只能在类名层分端）。两行以上的小号正文（摘要、小记、说明）用 `TEXT_SIZE.smallLoose`（桌面 12 / 18、手机 14 / 22）。字号与行高打包在一个类里，不叠任何 `leading-*`：叠的值不随端变，手机上反而更紧。指标数字 `text-metric` 只在桌面看板用，直接写。不写 `text-[15px]`。
+- **桌面尺寸走结构 token**：优先直接传组件的 `size`；自己排版时用 `h-(--control-h-sm)`、`rounded-(--r-control-sm)`，内边距按钮类 `px-(--control-px-sm)`；输入类的值离外缘同样是 13：有 1pt 描边的（输入框、搜索框）`px-(--field-inset-sm)`（描边 1 + 12），没有描边的触发器 `pl-(--field-px-sm)`（13），不自写 `pl-*`。同一行的控件用同一尺寸档（xs / sm / md / lg = 24 / 28 / 32 / 36）。
+- **桌面锚定下拉对齐**：凡是「触发器 + 展开的列表」（选择框、组合框、级联、筛选芯片与条件胶囊、关键词搜索的字段切换、每页条数、显示当前值并写回的菜单 `DropdownMenu selectLike`，以及以后新增的同类；纯动作菜单、右键菜单不贴触发器，只守行的几何）：菜单选项一律从菜单左边排，选项文字（或行首的状态点、图标）离浮层左缘 13（边 1 + 行区内缩 4 + 行内边距 8），勾在行尾，字段式触发器的行尾勾对着上下箭头；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐，不停在两边都不齐的位置（`dropdownFit.ts` 的 `createDropdownFit`，新下拉必须接它）；浮层里不为了对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标在值前面时也一样），确实要对齐时挪浮层的位置（2026-12-09 定）。输入类控件的值离外缘同样是 13：有 1pt 描边的是描边 1 加 `field-inset` 12，没有描边的触发器用 `field-px` 13；没有前缀的选择框，值与选项文字自然在同一竖线上；新触发器用它们，不自写 `pl-*`。差一个渲染像素就是缺陷。量坐标的断言加进 `example/tests/dropdown-alignment.test.tsx`。
+- 手机数据页可在 `touchStructureTokens(seed)` 后合入 `TOUCH_PAGE_TOKENS`。在 `TEXT_SIZE` 基础上用 `touchTextStyle(role)` 选角色，间距从 `touchPageValue` 读取。聊天正文保持 16/24。用 MCP 的 `get_tokens` 传 `device: "touch"` 查询，详见 [手机数据页](../../docs/tokens.md#手机数据页)。
+- **字号经 `TEXT_SIZE`**：`TEXT_SIZE.heading`（页面标题）/ `.title`（区块、弹窗标题）/ `.body` / `.small` / `.caption`，它按端取桌面或手机字阶。两行以上的小号正文（摘要、小记、说明）用 `TEXT_SIZE.smallLoose`（桌面 12 / 18、手机 14 / 22）。字号与行高打包在一个类里，不叠任何 `leading-*`：叠的值不随端变，手机上反而更紧。指标数字 `text-metric` 只在桌面看板用，直接写。不写 `text-[15px]`。
 - **可交互就要有读屏名**：图标钮传 `label`，输入框传 `accessibilityLabel` 或放进 `Field`；判断条件用枚举和字段，不用翻译后的文案。
 - **键盘**：页面分区域包 `FocusRegion`（F6 切换，给入口）；一级内容分区用 `Tabs`，检查器图标页签用 `Tabs variant="rail"`，需要保留草稿或分页时配 `TabPanel`；紧凑的二级页签用 `Segmented tabs`，值筛选用 `Segmented`；不全局绑方向键，焦点落在项上时才绑（ADR 0021）。
 - **动效只取配方**：先选语法（出现、变形、换内容、移动、反馈），再用 `motion.tsx` 的 `MOTION` / `SPRING` / `TRANSITION` / `motionRecipe` / `ContentSwap`；不写 `duration-*`、`transitionDuration`、新弹簧、模糊（CI 的 `ui-motion` 拦，ADR 0019）。
@@ -65,6 +70,6 @@ nsh test example/tests/<key>.test.tsx
 
 ## 交付前
 
-- 在包根运行 `nsh check example` 和 `nsh test example`。界面改动可用 `nsh test example/ui.test.tsx --target macos --filter 'gallery baseline'` 复查浅、深色画廊。
+- 在包根运行 `nsh check example` 和 `nsh test example`。触控界面按 [手机验收](../../docs/mobile.md) 验证。桌面界面可用 `nsh test example/ui.test.tsx --target macos --filter 'gallery baseline'` 复查浅、深色画廊。
 - 在新应用验证公开入口、主题和图标可运行 `node scripts/test-consumer.ts`。
 - 平台行为及绕法记在 `FINDINGS.md`。复核其中对应的组件和适用版本后更新记录。

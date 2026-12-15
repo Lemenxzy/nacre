@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   device: 'desktop',
   key: 'kbd',
   title: '键帽 Kbd',
-  summary: '在提示、帮助与空态里显示快捷键：高 20、最小宽 20 的灰底键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。',
+  summary: '在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。',
   status: 'stable',
   components: ['Kbd'],
   usage: { fn: 'KbdUsage', title: '用法' },

@@ -5,6 +5,7 @@
  *
  * NSH 的主题值不认 `calc()`，推导在这里算好再交给 `setTheme`；类名在编译时解析，所以每个 token 都要在
  * 默认主题（theme/extensions.json 的 theme 段，由 theme/theme-import.ts 生成进 theme.json）里先声明。
+ * 可选的 TOUCH_PAGE_TOKENS 只通过 token() 读取，不参与类名解析。
  * 纯函数、不依赖 nsh，主题脚本与画廊共用一份。
  */
 
@@ -135,6 +136,20 @@ const TOUCH: Record<ControlSize, { h: number; px: number; field: number; r: numb
   md: { h: 44, px: 16, field: 12, r: 14, gap: 6, icon: 18, inset: 3 },
   lg: { h: 50, px: 20, field: 14, r: 16, gap: 8, icon: 20, inset: 3 },
 }
+
+/** 可叠加在 touchStructureTokens 后的手机数据页配方。老主题不含这些可选值。 */
+export const TOUCH_PAGE_TOKENS = {
+  'm-page-inset': '16px',
+  'm-card-inset': '16px',
+  'm-section-gap': '20px',
+  'm-row-inset-y': '12px',
+  'm-content-gap': '8px',
+  'm-label-gap': '4px',
+  'm-text-size': '16px',
+  'm-tile-shadow': '10px',
+  'm-float-shadow': '9px',
+  'm-press-overlay': '1',
+} as const
 
 /** 触控点击区补足：可见高度不到 44 时上下各补一半（不到整数向上取）；够 44 返回 undefined */
 export function touchSlopForHeight(height: number): { top: number; bottom: number } | undefined {

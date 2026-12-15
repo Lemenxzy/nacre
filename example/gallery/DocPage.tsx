@@ -1,7 +1,7 @@
 import { Clipboard, Scroll, Text, View, cleanup, keymap, signal, windowSize } from 'nsh'
 import type { JSX, ScrollRef, ViewRef } from 'nsh'
 import { TextView } from 'nsh/base'
-import { Button, Card, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast } from 'nacre'
 import manifest from '../../exports.json'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n'
@@ -153,30 +153,33 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
     // padded：普通示例，白卡内边距 16；flush：示例自己是整行（TouchRow、底部导航），白卡不留内边距；
     // bare：示例自带分组卡（TouchGroup），不再包白卡，直接放在灰底上
     const layout = props.example.layout === 'thread' ? 'thread' : props.phoneLayout ?? 'padded'
-    const content = <View class="min-w-0 justify-center" classList={{ 'min-h-[72px] p-4': layout === 'padded' }}>
-      <Render />
+    // 白卡（padded / flush）告诉里面的控件它们铺在卡片色上：手机多行输入框据此退成实底，不和卡同色
+    const content = <View class="min-w-0 justify-center" classList={{ 'min-h-[72px]': layout === 'padded' }} style={layout === 'padded' ? { padding: touchPageValue('m-card-inset') } : undefined}>
+      <CardSurface.Provider value={layout === 'padded' || layout === 'flush'}><Render /></CardSurface.Provider>
     </View>
     const preview = props.pageKey === 'table'
       ? <Scroll horizontal testID={`phone-pan-${props.example.fn}`}><View class="w-[620px]">{content}</View></Scroll>
       : content
     const showingCode = () => tab() === 'code'
     return <View testID={`example-${props.example.fn}`} class="gap-1.5">
-      <View class="min-h-8 pl-8 pr-5 flex-row items-end justify-between gap-2">
-        <Text role="header" class="flex-1 min-w-0 pb-1 text-m-small font-medium text-muted-foreground">{props.example.title}</Text>
+      <View class="min-h-8 flex-row items-end justify-between" style={{ paddingLeft: touchContentInset(), paddingRight: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
+        <Text role="header" class="flex-1 min-w-0 pb-1 text-muted-foreground" style={touchTextStyle('group')}>{props.example.title}</Text>
         <Button testID={`example-${props.example.fn}-tab`} variant={showingCode() ? 'ghost' : 'subtle'} size="xs" round pressed={showingCode()}
           accessibilityLabel={`${props.example.title} · ${showingCode() ? c().preview : c().code}`}
           onPress={() => tab.set(showingCode() ? 'preview' : 'code')}>{showingCode() ? c().preview : c().code}</Button>
       </View>
-      <View testID={`phone-preview-${props.example.fn}`} classList={{
-        'mx-4 rounded-[12px] bg-card overflow-hidden': (layout === 'padded' || layout === 'flush') || showingCode(),
-        'mx-4': layout === 'framed' && !showingCode(),
+      <View testID={`phone-preview-${props.example.fn}`} style={{
+        marginHorizontal: (layout === 'bare' || layout === 'thread') && !showingCode() ? 0 : touchPageValue('m-page-inset'),
+        borderCurve: 'continuous',
+      }} classList={{
+        'rounded-3xl bg-card overflow-hidden': layout === 'padded' || layout === 'flush' || showingCode(),
         'bg-background': layout === 'thread' && !showingCode(),
       }}>
         <If when={!showingCode()} else={
           <View class="px-2 pb-2"><CodeBlock phone code={code()} testID={`example-${props.example.fn}-code`} /></View>
         }>{preview}</If>
       </View>
-      <If when={props.example.touch ?? phoneText(props.example.description)}>{(text) => <Text class="px-8 pt-0.5 text-m-caption text-muted-foreground">{text()}</Text>}</If>
+      <If when={props.example.touch ?? phoneText(props.example.description)}>{(text) => <Text class="pt-0.5 text-muted-foreground" style={{ ...touchTextStyle('caption'), paddingHorizontal: touchContentInset() }}>{text()}</Text>}</If>
     </View>
   }
   // 和触控画廊一样，切换到代码时保留表单输入和控件状态。

@@ -2,7 +2,7 @@ import { Image, Text, View, colorScheme, signal } from 'nsh'
 import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer } from 'nacre'
 import { createDashboard, hours, pearlLight, series } from './homeData'
 import { tx } from '../../docs/i18n'
-import shell from '../assets/site/nacre-shell.webp'
+import { brandShell } from './brandArt'
 import chatLight from '../assets/site/showcase/chat-light-960.webp'
 import chatDark from '../assets/site/showcase/chat-dark-960.webp'
 import dashboardLight from '../assets/site/showcase/dashboard-light-960.webp'
@@ -42,7 +42,7 @@ function Hero(props: HomeProps & { width: number }) {
         </View>
       </View>
       <If when={props.width >= 480}>
-        <Image src={shell} accessible={false} style={{ width: Math.min(430, props.width * (wide() ? 0.42 : 0.32)), height: wide() ? 274 : 188, objectFit: 'contain' }} />
+        <Image src={brandShell()} accessible={false} style={{ width: Math.min(430, props.width * (wide() ? 0.42 : 0.32)), height: wide() ? 274 : 188, objectFit: 'contain' }} />
       </If>
     </View>
   )

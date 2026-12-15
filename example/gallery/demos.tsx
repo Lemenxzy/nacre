@@ -14,6 +14,7 @@ import {
 } from 'nacre'
 import type { ButtonVariant, IconName, Leave } from 'nacre'
 import { AGENTS, TREE } from './MenuSection'
+import { tx } from '../../docs/i18n'
 import { Section } from './Section'
 
 /** 一行：左侧 64 宽的行名，右侧示例可折行 */
@@ -279,7 +280,7 @@ export function SegmentedDemo() {
 }
 
 export function SelectDemo() {
-  const lang = signal('zh')
+  const lang = signal(tx('zh', 'en', 'en', 'hk'))
   const labels: Record<string, string> = { zh: '简体中文', hk: '繁體中文', en: 'English' }
   return (
     <View class="gap-6">

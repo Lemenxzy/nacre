@@ -1,5 +1,6 @@
 import { Text, View, createMotion, effect, safeArea, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
+import { touchPressOverlay, touchTextStyle } from './page'
 import { Badge } from '../Badge'
 import { Icon } from '../Icon'
 import type { IconName } from '../Icon'
@@ -30,7 +31,8 @@ export function TouchAction(props: TouchActionProps) {
       accessibilityState={{ disabled: !!props.disabled, ...(props.expanded === undefined ? {} : { expanded: props.expanded }) }}
       disabled={props.disabled} onPress={props.onPress}
       class={`group min-w-12 min-h-12 items-center justify-center disabled:opacity-40 ${props.class ?? ''}`}>
-      <View class={`max-w-full min-w-9 min-h-9 rounded-full ${TRANSITION.state} group-active:bg-highlight group-focus-visible:ring-[1.5px] group-focus-visible:ring-ring ${props.contentClass ?? 'px-1 items-center justify-center'}`}>
+      <View classList={{ 'group-active:bg-touch-press': touchPressOverlay(), 'group-active:bg-highlight': !touchPressOverlay() }}
+        class={`max-w-full min-w-9 min-h-9 rounded-full ${TRANSITION.state} group-focus-visible:ring-[1.5px] group-focus-visible:ring-ring ${props.contentClass ?? 'px-1 items-center justify-center'}`}>
         {props.children}
       </View>
     </View>
@@ -76,7 +78,7 @@ export function TouchNavigationBar(props: { title: string; left?: TouchNavigatio
     <View testID={props.testID} class="relative h-11 px-1 flex-row items-center justify-between">
       <NavigationAction action={props.left} onWidth={(width) => left.set(width)} />
       <View class="absolute top-0 bottom-0 justify-center" style={{ left: inset(), right: inset(), pointerEvents: 'none' }}>
-        <Text role="header" accessibilityLabel={props.title} class="truncate text-center text-m-title font-semibold text-foreground">{props.title}</Text>
+        <Text role="header" accessibilityLabel={props.title} style={touchTextStyle('navigation')} class="truncate text-center text-m-title font-semibold text-foreground">{props.title}</Text>
       </View>
       <NavigationAction action={props.right} onWidth={(width) => right.set(width)} />
     </View>
@@ -147,7 +149,7 @@ export function TouchTabBar<V extends string>(props: {
               <View role="tab" testID={item().testID} accessibilityLabel={item().label}
                 accessibilityState={{ selected: selected() }} onPress={() => props.onChange(item().value)}
                 class={`w-22 h-13.5 rounded-full items-center justify-center gap-0.5 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
-                classList={{ 'active:bg-foreground/[0.05]': !selected() }}>
+                classList={{ 'active:bg-touch-press': !selected() && touchPressOverlay(), 'active:bg-foreground/[0.05]': !selected() && !touchPressOverlay() }}>
                 <View class="relative">
                   <Icon name={item().icon} size={24} color={selected() ? 'brand-text' : 'foreground'} />
                   <If when={item().count !== undefined}>

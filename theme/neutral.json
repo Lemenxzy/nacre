@@ -181,6 +181,7 @@
       "destructive-solid-foreground": "#ffffff",
       "destructive-hover": "#cd1d29",
       "field": "#f9fafb",
+      "touch-press": "rgba(10,14,25,0.05)",
       "separator": "rgba(60,60,67,0.29)"
     },
     "dark": {
@@ -309,6 +310,7 @@
       "destructive-solid-foreground": "#ffffff",
       "destructive-hover": "#ff4e6a",
       "field": "#1a1c23",
+      "touch-press": "rgba(255,255,255,0.10)",
       "separator": "rgba(79,84,101,0.65)"
     }
   }

@@ -115,8 +115,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "shape",
       "type": "'circle' | 'rounded'",
       "required": false,
-      "doc": "形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角",
-      "default": "'circle'"
+      "doc": "形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角"
     },
     {
       "name": "self",
@@ -499,14 +498,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "CardVariant",
       "required": false,
-      "doc": "tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16； outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14； muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。",
+      "doc": "tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。",
       "default": "'outline'"
     },
     {
       "name": "size",
       "type": "CardSize",
       "required": false,
-      "doc": "md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小",
+      "doc": "md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。",
       "default": "'md'"
     },
     {
@@ -533,7 +532,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "gap",
       "type": "number",
       "required": false,
-      "doc": "子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0"
+      "doc": "子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0"
     },
     {
       "name": "flush",
@@ -2839,6 +2838,43 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "根节点的布局类（高度、内边距、外边距、整行悬停底）"
     }
   ],
+  "DisclosureContent": [
+    {
+      "name": "variant",
+      "type": "DisclosureVariant",
+      "required": false,
+      "doc": "和上面 Disclosure 的 variant 一致，默认 `default`",
+      "default": "'default'"
+    },
+    {
+      "name": "chevron",
+      "type": "'start' | 'end'",
+      "required": false,
+      "doc": "和上面 Disclosure 的 chevron 一致，默认 `start`",
+      "default": "'start'"
+    },
+    {
+      "name": "leading",
+      "type": "number",
+      "required": false,
+      "doc": "上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false
+    }
+  ],
   "DisclosureRow": [
     {
       "name": "expanded",
@@ -2884,6 +2920,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "vertical",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "length",
+      "type": "'sm' | 'md'",
+      "required": false,
+      "doc": "竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度"
     },
     {
       "name": "class",
@@ -5669,7 +5711,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "title",
       "type": "readonly RecordPart[] | JSX.Element",
       "required": true,
-      "doc": "主行：片段数组按说明色小字排、用「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点"
+      "doc": "主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点"
     },
     {
       "name": "status",
@@ -5687,7 +5729,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "summary",
       "type": "string | JSX.Element",
       "required": false,
-      "doc": "摘要（小记、诉求）：字符串单行截断，节点原样放"
+      "doc": "摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放"
     },
     {
       "name": "pending",
@@ -6356,15 +6398,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'field' | 'filled' | 'ghost'",
       "required": false,
-      "doc": "- `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速）",
-      "default": "'field'"
+      "doc": "- `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速）"
     },
     {
       "name": "size",
       "type": "'xs' | 'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt）",
-      "default": "'sm'"
+      "doc": "xs 24（12pt）/ sm 28（默认，13pt）/ md 32 / lg 36（14pt）"
     },
     {
       "name": "textSize",

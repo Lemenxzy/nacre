@@ -36,6 +36,11 @@ export function KeywordSearch(props: KeywordSearchProps) {
   let input: InputRef | null = null
   const field = computed(() => props.fields.find((f) => f.key === props.field) ?? props.fields[0])
   const draft = signal('')
+  // 手机的收起式筛选栏允许折行。切换器占 72pt 以内用 192pt，较宽时用 240pt，
+  // 搜索图标、输入区和清空按钮共留约 120pt。比整行还窄的屏幕仍可收缩。
+  const wideField = signal(false)
+  const touchWidth = () => props.fields.length < 2 ? 'flex-1 min-w-0'
+    : wideField() ? 'grow shrink min-w-0 w-60' : 'grow shrink min-w-0 w-48'
   // 已提交的关键词变了就同步进输入框：换字段之外，「清空筛选」、套用常用筛选也会从外面改它。
   // 经 computed 只在这一个值变化时触发，改别的筛选项不会冲掉正在输入、还没回车的内容
   const committed = computed(() => {
@@ -64,8 +69,7 @@ export function KeywordSearch(props: KeywordSearchProps) {
   return (
     <SearchField
       testID="filter-search"
-      // 手机上撑满所在行（筛选栏第一行），桌面按字段数给固定宽
-      class={TOUCH ? 'flex-1 min-w-0' : `shrink max-w-full min-w-40 ${props.fields.length > 1 ? 'w-85' : 'w-55'}`}
+      class={TOUCH ? touchWidth() : `shrink max-w-full min-w-40 ${props.fields.length > 1 ? 'w-85' : 'w-55'}`}
       inputRef={(node) => {
         input = node
         props.inputRef?.(node)
@@ -91,6 +95,7 @@ export function KeywordSearch(props: KeywordSearchProps) {
               <View
                 role="button"
                 testID="filter-search-field"
+                onLayout={TOUCH ? (e) => wideField.set(e.bounds.size.width > 72) : undefined}
                 accessibilityLabel={field()?.label}
                 // 对齐（设计四原则）：这一段从搜索框的内缘开始（负外边距抵消搜索框的左内边距 field-inset），字段名再离段左缘 field-px——
                 // 弹层贴着这一段的左缘弹出，选项文字离弹层左缘也是 13（边 1 + 行区内缩 4 + 行内边距 8），所以字段名与展开后的选项文字在同一条竖线上；
@@ -99,7 +104,13 @@ export function KeywordSearch(props: KeywordSearchProps) {
                 style={{ marginLeft: TOUCH ? -fieldPadding('sm', 8) : -fieldInset(), paddingLeft: fieldPx() }}
                 class={`${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-(--r-detail-sm) border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
               >
-                <Text class={`${TOUCH ? 'max-w-20' : 'max-w-24'} truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                {TOUCH ? (
+                  <View class="max-w-20">
+                    <Text class={`truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                  </View>
+                ) : (
+                  <Text class={`max-w-24 truncate ${TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                )}
                 <Icon name="chevron-down" size={12} color="muted-foreground" />
               </View>
             }

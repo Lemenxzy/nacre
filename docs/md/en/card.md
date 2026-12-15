@@ -210,12 +210,12 @@ export function CardSectionHeader() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `CardVariant` | `'outline'` | tile：浮在 `plane` 灰底上的小卡（看板、设置），无描边、带投影、圆角 16； outline：直接放在白色内容卡里的卡（右栏、记录详情），1pt `foreground/10` 描边、无投影、圆角 14； muted：浅灰底的嵌入块（说明、空数据框），无描边无投影、圆角 10。 |
-| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机为 16 / 12；xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小 |
+| `variant` | `CardVariant` | `'outline'` | tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 |
+| `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。 |
 | `tone` | `'neutral' \| 'success'` | `'neutral'` | outline 的描边与底色；success 标出需要关注的状态 |
 | `surface` | `'default' \| 'secondary' \| 'inverse'` | `'default'` | outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底 |
 | `accessibilityLabel` | `string` | — | 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 |
-| `gap` | `number` | — | 子元素之间的间距，默认 md 13、sm 8、xs 2，flush 时 0 |
+| `gap` | `number` | — | 子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0 |
 | `flush` | `boolean` | — | 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。 行要裁进圆角时再加 `class="overflow-hidden"` |
 | `class` | `string` | — |  |
 | `classList` | `Record<string, boolean \| null \| undefined>` | — | 随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }` |

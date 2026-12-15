@@ -1,6 +1,6 @@
 # Introduction
 
-> Nacre provides native TSX components and themes for NSH, with separate chat and call entry points.
+> Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 
 App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
@@ -8,7 +8,7 @@ App screens use only these components, and only the semantic color tokens of the
 
 - **One design system, several styles**: sizes, radii and colors all come from tokens; switching the brand theme (Neutral / Teal / Violet / Amber) or a style seed (radius, density) changes no component code (ADR 0015 / 0016).
 - **Restraint**: the brand color appears only where something is *mine*, *current*, *needs attention now*, or a *link*; solid primary is for key actions only.
-- **Desktop first**: macOS depth, focus rings and keyboard operation; every interactive element has an accessible name.
+- **Native on desktop and touch**: macOS depth, focus rings and keyboard operation on desktop, touch-sized controls and sheets on phones, from the same imports; every interactive element has an accessible name.
 
 ## For AI coding assistants
 

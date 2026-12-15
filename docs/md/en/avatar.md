@@ -291,7 +291,7 @@ export function AvatarPressable() {
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — |  |
 | `size` | `number` | — |  |
-| `shape` | `'circle' \| 'rounded'` | `'circle'` | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
+| `shape` | `'circle' \| 'rounded'` | — | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | An element at the bottom right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. |
 | `topBadge` | `JSX.Element` | — | An element at the top right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. Use it alongside the bottom-right badge for separate status and channel indicators. |

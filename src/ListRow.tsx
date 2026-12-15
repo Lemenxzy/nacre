@@ -180,13 +180,15 @@ export function ListRow(props: ListRowProps) {
           'min-h-12': TOUCH && !compact() && !fixed() && !twoLine(),
           'min-h-16': TOUCH && !compact() && !fixed() && twoLine(),
           'px-2.5 py-2': !compound() && !compact() && !fixed(),
-          'px-2.5': !compound() && fixed() && !compact(),
-          'px-2 py-2.5': compound() && !compact() && !fixed() && !flush(),
+          // 手机上各模式左缘统一 10（标题行、复合行、紧凑行的文字落在同一条竖线上）；桌面保持各自的 10 / 8
+          'px-2.5': (!compound() && fixed() && !compact()) || (TOUCH && (compact() || (compound() && fixed() && !flush()))),
+          'px-2 py-2.5': compound() && !compact() && !fixed() && !flush() && !TOUCH,
+          'px-2.5 py-2.5': compound() && !compact() && !fixed() && !flush() && TOUCH,
           // 贴边行：左右 --space-panel（16，Panelo 收件箱行），头像左缘和栏头标题、搜索框左缘同一条竖线
           'px-(--space-panel) py-3': compound() && !compact() && !fixed() && flush(),
           'px-(--space-panel)': compound() && fixed() && flush() && !compact(),
           // 紧凑行的水平内边距不随定高变：同一列表里给不给 height，标题左缘都在同一条竖线上；定高的复合行同为 px-2
-          'px-2': compact() || (compound() && fixed() && !flush()),
+          'px-2': !TOUCH && (compact() || (compound() && fixed() && !flush())),
           'h-(--control-h-md)': !TOUCH && compact() && !fixed(),
           'h-11': TOUCH && compact() && !fixed(),
           'min-h-11': TOUCH && interactive() && !fixed(),

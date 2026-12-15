@@ -4,7 +4,8 @@ import { textTooltip } from './HelpTip'
 import { Skeleton } from './Skeleton'
 import { themedGap, tileRadius } from './controlMetrics'
 import { TILE_CLASS, tileStyle } from './surface'
-import { TEXT_SIZE } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
+import { touchCardPadding } from './touch/page'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { present, slot } from './slot'
@@ -119,14 +120,15 @@ export function StatStrip(props: StatStripProps) {
       accessibilityLabel={props.accessibilityLabel}
       class="flex-row flex-wrap"
       classList={{
-        [`items-end px-5 py-4 ${TILE_CLASS}`]: !inline(),
+        // 手机用卡片内边距（m-card-inset，默认 16），和同屏其他卡的内容左缘对齐；桌面保持 20 × 16
+        [`items-end ${TOUCH ? 'p-4' : 'px-5 py-4'} ${TILE_CLASS}`]: !inline(),
         // 行高按小号控件留足，且整行在这个高度里居中（换行容器默认把行贴顶）：行尾有没有动作（「回复等最久的」），文字都在同一条水平线上
         'items-center content-center': inline(),
         'min-h-(--control-h-sm)': inline() && !small(),
       }}
       style={inline()
         ? { columnGap: themedGap(20), rowGap: themedGap(8) }
-        : { ...tileStyle(), borderRadius: tileRadius(), columnGap: themedGap(32), rowGap: themedGap(16) }}
+        : { ...tileStyle(), ...(TOUCH ? touchCardPadding() : {}), borderRadius: tileRadius(), columnGap: themedGap(32), rowGap: themedGap(16) }}
     >
       <Each of={props.items} key={(item) => item.label}>
         {(item) => (

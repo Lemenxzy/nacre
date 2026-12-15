@@ -8,7 +8,9 @@ import { textTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH, iconSize as renderedIconSize } from './textSize'
-import { ACTION_RADIUS, controlHitSlop, controlIcon } from './controlMetrics'
+import { ACTION_RADIUS, controlHitSlop, controlIcon, controlPadding } from './controlMetrics'
+import { useEdgeHang } from './edgeSlot'
+import { touchSlopForHeight } from './style'
 import { slot } from './slot'
 import { takeValueAnchor } from './selectAnchor'
 
@@ -104,7 +106,7 @@ const TOUCH_ACTIVE: Partial<Record<ButtonVariant, string>> = {
  * 字号仍是固定档（small / body）
  */
 const SIZES: Record<ButtonSize, string> = {
-  inline: `${TEXT_SIZE.caption} ${TOUCH ? 'min-h-11 min-w-11' : ''} gap-1`,
+  inline: `${TEXT_SIZE.caption} gap-1`,
   xs: `h-(--control-h-xs) px-(--control-px-xs) gap-(--control-gap-xs) ${TEXT_SIZE.small}`,
   // 手机 sm 是 36 高的常规按钮（iOS 中号按钮），字用正文 16；xs 28 高是 14；点击区由 controlHitSlop 补到 44
   sm: `h-(--control-h-sm) px-(--control-px-sm) gap-(--control-gap-sm) ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small}`,
@@ -182,6 +184,10 @@ const textual = (props: ButtonProps) => props.variant === 'link' || props.varian
 const sizeClass = (props: ButtonProps) => (props.variant === 'accent' && props.size !== 'inline' && !TOUCH ? `${SIZES[props.size ?? 'sm'].replace(/\bpx-\S+|\bgap-\S+/g, '')} gap-0.5` : SIZES[props.size ?? 'sm'])
 /** accent 的行尾箭头小一档，跟着文字走，不和字等大 */
 const trailingSize = (props: ButtonProps, size: number) => (props.variant === 'accent' ? Math.max(10, size - 2) : size)
+/** 手机 inline 的可见高：caption 一行（12 / 16） */
+const INLINE_TOUCH_LINE = 16
+/** 静止没有底色的变体：放在内容边缘的槽位里时把贴边一侧的内边距挂出去（edgeSlot.ts） */
+const BARE: readonly ButtonVariant[] = ['ghost', 'plain', 'subtle', 'link', 'accent']
 /** 按下缩放只给命令按钮：弹浮层的触发器（给了 expanded）与文字按钮不缩放（motion.tsx PRESS） */
 const scales = (props: ButtonProps) => props.expanded === undefined && !textual(props)
 
@@ -192,6 +198,22 @@ export function Button(props: ButtonProps) {
   const unsupportedAnchor = offeredAnchor !== undefined && (props.size === 'inline' || props.variant === 'accent')
   if (unsupportedAnchor) console.warn('[nacre] DropdownMenu selectLike 只支持 xs–lg 尺寸、非 accent 的 Button 触发器；这枚按钮退回 align')
   const valueAnchor = unsupportedAnchor ? undefined : offeredAnchor
+  // 在行尾槽位里（触控端卡片标题行尾、重试行尾）且贴着右缘：无底按钮静止时看到的边是文字，右内边距挂出去让文字对齐内容右缘
+  const edgeHang = useEdgeHang()
+  // 手机 inline：可见只有一行字高，不撑高所在行；点击区由 hitSlop 向四周补到 44（宽按实际量）
+  const inlineWidth = signal(0)
+  const inlineSlop = () => {
+    const box = touchSlopForHeight(INLINE_TOUCH_LINE)
+    const side = Math.max(0, Math.ceil((44 - inlineWidth()) / 2))
+    return { top: box?.top ?? 0, bottom: box?.bottom ?? 0, left: side, right: side }
+  }
+  const touchInline = TOUCH && props.size === 'inline'
+  const hang = () => {
+    const size = props.size ?? 'sm'
+    if (size === 'inline' || props.tone || !BARE.includes(props.variant ?? 'secondary')) return {}
+    if (props.variant === 'accent' && !TOUCH) return {}
+    return edgeHang.style(controlPadding(size))
+  }
   // 字段式（行尾上下箭头）：值撑满、箭头贴到行尾，按钮至少是菜单要的宽，菜单行尾的勾对着箭头
   const fieldLike = () => valueAnchor !== undefined && props.trailingIcon === 'chevrons-up-down'
   const iconSize = () => iconToken(props.size ?? 'sm')
@@ -260,7 +282,7 @@ export function Button(props: ButtonProps) {
       accessibilityLabel={props.accessibilityLabel}
       disabled={props.disabled === true || props.loading === true}
       accessibilityState={{ busy: props.loading === true, ...(props.expanded === undefined ? {} : { expanded: props.expanded }), ...(props.pressed === undefined ? {} : { pressed: props.pressed }) }}
-      hitSlop={TOUCH && props.size !== 'inline' ? controlHitSlop(props.size ?? 'sm') : undefined}
+      hitSlop={TOUCH ? (props.size === 'inline' ? inlineSlop() : controlHitSlop(props.size ?? 'sm')) : undefined}
       tooltip={textTooltip(props.tooltip, 'bottom', props.shortcut)}
       // 提交中不走禁用的 40% 淡出：按钮还是「正在做这件事」，只是不能再点
       classList={{ 'disabled:opacity-40': props.loading !== true, 'disabled:opacity-70': props.loading === true }}
@@ -268,9 +290,17 @@ export function Button(props: ButtonProps) {
         props.viewRef?.(node)
         valueAnchor?.onTrigger(node)
       }}
-      onLayout={valueAnchor ? (e) => valueAnchor.onWidth(e.bounds.size.width) : undefined}
+      onLayout={
+        valueAnchor || touchInline || edgeHang.onLayout
+          ? (e) => {
+              if (valueAnchor) valueAnchor.onWidth(e.bounds.size.width)
+              if (touchInline) inlineWidth.set(e.bounds.size.width)
+              edgeHang.onLayout?.(e.bounds)
+            }
+          : undefined
+      }
       onPress={(e) => props.onPress?.(e)}
-      style={{ ...PRESS_TRANSITION_STYLE, ...shadow()?.(), ...(fieldLike() ? { minWidth: valueAnchor!.fieldMinWidth() } : {}) }}
+      style={{ ...PRESS_TRANSITION_STYLE, ...hang(), ...shadow()?.(), ...(fieldLike() ? { minWidth: valueAnchor!.fieldMinWidth() } : {}) }}
       focusVisibleStyle={shadow() ? { boxShadow: focusShadow(shadow()!().boxShadow) } : undefined}
       activeStyle={props.disabled || props.loading || !shadow() ? undefined : PRESSED_SHADOW[props.variant ?? 'secondary']?.()}
       class={`flex-row items-center ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${textual(props) && !props.disabled && !props.loading ? 'active:opacity-70' : ''} ${FOCUS_RING} ${toneClass(props) ?? ((props.pressed && PRESSED[props.variant ?? 'secondary']) || VARIANTS[props.variant ?? 'secondary'])} ${TOUCH && !props.tone && !props.pressed ? TOUCH_ACTIVE[props.variant ?? 'secondary'] ?? '' : ''} ${sizeClass(props)} ${props.class ?? ''} ${props.variant === 'link' ? LINK_POINTER : POINTER}`}

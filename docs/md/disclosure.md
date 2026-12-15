@@ -2,21 +2,21 @@
 
 > 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 
-状态：stable · 组件：Disclosure、DisclosureRow
+状态：stable · 组件：Disclosure、DisclosureContent、DisclosureRow
 
 ## 引入
 
 ```tsx
-import { Disclosure, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 ```
 
 ## 用法
 
-受控 expanded + onPress；展开的内容写 pl-4.5，与标题文字对齐。
+受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 21；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -24,7 +24,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -39,7 +39,7 @@ export function DisclosureUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -48,13 +48,13 @@ export function DisclosureGroups() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="整体结果" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text></DisclosureContent>
       </If>
       <Disclosure title="实时命中" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
-        <View class="pl-4.5 gap-1">
+        <DisclosureContent class="gap-1">
           {['开户', '出金', '投诉'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$命中关键词：${word}`}</Text>)}
-        </View>
+        </DisclosureContent>
       </If>
       <Disclosure title="禁用的分组" expanded={false} disabled onPress={() => {}} />
     </View>
@@ -243,7 +243,7 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -251,7 +251,7 @@ export function DisclosureLongTitle() {
     <View class="w-50 max-w-full gap-2">
       <Disclosure title="港股开户 · 未解决 · 近 30 天 · 二线支持" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <Text class={`pl-4.5 ${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text>
+        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
       </If>
     </View>
   )
@@ -278,7 +278,7 @@ export function DisclosureLongTitle() {
 **该用**
 
 - 默认展开最常用的一组
-- 展开内容缩进 18 与标题文字对齐
+- 展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐
 - 记录行一次只展开一条
 - 同一处的几块折叠标题用同一个 variant 和箭头位置
 - 分组标题上的操作（清空、新建）放 actions
@@ -311,6 +311,19 @@ export function DisclosureLongTitle() {
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+
+\* 必填
+
+### DisclosureContent
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
+| `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
+| `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — |  |
 
 \* 必填
 
