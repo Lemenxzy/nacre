@@ -1,6 +1,6 @@
-import { Image, Text, View, cleanup, colorScheme, effect, reduceMotion, signal, token } from 'nsh'
-import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer, withAlpha } from 'nacre'
-import gallery from '../../docs/gallery.json'
+import { Image, Text, View, colorScheme, signal } from 'nsh'
+import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer } from 'nacre'
+import { createDashboard, hours, pearlLight, series } from './homeData'
 import { tx } from '../../docs/i18n'
 import shell from '../assets/site/nacre-shell.webp'
 import chatLight from '../assets/site/showcase/chat-light-960.webp'
@@ -13,17 +13,10 @@ import { categories, componentName, components, exampleCount } from './Catalog'
 import { g } from './lang'
 import { Workbench } from './Workbench'
 
-const { rates, series } = gallery
 type HomeProps = { onNavigate: (key: string) => void; onBrowse: (group: string) => void }
 const examples = components.reduce((sum, page) => sum + exampleCount(page), 0)
 const families = components.length
-const hours = series.map((_, index) => String(index).padStart(2, '0') + ':00')
 const panelLink = `rounded-xl hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`
-
-function pearlLight() {
-  const tint = (name: 'chart-1' | 'chart-3' | 'brand', opacity: number) => withAlpha(String(token(name)), opacity)
-  return `linear-gradient(120deg, ${tint('chart-1', 0.07)} 0%, ${tint('chart-3', 0.05)} 37%, ${tint('brand', 0.12)} 65%, ${tint('chart-1', 0.04)} 97%)`
-}
 
 function Hero(props: HomeProps & { width: number }) {
   const wide = () => props.width >= 660
@@ -56,29 +49,18 @@ function Hero(props: HomeProps & { width: number }) {
 }
 
 function Dashboard(props: { onNavigate: HomeProps['onNavigate']; width: number }) {
-  const moving = signal(!reduceMotion())
-  const hour = signal(15)
-  const hover = signal<number | null>(null)
-  const index = () => hover() ?? hour()
-  const total = () => series[index()]!
-  const rate = () => rates[index()]!
-  const solved = () => Math.round(total() * rate() / 100)
+  const { moving, toggle, hover, index, total, rate, solved } = createDashboard(() => true)
   const wide = () => props.width >= 826
   const title = tx('会话量', 'Conversations', '会話数', '對話量')
   const team = tx('客服团队', 'Support team', 'サポートチーム', '客服團隊')
   const resolution = tx('解决率', 'Resolution rate', '解決率', '解決率')
   const pending = tx('待跟进', 'Needs follow-up', '要対応', '待跟進')
   const lines = [{ key: 'chats', label: title, values: series }]
-  effect(() => {
-    if (!moving() || hover() !== null) return
-    const timer = setInterval(() => hour.update(n => (n + 1) % hours.length), 1400)
-    cleanup(() => clearInterval(timer))
-  })
   return (
     <View testID="home-dashboard" class="gap-3">
       <View class="flex-row items-center gap-2">
         <Text class="text-heading font-semibold text-foreground flex-1">{tx('会话看板', 'Conversation dashboard', '会話ダッシュボード', '對話看板')}</Text>
-        <IconButton testID="home-playback" icon={moving() ? 'pause' : 'play'} onPress={() => moving.set(!moving())}
+        <IconButton testID="home-playback" icon={moving() ? 'pause' : 'play'} onPress={toggle}
           label={moving() ? tx('暂停演示', 'Pause demo', 'デモを一時停止', '暫停示範') : tx('播放演示', 'Play demo', 'デモを再生', '播放示範')} />
       </View>
       <View class="gap-3 rounded-2xl bg-surface" classList={{ 'flex-row items-center p-6': wide(), 'p-3': !wide() }}

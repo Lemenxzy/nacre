@@ -1,58 +1,24 @@
 import type { InputRef, ViewRef } from 'nsh'
-import { Storage, Text, View, computed, signal } from 'nsh'
-import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem, toast } from 'nacre'
-import gallery from '../../docs/gallery.json'
+import { signal, Text, View } from 'nsh'
+import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem } from 'nacre'
 import { tx } from '../../docs/i18n'
-import { examplesForDevice } from '../../docs/types'
-import { DESKTOP_PAGES, GROUPS, type GalleryPage } from './pages'
 import { g, pageLabel } from './lang'
 import { TileArt } from './TileArt'
-import { matchingPages } from './search'
+import { catalogFor, componentName, createCatalogState } from './catalogData'
 
-const { featured } = gallery
-const favoriteKey = 'nacre.gallery.favorites'
-export const components = DESKTOP_PAGES.filter(p => p.doc?.kind === 'component')
-export const categories = GROUPS.map(group => ({
-  group, items: components.filter(p => p.group === group),
-})).filter(section => section.items.length)
-export const exampleCount = (page: GalleryPage) => page.doc?.kind === 'component' ? examplesForDevice(page.doc, 'desktop').length : 0
-export const componentName = (page: GalleryPage) => (page.doc?.kind === 'component' && page.doc.components[0]) || page.components[0] || page.label
-const rank = (page: GalleryPage) => featured.includes(page.key) ? featured.indexOf(page.key) : featured.length
+const catalog = catalogFor('desktop')
+export const { components, categories, exampleCount } = catalog
+export { componentName }
 
-/** 离开目录查文档时保留检索条件，只有收藏跨窗口重启保存。 */
 export function createCatalog() {
-  const query = signal('')
-  const group = signal('')
-  const order = signal<'featured' | 'name'>('featured')
-  const favorites = signal<string[]>([])
-  const restored = Storage.getItem(favoriteKey).then(raw => {
-    const keys = JSON.parse(raw ?? '[]')
-    if (Array.isArray(keys)) favorites.set(components.filter(page => keys.includes(page.key)).map(page => page.key))
-  }).catch(() => {})
-  const toggle = async (key: string) => {
-    await restored
-    favorites.update(keys => keys.includes(key) ? keys.filter(id => id !== key) : [...keys, key])
-    try {
-      await Storage.setItem(favoriteKey, JSON.stringify(favorites()))
-    } catch {
-      toast.show({ tone: 'warning', message: tx('收藏仅在本次会话有效', 'Favorites are available for this session only', 'お気に入りは今回のみ有効です', '收藏僅在本次工作階段有效') })
-    }
-  }
-  const results = computed(() => {
-    const scope = group()
-    const filtered = components.filter(p => !scope || (scope === '*' ? favorites().includes(p.key) : p.group === scope))
-    const priority = order() === 'featured'
-    return [...matchingPages(filtered, query())].sort((a, b) =>
-      (priority ? rank(a) - rank(b) : 0) || componentName(a).localeCompare(componentName(b)))
-  })
+  const state = createCatalogState(catalog)
   const navItems = new Map<string, ViewRef>()
   let input: InputRef | undefined
   return {
-    query, group, order, results, favorites, toggle, navItems,
+    ...state, navItems,
     inputRef(node: InputRef) { input = node },
-    focusSearch() { input?.focus(); input?.setSelection(0, query().length) },
-    focusGroup() { navItems.get(group())?.focus() },
-    clear() { query.set(''); group.set('') },
+    focusSearch() { input?.focus(); input?.setSelection(0, state.query().length) },
+    focusGroup() { navItems.get(state.group())?.focus() },
   }
 }
 
@@ -71,7 +37,7 @@ export function CatalogSidebar(props: { state: CatalogState; collapsed: boolean 
             trailing={props.collapsed ? undefined : count(components.length)} />
           <SidebarItem icon="star" label={savedLabel()} collapsed={props.collapsed} testID="catalog-favorites" navGroup="categories" arrowActivates
             buttonRef={node => state.navItems.set('*', node)} selected={state.group() === '*'} onPress={() => state.group.set('*')} onEnterContent={state.focusSearch}
-            trailing={props.collapsed ? undefined : count(state.favorites().length)} />
+            trailing={props.collapsed ? undefined : count(state.saved().length)} />
         </SidebarGroup>
         <SidebarGroup title={tx('分类', 'Categories', 'カテゴリー', '分類')} collapsed={props.collapsed}>
           <Each of={categories} key={item => item.group}>
@@ -114,7 +80,7 @@ export function Catalog(props: { state: CatalogState; compact: boolean; onNaviga
         </View>
         <If when={props.compact}><Button testID="catalog-favorites" icon={state.group() === '*' ? 'star-filled' : 'star'}
           variant={state.group() === '*' ? 'primary' : 'outline'} onPress={() => state.group.set(state.group() === '*' ? '' : '*')}>
-          {`${saved}  ${state.favorites().length}`}
+          {`${saved}  ${state.saved().length}`}
         </Button></If>
       </View>
       <If when={props.compact}>
@@ -132,7 +98,7 @@ export function Catalog(props: { state: CatalogState; compact: boolean; onNaviga
       <If when={!count()}>
         <View class="items-center gap-3 py-12">
           <Icon name={state.group() === '*' ? 'star' : 'search'} size={24} color="muted-foreground" />
-          <Text class="text-body text-muted-foreground">{state.group() === '*' && !state.favorites().length
+          <Text class="text-body text-muted-foreground">{state.group() === '*' && !state.saved().length
             ? tx('点选卡片上的星标，收藏常用组件。', 'Star a component to save it here.', '星印でお気に入りに追加できます。', '點選卡片上的星號，收藏常用元件。')
             : tx('未找到匹配的组件', 'No matching components', '該当するコンポーネントなし', '找不到相符的元件')}</Text>
           <Button testID="catalog-clear" onPress={clear}>{all}</Button>

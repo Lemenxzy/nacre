@@ -43,11 +43,12 @@ for (const [lang, label] of [['en', 'English'], ['ja-JP', '日本語']] as const
 
   test(`多语言长文案（${lang}）：触控专属页和示例有译文，在手机列宽内`, async () => {
     const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844 })
-    await app.press('id:touch-tab-settings')
-    await app.press('id:touch-language')
-    await app.press(`id:touch-picker-option-${lang}`)
-    await app.waitFor('id:touch-picker', { state: 'gone' })
-    await app.press('id:touch-tab-controls')
+    await app.press('id:touch-open-appearance')
+    await app.press('id:appearance-language')
+    await app.press(`id:language-${lang}`)
+    await app.press('id:appearance-close')
+    await app.waitFor('id:touch-appearance', { state: 'gone' })
+    await app.press('id:touch-tab-catalog')
     for (const doc of pages) {
       const examples = examplesForDevice(doc, 'touch').filter((ex) => doc.device === 'touch' || ex.device === 'touch')
       if (!examples.length) continue

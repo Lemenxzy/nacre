@@ -102,6 +102,8 @@ html:not([data-has-sidebar]) .content-panel:has(.nacre-hub) { padding: 0; border
 .preview .run { color: var(--accent); font-size: .86rem; }
 .preview .run:hover { background: var(--water); }
 .preview .run[hidden] { display: none; }
+/* 组件页预览一开始就在底栏显示「运行示例」，跑起来后按钮隐藏但留位：底栏不缩，下面的正文不跟着上移 */
+.doc-preview .run[hidden] { display: inline-flex; visibility: hidden; }
 .section-intro { padding: 2.8rem 0 1.9rem; }
 .nacre-hub .section-intro h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); font-weight: 640; letter-spacing: -.055em; line-height: 1.2; margin: .65rem 0; }
 .full-gallery .preview-stage { height: max(28rem, 72dvh); }

@@ -109,6 +109,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
   // 区域①的入口：当前页那一项；它被搜索过滤掉时落在搜索框
   const navItems = new Map<string, ViewRef>()
   let navSearch: InputRef | undefined
+  let searchButton: ViewRef | undefined
   let compactNav: ViewRef | undefined
   let focusAfterExpand = false
   const searchNav = () => {
@@ -120,12 +121,14 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
     navSearch?.focus()
     navSearch?.setSelection(0, query().length)
   }
+  // 键盘遍历只聚焦当前可见的控件。激活搜索按钮或按 ⌘K 才展开侧栏。
+  const focusSearchControl = () => sidebarCollapsed() ? searchButton?.focus() : searchNav()
   const navEntry = () => {
     if (desktop && current() === 'catalog' && !narrow()) return desktop.focusGroup
     if (narrow()) return compactNav ? () => compactNav?.focus() : null
     const item = (sidebarCollapsed() || groupOpen(page().group)) && match(page()) ? navItems.get(current()) : undefined
     if (item) return () => item.focus()
-    return navSearch ? () => navSearch?.focus() : null
+    return (sidebarCollapsed() ? searchButton : navSearch) ? focusSearchControl : null
   }
   const focusNav = () => navEntry()?.()
   // 进了正文的示例（页签、代码块、控件）之后 ←→ 归控件自己：Esc 从正文任何位置回到侧栏当前项。
@@ -173,7 +176,8 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
         <View class="flex-1 min-h-0">
         <View class="pb-2">
           <If when={!sidebarCollapsed()} else={
-            <IconButton testID="gallery-search-expand" icon="search" size="md" label={g('搜索组件')} onPress={searchNav} />
+            <IconButton testID="gallery-search-expand" icon="search" size="md" label={g('搜索组件')}
+              viewRef={(node) => { searchButton = node }} onPress={searchNav} />
           }>
             <View onLayout={() => {
               if (!focusAfterExpand) return
@@ -221,8 +225,8 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
                         navGroup="gallery"
                         onPress={() => choose(p().key)}
                         onEnterContent={() => focusPage(p().key)}
-                        // 组件列表只占一个 Tab 停点：Tab 直接进正文，Shift+Tab 回搜索框
-                        tabOut={{ next: () => focusPage(highlighted()), previous: searchNav }}
+                        // 组件列表只占一个 Tab 停点，Tab 进正文，Shift+Tab 回搜索入口
+                        tabOut={{ next: () => focusPage(highlighted()), previous: focusSearchControl }}
                       />
                     )}
                   </Each>

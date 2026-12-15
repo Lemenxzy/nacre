@@ -15,9 +15,10 @@ function inside(app: App, container: string, selector: string) {
 for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
   test(`手机示例在 ${width}pt 保留完整的消息、引用和发送操作`, async () => {
     const app = await open('../MobilePreview.tsx', { platform: 'macos', width, height: 780, colorScheme: scheme })
+    await app.press('id:touch-tab-catalog')
     // 「对话」一类在目录末尾、被底部标签栏压住一截（NSH 0.9 按下被盖住的点直接报错）：先把它滚到标签栏上方
     const category = app.layout('id:touch-category-chat')!
-    const tabs = app.layout('id:touch-tab-form')!
+    const tabs = app.layout('id:touch-tab-catalog')!
     const overlap = category.y + category.height - tabs.y
     if (overlap > 0) await app.scroll('id:touch-category-chat', overlap + 16)
     await app.press('id:touch-category-chat')
@@ -58,7 +59,8 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
 test('窄屏里两张媒体缩略图换行，手机目录不列桌面专属的命令面板', async () => {
   // 手动时钟会在每一步完成原生导航动画，点按落在已经推入的详情页。
   const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 320, height: 740, colorScheme: 'light', clock: {} })
-  await app.press('id:touch-category-actions')
+  await app.press('id:touch-tab-catalog')
+  await app.press('id:touch-category-visual')
   await app.press('id:touch-go-media-button')
   await app.waitFor('id:media-usage-video')
   inside(app, 'phone-preview-MediaButtonUsage', 'id:media-usage-image')
@@ -69,6 +71,7 @@ test('窄屏里两张媒体缩略图换行，手机目录不列桌面专属的�
   await app.waitFor('text:已打开：视频')
   await app.back()
   await app.back()
+  await app.scroll('id:touch-catalog-list', 220)
   await app.press('id:touch-category-overlays')
   await app.waitFor('id:touch-category-page-overlays')
   expect(app.shows('id:touch-go-dialog')).toBe(true)

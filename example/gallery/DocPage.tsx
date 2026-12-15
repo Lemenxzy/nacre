@@ -48,6 +48,15 @@ const PROSE_CLASSES = {
   heading3: 'text-body font-semibold',
 }
 
+const PHONE_PROSE_CLASSES = {
+  ...PHONE_CODE_CLASSES,
+  root: 'text-m-body text-foreground',
+  paragraph: 'text-m-body leading-[24px]',
+  listItem: 'text-m-body leading-[24px]',
+  heading2: 'text-m-title font-semibold mt-2',
+  heading3: 'text-m-body font-semibold',
+}
+
 export async function copySource(code: string) {
   await Clipboard.writeText(code.trimEnd())
   toast.show({ tone: 'success', message: c().codeCopied, essential: true })
@@ -83,7 +92,7 @@ export function CodeBlock(props: { code: string; lang?: string; testID?: string;
 }
 
 /** 指南正文：按代码围栏拆开，文字段给 TextView，代码段给 CodeBlock（带复制钮） */
-function Prose(props: { markdown: string; testID?: string }) {
+export function Prose(props: { markdown: string; testID?: string; phone?: boolean }) {
   const parts = () => {
     const out: { code?: string; lang?: string; text?: string }[] = []
     const re = /```(\w*)\n([\s\S]*?)```/g
@@ -100,8 +109,8 @@ function Prose(props: { markdown: string; testID?: string }) {
     <View testID={props.testID} class="gap-3">
       <Each of={parts()} key={(_, i) => i}>
         {(part, i) => (
-          <If when={part().code !== undefined} else={<TextView markdown={part().text ?? ''} classes={PROSE_CLASSES} selectable />}>
-            <CodeBlock code={part().code ?? ''} lang={part().lang} testID={props.testID ? `${props.testID}-code-${i()}` : undefined} />
+          <If when={part().code !== undefined} else={<TextView markdown={part().text ?? ''} classes={props.phone ? PHONE_PROSE_CLASSES : PROSE_CLASSES} selectable />}>
+            <CodeBlock phone={props.phone} code={part().code ?? ''} lang={part().lang} testID={props.testID ? `${props.testID}-code-${i()}` : undefined} />
           </If>
         )}
       </Each>

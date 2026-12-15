@@ -29,6 +29,7 @@ test('HoverPreview：点独立按钮预览，Esc 收起，焦点仍可用空格�
 
 test('HoverPreview：触屏不需要悬停，点一次展开，再点一次收起', async () => {
   const app = await open('../App.tsx', { platform: 'ios', colorScheme: 'light', width: 390, height: 844 })
+  await app.press('id:touch-tab-catalog')
   await app.type('id:touch-catalog-search', 'HoverPreview')
   await app.press('id:touch-go-popover')
   await app.press('id:demo-preview-trigger')

@@ -4,6 +4,7 @@ import { shotOf } from './shotOf'
 for (const platform of ['ios', 'android'] as const) {
   test(`手机 ${platform} 表单选项整行可点，分段切换与滑条拖动生效`, async () => {
     const app = await open('../App.tsx', { platform, width: 320, height: 740 })
+    await app.press('id:touch-tab-catalog')
     await app.press('id:touch-category-input')
     await app.press('id:touch-go-checkbox')
     const check = 'id:example-CheckboxStates >> label:未选'
@@ -31,6 +32,7 @@ for (const platform of ['ios', 'android'] as const) {
 
 test('可删除标签的选择区和删除区独立，点删除保留其他标签', async () => {
   const app = await open('../MobilePreview.tsx', { platform: 'macos', width: 320, height: 740 })
+  await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-visual')
   await app.press('id:touch-go-tag')
   const label = 'id:tag-pick-VIP'
@@ -61,6 +63,7 @@ for (const [width, colorScheme] of [[320, 'light'], [390, 'dark']] as const) {
   test(`手机 ${width}pt 通知左右有边距，重试与关闭各自可点`, async () => {
     const app = await open('../MobilePreview.tsx', { platform: 'macos', width, height: 740, colorScheme })
     await app.setViewport(width, 740)
+    await app.press('id:touch-tab-catalog')
     await app.press('id:touch-category-feedback')
     await app.press('id:touch-go-toast')
     await app.press('id:example-ToastRetry >> text:发送消息')

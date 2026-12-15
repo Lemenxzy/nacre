@@ -30,6 +30,22 @@ test('PC 画廊侧栏收成图标时保留正文位置、编辑内容和键盘�
   await app.waitUntil(() => app.value('id:gallery-nav-search') === '')
 }, 30000)
 
+test('PC 画廊图标栏 Shift+Tab 只移焦到搜索按钮，按回车才展开并输入', async () => {
+  const app = await openPage('button')
+  await app.press('id:desktop-sidebar')
+  await app.press('id:gallery-go-icon-button')
+  await app.waitFor('id:gallery-page-icon-button')
+  await app.keyboard.press('shift+tab')
+  expect(app.accessibility('id:desktop-sidebar')?.expanded).toBe(false)
+  expect(app.shows('id:gallery-search-expand')).toBe(true)
+  expect(app.shows('id:gallery-nav-search')).toBe(false)
+  await app.keyboard.press('enter')
+  await app.waitFor('id:gallery-nav-search')
+  await app.keyboard.press('a')
+  await app.waitUntil(() => app.value('id:gallery-nav-search') === 'a')
+  expect(app.shows('id:gallery-page-icon-button')).toBe(true)
+})
+
 test('PC 画廊图标栏可切分类，窄窗用下拉导航，加宽后保留收起状态', async () => {
   const app = await openPage('catalog')
   await app.press('id:desktop-sidebar')

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,7 +20,7 @@ if (mode && !['--runtime-only', '--docs-only'].includes(mode)) throw new Error('
 if (mode !== '--docs-only') {
   const stage = realpathSync(mkdtempSync(join(tmpdir(), 'nacre-runtime-')))
   try {
-    const app = join(stage, 'app')
+    const app = join(stage, 'example')
     mkdirSync(app)
     const example = join(ui, 'example')
     const manifest = JSON.parse(readFileSync(join(example, 'nsh.json'), 'utf8'))
@@ -33,7 +33,12 @@ if (mode !== '--docs-only') {
     lock.packages.find((item) => item.name === 'nacre').path = relative(app, ui)
     writeFileSync(join(app, 'nsh.json'), JSON.stringify(manifest))
     writeFileSync(join(app, 'nsh.lock'), JSON.stringify(lock))
-    writeFileSync(join(app, 'App.tsx'), 'import ' + JSON.stringify(relative(app, join(site, 'player/App.tsx'))) + '\n')
+    // NSH 只打包应用目录内的图片。保留 player、example 和库源码的相对位置，
+    // 让手机首页的 Logo、珍珠和缩略图与原生端共用同一组资源。
+    for (const name of ['gallery', 'assets', 'Gallery.tsx']) cpSync(join(example, name), join(app, name), { recursive: true })
+    for (const name of ['docs', 'theme', 'src', 'exports.json']) symlinkSync(join(ui, name), join(stage, name))
+    cpSync(join(site, 'player'), join(stage, 'site/player'), { recursive: true })
+    writeFileSync(join(app, 'App.tsx'), "import '../site/player/App'\n")
     cpSync(join(site, 'player/host.js'), join(app, 'host.js'))
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ extends: './.nsh/tsconfig.json' }))
     execFileSync('nsh', ['check', app], { stdio: 'inherit' })

@@ -27,19 +27,7 @@ export function ApiSection(props: { components: string[]; bare?: boolean; filter
   }
 
   const required = signal(false)
-  const tables = computed(() => {
-    const query = props.filter?.trim().toLowerCase() ?? ''
-    // 从页首点击家族成员时精确定位到对应表，避免名称也出现在其他成员的类型中。
-    const exact = names().find((name) => name.toLowerCase() === query)
-    return names().flatMap((name) => {
-      if (exact && exact !== name) return []
-      const rows = rowsFor(name).filter((row) => {
-        if (required() && !row.required) return false
-        return exact || [name, row.name, row.type, row.default, row.doc].join(' ').toLowerCase().includes(query)
-      })
-      return rows.length || (!required() && (!query || exact)) ? [{ name, rows }] : []
-    })
-  })
+  const tables = computed(() => apiTables(props.components, props.filter, required()))
   const reset = () => { props.onFilter?.(''); required.set(false) }
   return (
     <View testID="gallery-api" class="gap-3">
@@ -63,6 +51,21 @@ export function ApiSection(props: { components: string[]; bare?: boolean; filter
       </If>
     </View>
   )
+}
+
+export function apiTables(components: string[], filter?: string, required = false) {
+  const names = components.filter(name => name in API || UNRESOLVED.includes(name))
+  const query = filter?.trim().toLowerCase() ?? ''
+  // 从页首点击家族成员时精确定位到对应表，避免名称也出现在其他成员的类型中。
+  const exact = names.find((name) => name.toLowerCase() === query)
+  return names.flatMap((name) => {
+    if (exact && exact !== name) return []
+    const rows = rowsFor(name).filter((row) => {
+      if (required && !row.required) return false
+      return exact || [name, row.name, row.type, row.default, row.doc].join(' ').toLowerCase().includes(query)
+    })
+    return rows.length || (!required && (!query || exact)) ? [{ name, rows }] : []
+  })
 }
 
 function rowsFor(name: string) {

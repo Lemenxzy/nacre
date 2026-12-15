@@ -303,6 +303,27 @@ test('the full gallery restores component, device and language through history a
   await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
 })
 
+test('the touch player keeps old picker links and exposes the new home, catalog and guides', async ({ page }) => {
+  await page.goto('/playground/?component=touch-picker&mode=touch')
+  const frame = page.frameLocator('.frame-slot iframe')
+  await expect(frame.getByTestId('demo-touch-tags')).toBeVisible()
+  await expect(page.locator('.preview-status')).not.toContainText('此设备没有该页面')
+  await frame.getByTestId('touch-catalog-back').click()
+  await expect(frame.getByTestId('touch-catalog-search')).toBeVisible()
+  // 返回的转场播放期间点按不生效（同 iOS）；CI 的无头 Chromium 帧慢，转场没完就点到底栏，所以点到切过去为止
+  const tapTab = (tab, shown) => expect(async () => {
+    await frame.getByTestId(tab).click()
+    await expect(frame.getByTestId(shown)).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await tapTab('touch-tab-home', 'touch-home')
+  await frame.getByTestId('touch-lab').click()
+  await expect(frame.getByTestId('lab-sample')).toBeVisible()
+  await frame.getByTestId('touch-catalog-back').click()
+  await tapTab('touch-tab-docs', 'touch-guide-quick-start')
+  await frame.getByTestId('touch-guide-quick-start').click()
+  await expect(frame.getByTestId('touch-guide-body')).toBeVisible()
+})
+
 test('a phone can enter the gallery, use the touch catalog and recover a desktop-only link', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' })
   const page = await ctx.newPage()
@@ -564,4 +585,16 @@ test('lazy loading a menu preview does not move the View code target under the p
   expect(Math.abs(await top() - before)).toBeLessThan(2)
   await summary.click()
   await expect(page.locator('details.code-fold').first().getByTitle('Copy to clipboard')).toBeVisible()
+})
+
+test('starting the page preview keeps its footer height, so the text below does not jump', async ({ page }) => {
+  await page.goto('/en/components/select/')
+  const preview = page.locator('nacre-preview.doc-preview')
+  const run = preview.locator('.run')
+  await expect(preview).toHaveAttribute('data-running', 'true')
+  await expect(run).toBeHidden()
+  const foot = () => preview.locator('.preview-foot').evaluate((element) => element.getBoundingClientRect().height)
+  const running = await foot()
+  await run.evaluate((element) => { element.hidden = false })
+  expect(await foot()).toBe(running)
 })

@@ -7,6 +7,7 @@ const SCOPE = 'id:filter-collapsed'
 
 test('手机「列表与数据」提供筛选栏和独立条件，桌面查询表格只在桌面目录出现', async () => {
   const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-data')
   expect(app.shows('id:touch-go-list')).toBe(true)
   expect(app.shows('id:touch-go-table')).toBe(false)
@@ -17,6 +18,7 @@ test('手机「列表与数据」提供筛选栏和独立条件，桌面查询�
 
 test('手机筛选：切换关键词字段，多选勾一下就生效，返回和取消日期都保留已提交的条件', async () => {
   const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, colorScheme: 'light' })
+  await app.press('id:touch-tab-catalog')
   await app.press('id:touch-category-data')
   await app.press('id:touch-go-filter')
   await app.press(`${SCOPE} >> id:filter-search-field`)

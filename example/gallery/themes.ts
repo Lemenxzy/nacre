@@ -57,7 +57,7 @@ export const preset = signal<PresetKey>('neutral')
 export const seed = signal<StyleSeed>(DEFAULT_SEED)
 
 type Scheme = Parameters<typeof setColorScheme>[0]
-let scheme: Scheme = 'system'
+export const scheme = signal<Scheme>('system')
 
 // 文档站在同一实例里调整结构 token，切换色板和外观时保留当前预览值。
 let previewTokens: Record<string, string> = {}
@@ -79,7 +79,7 @@ function apply(): void {
     },
   } as Theme)
   // web 宿主：外观被覆盖为深色时单独 setTheme，组件拿到的是浅色那套值；同一轮里再申明一次外观才对（FINDINGS 115）
-  setColorScheme(scheme)
+  setColorScheme(scheme())
 }
 
 /** 画廊启动时调用一次：打包的 theme.json 是青色主题，画廊默认显示中性 */
@@ -90,7 +90,7 @@ export function applyInitialTheme(): void {
 
 /** 画廊换浅深色都经这里：apply() 会在换主题后重申当前外观 */
 export function applyScheme(value: Scheme): void {
-  scheme = value
+  scheme.set(value)
   apply()
 }
 

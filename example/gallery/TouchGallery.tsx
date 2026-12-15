@@ -1,102 +1,69 @@
-import { canonicalPageKey } from '../../docs/page-aliases'
-import { Scroll, View, safeArea, signal } from 'nsh'
-import { applyScheme } from './themes'
+import { Image, Text, View, safeArea, signal } from 'nsh'
 import { createNavStack, NavPage, NavStack } from 'nsh/base'
-import { Icon, PresenceDot, ToastHost, TouchAction, TouchComboboxSheet, TouchGroup, TouchNavigationBar, TouchRow, TextField, TouchTabBar, TouchValueRow } from 'nacre'
-import { hasTouchPage, TouchCatalog, TouchCatalogDetail } from './TouchCatalog'
+import { Icon, ToastHost, TouchAction, TouchNavigationBar, TouchTabBar } from 'nacre'
+import logo from '../assets/site/nacre.svg'
 import { tx } from '../../docs/i18n'
-import { DOC_LOCALES, LOCALE_LABELS } from '../../docs/locale'
-import { galleryLocale, setGalleryLocale } from './lang'
+import { g } from './lang'
+import { createCatalogState } from './catalogData'
+import { hasTouchPage, pageAt, touchCatalog, touchLabel, touchRoute } from './touchCategories'
+import { categoryTitle, TouchCatalog, TouchCategory, TouchGuides } from './TouchCatalog'
+import { DocActions, TouchDocs } from './TouchDocs'
+import { TouchAppearance } from './TouchAppearance'
+import { TouchHome } from './TouchHome'
+import { labTitle, TouchWorkbench } from './TouchWorkbench'
+
+type Tab = 'overview' | 'catalog' | 'docs'
+const isTab = (key: string): key is Tab => key === 'overview' || key === 'catalog' || key === 'docs'
 
 export function TouchGallery(props: { initialPage?: string; onNavigate?: (key: string) => void } = {}) {
-  const initial = canonicalPageKey(props.initialPage ?? '')
-  const tab = signal<'controls' | 'form' | 'settings'>('controls')
-  const catalog = createNavStack<string>(initial && hasTouchPage(initial) ? ['catalog', initial] : ['catalog'])
-  const settings = () => tx('设置', 'Settings', '設定', '設定')
-  const sheet = signal<'status' | 'language' | 'appearance' | null>(null)
-  const status = signal('online')
-  const appearance = signal<'system' | 'light' | 'dark'>('system')
-  const note = signal('')
-  const controls = () => tx('控件', 'Controls', 'コントロール', '控制項')
-  const form = () => tx('表单', 'Form', 'フォーム', '表單')
-  const statusTitle = () => tx('接待状态', 'Agent status', '受付状態', '接待狀態')
-  const language = () => tx('语言', 'Language', '言語', '語言')
-  const scheme = () => tx('外观', 'Appearance', '外観', '外觀')
-  const statuses = () => [
-    { value: 'online', label: tx('在线', 'Online', 'オンライン', '在線') },
-    { value: 'break', label: tx('休息', 'On break', '休憩中', '休息') },
-    { value: 'offline', label: tx('离线', 'Offline', 'オフライン', '離線') },
-  ] as const
-  const schemes = () => [
-    { value: 'system', label: tx('跟随系统', 'System', 'システム', '跟隨系統') },
-    { value: 'light', label: tx('浅色', 'Light', 'ライト', '淺色') },
-    { value: 'dark', label: tx('深色', 'Dark', 'ダーク', '深色') },
-  ] as const
-  return (
-    <View testID="touch-gallery" class="flex-1" classList={{ 'bg-background': tab() === 'controls', 'bg-plane': tab() !== 'controls' }} style={{ paddingTop: safeArea().top }}>
-      <If when={tab() !== 'controls'}><TouchNavigationBar title={tab() === 'form' ? form() : settings()} /></If>
-      <View class="flex-1" classList={{ hidden: tab() !== 'controls' }}>
-        <NavStack state={catalog} class="flex-1" onChange={({ routes }) => props.onNavigate?.(routes[routes.length - 1] ?? 'catalog')}>{(route) => (
-          <NavPage headerVisible={false} class="flex-1 bg-background">
-            {route === 'catalog' ? <TouchCatalog onOpen={(key) => catalog.push(key)} /> : (
-              <View class="flex-1" style={{ paddingBottom: safeArea().bottom }}>
-                <TouchCatalogDetail pageKey={route} onOpen={(key) => catalog.push(key)} onBack={() => catalog.pop()} />
-              </View>
-            )}
-          </NavPage>
-        )}</NavStack>
-      </View>
-      <If when={tab() !== 'controls'}>
-        <Scroll class="flex-1">
-          <View class="gap-4 py-4">
-            <If when={tab() === 'settings'} else={
-              <TouchGroup title={tx('会话备注', 'Chat note', '会話メモ', '會話備註')}>
-                <TextField testID="touch-note" multiline accessibilityLabel={tx('备注', 'Note', 'メモ', '備註')} placeholder={tx('备注', 'Note', 'メモ', '備註')} maxLength={120} counter value={note()} onChange={(v) => note.set(v)} />
-              </TouchGroup>
-            }>
-              <TouchGroup title={tx('选择面板', 'Selection sheets', '選択シート', '選擇面板')}>
-                <TouchValueRow testID="touch-status" label={statusTitle()} value={statuses().find((s) => s.value === status())?.label} onPress={() => sheet.set('status')} />
-                <TouchValueRow testID="touch-language" label={language()} value={LOCALE_LABELS[galleryLocale()]} onPress={() => sheet.set('language')} />
-                <TouchValueRow testID="touch-appearance" label={scheme()} value={schemes().find((s) => s.value === appearance())?.label} onPress={() => sheet.set('appearance')} />
-              </TouchGroup>
-              <TouchGroup title={tx('工具栏操作', 'Toolbar action', 'ツールバー操作', '工具列操作')}>
-                <TouchRow label={tx('会话备注', 'Chat note', '会話メモ', '會話備註')} trailing={
-                  <TouchAction testID="touch-edit" label={tx('编辑备注', 'Edit note', 'メモを編集', '編輯備註')} onPress={() => tab.set('form')}>
-                    <Icon name="pencil" size={20} color="brand-text" />
-                  </TouchAction>
-                } />
-              </TouchGroup>
-            </If>
-          </View>
-        </Scroll>
-      </If>
-      <If when={catalog.routes().length === 1}><TouchTabBar value={tab()} onChange={(value) => tab.set(value)} tabs={[
-        { value: 'controls', label: controls(), icon: 'dashboard', testID: 'touch-tab-controls' },
-        { value: 'form', label: form(), icon: 'pencil', testID: 'touch-tab-form' },
-        { value: 'settings', label: settings(), icon: 'settings', testID: 'touch-tab-settings' },
-      ]} /></If>
-      <If when={sheet()}>{(kind) => (
-        <TouchComboboxSheet testID="touch-picker" open title={kind() === 'status' ? statusTitle() : kind() === 'appearance' ? scheme() : language()}
-          options={kind() === 'status' ? statuses() : kind() === 'appearance' ? schemes() : DOC_LOCALES.map((value) => ({ value, label: LOCALE_LABELS[value] }))}
-          leading={kind() === 'status' ? (value) => {
-            const item = statuses().find((s) => s.value === value)
-            return item ? <PresenceDot kind={item.value} label={item.label} /> : null
-          } : undefined}
-          value={[kind() === 'status' ? status() : kind() === 'appearance' ? appearance() : galleryLocale()]}
-          onChange={([value]) => {
-            if (kind() === 'status' && value) status.set(value)
-            if (kind() === 'language') {
-              const locale = DOC_LOCALES.find((l) => l === value)
-              if (locale) setGalleryLocale(locale)
-            }
-            if (kind() === 'appearance') {
-              const selected = schemes().find((s) => s.value === value)
-              if (selected) { appearance.set(selected.value); applyScheme(selected.value) }
-            }
-          }}
-          onDone={() => sheet.set(null)} />
-      )}</If>
-      <ToastHost />
-    </View>
-  )
+  // 网站传 catalog 或具体页面。原生从首页开始，外部直达的详情返回对应根页。
+  const initial = touchRoute(props.initialPage ?? 'overview')
+  const root = isTab(initial) ? initial : pageAt(initial)?.doc?.kind === 'guide' ? 'docs' : initial === 'workbench' ? 'overview' : 'catalog'
+  const tab = signal<Tab>(root)
+  const state = createCatalogState(touchCatalog)
+  const stack = createNavStack<string>(!isTab(initial) && hasTouchPage(initial) ? ['root', initial] : ['root'])
+  const open = (key: string) => stack.push(touchRoute(key))
+  const select = (key: Tab) => { tab.set(key); props.onNavigate?.(key) }
+  const browse = () => select('catalog')
+  const appearance = signal(false)
+  const home = () => tab() === 'overview'
+  const title = () => home() ? 'Nacre' : tab() === 'catalog' ? g('组件画廊') : g('文档')
+  return <View testID="touch-gallery" class="flex-1 bg-plane" style={{ paddingTop: safeArea().top }}>
+    <NavStack state={stack} class="flex-1" onChange={({ routes }) => {
+      const route = routes[routes.length - 1]!
+      props.onNavigate?.(route === 'root' ? tab() : route.split('#')[0]!)
+    }}>{route => {
+      if (route === 'root') return <NavPage headerVisible={false} class="flex-1 bg-plane">
+        <View class="flex-row pl-5 pr-2 items-center pt-2 pb-2 gap-2">
+          <If when={home()}><Image src={logo} accessible={false} class="w-7 h-7" /></If>
+          <Text role="header" class="flex-1 text-m-large font-semibold text-foreground">{title()}</Text>
+          <TouchAction testID="touch-open-appearance" expanded={appearance()} label={g('外观')} onPress={() => appearance.set(true)}>
+            <View class="w-9 h-9 rounded-full bg-card items-center justify-center"><Icon name="sliders-horizontal" size={20} /></View>
+          </TouchAction>
+        </View>
+        <If when={home()}><TouchHome active={stack.routes().length === 1 && !appearance()} onOpen={open} onBrowse={browse} /></If>
+        <If when={tab() === 'catalog'}><TouchCatalog state={state} onOpen={open} /></If>
+        <If when={tab() === 'docs'}><TouchGuides onOpen={open} onBrowse={browse} /></If>
+        <TouchTabBar value={tab()} onChange={select} tabs={[
+          { value: 'overview', label: g('首页'), icon: 'sparkles', testID: 'touch-tab-home' },
+          { value: 'catalog', label: tx('画廊', 'Gallery', 'ギャラリー', '畫廊'), icon: 'dashboard', testID: 'touch-tab-catalog' },
+          { value: 'docs', label: g('文档'), icon: 'file', testID: 'touch-tab-docs' },
+        ]} />
+        <If when={appearance()}><TouchAppearance close={() => appearance.set(false)} /></If>
+      </NavPage>
+      const page = pageAt(route)
+      const lab = route === 'workbench'
+      const actions = signal(false)
+      return <NavPage headerVisible={false} class="flex-1 bg-plane">
+        <View class="flex-1" style={{ paddingBottom: safeArea().bottom }}>
+          <TouchNavigationBar testID="touch-detail-nav" title={page ? touchLabel(page) : lab ? labTitle() : categoryTitle(route)}
+            left={{ testID: 'touch-catalog-back', label: tx('返回', 'Back', '戻る', '返回'), back: true, onPress: () => stack.pop() }}
+            right={page ? { testID: 'touch-more', label: tx('更多', 'More', 'その他', '更多'), onPress: () => actions.set(true) } : undefined} />
+          {page ? <TouchDocs page={page} anchor={route.split('#')[1]} state={state} onOpen={open} /> : lab ? <TouchWorkbench /> : <TouchCategory route={route} state={state} onOpen={open} />}
+          {page && <If when={actions()}><DocActions page={page} close={() => actions.set(false)} /></If>}
+        </View>
+      </NavPage>
+    }}</NavStack>
+    <ToastHost />
+  </View>
 }
