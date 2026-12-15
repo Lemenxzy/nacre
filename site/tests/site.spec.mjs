@@ -629,7 +629,7 @@ test('the introduction embeds the promo video on the site only, in every languag
     const video = page.locator('.sl-markdown-content .promo-embed iframe')
     await expect(video).toHaveCount(1)
     await expect(video).toHaveAttribute('title', title)
-    await expect(video).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/PMmUAB5CSRU/)
+    await expect(video).toHaveAttribute('src', /^https:\/\/www\.youtube\.com\/embed\/PMmUAB5CSRU$/)
     const box = await video.boundingBox()
     expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02)
   }

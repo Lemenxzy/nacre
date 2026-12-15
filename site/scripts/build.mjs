@@ -93,8 +93,9 @@ function liveExamples(body, page, { lang, en, t }) {
 
 const PROMO_VIDEO = 'PMmUAB5CSRU'
 function promoEmbed(title) {
-  return '<figure class="promo-embed"><iframe src="https://www.youtube-nocookie.com/embed/' + PROMO_VIDEO + '?rel=0" title="' + title
-    + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>'
+  // 用 YouTube 官方嵌入代码的域名和权限：youtube-nocookie 不带登录状态，走代理的访客会被要求登录确认不是机器人。
+  return '<figure class="promo-embed"><iframe src="https://www.youtube.com/embed/' + PROMO_VIDEO + '" title="' + title
+    + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>'
 }
 
 if (mode !== '--runtime-only') {
