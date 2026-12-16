@@ -1,4 +1,4 @@
-/** 空值占位：缺值一律显示两个连字符「--」，配淡色（text-tertiary）、常规字重，读屏读「暂无数据」（ADR 0068，对齐 whale-console） */
+/** 空值占位：缺值一律显示两个连字符「--」，配淡色（text-tertiary）、常规字重，读屏读「暂无数据」（ADR 0068） */
 export const EMPTY_VALUE = '--'
 
 /** 千分位，不带单位 */
