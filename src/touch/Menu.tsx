@@ -11,6 +11,9 @@ import { FLOAT_CLASS, FLOAT_INSET, floatStyle, glassControlStyle } from '../surf
 import { TEXT_SIZE } from '../textSize'
 import { hairline } from './list'
 
+/** 四个角的圆角（点），键名同 style 的 borderXxxRadius；LongPressMenu 的 anchorRadius 给四角不一的锚点用（如 nacre/chat 的 bubbleRadii） */
+export type CornerRadii = { borderTopLeftRadius: number; borderTopRightRadius: number; borderBottomLeftRadius: number; borderBottomRightRadius: number }
+
 /** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
 const PANEL = 'min-w-48 max-w-72'
 
@@ -157,6 +160,17 @@ export type LongPressMenuProps = {
   /** 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 */
   inverse?: boolean
   /**
+   * 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。
+   * 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁
+   */
+  anchor?: () => ViewRef | undefined
+  /** 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii） */
+  anchorRadius?: number | CornerRadii
+  /** 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 */
+  anchorDecor?: () => JSX.Element | undefined
+  /** 菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end */
+  align?: 'start' | 'end'
+  /**
    * 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`：
    * 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按
    */
@@ -186,7 +200,7 @@ export function LongPressMenu(props: LongPressMenuProps) {
     const next = entriesOf(props.items())
     if (!next.length || !host) return
     entries.set(next)
-    void host.measure().then((m) => {
+    void (props.anchor?.() ?? host).measure().then((m) => {
       if (!m) return
       spot.set({ x: m.pagePosition.x, y: m.pagePosition.y, width: m.bounds.size.width, height: m.bounds.size.height })
     })
@@ -196,7 +210,7 @@ export function LongPressMenu(props: LongPressMenuProps) {
     <View ref={(r) => (host = r)} testID={props.testID} class={props.class} onPress={() => {}} onLongPress={openMenu}>
       {content}
       <Presence when={spot()}>
-        {(at, leave) => <Spotlight spot={at()} entries={entries()} placement={props.placement ?? 'bottom'} scrim={props.scrim ?? true} inverse={!!props.inverse} leave={leave} onClose={() => spot.set(null)} />}
+        {(at, leave) => <Spotlight spot={at()} entries={entries()} placement={props.placement ?? 'bottom'} align={props.align ?? 'start'} decor={props.anchorDecor?.()} radius={typeof props.anchorRadius === 'number' ? { borderTopLeftRadius: props.anchorRadius, borderTopRightRadius: props.anchorRadius, borderBottomLeftRadius: props.anchorRadius, borderBottomRightRadius: props.anchorRadius } : props.anchorRadius} scrim={props.scrim ?? true} inverse={!!props.inverse} leave={leave} onClose={() => spot.set(null)} />}
       </Presence>
     </View>
   )
@@ -213,7 +227,7 @@ function inverseFloatStyle(): Record<string, string> {
  * 长按菜单的浮层：蒙层是围着内容的四块暗片（内容原地不动、不被压暗，不用复制一份内容浮上来），菜单放在内容下方，放不下换到上方，
  * 内容比屏幕还高（长消息）时压在屏幕内。进场蒙层淡入、菜单从内容那一侧缩放弹出；退场一起淡出。点蒙层收起。
  */
-function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' | 'bottom'; scrim: boolean; inverse: boolean; leave: Leave; onClose: () => void }) {
+function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' | 'bottom'; align: 'start' | 'end'; decor?: JSX.Element; radius?: CornerRadii; scrim: boolean; inverse: boolean; leave: Leave; onClose: () => void }) {
   const dim = createMotion({ enter: MOTION.fadeIn })
   const panel = createMotion({ enter: MOTION.popIn })
   const panelSize = signal<{ width: number; height: number } | null>(null)
@@ -239,11 +253,17 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
     const want = below() ? bottom() + GAP : top() - GAP - h
     return Math.min(Math.max(want, minY()), maxY() - h)
   }
-  // 菜单左沿跟内容左沿（整行时内容从 0 起，退到屏幕边距），右边放不下往左让
-  const panelLeft = () => Math.min(Math.max(left(), EDGE + safeArea().left), windowSize().width - EDGE - (panelSize()?.width ?? 0))
+  // 菜单左沿跟内容左沿（整行时内容从 0 起，退到屏幕边距），右边放不下往左让；align end 时右沿跟内容右沿
+  const panelLeft = () => {
+    const w = panelSize()?.width ?? 0
+    const want = props.align === 'end' ? right() - w : left()
+    return Math.min(Math.max(want, EDGE + safeArea().left), windowSize().width - EDGE - w)
+  }
   const close = () => props.onClose()
   // 不压暗时四块照样铺着接点按（透明），点外面收起菜单、不落到下面的视图
-  const DIM = props.scrim ? 'absolute bg-black/30' : 'absolute'
+  // 有圆角时四块只接点按，压暗交给洞口那块的外扩投影（四角跟着圆角绕开，不在气泡圆角外露出四个亮角）
+  const rounded = () => !!props.radius && Object.values(props.radius).some((r) => r > 0)
+  const DIM = props.scrim && !rounded() ? 'absolute bg-black/30' : 'absolute'
   return (
     <Overlay class="absolute inset-0" onCancel={close}>
       <View class="absolute inset-0" style={{ ...dim.style, pointerEvents: props.leave.leaving() ? 'none' : 'box-none' }}>
@@ -251,8 +271,24 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
         <View testID={`${TOUCH_MENU_TEST_ID}-scrim`} class={DIM} onPress={close} style={{ left: 0, right: 0, top: bottom(), bottom: 0 }} />
         <View class={DIM} onPress={close} style={{ left: 0, width: left(), top: top(), height: bottom() - top() }} />
         <View class={DIM} onPress={close} style={{ left: right(), right: 0, top: top(), height: bottom() - top() }} />
-        {/* 洞里接一下点按：点亮着的内容也是收起，不落到下面的行 */}
-        <View class="absolute" onPress={close} style={{ left: left(), top: top(), width: right() - left(), height: bottom() - top() }} />
+        {/* 洞里接一下点按：点亮着的内容也是收起，不落到下面的行；有圆角时它外扩一圈投影当蒙层 */}
+        <View
+          class="absolute"
+          onPress={close}
+          style={{
+            left: left(),
+            top: top(),
+            width: right() - left(),
+            height: bottom() - top(),
+            // scale-allow: 外扩投影当蒙层，颜色与四块暗片的 bg-black/30 同值（投影只收字面量颜色）
+            ...(props.scrim && rounded() ? { ...props.radius, boxShadow: [{ x: 0, y: 0, blur: 0, spread: 4000, color: '#0000004d' }] } : {}),
+          }}
+        />
+        <If when={props.decor}>
+          <View class="absolute" style={{ left: left(), top: top(), width: right() - left(), height: bottom() - top(), pointerEvents: 'none' }}>
+            {props.decor}
+          </View>
+        </If>
       </View>
       <View
         class={`absolute ${props.inverse ? INVERSE_FLOAT_CLASS : FLOAT_CLASS.replace('rounded-xl', 'rounded-3xl')} ${FLOAT_INSET}`}
@@ -262,7 +298,7 @@ function Spotlight(props: { spot: Spot; entries: MenuEntry[]; placement: 'top' |
           ...panel.style,
           left: panelLeft(),
           top: panelTop(),
-          transformOrigin: below() ? 'top left' : 'bottom left',
+          transformOrigin: `${below() ? 'top' : 'bottom'} ${props.align === 'end' ? 'right' : 'left'}`,
           // 量到尺寸前先藏着：第一帧还不知道放上还是放下（量到后不写 opacity，交给进退场动效）
           ...(panelSize() ? {} : { opacity: 0 }),
           pointerEvents: props.leave.leaving() ? 'none' : 'auto',

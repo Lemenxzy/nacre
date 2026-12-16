@@ -104,6 +104,30 @@ test('LongPressMenu：长按后整屏压暗、按住的内容留亮，菜单贴�
   expect(app.texts().includes('-')).toBe(true)
 })
 
+test('LongPressMenu anchor + align end：整行接长按，只留亮锚点那块（蒙层从气泡底边起、不是整行底边），菜单右沿贴气泡右沿；锚点装饰叠在蒙层上同位', async () => {
+  const app = await openIos()
+  await app.longPress('id:anchored-bubble')
+  await app.waitFor('id:touch-menu')
+  const row = app.layout('id:anchored-row')
+  const bubble = app.layout('id:anchored-bubble')
+  const scrim = app.layout('id:touch-menu-scrim')
+  const menu = app.layout('id:touch-menu')
+  const bubbleBottom = Number(bubble?.y) + Number(bubble?.height)
+  expect(bubbleBottom).toBeLessThan(Number(row?.y) + Number(row?.height) - 1)
+  expect(Math.abs(Number(scrim?.y) - bubbleBottom)).toBeLessThan(1)
+  // 菜单行区在面板里内缩 FLOAT_INSET，右沿离气泡右沿不超过这一圈
+  const menuRight = Number(menu?.x) + Number(menu?.width)
+  const bubbleRight = Number(bubble?.x) + Number(bubble?.width)
+  expect(Math.abs(menuRight - bubbleRight)).toBeLessThan(8)
+  expect(Number(menu?.x)).toBeGreaterThan(Number(bubble?.x) - Number(menu?.width))
+  // 伸出锚点框外的装饰（气泡尾巴）叠在蒙层上，和锚点同一位置：右下角伸出 6
+  const decor = app.layout('id:anchored-decor')
+  expect(Math.abs(Number(decor?.x) + Number(decor?.width) - (bubbleRight + 6))).toBeLessThan(1)
+  expect(Math.abs(Number(decor?.y) + Number(decor?.height) - bubbleBottom)).toBeLessThan(1)
+  await app.press('id:touch-menu-scrim')
+  await app.waitFor('id:touch-menu', { state: 'gone' })
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`LongPressMenu scrim={false} inverse：不压蒙层，菜单反色（${scheme}）；点外面只收起`, async () => {
     const app = await open('./fixtures/touch-menus.tsx', { colorScheme: scheme, platform: 'ios' })

@@ -26,6 +26,9 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
     inside(app, 'demo-chat', 'id:demo-chat-out-1-status')
     const status = app.layout('id:demo-chat-out-1-status')!
     const bubble = app.layout('id:demo-chat-out-1-bubble')!
+    const sender = app.layout('id:demo-chat-out-1-bubble-header >> text:我')!
+    expect(Math.abs(sender.x + sender.width - (bubble.x + bubble.width))).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(app.layout('id:demo-chat-in-1-author')!.x - app.layout('id:demo-chat-in-1-bubble')!.x)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(bubble.x - status.x - status.width - 6)).toBeLessThanOrEqual(1)
     const top = app.layout('id:demo-chat')!.y
     await app.scroll('id:touch-detail-chat-message', top - 100)

@@ -794,6 +794,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "「收起」"
     },
     {
+      "name": "side",
+      "type": "ChatSide",
+      "required": false,
+      "doc": "所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false,
@@ -1036,6 +1042,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
       "required": false
+    },
+    {
+      "name": "bubbleRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给"
     },
     {
       "name": "onHoverChange",
@@ -4697,6 +4709,31 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开"
+    },
+    {
+      "name": "anchor",
+      "type": "() => ViewRef | undefined",
+      "required": false,
+      "doc": "留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁"
+    },
+    {
+      "name": "anchorRadius",
+      "type": "number | CornerRadii",
+      "required": false,
+      "doc": "留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii）"
+    },
+    {
+      "name": "anchorDecor",
+      "type": "() => JSX.Element | undefined",
+      "required": false,
+      "doc": "叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'end'",
+      "required": false,
+      "doc": "菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end",
+      "default": "'start'"
     },
     {
       "name": "children",

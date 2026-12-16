@@ -1,4 +1,5 @@
 import { View, createMotion, signal, untracked } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, MOTION } from '../motion'
 import { BubbleLocateContext } from '../chat/bubbleLocate'
 import { LocateRing } from '../chat/LocateRing'
@@ -13,7 +14,7 @@ export function TouchChatMessage(props: ChatMessageProps) {
   const outgoing = () => props.side === 'outgoing'
   // 里面的 ChatBubble 登记后由它只圈气泡画定位描边
   const bubbleRing = signal(false)
-  const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
+  const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true), bubbleRef: (node: ViewRef) => props.bubbleRef?.(node) }
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
@@ -46,7 +47,8 @@ export function TouchChatMessage(props: ChatMessageProps) {
             {/* 气泡旁的附加内容与送达状态一样，对齐正文最后一行 */}
             <View class="shrink-0 justify-center" style={{ height: BUBBLE_LINE_BOX }}>{props.leading}</View>
           </If>
-          <View class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
+          {/* 不是气泡的内容（ChatBubble 没登记）时整块当长按锚点；是气泡时由 ChatBubble 交出气泡表面 */}
+          <View ref={(node) => { if (!bubbleRing()) props.bubbleRef?.(node) }} class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
             {/* 描边由里面的 ChatBubble 只圈气泡画（bubbleLocate）；不是气泡的内容才由这里圈整块 */}
             <BubbleLocateContext.Provider value={locate}>{props.children}</BubbleLocateContext.Provider>
             <If when={props.highlighted === 'flash' && !bubbleRing()}>

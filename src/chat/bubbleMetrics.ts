@@ -1,7 +1,7 @@
 import { BUBBLE_JOIN_TRANSITION } from '../motionTokens'
 import { TOUCH } from '../textSize'
 
-/** 气泡的左右内边距（库内部用，不对外导出）；名字、引用块与正文同一条左缘 */
+/** 正文与引用块共用的水平内边距。组头位于气泡外，不使用这段缩进。 */
 export const BUBBLE_PX = 'px-3.5'
 
 /** 两端头像与气泡相距 8pt。 */

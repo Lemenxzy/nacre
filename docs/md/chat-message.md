@@ -12,7 +12,7 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ## 成组的消息与操作
 
-客户在左，坐席在右。给 ChatMessage 和 ChatBubble 同步传 first、last 标记组首和组尾，头像与组头顶边对齐，名字与正文同侧对齐。时间放在名字靠会话中间的一侧。AI 等角色通过 authorTag 标注。组内间隔 4pt，组间隔 16pt，紧跟分隔行传 afterSeparator。桌面头像距气泡 8pt，气泡列占可用宽度的 2/3 以内，最大 520pt。组内其余气泡悬停时通过 timeTooltip 显示完整时间。送达状态和操作工具条对齐末行。悬停或键盘聚焦第二条问题可尝试回复。
+客户在左，坐席在右。给 ChatMessage 和 ChatBubble 同步传 first、last 标记组首和组尾，头像与组头顶边对齐。组头贴齐气泡外沿，客户靠左，坐席靠右。时间放在名字靠会话中间的一侧。AI 等角色通过 authorTag 标注。组内间隔 4pt，组间隔 16pt，紧跟分隔行传 afterSeparator。桌面头像距气泡 8pt，气泡列占可用宽度的 2/3 以内，最大 520pt。组内其余气泡悬停时通过 timeTooltip 显示完整时间。送达状态和操作工具条对齐末行。悬停或键盘聚焦第二条问题可尝试回复。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -303,6 +303,7 @@ export function ChatMessageDelivery() {
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
 | `focusable` | `boolean` | — |  |
 | `viewRef` | `(node: ViewRef) => void` | — |  |
+| `bubbleRef` | `(node: ViewRef) => void` | — | 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 |
 | `onHoverChange` | `(hovered: boolean) => void` | — |  |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — |  |
 | `onLongPress` | `() => void` | — | 触控端长按（消息菜单的操作表）；桌面不给 |
@@ -361,6 +362,7 @@ export function ChatMessageDelivery() {
 | `maxHeight` | `number` | `240` | 收起时最多露出的高度（pt），默认 240（约 12 行正文）；内容不超过它就不出「展开」 |
 | `showMoreLabel` * | `string` | — | 「展开全文」 |
 | `showLessLabel` * | `string` | — | 「收起」 |
+| `side` | `ChatSide` | — | 所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传 |
 | `testID` | `string` | — | 根节点；切换钮是 `${testID}-toggle` |
 | `children` * | `JSX.Element` | — | 正文（纯文本或 Markdown 视图）；不放图片与附件 |
 

@@ -1,18 +1,6 @@
 {
   "note": "组件库公开导出清单（scripts/ui-exports.ts 维护）。stable：对外承诺；experimental：可用但可能改；internal：库内与本仓库应用在用，不进文档、不对外承诺。",
   "exports": {
-    "SurfaceTone": {
-      "status": "internal",
-      "kind": "type",
-      "from": "src/cardSurface.ts",
-      "entry": "nacre"
-    },
-    "SurfaceToneContext": {
-      "status": "internal",
-      "kind": "value",
-      "from": "src/cardSurface.ts",
-      "entry": "nacre"
-    },
     "actionMenu": {
       "status": "internal",
       "kind": "value",
@@ -198,6 +186,18 @@
       "kind": "value",
       "from": "src/motionTokens.ts",
       "entry": "nacre"
+    },
+    "bubbleRadii": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/chat/ChatBubble.tsx",
+      "entry": "nacre/chat"
+    },
+    "BubbleShape": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/chat/ChatBubble.tsx",
+      "entry": "nacre/chat"
     },
     "Button": {
       "status": "stable",
@@ -839,6 +839,12 @@
       "status": "internal",
       "kind": "type",
       "from": "src/CopyText.tsx",
+      "entry": "nacre"
+    },
+    "CornerRadii": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/Menu.tsx",
       "entry": "nacre"
     },
     "createSplitDrag": {
@@ -1739,6 +1745,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/RailTabs.tsx",
+      "entry": "nacre"
+    },
+    "IconWarmup": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Icon.tsx",
+      "entry": "nacre"
+    },
+    "IconWarmupItem": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/Icon.tsx",
       "entry": "nacre"
     },
     "InlineAction": {
@@ -3197,6 +3215,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
+      "entry": "nacre"
+    },
+    "SurfaceTone": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/cardSurface.ts",
+      "entry": "nacre"
+    },
+    "SurfaceToneContext": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/cardSurface.ts",
       "entry": "nacre"
     },
     "Swap": {

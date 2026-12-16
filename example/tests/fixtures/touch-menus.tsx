@@ -1,10 +1,12 @@
 import { Text, View, mount, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, DropdownMenu, LongPressMenu, PresenceDot } from 'nacre'
 
 // 触控菜单夹具：DropdownMenu 触控端（点按锚在按钮旁）与 LongPressMenu（长按锚在内容旁）；platform: 'ios' 打开
 const log = signal<string[]>([])
 const status = signal('online')
 const push = (entry: string) => log.set([...log(), entry])
+let bubble: ViewRef | undefined
 mount(() => (
   <View class="p-4 gap-6 flex-1 bg-background">
     <View class="flex-row justify-end">
@@ -63,6 +65,14 @@ mount(() => (
     <LongPressMenu testID="inverse" scrim={false} inverse items={() => [{ label: '回复', icon: 'reply', onSelect: () => push('reply') }, { label: '复制', icon: 'copy', onSelect: () => push('copy') }]}>
       <View testID="inverse-body" class="h-12 px-4 justify-center">
         <Text class="text-foreground">长按我（反色）</Text>
+      </View>
+    </LongPressMenu>
+    {/* 聊天消息的用法：整行接长按，只亮右侧的气泡（anchor），菜单右沿贴气泡右沿 */}
+    <LongPressMenu testID="anchored" anchor={() => bubble} anchorRadius={18} anchorDecor={() => <View testID="anchored-decor" class="absolute w-2 h-3 bg-muted" style={{ right: -6, bottom: 0 }} />} align="end" items={() => [{ label: '复制', icon: 'copy', onSelect: () => push('copy') }]}>
+      <View testID="anchored-row" class="py-4 flex-row justify-end">
+        <View testID="anchored-bubble" ref={(r) => (bubble = r)} class="w-40 h-12 px-4 justify-center rounded-2xl bg-muted">
+          <Text class="text-foreground">长按气泡</Text>
+        </View>
       </View>
     </LongPressMenu>
     <LongPressMenu testID="plain" items={() => []}>

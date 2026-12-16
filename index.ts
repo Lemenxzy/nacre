@@ -125,7 +125,7 @@ export { touchTextStyle, touchPageValue, touchContentInset } from './src/touch/p
 export * from './src/touch/SearchField'
 export * from './src/touch/Combobox'
 export { LongPressMenu } from './src/touch/Menu'
-export type { LongPressMenuProps } from './src/touch/Menu'
+export type { CornerRadii, LongPressMenuProps } from './src/touch/Menu'
 export * from './src/touch/Cascader'
 export * from './src/touch/Form'
 export { ToastLayer } from './src/touch/Toast'

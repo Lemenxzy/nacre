@@ -1,6 +1,6 @@
 import { iconSize, TOUCH } from './textSize'
 import { RAIL_ICON, SidebarRail } from './sidebarRail'
-import { Image, signal, token } from 'nsh'
+import { Image, View, signal, token } from 'nsh'
 import type { JSX, Tokens } from 'nsh'
 import { UNIFORM_ICONS, ICONS_VARIABLE, RAIL_ICONS } from './icons.generated'
 
@@ -65,5 +65,24 @@ export function Icon(props: IconProps) {
         tintColor: token(props.color ?? 'foreground'),
       }}
     />
+  )
+}
+
+/** 预热的一项：图标名与 Icon 的 size（与使用处同一个值，触控端放大由 Icon 自己做） */
+export type IconWarmupItem = readonly [name: IconName, size: number]
+
+/**
+ * 图标预热：在屏幕外不可见地按尺寸画一遍这些图标，常驻挂着，把解码好的位图留在缓存里。
+ * Android 上 SVG 在后台线程按显示尺寸画成位图、按「尺寸 + 地址」缓存（Image.prefetch 只读字节，焐不到这一步），
+ * 页面或弹层第一次出现时里面的图标还没画好就空着；先按同样的 size 画过一遍，一出来就命中缓存。
+ * 同一图标换个 size 是另一张位图，要分别列。children 放不走 Icon 的图片（应用自己的 SVG），同样不可见地画一遍
+ */
+export function IconWarmup(props: { icons: readonly IconWarmupItem[]; children?: JSX.Element }) {
+  const items = [...new Map(props.icons.map((item) => [`${item[0]}@${item[1]}`, item])).values()]
+  return (
+    <View class="absolute left-0 top-0 flex-row opacity-0" style={{ pointerEvents: 'none' }} accessible={false}>
+      {items.map(([name, size]) => <Icon name={name} size={size} />)}
+      {props.children}
+    </View>
   )
 }

@@ -12,7 +12,7 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ## Grouped messages and actions
 
-Incoming messages appear on the left and outgoing messages on the right. Pass matching first and last flags to ChatMessage and ChatBubble to mark the edges of a group. The avatar aligns with the top of the header and the name aligns with the inner text edge. Put the time toward the center and use authorTag for roles such as AI. Leave 4pt between messages and 16pt between groups. Set afterSeparator below a divider. Desktop avatars sit 8pt from the bubble. The bubble column uses up to two thirds of the available width, capped at 520pt. Hover over later bubbles for timeTooltip. Delivery marks and actions align with the last line. Hover or focus the second question to reply.
+Incoming messages appear on the left and outgoing messages on the right. Pass matching first and last flags to ChatMessage and ChatBubble to mark the edges of a group. Align the top of the avatar with the header. The header lines up with the left edge of incoming bubbles and the right edge of outgoing bubbles. Put the time toward the center and use authorTag for roles such as AI. Leave 4pt between messages and 16pt between groups. Set afterSeparator below a divider. Desktop avatars sit 8pt from the bubble. The bubble column uses up to two thirds of the available width, capped at 520pt. Hover over later bubbles for timeTooltip. Delivery marks and actions align with the last line. Hover or focus the second question to reply.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -303,6 +303,7 @@ export function ChatMessageDelivery() {
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
 | `focusable` | `boolean` | — |  |
 | `viewRef` | `(node: ViewRef) => void` | — |  |
+| `bubbleRef` | `(node: ViewRef) => void` | — | 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 |
 | `onHoverChange` | `(hovered: boolean) => void` | — |  |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — |  |
 | `onLongPress` | `() => void` | — | 触控端长按（消息菜单的操作表）；桌面不给 |
@@ -361,6 +362,7 @@ export function ChatMessageDelivery() {
 | `maxHeight` | `number` | `240` | 收起时最多露出的高度（pt），默认 240（约 12 行正文）；内容不超过它就不出「展开」 |
 | `showMoreLabel` * | `string` | — | 「展开全文」 |
 | `showLessLabel` * | `string` | — | 「收起」 |
+| `side` | `ChatSide` | — | 所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传 |
 | `testID` | `string` | — | 根节点；切换钮是 `${testID}-toggle` |
 | `children` * | `JSX.Element` | — | 正文（纯文本或 Markdown 视图）；不放图片与附件 |
 

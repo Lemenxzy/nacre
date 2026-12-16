@@ -10,6 +10,10 @@ import { SeparatedText } from '../SeparatorDot'
 import { BUBBLE_LINE_BOX, BUBBLE_PX, bubbleCorners, bubbleJoin } from './bubbleMetrics'
 import { BubbleLocateContext } from './bubbleLocate'
 import { LocateRing } from './LocateRing'
+import type { CornerRadii } from '../touch/Menu'
+
+/** compact 气泡四角同一档圆角 */
+const COMPACT_RADIUS = TOUCH ? 14 : 10
 
 export type ChatBubbleProps = {
   side: ChatSide
@@ -76,10 +80,25 @@ export function chatTint(side: ChatSide, color: ColorToken): string {
   return mixHex(token(side === 'outgoing' ? 'bubble-self' : 'bubble-other') as string, token(color) as string, 0.1)
 }
 
+/** 决定气泡外形的几个属性（与 ChatBubble 的同名 props 一致）：bubbleRadii 按它算 */
+export type BubbleShape = Pick<ChatBubbleProps, 'side' | 'first' | 'last' | 'variant'>
+
+/**
+ * 气泡外层四个角的圆角，与 ChatBubble 画出来的一致（compact 四角同一档，其余按 bubbleCorners 只收紧发送人一侧相邻的角）。
+ * 给要贴着气泡外形画东西的地方用（长按菜单只留亮气泡时，压暗层沿这四个角绕开）
+ */
+export function bubbleRadii(props: BubbleShape): CornerRadii {
+  if ((props.variant ?? 'filled') === 'compact') {
+    const r = COMPACT_RADIUS
+    return { borderTopLeftRadius: r, borderTopRightRadius: r, borderBottomLeftRadius: r, borderBottomRightRadius: r }
+  }
+  return bubbleCorners(props.side === 'outgoing', props.first, props.last)
+}
+
 /**
  * 消息气泡：桌面圆角 16、触控圆角 18，连续消息仅在发送人一侧收紧相邻的角。
  * 组首（first，或不成组的单独一条）在气泡外上方写一行组头：对方「名字 时间」靠左，我方「时间 名字」靠右；气泡里只有引用和正文。
- * 组内其余气泡不写时间，悬停气泡看完整时间（timeTooltip）；送达状态在气泡内侧（朝消息区中间）、对着气泡最后一行；组头左右缩进同气泡内边距，名字与正文同一条边
+ * 组头与气泡的发送人一侧外沿对齐。组内其余气泡悬停时显示完整时间（timeTooltip）。送达状态在气泡朝消息区中间的一侧，对齐最后一行。
  */
 export function ChatBubble(props: ChatBubbleProps) {
   const outgoing = () => props.side === 'outgoing'
@@ -103,7 +122,7 @@ export function ChatBubble(props: ChatBubbleProps) {
   }
   const fill = () => (props.current ? 'bg-secondary-pressed' : outgoing() ? 'bg-bubble-self' : 'bg-bubble-other')
   const corners = (outset = 0) => variant() === 'compact'
-    ? { borderRadius: (TOUCH ? 14 : 10) + outset }
+    ? { borderRadius: COMPACT_RADIUS + outset }
     : bubbleCorners(outgoing(), props.first, props.last, outset)
   const mediaCorners = () => props.quote ? { ...corners(), borderTopLeftRadius: 0, borderTopRightRadius: 0 } : corners()
   const shape = () => {
@@ -112,15 +131,14 @@ export function ChatBubble(props: ChatBubbleProps) {
       || locate?.flash() || ring() || reduceMotion()) return corners()
     return { ...corners(), ...bubbleJoin(outgoing(), props.last) }
   }
-  const padding = () => variant() === 'compact' && !TOUCH ? 'px-3' : BUBBLE_PX
   const surface = () => {
     if (variant() === 'media') return fill()
-    return `${padding()} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
+    const padding = variant() === 'compact' && !TOUCH ? 'px-3' : BUBBLE_PX
+    return `${padding} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
   }
   // 组头：名字（正文色、中等字重）与时间（说明色）一行，名字长先截名字；角色前画分隔圆点，整段保留。
-  // 左右缩进同气泡内边距：名字与正文同一条左缘（我方右缘）
   const header = () => (
-    <View testID={props.testID ? `${props.testID}-header` : undefined} class={`flex-row items-center gap-1.5 min-w-0 max-w-full pb-1 ${padding()}`} classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
+    <View testID={props.testID ? `${props.testID}-header` : undefined} class="flex-row items-center gap-1.5 min-w-0 max-w-full pb-1" classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
       <If when={props.author}>
         {(author) => (
           <View class="flex-row items-center gap-1 min-w-0 shrink">
@@ -165,7 +183,7 @@ export function ChatBubble(props: ChatBubbleProps) {
             {props.status}
           </View>
         </If>
-        <View testID={props.testID} role={props.onPress ? 'button' : undefined}
+        <View testID={props.testID} ref={(node) => locate?.bubbleRef?.(node)} role={props.onPress ? 'button' : undefined}
           focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
           accessibilityState={props.current === undefined ? undefined : { selected: props.current }}
           tooltip={textTooltip(tip())} onPress={props.onPress}

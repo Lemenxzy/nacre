@@ -60,6 +60,8 @@ export type ChatMessageProps = {
   accessibilityLabel?: string
   focusable?: boolean
   viewRef?: (node: ViewRef) => void
+  /** 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 */
+  bubbleRef?: (node: ViewRef) => void
   onHoverChange?: (hovered: boolean) => void
   onContextMenu?: (e: ContextMenuEvent) => void
   /** 触控端长按（消息菜单的操作表）；桌面不给 */
