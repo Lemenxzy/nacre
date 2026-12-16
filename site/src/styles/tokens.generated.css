@@ -220,9 +220,9 @@
   --n-card-foreground: #d9dbe3;
   --n-popover: #232630;
   --n-popover-foreground: #d9dbe3;
-  --n-primary: #ffffff;
-  --n-primary-foreground: #0a0e19;
-  --n-primary-hover: #f3f4f6;
+  --n-primary: #00b8b8;
+  --n-primary-foreground: #062320;
+  --n-primary-hover: #28c5c5;
   --n-secondary: #2b2f3b;
   --n-secondary-foreground: #d9dbe3;
   --n-secondary-hover: #383c4a;
@@ -232,7 +232,7 @@
   --n-text-tertiary: #515667;
   --n-border: #282c37;
   --n-input: #292d38;
-  --n-ring: #37a0ff;
+  --n-ring: #28c5c5;
   --n-separator: rgba(79,84,101,0.65);
   --n-brand: #00b8b8;
   --n-brand-strong: #00b8b8;
@@ -270,9 +270,9 @@
   --n-card-foreground: #0a0e19;
   --n-popover: #ffffff;
   --n-popover-foreground: #0a0e19;
-  --n-primary: #111827;
+  --n-primary: #007a7a;
   --n-primary-foreground: #ffffff;
-  --n-primary-hover: #2b3442;
+  --n-primary-hover: #006e6e;
   --n-secondary: #f3f4f6;
   --n-secondary-foreground: #0a0e19;
   --n-secondary-hover: #e5e7eb;
@@ -282,7 +282,7 @@
   --n-text-tertiary: #a9abae;
   --n-border: #edeeef;
   --n-input: #e6e7e8;
-  --n-ring: #2983db;
+  --n-ring: #008f8f;
   --n-separator: rgba(60,60,67,0.29);
   --n-brand: #00b8b8;
   --n-brand-strong: #007a7a;
