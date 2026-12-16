@@ -2,6 +2,32 @@
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
+test('PaneStack：推入中改选和返回中重开，始终停在最后一次选择的详情', async () => {
+  const app = await open('./fixtures/pane-stack-switch.tsx', { platform: 'macos', width: 400, height: 300, clock: {} })
+  await app.press('id:list')
+  await app.clock!.runFor(350)
+  expect(app.shows('text:Selected B')).toBe(true)
+  await app.press('id:reopen')
+  await app.clock!.runFor(350)
+  expect(app.layout('id:detail')?.x).toBe(app.layout('id:stack')?.x)
+  expect(app.shows('text:Selected B')).toBe(true)
+  await app.press('id:back')
+  await app.clock!.runFor(350)
+  expect(app.shows('id:detail')).toBe(false)
+})
+
+test('PaneStack：键盘跳过被详情覆盖的列表，返回后列表恢复', async () => {
+  const app = await open('./fixtures/pane-stack-switch.tsx', { platform: 'macos', width: 400, height: 300, reducedMotion: true })
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.waitFor('id:ready')
+  expect(app.shows('id:list')).toBe(false)
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.waitFor('id:detail', { state: 'gone' })
+  expect(app.shows('id:list')).toBe(true)
+})
+
 test('PaneHeader：标题、计数与动作；没有 back、close 时不渲染返回和关闭', async () => {
   const app = await openPage('pane-header')
   await app.waitFor('id:example-PaneHeaderUsage')

@@ -28,7 +28,7 @@ const slide = (from: number, to: number): MotionSpec => ({ keyframes: { translat
  * 同一块面板里的前进 / 返回（列表 → 详情）：上层从右缘整页滑入、盖住底层，底层同时往左退 30%；返回反过来，上层滑出右缘后卸载。
  * 只动位移（240ms ease-in-out），减少动态效果时直接到位。
  * 底层被盖住时仍保持布局（不 display:none）：返回时重新排几百行的那一帧会超过 120fps 门槛（通知中心实测 8–11ms → 1.5ms）；
- * 只是不接指针、读屏跳过。上层里重的内容等 settled 再挂。只换一小块内容用 Swap
+ * 推入停稳后隐藏底层，键盘和读屏跳过。上层里重的内容等 settled 再挂。只换一小块内容用 Swap
  */
 export function PaneStack<T>(props: PaneStackProps<T>) {
   const width = signal(0)
@@ -37,32 +37,46 @@ export function PaneStack<T>(props: PaneStackProps<T>) {
   const baseMotion = createMotion()
   const topMotion = createMotion()
   let seq = 0
+  let open = untracked(top) !== null
+  let moving = false
+  const move = async (push: boolean) => {
+    const id = ++seq
+    const w = width() || 380
+    // 动画中反向操作，从屏幕上的位置接着走，避免退回起点闪一下。
+    const start = push ? w : 0
+    const from = moving ? await topMotion.translateX.getValue().catch(() => start) : start
+    if (id !== seq) return
+    moving = true
+    const to = push ? 0 : w
+    playFrom(baseMotion, slide((from - w) * PARALLAX, (to - w) * PARALLAX)).catch(() => {})
+    await playFrom(topMotion, slide(from, to)).catch(() => {})
+    if (id !== seq) return
+    moving = false
+    if (push) settled.set(true)
+    else top.set(null)
+  }
   effect(() => {
     const next = props.value ?? null
     untracked(() => {
-      const id = ++seq
-      const w = width() || 380
-      if (next !== null) {
-        const pushing = top() === null
-        top.set(next)
-        if (!pushing) return
-        settled.set(false)
-        playFrom(topMotion, slide(w, 0)).then(() => {
-          if (id === seq) settled.set(true)
-        }, () => {})
-        playFrom(baseMotion, slide(0, -w * PARALLAX)).catch(() => {})
-        return
-      }
-      if (top() === null) return
-      playFrom(baseMotion, slide(-w * PARALLAX, 0)).catch(() => {})
-      playFrom(topMotion, slide(0, w)).then(() => {
-        if (id === seq) top.set(null)
-      }, () => {})
+      if (next !== null) top.set(next)
+      // 同层改选只替换内容，保留在途推入的完成回调。
+      if (open === (next !== null)) return
+      open = next !== null
+      if (open) settled.set(false)
+      void move(open)
     })
   })
   return (
     <View testID={props.testID} class={`relative overflow-hidden ${props.class ?? ''}`} onLayout={(e) => width.set(e.bounds.size.width)}>
-      <View class="absolute inset-0" style={top() !== null ? { ...baseMotion.style, pointerEvents: 'none' } : baseMotion.style} accessibilityElementsHidden={top() !== null}>
+      <View
+        class="absolute inset-0"
+        style={{
+          ...baseMotion.style,
+          pointerEvents: top() !== null ? 'none' : 'auto',
+          visibility: settled() && props.value != null ? 'hidden' : 'visible',
+        }}
+        accessibilityElementsHidden={top() !== null}
+      >
         {props.base}
       </View>
       <If when={top()}>

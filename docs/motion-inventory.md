@@ -40,6 +40,7 @@
 |---|---|---|---|---|
 | 新消息 | ChatMessage `animate` | `MOTION.rise`（上移 8 + 0.94，原点在气泡下角）；历史、补页、格子复用不播 | 直接出现 | 代码 |
 | 同一面板前进 / 返回 | `Swap motion="forward" / "back"`、PaneHeader `back` | `paneForward` / `paneBack`（横移 16 + 淡入，`glide` 不过冲） | 直接换 | 代码 |
+| 列表推入详情、返回列表 | PaneStack | `DURATION.base` 与 `EASE.between`，上层滑入、下层退 30%。改选只换内容，反向从当前位置接续 | 直接到位 | `pane-header.test.tsx` 连续改选、返回中重开和键盘返回 |
 | 挂载即进场 | `Enter` | 调用方给配方（`fadeUp`、`rise`） | 直接出现 | `motion.test.tsx`「Enter：挂载即进场」 |
 | 离场后再卸载 | `Presence` | 子组件播完离场再卸 | 直接卸载 | `motion.test.tsx`「Presence：收起后播完退场再卸载」 |
 | 通知 | Toast、touch Toast | `MOTION.dropIn` / `dropOut`（从上 14 + 0.96 进，上移 6 退） | 直接出现 / 消失 | 代码 |

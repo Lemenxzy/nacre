@@ -149,7 +149,7 @@ export function PaneHeaderBack() {
 
 ### Pushing the next level (PaneStack)
 
-List to detail inside one panel: value is the upper level’s value, base is the level below. The upper level slides in from the right edge as a whole page while the lower one moves 30% to the left; Back reverses it and the upper level unmounts once it has slid out. Only position animates, about 300ms. The lower level stays mounted and laid out (no relayout on Back); while covered it ignores the pointer and screen readers skip it. Mount heavy content in the upper level (long bodies) after the push settles. Use Swap to replace only a small piece of content.
+Use base for the list and value for the selected detail. The detail slides in from the right over 240ms as the list shifts left by 30%. Back reverses the motion, then unmounts the detail. The list retains its scroll position and stays out of pointer, keyboard and screen reader navigation while covered. Rapid selections show the latest detail. Wait for settled before mounting long content. Use Swap for smaller changes.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
