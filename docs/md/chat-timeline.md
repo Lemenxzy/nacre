@@ -12,7 +12,7 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ## 日期与未读分界
 
-桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 放在打开会话时第一条未读客户消息之前。分隔后的消息传 first 和 afterSeparator，在组首气泡写名字并沿用分隔后的间距。
+桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 在打开会话时的首条未读客户消息前显示一行居中的次要文字，两侧留白。分隔后的消息传 first 和 afterSeparator，在组首气泡外写组头并沿用分隔后的间距。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -23,9 +23,9 @@ export function ChatTimelineUsage() {
   const customer = () => '陈智源'
   const agent = () => '林嘉怡'
   const line = (side: 'incoming' | 'outgoing', time: string, body: string, first = true, last = true, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator} inset={21}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
-      {/* 左右气泡：名字在组首气泡里，头像贴组尾气泡的底边 */}
+    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
+      {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
       <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
         status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label="已读" /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
@@ -40,7 +40,7 @@ export function ChatTimelineUsage() {
       <ChatDatePill label="今天" />
       {line('incoming', '09:32', '还没到账', true, true, true)}
       {line('outgoing', '09:33', '麻烦发一下这笔转账的流水号，我帮您核对进度。')}
-      <ChatUnreadDivider testID="demo-unread" inset={21} label="以下为新消息" />
+      <ChatUnreadDivider testID="demo-unread" label="以下为新消息" />
       {line('incoming', '10:04', '能帮我查一下吗？', true, false, true)}
       {line('incoming', '10:04', '流水号 T0123', false, true)}
     </View>

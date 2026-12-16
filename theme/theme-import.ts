@@ -101,6 +101,8 @@ const NON_TEXT_PAIRS: Array<[string, string]> = [
   ['sidebar-ring', 'sidebar'],
   ['ring', 'popover'],
   ['ring', 'selected-tint'],
+  ['warning', 'background'],
+  ['warning', 'card'],
   ['success-strong', 'fill-strong'],
   ['control-border', 'field'],
   ['control-border', 'background'],
@@ -121,17 +123,18 @@ const GLASS_PAIRS: Array<[string, string]> = [['menu-indicator', 'popover-glass'
 
 /**
  * 组件里叠出来的底：按 layers 依次叠在 ground 上（每层乘给定透明度），文字要过 4.5:1。
- * 只列组件真实会叠出的组合：选中会话行里的浅底标签（ListRow row-selected + Tag soft 10%）
+ * 选中行的浅底标签静止时叠 10%，有操作的提醒标签悬停或按下时叠 14%（Tag.tsx）。
  */
 type StackedPair = { fg: string; ground: string; layers: Array<[string, number]>; where: string }
 const STACKED_PAIRS: StackedPair[] = [
   ...['warning', 'destructive', 'success', 'info'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.1]], where: '选中行里的浅底标签' })),
+  ...['warning', 'destructive'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.14]], where: '选中行里的交互标签' })),
 ]
 
 /**
  * 皮肤能改的 token（ADR 0005 第 4 条）：点缀色 brand*、自己的气泡 bubble-self*、壳底左侧光晕 wash-a。
  * 中性阶梯、sidebar*（除 sidebar-primary* / sidebar-ring）、状态色、圆角、字号都不随皮肤变；主色 primary* 属于品牌层（ADR 0016）。
- * bubble-self 在 extensions.json 里 from brand-subtle，皮肤改 brand-subtle 它就跟着变，不用单独写。
+ * bubble-self 由各皮肤单独指定，保证气泡上的正文、引文与图标对比度（ADR 0056）。
  */
 // 主色 primary*（主按钮、勾选、开关、半选）也在品牌层（ADR 0014 / 0016）：主色跟品牌走，青、紫、琥珀是品牌色，中性皮肤是近黑
 const SKIN_KEYS = /^(brand(-.+)?|bubble-self(-.+)?|wash-a|(sidebar-)?ring|(sidebar-)?primary(-.+)?|highlight|selection(-.+)?|menu-current(-foreground)?|menu-indicator)$/

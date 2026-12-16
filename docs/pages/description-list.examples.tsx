@@ -8,7 +8,7 @@ export function DescriptionListUsage() {
       <DescriptionList testID="desc-usage">
         <DescriptionItem label={tx('会话编号', 'Chat ID', 'チャット ID', '會話編號')} value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label={tx('接入渠道', 'Channel', 'チャネル', '接入渠道')} value={tx('Acme App', 'Acme app', 'Acme アプリ', 'Acme App')} />
-        <DescriptionItem label={tx('开始时间', 'Started at', '開始時刻', '開始時間')} value="2026-11-05 09:12:30" />
+        <DescriptionItem label={tx('开始时间', 'Started at', '開始時刻', '開始時間')} value="2026-11-05 09:12:30" detail={tx('排队 45 秒', 'Queued 45s', '待ち時間 45 秒', '排隊 45 秒')} />
         <DescriptionItem label={tx('结束时间', 'Ended at', '終了時刻', '結束時間')} value={undefined} testID="desc-usage-empty" />
       </DescriptionList>
     </View>

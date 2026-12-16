@@ -33,8 +33,8 @@ export type SegmentedProps<T extends string> = {
    */
   tabs?: boolean
   /**
-   * 铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按自己的内容宽再平分多出来的宽，sm 的左右内边收到 8，
-   * 窄栏里先让出内边、不先截断文字。默认按内容宽（手机一律铺满）
+   * 铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽平分剩余空间。
+   * 桌面 sm 窄栏优先缩小两侧留白，再截断文字。默认按内容宽（手机一律铺满）
    */
   fill?: boolean
   /** 拿到一个「把焦点交给选中的那一段」的函数（焦点区域的入口、F6 落点） */
@@ -42,7 +42,7 @@ export type SegmentedProps<T extends string> = {
 }
 
 /**
- * 分段控件：外框圆角按高（≤ 28 → 8，32 → 10），项与外框同心：md 32 内边 3、10 / 7；sm 28 内边 3、8 / 5；xs 24 内边 2、8 / 6；两态字重相同。
+ * 分段控件：外框圆角按高（24 → 8，≥ 28 → 10），项与外框同心：md 32、sm 28 内边 3、10 / 7；xs 24 内边 2、8 / 6；两态字重相同。
  * 选中块是单独一层，切换时滑到新的一项（NSH Design Guides「One selection, sliding」，UISegmentedControl / NSSegmentedControl 同样）：
  * 240ms ease-in-out 的定时动画、不过冲；位置走 translateX，宽度差走左对齐的 scaleX（NSH 的 width 不能绑动画值）；首次与尺寸变化直接落位。
  * 2026-12-02 用户定回滑动（中间一版改成原地淡入）
@@ -71,9 +71,16 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   const track = () => ({ height: height(), padding: inset(), gap: inset() })
   const tabs = untracked(() => props.tabs === true)
   const fill = untracked(() => props.fill === true)
-  // 同一组标签和单选项共享内边距。铺满时给窄屏文字让出两点。
+  // fill 各段按内容宽 grow，等量降低内边距下限不会改变宽松时的分配。
+  // 230 栏去掉两端 16，四个日文标签占 156，轨道留白 15，余下每侧约 3。
+  const itemPadding = () => {
+    if (size() === 'md') return 12
+    if (size() === 'xs') return 8
+    if (!fill) return 10
+    return TOUCH ? 8 : 3
+  }
   const itemSpace = () => ({
-    paddingHorizontal: controlPadding(size(), size() === 'md' ? 12 : size() === 'sm' && !fill ? 10 : 8),
+    paddingHorizontal: controlPadding(size(), itemPadding()),
     gap: controlGap(size(), size() === 'md' ? 6 : 4),
   })
   const select = (value: T) => {

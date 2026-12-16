@@ -10,12 +10,14 @@ import { present, slot } from './slot'
 /**
  * 标题行的外观：
  * - `default`：12pt medium 前景色，内容里的小分组（质检结果、备注）
- * - `group`：11pt medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，小一档、淡一档，整行不铺悬停底（Panelo sidebars-1 的 WORKSPACE 行同样）；
+ * - `group`：12pt（caption）medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，淡一档，整行不铺悬停底（Panelo sidebars-1 的 WORKSPACE 行同样）；
  *   配 `chevron="end"` 时展开态的箭头只在悬停 / 聚焦时出现，行首放分组图标（Panelo 收件箱的「图标 ALL THREADS · 6」）
  * - `subtle`：12pt 常规次要色，正文旁的次要说明行（智能回答的推理、来源、工具、引用）
  * - `section`：13pt semibold 前景色，箭头带 20pt 悬停底，面板分区头（右栏分区、快捷语分类）
  */
 export type DisclosureVariant = 'default' | 'group' | 'subtle' | 'section'
+
+export type DisclosureSize = 'xs' | 'sm' | 'md' | 'lg'
 
 export type DisclosureProps = {
   /** 分组标题，单行截断；截断了才悬停看全文 */
@@ -25,6 +27,11 @@ export type DisclosureProps = {
   disabled?: boolean
   /** 外观，默认 `default` */
   variant?: DisclosureVariant
+  /**
+   * 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。
+   * 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足）
+   */
+  size?: DisclosureSize
   /** 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） */
   chevron?: 'start' | 'end'
   /** 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） */
@@ -45,7 +52,7 @@ export type DisclosureProps = {
   /** 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 */
   tooltip?: string
   testID?: string
-  /** 根节点的布局类（高度、内边距、外边距、整行悬停底） */
+  /** 根节点的布局类（外边距、宽度） */
   class?: string
 }
 
@@ -54,6 +61,13 @@ const TITLE: Record<DisclosureVariant, string> = {
   group: `${TEXT_SIZE.caption} font-medium text-muted-foreground`,
   subtle: `${TEXT_SIZE.small} text-muted-foreground`,
   section: `${TEXT_SIZE.body} font-semibold text-foreground`,
+}
+
+const SIZE: Record<DisclosureSize, string> = {
+  xs: 'h-(--control-h-xs) px-2',
+  sm: 'h-(--control-h-sm) px-2',
+  md: 'h-(--control-h-md) px-2',
+  lg: 'h-(--control-h-lg) px-3',
 }
 
 const BUTTON: Record<DisclosureVariant, string> = {
@@ -104,7 +118,7 @@ export function Disclosure(props: DisclosureProps) {
   )
   return (
     <View
-      class={`shrink min-w-0 flex-row items-center gap-2 ${TRANSITION.color} ${props.class ?? ''}`}
+      class={`shrink min-w-0 flex-row items-center gap-2 ${TRANSITION.color} ${!TOUCH && props.size ? SIZE[props.size] : ''} ${props.class ?? ''}`}
     >
       <View
         role="button"

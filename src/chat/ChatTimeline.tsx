@@ -7,7 +7,7 @@ import { TEXT_SIZE, TOUCH } from '../textSize'
 
 /**
  * 消息流里的日期分隔（coss ChatDatePill）：文字由应用格式化（「今天」「11-23」）。
- * 桌面是两段短发丝线夹淡字，不铺满整行（比未读线更轻，未读线才通栏）；手机保持居中小胶囊（IM 惯例）
+ * 桌面是两段短发丝线夹淡字，不铺满整行；手机保持居中小胶囊（IM 惯例）
  */
 export function ChatDatePill(props: { label: string; testID?: string; inset?: number }) {
   return (
@@ -39,13 +39,11 @@ export function ChatSystemPill(props: { label: string; class?: string; testID?: 
   )
 }
 
-/** 未读分界（coss ChatUnreadDivider）：线 + 「以下为新消息」，跟主题强调色（brand-text 字、brand-subtle-border 线；不用 info 蓝，换肤跟着变）；分界位置是应用在打开会话时拍的快照，读完不消失 */
+/** 首条未读上方的居中提示。应用在打开会话时记录位置，读完仍保留。 */
 export function ChatUnreadDivider(props: { label: string; testID?: string; inset?: number }) {
   return (
-    <View testID={props.testID} class="flex-row items-center gap-3 pt-5 pb-0.5" style={{ paddingLeft: props.inset ?? 16, paddingRight: props.inset ?? 16 }}>
-      <View class="flex-1 h-px bg-brand-subtle-border" />
-      <Text class={`${TEXT_SIZE.caption} font-medium text-brand-text`}>{props.label}</Text>
-      <View class="flex-1 h-px bg-brand-subtle-border" />
+    <View testID={props.testID} class="items-center pt-3 pb-0.5" style={{ paddingLeft: props.inset ?? 16, paddingRight: props.inset ?? 16 }}>
+      <Text class={`${TEXT_SIZE.caption} text-center font-medium text-muted-foreground`}>{props.label}</Text>
     </View>
   )
 }

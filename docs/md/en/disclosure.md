@@ -147,7 +147,7 @@ export function DisclosureSection() {
 
 ### Group heading with an action
 
-variant="group": a list’s group heading, with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
+variant="group" + size="sm": a list’s group heading (size sets the fixed height and horizontal padding, so you don’t write heights yourself), with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -162,7 +162,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-active"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="Active"
         count={5}
         expanded={active()}
@@ -171,7 +171,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-ended"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="Ended"
         count={endedCount()}
         actions={
@@ -184,6 +184,36 @@ export function DisclosureActions() {
         expanded={ended()}
         onPress={() => ended.update((v) => !v)}
       />
+    </View>
+  )
+}
+```
+
+### Sizes
+
+size sets the desktop heading row’s height and horizontal padding: the height is the control height token of the same size (by default xs 24 / sm 28 / md 32 / lg 36), with 12 padding for lg and 8 for the rest, following the theme density; use one size for the group headings in a list. It has no effect on phones.
+
+Phone: Phones don’t size the row with size: the heading is as tall as its text, and hitSlop extends the tap area to 44.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Disclosure } from 'nacre'
+
+export function DisclosureSizes() {
+  const open = signal<string | null>('md')
+  return (
+    <View class="w-80 max-w-full">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Disclosure
+          testID={`size-${size}`}
+          variant="group"
+          size={size}
+          title={'Group' + ' ' + size}
+          count={size.length}
+          expanded={open() === size}
+          onPress={() => open.set(open() === size ? null : size)}
+        />
+      ))}
     </View>
   )
 }
@@ -280,7 +310,7 @@ export function DisclosureLongTitle() {
 - Expand the most-used group by default
 - Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text
 - Expand only one record row at a time
-- Give the collapsible headings in one place the same variant and chevron position
+- Give the collapsible headings in one place the same variant, size and chevron position
 - Put actions on a group heading (Clear, New) in actions
 
 **Don’t**
@@ -301,6 +331,7 @@ export function DisclosureLongTitle() {
 | `onPress` * | `() => void` | — |  |
 | `disabled` | `boolean` | — |  |
 | `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
+| `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
 | `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
@@ -310,7 +341,7 @@ export function DisclosureLongTitle() {
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+| `class` | `string` | — | 根节点的布局类（外边距、宽度） |
 
 \* required
 

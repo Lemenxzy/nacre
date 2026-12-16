@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { settled } from './settled.mjs'
 
 const pickers = [
   { page: 'select' },
@@ -41,6 +42,7 @@ for (const scheme of ['light', 'dark']) {
       const search = sheet.locator('input, textarea').first()
       if (await search.count()) await expectSheetMaterial(search, { fill: true })
       if (picker.example === 'ComboboxTouchLabels') {
+        await settled(frame)
         await rows.first().click()
         await expect(rows.first()).toHaveAttribute('aria-checked', 'true')
         await expectSheetMaterial(rows.first())

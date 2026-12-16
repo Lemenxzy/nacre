@@ -119,8 +119,8 @@ export function FilterCapsule(props: FilterCapsuleProps) {
   return (
     <View
       testID={`${testID()}-capsule`}
-      // 淡品牌底 + 品牌描边：和工具行里的中性按钮分得开，一眼看出哪些是正在起作用的条件
-      class="shrink-0 max-w-full flex-row items-center h-(--control-h-xs) rounded-(--r-control-xs) border border-brand-subtle-border bg-brand-subtle overflow-hidden"
+      // 中性底 + 深一档描边：生效条件和工具行里的按钮分得开，又不占用品牌色
+      class={`shrink-0 max-w-full flex-row items-center h-(--control-h-xs) rounded-(--r-control-xs) border ${TOUCH ? 'border-brand-subtle-border bg-brand-subtle' : 'border-filter-chip-active-border bg-muted'} overflow-hidden`}
       style={motion?.style}
       ref={(node: ViewRef) => {
         fit.ref(node)

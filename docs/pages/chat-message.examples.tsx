@@ -7,27 +7,29 @@ import { tx } from '../i18n'
 export function ChatMessageUsage() {
   const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
   const agent = () => tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')
+  // 自己发的组头写「我」（GoMyDesk 的 Me），头像仍是自己的
+  const me = () => tx('我', 'Me', '自分', '我')
   const question = () => tx('结果什么时候公布？', 'When are the results out?', '結果はいつ発表されますか？', '結果甚麼時候公佈？')
   const reply = () => tx('回复', 'Reply', '返信', '回覆')
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
   const read = () => <ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />
-  const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />
+  const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} />
   const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
-    <ChatMessage side={side} first last afterSeparator={afterSeparator} inset={21} avatar={avatarOf(side)}>
-      <ChatBubble side={side} first last author={side === 'incoming' ? customer() : agent()} time={time} status={side === 'outgoing' ? read() : undefined}>
+    <ChatMessage side={side} first last afterSeparator={afterSeparator} avatar={avatarOf(side)}>
+      <ChatBubble side={side} first last author={side === 'incoming' ? customer() : me()} time={time} status={side === 'outgoing' ? read() : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   const questionRow = (openMenu?: () => void) => (
     <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" last inset={21} avatar={<Avatar testID="demo-chat-in-avatar" size={32} name={customer()} />}
+      <ChatMessage testID="demo-chat-in-2" side="incoming" last
         onLongPress={openMenu} focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
         actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
-        actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
-        <ChatBubble testID="demo-chat-in-2-bubble" side="incoming" last time="10:42" timeTestID="demo-chat-group-time">
+        actions={<IconButton round size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+        <ChatBubble testID="demo-chat-in-2-bubble" side="incoming" last time="10:42" timeTooltip={tx('今天 10:42:18', 'Today 10:42:18', '今日 10:42:18', '今天 10:42:18')}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
         </ChatBubble>
       </ChatMessage>
@@ -38,21 +40,21 @@ export function ChatMessageUsage() {
       <ChatDatePill testID="demo-chat-date" label={tx('今天', 'Today', '今日', '今天')} />
       {earlier('incoming', '10:32', tx('您好，我昨天提交了新股申购。在哪里看进度？', 'Hi, I applied for an IPO yesterday. Where can I check its status?', '昨日 IPO に申し込みました。進捗はどこで確認できますか？', '您好，我昨天提交了新股申購。在哪裡看進度？'), true)}
       {earlier('outgoing', '10:33', tx('打开申购记录，点进这笔申请就能看到进度。', 'Open your subscription history and select the application to see its status.', '申込履歴から該当の申込を開くと、進捗を確認できます。', '打開申購記錄，點進這筆申請就能看到進度。'))}
-      {/* 一组两条：名字只在组首气泡里，头像与尾巴只在组尾 */}
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first inset={21}>
-        <ChatBubble testID="demo-chat-in-1-bubble" side="incoming" first author={customer()} authorTestID="demo-chat-in-1-author" time="10:42">
+      {/* 一组两条：组头（名字、时间）和头像只在组首；组内第二条不写时间，悬停气泡看完整时间 */}
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar testID="demo-chat-in-avatar" size={32} name={customer()} />}>
+        <ChatBubble testID="demo-chat-in-1-bubble" side="incoming" first author={customer()} authorTestID="demo-chat-in-1-author" time="10:42" timeTestID="demo-chat-group-time">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('那中签率大概多少？', 'What’s the allotment rate, roughly?', '当選率はどのくらいですか？', '那中籤率大概多少？')}</Text>
         </ChatBubble>
       </ChatMessage>
       {TOUCH
         ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
         : questionRow()}
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first inset={21}>
-        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={agent()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} />}>
+        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('中签结果一般在上市前一个交易日晚上公布', 'Results usually come out the evening before listing', '当選結果は通常、上場前営業日の夜に発表されます', '中籤結果一般在上市前一個交易日晚上公佈')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" last inset={21} pending avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} self />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" last pending>
         <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('稍后我把链接发给您', 'I’ll send you the link shortly', '後ほどリンクをお送りします', '稍後我把連結發給您')}</Text>
         </ChatBubble>
@@ -69,9 +71,9 @@ export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}>{text('incoming', tx('对方 · 白底带尾巴', 'Incoming · with tail', '相手 · しっぽ付き', '對方 · 白底帶尾巴'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>{text('outgoing', tx('我方 · 品牌色调', 'Outgoing · brand tint', '自分 · ブランド色', '我方 · 品牌色調'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-destructive">{text('outgoing', tx('描边（质检命中）', 'Border (QC hit)', '枠線（品質チェック）', '描邊（質檢命中）'))}</ChatBubble>
+      <ChatBubble testID="demo-bubble-in" side="incoming" first last author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}>{text('incoming', tx('对方 · 中性灰、靠左', 'Incoming · neutral, on the left', '相手 · ニュートラル・左寄せ', '對方 · 中性灰、靠左'))}</ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>{text('outgoing', tx('我方 · 主题色、靠右', 'Outgoing · theme tint on the right', '自分 · テーマカラー・右寄せ', '我方 · 主題色、靠右'))}</ChatBubble>
+      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', tx('自定义描边', 'Custom outline', 'カスタムの枠線', '自訂描邊'))}</ChatBubble>
       <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', tx('attachment · 嵌在气泡里的附件卡', 'attachment · card inside the bubble', 'attachment · 吹き出し内の添付カード', 'attachment · 嵌在氣泡裡的附件卡'), 'attachment')}</ChatBubble>
     </View>
   )

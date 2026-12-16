@@ -184,8 +184,8 @@ for (const mode of ['desktop', 'touch']) {
     await space.press('Home')
     await expect.poll(gap).toBe(2)
     await radius.press('End')
-    await expect(bar).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '22px' : '15px')
-    await expect(bar.locator('..')).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '22px' : '15px')
+    await expect(bar).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '18px' : '15px')
+    await expect(bar.locator('..')).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '18px' : '15px')
     if (mode === 'desktop') {
       await next.hover()
       await expect(card.getByText('23日 · 278')).toBeVisible()

@@ -24,7 +24,7 @@ export function DescriptionListUsage() {
       <DescriptionList testID="desc-usage">
         <DescriptionItem label="会话编号" value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label="接入渠道" value="Acme App" />
-        <DescriptionItem label="开始时间" value="2026-11-05 09:12:30" />
+        <DescriptionItem label="开始时间" value="2026-11-05 09:12:30" detail="排队 45 秒" />
         <DescriptionItem label="结束时间" value={undefined} testID="desc-usage-empty" />
       </DescriptionList>
     </View>
@@ -267,7 +267,7 @@ export function CopyButtonUsage() {
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
 | `icon` | `IconName` | — | 标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
-| `detail` | `string` | — | 值后面的补充说明（排队时长、单位）：常规字重、弱化灰，跟在值后；说明内部不断行（窄栏里整段换到下一行），只对文字值生效 |
+| `detail` | `string` | — | rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。 |
 | `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |

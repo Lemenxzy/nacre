@@ -147,7 +147,7 @@ export function DisclosureSection() {
 
 ### 分组头与独立操作
 
-variant="group"：列表的分组头，条数用 count（写成「· N」，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
+variant="group" + size="sm"：列表的分组头（size 给定高与左右内边距，不用自己写高度），条数用 count（写成「· N」，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -162,7 +162,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-active"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="进行中"
         count={5}
         expanded={active()}
@@ -171,7 +171,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-ended"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="已结束"
         count={endedCount()}
         actions={
@@ -184,6 +184,36 @@ export function DisclosureActions() {
         expanded={ended()}
         onPress={() => ended.update((v) => !v)}
       />
+    </View>
+  )
+}
+```
+
+### 尺寸档
+
+size 给定桌面标题行的高与左右内边距：高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8，随主题密度变；同一列表里的分组头用同一档。手机不受影响。
+
+手机：手机不按 size 定高：标题行高度随文字，点击区由 hitSlop 补到 44。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Disclosure } from 'nacre'
+
+export function DisclosureSizes() {
+  const open = signal<string | null>('md')
+  return (
+    <View class="w-80 max-w-full">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Disclosure
+          testID={`size-${size}`}
+          variant="group"
+          size={size}
+          title={'分组' + ' ' + size}
+          count={size.length}
+          expanded={open() === size}
+          onPress={() => open.set(open() === size ? null : size)}
+        />
+      ))}
     </View>
   )
 }
@@ -280,7 +310,7 @@ export function DisclosureLongTitle() {
 - 默认展开最常用的一组
 - 展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐
 - 记录行一次只展开一条
-- 同一处的几块折叠标题用同一个 variant 和箭头位置
+- 同一处的几块折叠标题用同一个 variant、size 和箭头位置
 - 分组标题上的操作（清空、新建）放 actions
 
 **不该用**
@@ -301,6 +331,7 @@ export function DisclosureLongTitle() {
 | `onPress` * | `() => void` | — |  |
 | `disabled` | `boolean` | — |  |
 | `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
+| `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
 | `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
@@ -310,7 +341,7 @@ export function DisclosureLongTitle() {
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+| `class` | `string` | — | 根节点的布局类（外边距、宽度） |
 
 \* 必填
 

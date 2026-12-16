@@ -89,7 +89,7 @@ export type DescriptionItemProps = {
   labelWidth?: number
   /** 标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 */
   icon?: IconName
-  /** 值后面的补充说明（排队时长、单位）：常规字重、弱化灰，跟在值后；说明内部不断行（窄栏里整段换到下一行），只对文字值生效 */
+  /** rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。 */
   detail?: string
   /** tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） */
   span?: 1 | 2
@@ -115,6 +115,17 @@ export function DescriptionItem(props: DescriptionItemProps) {
   // 能不能点交给 CopyText 的值：空、脱敏时传空串，它就不可点、不出图标——字段后来有值或变成脱敏都跟着变（2026-11-26 codex 评审）
   const wrapCopy = 'copyValue' in props
   const copyText = () => (copyable() ? props.copyValue ?? '' : '')
+  const withDetail = 'detail' in props
+  const detail = () => (
+    <If when={text() && props.detail}>
+      <Text
+        class={`shrink-0 max-w-full text-muted-foreground tabular-nums ${TOUCH && roomy() ? TEXT_SIZE.body : TEXT_SIZE.small} ${TOUCH ? '' : 'leading-4.5'}`}
+        classList={{ 'py-px': !TOUCH && roomy() }}
+      >
+        {props.detail}
+      </Text>
+    </If>
+  )
   const rowHeight = () => TOUCH ? (roomy() ? 'min-h-6' : 'min-h-5') : (roomy() ? 'min-h-5' : 'min-h-4.5')
   const valueText = () => (
     <Text
@@ -168,9 +179,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
             ) : (
               spreadText()
             )}
-            <If when={text() && props.detail}>
-              <Text class={`shrink-0 ${TOUCH ? TEXT_SIZE.body : `${TEXT_SIZE.small} leading-4.5 py-px`} text-muted-foreground tabular-nums`}>{props.detail}</Text>
-            </If>
+            {withDetail ? detail() : null}
           </View>
         </If>
       </View>
@@ -247,7 +256,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
           </View>
         }
       >
-        <View class="flex-1 min-w-0 flex-row items-start">
+        <View class={`flex-1 min-w-0 flex-row items-start ${withDetail ? 'flex-wrap gap-x-1.5' : ''}`}>
           {wrapCopy ? (
             <CopyText value={copyText()} label={copyLabel()} testID={props.copyTestID} class="shrink">
               {valueText()}
@@ -255,6 +264,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
           ) : (
             valueText()
           )}
+          {withDetail ? detail() : null}
         </View>
       </If>
     </View>

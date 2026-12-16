@@ -993,6 +993,42 @@
       ]
     }
   },
+  "touch-swipe-row": {
+    "zh-CN": {
+      "dos": [
+        "把列表的 onScrollDragStart 接到 closeSwipeRows()，滚动时收起展开的行",
+        "行自己的点按先调 closeSwipeRows()，返回 true 就只收起、不进详情",
+        "动作不超过三个，破坏性的放最右",
+        "shift 取行首到文字起点再留出边距，行身只让出头像"
+      ],
+      "donts": [
+        "把唯一的操作入口放在左滑里（同一动作在详情或长按菜单里也要能到）",
+        "给 SwipeRow 的 children 再套横向滚动"
+      ],
+      "keyboard": [],
+      "a11y": [
+        "动作同时以读屏自定义动作的形式提供，名字取 label，不依赖手势。",
+        "收起时按钮层对读屏隐藏，展开后才进入读屏树。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Wire the list’s onScrollDragStart to closeSwipeRows() so scrolling closes an open row",
+        "Call closeSwipeRows() first in the row’s own press handler and stop if it returns true, so the press only closes",
+        "Keep to three actions or fewer, destructive on the right",
+        "Set shift to the distance from the row start to the text start plus a margin, so the row body only gives up its avatar"
+      ],
+      "donts": [
+        "Make a swipe the only way to reach an action (it must also be in the detail or a long press menu)",
+        "Put a horizontal scroller inside SwipeRow"
+      ],
+      "keyboard": [],
+      "a11y": [
+        "The actions are also exposed as screen reader custom actions named by label, so they don’t depend on the gesture.",
+        "While closed, the button layer is hidden from screen readers; it enters the tree once the row is open."
+      ]
+    }
+  },
   "media-button": {
     "zh-CN": {
       "dos": [
@@ -1867,7 +1903,7 @@
       ],
       "donts": [
         "用来强调普通文案",
-        "在多行正文里用（Highlight 是单行，会截断）"
+        "在需要完整阅读的长正文里用"
       ],
       "a11y": [
         "读屏读整行原文，高亮只是视觉强调，不单独念。"
@@ -1880,7 +1916,7 @@
       ],
       "donts": [
         "Use it to emphasize ordinary copy",
-        "Use it in multi-line body text (Highlight is single-line and truncates)"
+        "Use it for long passages that must stay fully visible"
       ],
       "a11y": [
         "Screen readers read the whole original line; the highlight is visual emphasis only and isn’t read separately."
@@ -2061,7 +2097,7 @@
         "默认展开最常用的一组",
         "展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐",
         "记录行一次只展开一条",
-        "同一处的几块折叠标题用同一个 variant 和箭头位置",
+        "同一处的几块折叠标题用同一个 variant、size 和箭头位置",
         "分组标题上的操作（清空、新建）放 actions"
       ],
       "donts": [
@@ -2093,7 +2129,7 @@
         "Expand the most-used group by default",
         "Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text",
         "Expand only one record row at a time",
-        "Give the collapsible headings in one place the same variant and chevron position",
+        "Give the collapsible headings in one place the same variant, size and chevron position",
         "Put actions on a group heading (Clear, New) in actions"
       ],
       "donts": [
@@ -2184,7 +2220,7 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "依次到返回、动作、关闭；标题不可聚焦"
+          "action": "依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。"
         }
       ],
       "a11y": [
@@ -2208,7 +2244,7 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "Tab moves through back, actions and close; the title is not focusable"
+          "action": "Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped."
         }
       ],
       "a11y": [
@@ -2220,7 +2256,7 @@
   "list": {
     "zh-CN": {
       "dos": [
-        "ListRow 放在 ListBox 里（贴边行 flush 除外）",
+        "普通内缩行放在 ListBox 里，虚拟列表由单元格留出行外间距",
         "长标题截断并悬停看全文",
         "行尾状态用固定的 trailingWidth",
         "行内的编辑、删除放 actions，不塞进 content"
@@ -2257,7 +2293,7 @@
     },
     "en": {
       "dos": [
-        "Put ListRow in a ListBox (except flush rows)",
+        "Use ListBox for inset rows and leave space around each cell in virtual lists",
         "Truncate long titles and show them in full on hover",
         "Use a fixed trailingWidth for trailing status",
         "Put edit and delete in actions, not in content"
@@ -3109,7 +3145,7 @@
       ],
       "a11y": [
         "给可聚焦的消息行提供能辨认该条消息的 accessibilityLabel。",
-        "成功和发送中的状态读 label，失败优先读 retryLabel。",
+        "可重试时优先读 retryLabel，其余状态读 label，包含无法重试的失败原因。",
         "只有新消息挂载时传 animate，减少动态效果的系统设置会关闭入场动效。"
       ]
     },
@@ -3140,7 +3176,7 @@
       ],
       "a11y": [
         "Give a focusable row an accessibilityLabel that identifies the message.",
-        "Delivery states announce label. A failed send uses retryLabel when provided.",
+        "Delivery states announce label. When retry is available, the button uses retryLabel if provided.",
         "Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance."
       ]
     }

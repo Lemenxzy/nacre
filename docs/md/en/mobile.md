@@ -10,6 +10,7 @@ Use the public `nacre` components and semantic colors. Share data and actions ac
 - Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.
 - Use `SelectMenu`, `ComboboxPopover` or `Cascader`. On phones these open a bottom sheet. Single selection commits on tap. Multiple selection commits on confirmation. Cancel or swipe down to discard drafts. Go back one level at a time in a cascade.
 - Use `TouchSheet` for custom panels. Cancel and Back share the leading slot. Keep confirmation at the bottom. Give each `TouchAction` an accessible label and expose its expanded state when applicable.
+- Reveal a row’s trailing actions (flag, delete, more) with `SwipeRow`; the same actions must also be reachable from the detail or a long press menu. Call `closeSwipeRows()` when the list scrolls.
 
 ## Sizes and shapes
 

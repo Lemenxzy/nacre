@@ -14,6 +14,8 @@ export type ListRowProps = {
   subtitle?: string
   /** 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 */
   content?: JSX.Element
+  /** 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 */
+  footer?: JSX.Element
   /** 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 */
   leading?: JSX.Element
   /** 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 */
@@ -33,12 +35,12 @@ export type ListRowProps = {
    * @default 'lg'
    */
   size?: 'lg' | 'md' | 'sm'
-  /** 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 */
+  /** 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 */
   height?: number
   /** 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 */
   selected?: boolean
   /**
-   * 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画；
+   * 需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。
    * 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035）
    */
   flush?: boolean
@@ -75,7 +77,7 @@ export type ListRowProps = {
 
 /**
  * 列表容器：内缩 6、行与行间隔 2——行的选中 / 悬停底不贴容器边，相邻两行选中也分得开（和菜单同规：外圆角 14 − 6 = 行圆角 8）。
- * ListRow 一律放在它里面，不自己写 p-1 / mx-1。
+ * 一般的内缩行放在 ListBox 中。虚拟列表由每个单元格留出行外间距。
  */
 export function ListBox(props: { class?: string; testID?: string; children?: JSX.Element }) {
   return (
@@ -96,18 +98,21 @@ export function ListRow(props: ListRowProps) {
   const leading = slot(() => props.leading)
   const trailing = slot(() => props.trailing)
   const actions = slot(() => props.actions)
+  const footer = slot(() => props.footer)
   const compound = () => content() !== undefined
   const twoLine = () => !compound() && !!props.subtitle
   /** md 紧凑定高行；'sm' 是它的弃用旧名 */
   const compact = () => props.size === 'md' || props.size === 'sm'
   /** 显式行高优先于 size：md 的 32 只在没给 height 时生效 */
   const fixed = () => props.height !== undefined
+  const hasFooter = () => compound() && !compact() && !fixed() && present(footer())
   /** 触控端定高低于 44 的可交互行：布局照给的高，点击区由 hitSlop 上下补到 44（component-standard 触控命中下限） */
   const touchSlop = () => (TOUCH && props.height !== undefined && interactive() ? touchSlopForHeight(props.height) : undefined)
   const pressable = () => !!props.onPress
   const interactive = () => pressable() || present(actions()) || props.onContextMenu !== undefined
   /** 量到的操作宽：主点击区右内边距给它让位 */
   const actionsWidth = signal(0)
+  const actionsHeight = signal(0)
   /** 行内（主点击区或某个操作）有键盘焦点：悬停才显现的操作这时也要显现 */
   const focusWithin = signal(false)
   /** 指针在行上：悬停才显现的操作这时显现 */
@@ -115,7 +120,7 @@ export function ListRow(props: ListRowProps) {
   const hideActions = () => !TOUCH && props.revealActions !== 'always' && !focusWithin() && !hovered()
   // 只在操作显现时让位：藏着的操作不占宽，平时行尾的时间、角标贴着行的右内边距，和没有操作的行同一条竖线（2026-12-03 用户：不悬停时没对齐）。
   // 有行尾内容（图标、时间、角标）时它原地不动（2026-12-03 用户：悬停不该挪原来的图标）：操作浮在它左边，只有中间的文字往左收
-  const shown = () => present(actions()) && !hideActions()
+  const shown = () => !hasFooter() && present(actions()) && !hideActions()
   const hasTrailing = () => present(trailing())
   /** 行本体宽与行尾槽左缘：操作的右沿钉在行尾槽左边一个间距处 */
   const bodyWidth = signal(0)
@@ -182,7 +187,8 @@ export function ListRow(props: ListRowProps) {
           'px-2.5 py-2': !compound() && !compact() && !fixed(),
           // 手机上各模式左缘统一 10（标题行、复合行、紧凑行的文字落在同一条竖线上）；桌面保持各自的 10 / 8
           'px-2.5': (!compound() && fixed() && !compact()) || (TOUCH && (compact() || (compound() && fixed() && !flush()))),
-          'px-2 py-2.5': compound() && !compact() && !fixed() && !flush() && !TOUCH,
+          'px-2 py-2.5': compound() && !compact() && !fixed() && !flush() && !TOUCH && !hasFooter(),
+          'px-2 pt-2 pb-1': hasFooter() && !flush() && !TOUCH,
           'px-2.5 py-2.5': compound() && !compact() && !fixed() && !flush() && TOUCH,
           // 贴边行：左右 --space-panel（16，Panelo 收件箱行），头像左缘和栏头标题、搜索框左缘同一条竖线
           'px-(--space-panel) py-3': compound() && !compact() && !fixed() && flush(),
@@ -220,7 +226,17 @@ export function ListRow(props: ListRowProps) {
             </View>
           }
         >
-          <View class="flex-1 min-w-0" style={{ paddingRight: contentPad() }}>{content() as JSX.Element}</View>
+          <View class="flex-1 min-w-0" style={{ paddingRight: contentPad() }}>
+            {content() as JSX.Element}
+            <If when={hasFooter()}>
+              <View
+                class="flex-row items-center min-w-0"
+                style={present(actions()) ? { paddingRight: actionsWidth() + 8, minHeight: actionsHeight() } : undefined}
+              >
+                {footer() as JSX.Element}
+              </View>
+            </If>
+          </View>
         </If>
         <If when={present(trailing())}>
           <View
@@ -236,10 +252,19 @@ export function ListRow(props: ListRowProps) {
       {/* 行尾操作：叠在行尾内容左侧，按 revealActions 悬停或常显（贴边行的选中竖条已按 ADR 0035 去掉） */}
       <If when={present(actions())}>
         <View
-          class={`absolute top-0 bottom-0 flex-row items-center gap-1 ${TRANSITION.color}`}
-          classList={{ 'opacity-0 pointer-events-none': hideActions() }}
+          class={`absolute flex-row items-center gap-1 ${TRANSITION.color}`}
+          classList={{
+            'opacity-0 pointer-events-none': hideActions(),
+            'top-0 bottom-0': !hasFooter(),
+            'bottom-1': hasFooter() && !flush() && !TOUCH,
+            'bottom-2.5': hasFooter() && !flush() && TOUCH,
+            'bottom-3': hasFooter() && flush(),
+          }}
           style={{ right: actionsRight() }}
-          onLayout={(e) => actionsWidth.set(e.bounds.size.width)}
+          onLayout={(e) => {
+            actionsWidth.set(e.bounds.size.width)
+            if (hasFooter()) actionsHeight.set(e.bounds.size.height)
+          }}
         >
           {actions() as JSX.Element}
         </View>

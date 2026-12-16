@@ -8,6 +8,7 @@ test('DescriptionList：value 渲染、空值占位；标签列定宽 72、值�
   await app.waitFor('id:example-DescriptionListUsage')
   expect(app.texts()).toContain('C202611050001')
   expect(app.texts()).toContain('接入渠道')
+  expect(app.shows('id:desc-usage >> text:排队 45 秒')).toBe(true)
   // 空值显示占位
   expect(app.shows('text:—')).toBe(true)
   expect(app.accessibility('id:desc-usage-empty')?.name).toBe('暂无数据')

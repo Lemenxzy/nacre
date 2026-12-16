@@ -27,7 +27,7 @@ test('the query and chat indexes lead to the current workbench examples', async 
   const sidebar = page.locator('nav.sidebar')
   const links = (group) => sidebar.locator('details').filter({ has: page.getByText(group, { exact: true }) }).locator('a')
   const paths = (group) => links(group).evaluateAll((items) => items.map((item) => new URL(item.href).pathname).sort())
-  expect(await paths('列表与查询')).toEqual(['/zh-cn/components/filter/', '/zh-cn/components/list/', '/zh-cn/components/table/'])
+  expect(await paths('列表与查询')).toEqual(['/zh-cn/components/filter/', '/zh-cn/components/list/', '/zh-cn/components/table/', '/zh-cn/components/touch-swipe-row/'])
   expect(await paths('聊天')).toEqual(['/zh-cn/components/chat-message/', '/zh-cn/components/chat-reply/', '/zh-cn/components/chat-system-line/', '/zh-cn/components/chat-timeline/', '/zh-cn/components/composer/'])
 
   const sample = page.frameLocator('nacre-preview iframe')

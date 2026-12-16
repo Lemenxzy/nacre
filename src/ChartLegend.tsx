@@ -32,7 +32,7 @@ export function ChartLegend(props: ChartLegendProps) {
             <View class={`shrink-0 w-2 h-2 rounded-full ${CHART_DOT[item().tone ?? 'brand']}`} />
             <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`}>{item().label}</Text>
             <If when={item().value}>
-              <Text class={`shrink-0 w-11 ${TEXT_SIZE.small} font-medium text-foreground tabular-nums text-right`}>{item().value ?? ''}</Text>
+              <Text class={`shrink-0 min-w-11 ${TEXT_SIZE.small} font-medium text-foreground tabular-nums text-right`}>{item().value ?? ''}</Text>
             </If>
             <If when={item().trailing}>
               <Text class={`shrink-0 w-10 ${TEXT_SIZE.small} text-muted-foreground tabular-nums text-right`}>{item().trailing ?? ''}</Text>

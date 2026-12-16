@@ -250,7 +250,7 @@ export function ListTwoLine() {
 
 ### Compound rows
 
-content takes any content (title, time, a two-line summary, tags) with leading aligned to the top; actions are separate trailing actions that show on hover or while the row has focus and never press the row; onContextMenu takes the right-click.
+Use content for the title and summary. Place tags in footer on auto-height rows to keep actions below the summary. Hovering or focusing a row leaves the text width unchanged. Use onContextMenu for right-clicks.
 
 Phone: content holds anything (title, time, two-line excerpt, tags) with leading aligned to the top; trailing actions are always visible on phones and don’t trigger the row.
 
@@ -300,14 +300,10 @@ export function ListCompound() {
                     <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
                     <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
                   </View>
-                  <Text class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                  {notice.tag ? (
-                    <View class="flex-row pt-0.5">
-                      <Tag variant="soft" tone="warning" label={notice.tag} />
-                    </View>
-                  ) : undefined}
+                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
                 </View>
               }
+              footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$Delete: ${notice.title}`)} />}
             />
           ))}
@@ -421,9 +417,9 @@ export function ListDisabledCompound() {
 }
 ```
 
-### Flush rows (main list)
+### Flush rows
 
-Give flush to a main list that shows which item is open, such as the conversation list column: the row spans the column with no rounding and 16 side padding (the page margin), outside a ListBox; draw separators yourself (h-px bg-border). Selection only switches to a lighter neutral fill (row-selected) with no bar on the left edge, and the text keeps its colors (ADR 0035). Popover and picker lists keep the default inset rounded rows.
+Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on each side and uses row-selected for its selected background. Add separators if needed. Use the default inset rows to keep space between hovered and selected items.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -468,9 +464,9 @@ export function ListFlush() {
 
 ### Fixed height
 
-Give height when a virtual list needs rows of equal height (80 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
+Give height when a virtual list needs rows of equal height: the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
 
-Phone: Give a height for equal-height rows in a virtual list (80 in the chat list): rows no longer grow with content, and avatar and content center vertically.
+Phone: Give a height for equal-height rows in a virtual list: rows no longer grow with content, and avatar and content center vertically.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -536,7 +532,7 @@ export function ListFixedHeight() {
 
 **Do**
 
-- Put ListRow in a ListBox (except flush rows)
+- Use ListBox for inset rows and leave space around each cell in virtual lists
 - Truncate long titles and show them in full on hover
 - Use a fixed trailingWidth for trailing status
 - Put edit and delete in actions, not in content
@@ -558,15 +554,16 @@ export function ListFixedHeight() {
 | `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
 | `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
 | `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 |
+| `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
-| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
+| `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
 | `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
-| `flush` | `boolean` | — | 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
+| `flush` | `boolean` | — | 需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
 | `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
 | `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
 | `disabled` | `boolean` | — |  |

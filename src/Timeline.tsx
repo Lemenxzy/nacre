@@ -17,7 +17,7 @@ export type TimelineTag = { label: string; tone?: TagTone; testID?: string }
 
 export type TimelineItem = {
   id: string
-  /** 时间（已格式化），11pt 灰字；timePlacement 决定在正文上方一行还是圆点左侧一列 */
+  /** 时间（已格式化），12pt 灰字；timePlacement 决定在正文上方一行还是圆点左侧一列 */
   time?: string
   marker?: TimelineMarker
   /** 首行标题（步骤名）：给了就排在第一行、tag 紧跟其后，content 排在它下面；纯文字按 12pt 前景色排，要换色时传 JSX */

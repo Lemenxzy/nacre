@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { parse } from 'parse5'
 import { pages, pagePath } from '../src/catalog.mjs'
 import { render as renderTokens } from '../scripts/site-tokens.mjs'
+import { settled } from './settled.mjs'
 
 test('all canonical pages ship in all four languages with all component API tables', async () => {
   for (const language of ['', 'en/', 'zh-cn/', 'zh-hk/', 'ja/']) for (const page of pages) {
@@ -342,6 +343,7 @@ test('the touch player keeps old picker links and exposes the new home, catalog 
   await tapTab('touch-tab-home', 'touch-home')
   await frame.getByTestId('touch-lab').click()
   await expect(frame.getByTestId('lab-sample')).toBeVisible()
+  await settled(frame)
   await frame.getByTestId('touch-catalog-back').click()
   await tapTab('touch-tab-docs', 'touch-guide-quick-start')
   await frame.getByTestId('touch-guide-quick-start').click()

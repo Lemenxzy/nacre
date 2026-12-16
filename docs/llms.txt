@@ -53,7 +53,7 @@
 - [图表 Charts (ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing)](md/charts.md): 看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
 - [描述列表 DescriptionList (DescriptionItem, CopyButton, RevealableValue, CopyText)](md/description-list.md): 只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。
 - [时间轴 Timeline](md/timeline.md): 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
-- [高亮 Highlight](md/highlight.md): 搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。
+- [高亮 Highlight](md/highlight.md): 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
 - [键帽 Kbd](md/kbd.md): 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
 
 ## 布局与容器
@@ -68,6 +68,7 @@
 
 ## 列表与查询
 
+- [左滑行 SwipeRow (closeSwipeRows)](md/touch-swipe-row.md): 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
 - [列表 List (ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
 - [筛选栏与条件 FilterBar / FilterChip (KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 - [查询表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu)](md/table.md): 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。

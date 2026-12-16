@@ -1,6 +1,6 @@
 # Highlight
 
-> Gives the parts of a search result that match the keyword the brand text color (brand-text) at weight 500, with no background; single line, truncated when it doesn’t fit.
+> Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.
 
 Status: stable · Components: Highlight
 
@@ -20,6 +20,8 @@ export function HighlightUsage() {
   return (
     <View class="w-80 max-w-full">
       <Highlight
+        lines={2}
+        showFullText
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="Opening an HK stock account requires an ID card and proof of address"
         keyword="account"
@@ -101,7 +103,7 @@ export function HighlightMatches() {
 **Don’t**
 
 - Use it to emphasize ordinary copy
-- Use it in multi-line body text (Highlight is single-line and truncates)
+- Use it for long passages that must stay fully visible
 
 ## API
 
@@ -111,6 +113,8 @@ export function HighlightMatches() {
 |---|---|---|---|
 | `text` * | `string` | — |  |
 | `keyword` | `string` | — |  |
+| `lines` | `1 \| 2` | — | 最多显示的行数，默认 1 行。 |
+| `showFullText` | `boolean` | — | 文字截断时，悬停显示全文。已有整行预览时无需开启。 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 

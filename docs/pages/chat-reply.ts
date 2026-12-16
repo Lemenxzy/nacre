@@ -7,9 +7,9 @@ export const doc: ComponentDoc = {
   summary: 'ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。',
   status: 'experimental',
   components: ['ChatReplyReference'],
-  usage: { wide: true, layout: 'thread', fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把引用块传给 ChatBubble 的 quote：在名字之后、单独一行在正文之上、撑满气泡宽，气泡右下角的时刻只跟正文排；写原作者和单行摘要。引用块只一层 4 的小圆角，左缘就是竖条。color 给被引用人的人名色（一人一色，同他在气泡第一行的名字），竖条、名字与淡底都用它；side 给所在气泡那一侧，淡底按那只气泡的底色混成实色。示例里坐席气泡引用客户，用的是客户的颜色。应用里点它跳到原消息并短暂高亮，回复上下文改从右键菜单打开。示例里点引用会高亮上面那条原消息。' },
+  usage: { wide: true, layout: 'thread', fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。作者和单行摘要使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。', touch: '引文保留至少 44pt 的点按高度。轻点定位原消息，长按消息可打开操作菜单。' },
   examples: [
-    { fn: 'ChatReplyKinds', title: '媒体、文件与已撤回引用', description: '图片和视频用 leading 放缩略图或类型图标，音频用音量图标，文件显示图标与文件名。不提供 onPress 可作只读预览。原消息撤回时传 disabled，桌面可用 disabledHint 解释原因。' },
+    { fn: 'ChatReplyKinds', title: '媒体、文件与已撤回引用', description: '通过 leading 放图片、视频缩略图或类型图标，preview 放文件名或摘要。只读引用省略 onPress。原消息撤回后移除缩略图，用撤回说明替换 preview 并设置 disabled。' },
     { fn: 'ChatReplyComposer', title: '输入区的引用条', description: 'variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂高亮原消息，同时保留引用。只有取消按钮才清除引用。', touch: '手机引用条分行显示作者与摘要，可点区域至少 44pt。点摘要定位原消息，点取消清除引用。' },
   ],
   keyboard: [
@@ -24,8 +24,8 @@ export const doc: ComponentDoc = {
     title: 'Reply references',
     summary: 'ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.',
     examples: {
-      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Pass the reference to ChatBubble’s quote. It sits on its own line after the sender name and above the reply text, spans the bubble, and keeps the bubble’s time next to the text only. Show the original author and a one-line excerpt. The reference has one small 4pt radius, and the bar is its left edge. Pass color for the quoted person’s name color (one color per person, as in their bubble’s first line) for the bar, name and tint, and side for the bubble that contains it so the tint mixes into that bubble as a solid color. In the example an agent’s bubble quotes the client in the client’s color. In the workbench, pressing it scrolls to the original and briefly highlights it. The reply context opens from the context menu instead. In the example, press the reference to highlight the original above.' },
-      ChatReplyKinds: { title: 'Media, files and recalled messages', description: 'Use leading for an image or video thumbnail or type icon, a speaker icon for audio, and an icon with the filename for a file. Omit onPress for a read-only preview. Pass disabled when the original has been recalled and use disabledHint to explain the reason on desktop.' },
+      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. The author and single-line excerpt share the bubble background, 8pt above the reply. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.', touch: 'The reference has a minimum tap height of 44pt. Tap to find the original. Long-press the message for actions.' },
+      ChatReplyKinds: { title: 'Media, files and recalled messages', description: 'Use leading for a thumbnail or type icon and preview for the filename or excerpt. Omit onPress for read-only content. When the original is recalled, remove the thumbnail, replace preview with a recall notice and set disabled.' },
       ChatReplyComposer: { title: 'The composer reference', description: 'variant="composer" shows the author and a single-line excerpt. Pressing the preview locates and briefly highlights the original while keeping the quote. The dismiss button clears it.', touch: 'On touch devices the author and excerpt have their own lines and the press target is at least 44pt tall. Tap the preview to locate the original, or dismiss to clear the quote.' },
     },
     keyboard: ['Move to an interactive reference, composer preview or dismiss button', 'View the reference or activate the focused dismiss button'],

@@ -41,19 +41,21 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 | size | 高 | 字 | 随字图标 | 纯图标钮图标 | 内边距 按钮 / 输入 | 圆角 |
 |---|---|---|---|---|---|---|
-| `2xs` | 16 | — | — | 12 | — | inner-sm（嵌在行内，16 的盒子用 control 档会变整圆）；`hitSlop` 补到 24；media、round 仍是圆形 |
+| `2xs` | 16 | — | — | 12 | — | inner-xs（嵌在行内，16 的盒子用 control 档会变整圆）；`hitSlop` 补到 24；media、round 仍是圆形 |
 | `xs` | 24 | small 12 | 12 | 14 | 8 / 6 | 8 |
-| **`sm`（默认）** | **28** | small 12 | 14 | 16 | 10 / 8 | 8 |
+| **`sm`（默认）** | **28** | small 12 | 14 | 16 | 10 / 8 | 10 |
 | `md` | 32 | body 13 | 14 | 16 | 10 / 10 | 10 |
 | `lg` | 36 | body 13 | 16 | 18 | 12 / 12 | 10 |
 
 - 全库默认 `sm`；对话框表单显式写 `md`。**同一行的按钮、输入、下拉、搜索框同一档。**
 - 每档都实现的：Button、IconButton、TextField、SelectTrigger、SearchField（xs–lg）；Segmented 只有 xs / sm / md（36 高的分段没有用处）；IconButton 另有 2xs。
-- 圆角档在 `tailwind.json`：`rounded-xs` 4 / `sm` 6 / `md` 8 / `lg` 10 / `xl` 14，控件按尺寸档读 `--r-control-*`。圆角只看高：≤ 28 → 8，≥ 32 → 10。同心：内圆角 = 外圆角 − 内缩（手机浮层 14 − 6 = 8，桌面浮层外圆角 10、内缩 4、行圆角 8 照 Panelo 取、不按同心（ADR 0027 §3），分段 10 − 3 = 7、8 − 2 = 6）。
-- 指示类另一套：Tag `sm` 18 / `md` 20（字 11 / 12，medium，圆角 4）；Badge 18（字 11），叠角 14（字 10）；账号菜单行首的两字标记（18×16 方块里放「简」「繁」）字 10。只有这两处低于 11。
+- 圆角档在 `tailwind.json`：`rounded-xs` 4 / `sm` 6 / `md` 8 / `lg` 10 / `xl` 14，控件按尺寸档读 `--r-control-*`。圆角只看高：24 → 8，≥ 28 → 10。同心：内圆角 = 外圆角 − 内缩（手机浮层 14 − 6 = 8，桌面浮层外圆角 10、内缩 4、行圆角 8 照 Panelo 取、不按同心（ADR 0027 §3），分段 10 − 3 = 7、8 − 2 = 6）。
+- 指示类另一套：Tag `sm` 18 / `md` 20（字 12，medium，圆角 4）；Badge 18（字 12），叠角 14（字 10）；账号菜单行首的两字标记（18×16 方块里放「简」「繁」）字 10；24 及以下的 Avatar 首字 11（`TEXT_SIZE.avatarInitial`，12 号字会压到头像的状态点）。只有这三处低于 12。
 - 图标只用 10（芯片箭头）、12、14、16、18、20（空态）。下拉箭头全库 12（筛选芯片里 10）；菜单、列表、下拉行首的勾 14，勾选框 16 方框里的勾 12（14 会顶到框线）。
-- Button 另有 `inline`：嵌在一行小字里，不占高（11pt）。
+- Button 另有 `inline`：嵌在一行小字里，不占高（12pt）。
 - 列表行与类型徽记也按上表的档位取名，看控件档位、不看实际像素（普通行会随内容撑高）：`ListRow` `lg`（默认，单行 36、双行 52）/ `md`（紧凑定高 32）；`ListActionRow` `sm`（默认，28）/ `lg`（36）；`IconBadge` `xs` 24 / `md` 32（默认）/ `lg` 36。旧名（ListRow `sm`、ListActionRow `md`、IconBadge `sm`）仍兼容、已标弃用；ListRow 旧的 `md`（36）现名 `lg`。
+- 表格（`QueryTable`）：桌面表头 36、白底、13 / 500 次要色，底边一条 `border`；行 44，dense 表头与行 32。
+- 空态与加载：桌面整页空态在标题上方画灰阶插画（`EmptyState` 的 `art`，按无数据、无结果、出错、无权限选），分区里的小空态默认不画；首次加载用形状贴近内容的骨架（`PanelLoading` 的 `shape`），不画居中转圈，也不写「加载中…」。
 
 ## 3. 状态
 
@@ -69,7 +71,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 - 指针：可操作的元素悬停是手形（`POINTER`），禁用的控件与输入框是禁止符号；I 形给输入与可选文字；拖动改尺寸 `col-resize` / `row-resize`，挪位置 `grab` / `grabbing`；遮罩与只读内容是箭头（§15 D10，ADR 0023）。
 - 每个 `role="button"` 都要有按下态与焦点环。菜单行、表格行按下不缩放，高亮瞬时切换（键盘驱动）。
-- 选中 / 当前态不加装饰性指示（行首竖条、色块）：用底色深浅、图标或文字换 `selection-indicator`、勾、凸起实底这类原生手段（2026-11-27 用户定）。主栏列表的贴边行（`ListRow flush`，会话列表栏）也不例外：选中只换更浅一档的 `row-selected` 底，不画左缘竖条（ADR 0035 取代 ADR 0032 第 4 条）。开关类图标钮（`pressed`）用 `selected-tint` 底 + 图标换 `selection-indicator`。
+- 选中 / 当前态不加装饰性指示（行首竖条、色块）：用底色深浅、图标或文字换 `selection-indicator`、勾、凸起实底这类原生手段（2026-11-27 用户定）。主栏列表的贴边行（`ListRow flush`）也不例外：选中只换更浅一档的 `row-selected` 底，不画左缘竖条（ADR 0035 取代 ADR 0032 第 4 条）。开关类图标钮（`pressed`）用 `selected-tint` 底 + 图标换 `selection-indicator`。
 - 浮层 / 菜单的焦点：card 面的 Popover 打开时内容里没人拿焦点，就聚焦内容层（画内描焦点环，不留看不见的停靠点），下一次 Tab 进浮层第一项；只有给了名字才报 `dialog`。自绘菜单（GrowMenu、MenuContent）开着时 Tab / Shift+Tab 收起并把焦点还给触发器，GrowMenu 先停一次收起行；MenuContent 放在 Popover 里没给 `onClose` 时用 `PopoverClose`。
 - 菜单族（DropdownMenu、SelectMenu / Combobox、Cascader、MenuContent / GrowMenu、CommandPalette）共用 `MENU_CURRENT_ROW`：指针与方向键移动同一行 `menu-current` 淡品牌底，**只有底色、没有内环**（§15 D1，2026-11-27 用户定，推翻原先的 1.5pt 内环）。只挂 `focus:`，停在旧行的指针不会留下第二条高亮。
   - 正文对当前行 ≥ 4.5:1，勾对当前行、普通浮层与明暗玻璃面 ≥ 3:1。危险项的图标和文字保留语义色。
@@ -95,7 +97,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 ## 6. 排版
 
-- 字号只用 token：caption 11 / small 12 / body 13 / title 16 / heading 21 / metric 34（手机 m-* 一套，经 `TEXT_SIZE` 按端取）。库里不写 `text-[Npx]`。
+- 字号只用 token：caption 12 / small 12 / body 13 / title 16 / heading 20 / metric 30（手机 m-* 一套，经 `TEXT_SIZE` 按端取）。桌面正文、控件、表格与表头 13，标签、时间戳、元信息 12，不用 11。库里不写 `text-[Npx]`。
 - 间距、尺寸、圆角也不写任意像素值：走 4pt 一步的刻度（可到 0.5 步，`h-4.5` 即 18）、`--space-panel` 13 / `--space-section` 21 与控件结构 token、圆角档。照搬平台控件的几何（iOS 开关、分段）、1.5pt 描边、光学居中这类物理或外部尺寸是例外，同一行或上一行写 `scale-allow: <原因>`；原始颜色只在 `surface.ts` 的投影档与 `style.ts` 的覆盖色里。`scripts/ui-scale.ts` 在 CI 拦截。
 - 字重 400 / 500 / 600；按钮、分段、表头、Tag 用 500，标题 600；**悬停与选中不改字重**（选中的非颜色指示用勾、描边、实底或图标换强调色，§3；2026-11-20 评分系列 B 发现两处说法矛盾后定）。
 - `tabular-nums`：计数、时间、页码、表格数字列、下拉值。

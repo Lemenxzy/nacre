@@ -210,7 +210,7 @@ export function FieldHorizontal() {
 | `orientation` | `'vertical' \| 'horizontal'` | — | vertical（默认）：标签在上，表单与右栏 horizontal：标签在左定宽（默认 96）。手机放不下 160pt 控件时标签移到上方 |
 | `labelWidth` | `number \| 'flex'` | — | horizontal 时标签列宽；flex 是设置行：标签与说明占左边剩余宽度（说明、错误在标签下面），控件贴右。 |
 | `alignTop` | `boolean` | — | horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 |
-| `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） |
+| `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt） |
 | `labelWeight` | `'medium' \| 'normal'` | — | 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 |
 | `errorTestID` | `string` | — | 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） |
 | `class` | `string` | — |  |

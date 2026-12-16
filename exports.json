@@ -535,6 +535,12 @@
       "from": "testing.ts",
       "entry": "nacre/testing"
     },
+    "closeSwipeRows": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/SwipeRow.tsx",
+      "entry": "nacre"
+    },
     "colonOf": {
       "status": "internal",
       "kind": "value",
@@ -961,6 +967,12 @@
       "from": "src/Disclosure.tsx",
       "entry": "nacre"
     },
+    "DisclosureSize": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Disclosure.tsx",
+      "entry": "nacre"
+    },
     "DisclosureVariant": {
       "status": "experimental",
       "kind": "type",
@@ -1121,6 +1133,12 @@
       "status": "stable",
       "kind": "value",
       "from": "src/format.ts",
+      "entry": "nacre"
+    },
+    "EmptyArt": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/EmptyState.tsx",
       "entry": "nacre"
     },
     "EmptyState": {
@@ -2155,6 +2173,12 @@
       "from": "src/PanelLoading.tsx",
       "entry": "nacre"
     },
+    "PanelLoadingShape": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/PanelLoading.tsx",
+      "entry": "nacre"
+    },
     "PaneStack": {
       "status": "experimental",
       "kind": "value",
@@ -3131,6 +3155,36 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/SwatchPicker.tsx",
+      "entry": "nacre"
+    },
+    "SwipeRow": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/SwipeRow.tsx",
+      "entry": "nacre"
+    },
+    "SwipeRowAction": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/SwipeRow.tsx",
+      "entry": "nacre"
+    },
+    "SwipeRowButton": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/SwipeRow.tsx",
+      "entry": "nacre"
+    },
+    "SwipeRowProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/SwipeRow.tsx",
+      "entry": "nacre"
+    },
+    "SwipeRowTone": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/SwipeRow.tsx",
       "entry": "nacre"
     },
     "Switch": {

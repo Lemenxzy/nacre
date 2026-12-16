@@ -35,6 +35,7 @@ export function EmptyStateFiltered() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
+        art="no-results"
         title={
           filters().length > 0
             ? tx('没有符合条件的会话记录', 'No chat records match the filters', '条件に一致するチャット記録はありません', '沒有符合條件的會話記錄')
@@ -64,6 +65,7 @@ export function EmptyStateError() {
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('客户资料已载入', 'Customer profile loaded', '顧客情報を読み込みました', '客戶資料已載入')}</Text>}>
         <EmptyState
           icon="warning"
+          art="error"
           title={tx('加载失败', 'Failed to load', '読み込みに失敗しました', '載入失敗')}
           description={tx('网络异常，客户资料没有加载出来', 'Network error: the customer profile didn’t load', 'ネットワークエラーのため、顧客情報を読み込めませんでした', '網絡異常，客戶資料沒有載入出來')}
           action={
@@ -107,8 +109,46 @@ export function PanelLoadingExample() {
       <Button testID="demo-panel-reload" size="sm" onPress={reload}>{tx('重新加载', 'Reload', '再読み込み', '重新載入')}</Button>
       <View class="rounded-lg border border-border">
         <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title={tx('暂无提单', 'No tickets', 'チケットはありません', '暫無提單')} />}>
-          <PanelLoading testID="demo-panel-loading" />
+          <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
+      </View>
+    </View>
+  )
+}
+
+export function PanelLoadingShapes() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-detail" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-list" shape="list" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-cards" shape="cards" count={2} />
+      </View>
+    </View>
+  )
+}
+
+export function EmptyStateArt() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title={tx('暂无记录', 'No records', '記録はありません', '暫無記錄')} />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title={tx('找不到匹配的客户', 'No matching customers', '一致する顧客はいません', '找不到相符的客戶')} />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-error" size="sm" art="error" title={tx('加载失败', 'Failed to load', '読み込みに失敗しました', '載入失敗')} />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title={tx('没有查看权限', 'No access', '閲覧権限がありません', '沒有查看權限')} />
+      </View>
+      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+        <EmptyState testID="demo-art-off" icon="chat" title={tx('暂无会话', 'No chats', 'チャットはありません', '暫無會話')} />
       </View>
     </View>
   )

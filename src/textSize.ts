@@ -1,11 +1,12 @@
 import { touchTarget } from './touchTarget'
 
 /**
- * 字阶按端取值：桌面是 theme 的 caption 11 / small 12 / body 13 / bodyLg 14 / title 16 / heading 20（ADR 0027）；
+ * 字阶按端取值：桌面是 theme 的 caption 12 / small 12 / body 13 / bodyLg 14 / title 16 / heading 20；
  * 手机按 App 规范放大到 12 / 14 / 16 / 17 / 20（docs/design/2026-11-workbench/tokens.md 的 m-* 字阶），
  * 桌面面板在手机弹层里复用时不再是 12、13 号的桌面小字。
  * 字号不是主题 token，setTheme 换不了，只能在类名层按端选；平台在运行期不变，取一次即可。
  *
+ * `avatarInitial`：24 及以下头像的首字，桌面 11（12 号字会压到状态点，component-standard §字号的例外之一），手机同 caption。
  * `smallLoose`：两行以上的小号正文（摘要、小记、说明）用的宽松行高，桌面 12 / 18、手机 14 / 22（同 Apple `.leading(.loose)` 加 2）。
  * 字号与行高打包在一个类里，不要在 small 上再叠 `leading-*`：叠的值不随端变，手机上 14 号字配 18 行反而比默认 20 更紧。
  */
@@ -14,6 +15,7 @@ export const TOUCH = touchTarget
 export const TEXT_SIZE = TOUCH
   ? {
       caption: 'text-m-caption',
+      avatarInitial: 'text-m-caption',
       small: 'text-m-small',
       smallLoose: 'text-m-small-loose',
       body: 'text-m-body',
@@ -23,6 +25,7 @@ export const TEXT_SIZE = TOUCH
     }
   : {
       caption: 'text-caption',
+      avatarInitial: 'text-avatar-initial',
       small: 'text-small',
       smallLoose: 'text-small-loose',
       body: 'text-body',

@@ -155,7 +155,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-active"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title={tx('进行中', 'Active', '対応中', '進行中')}
         count={5}
         expanded={active()}
@@ -164,7 +164,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-ended"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title={tx('已结束', 'Ended', '終了', '已結束')}
         count={endedCount()}
         actions={
@@ -177,6 +177,25 @@ export function DisclosureActions() {
         expanded={ended()}
         onPress={() => ended.update((v) => !v)}
       />
+    </View>
+  )
+}
+
+export function DisclosureSizes() {
+  const open = signal<string | null>('md')
+  return (
+    <View class="w-80 max-w-full">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Disclosure
+          testID={`size-${size}`}
+          variant="group"
+          size={size}
+          title={tx('分组', 'Group', 'グループ', '分組') + ' ' + size}
+          count={size.length}
+          expanded={open() === size}
+          onPress={() => open.set(open() === size ? null : size)}
+        />
+      ))}
     </View>
   )
 }

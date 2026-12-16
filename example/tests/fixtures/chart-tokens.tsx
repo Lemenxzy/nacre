@@ -38,7 +38,10 @@ mount(() => {
         <ProgressRing testID="ring" value={0.8} accessibilityLabel="80%" />
         <Sparkline testID="mini" values={[35, 42, 22, 52]} accessibilityLabel="走势" />
       </View>
-      <ChartLegend testID="legend" items={rows.slice(0, 2).map(d => ({ ...d, testID: "legend-" + d.key }))} />
+      <ChartLegend testID="legend" items={[
+        { key: 'online', testID: 'legend-0', label: '在线', value: '12h 50m' },
+        { key: 'break', testID: 'legend-1', label: '小休', value: '5m' },
+      ]} />
       <RatioBar testID="ratio" ratio={0.67} label="满意度" />
       <SegmentBar testID="segments" segments={data.map(d => ({ ...d, testID: 'part-' + d.key, tone: 'brand' }))} label="占比" />
       <StatStrip variant="inline" items={[{ testID: 'total', label: '总计', value: '209' }, { testID: 'peak', label: '最高', value: '100' }]} />

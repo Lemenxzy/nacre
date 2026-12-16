@@ -40,6 +40,11 @@ test('ListRow 复合模式：content 渲染，点行选中，行尾操作不触�
   await app.press('id:compound-n2')
   expect(app.accessibility('id:compound-n2')?.selected).toBe(true)
   expect(app.accessibility('id:compound-n1')?.selected).toBe(false)
+  // 有底部信息时，悬停操作出现在摘要下方，阅读中的两行摘要不重新折行。
+  const body = app.layout('id:compound-body-n1')!
+  await app.hover('id:compound-n1')
+  expect(app.layout('id:compound-body-n1')!.width).toBe(body.width)
+  expect(app.layout('id:compound-delete-n1')!.y).toBeGreaterThanOrEqual(body.y + body.height)
   // 行尾删除：只触发自己，行的选中不动
   await app.press('id:compound-delete-n1')
   expect(app.texts()).toContain('删除：港股开户流程更新')

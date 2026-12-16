@@ -1,4 +1,4 @@
-// 贴边行与铺满的分段（会话列表栏，ADR 0032）
+// 贴边行与铺满的分段
 import { expect, open, test } from 'nsh/test'
 
 test('ListRow flush：贴满宽，选中跟着点击走，没有左缘竖条（ADR 0035）', async () => {
@@ -24,4 +24,18 @@ test('Segmented fill：铺满所在宽，230 宽的栏里四段都不截断', as
   for (const label of ['全部', '在线', '待办', '已关闭']) expect(app.texts()).toContain(label)
   const last = app.layout('id:seg-closed')!
   expect(last.x + last.width).toBeLessThanOrEqual(seg.x + seg.width)
+})
+
+test('Segmented fill keeps the natural width of English and Japanese labels in a narrow column', async () => {
+  const app = await open('./fixtures/flush-list.tsx', { platform: 'macos', colorScheme: 'light', width: 600, height: 400 })
+  await app.waitFor('id:seg-ja')
+  for (const language of ['en', 'ja']) {
+    for (const value of ['all', 'on', 'todo', 'closed']) {
+      const key = `${language}-${value}`
+      const label = app.accessibility(`id:seg-${key}`)!.label
+      const actual = app.layout(`id:seg-${key} >> text:${label}`)!
+      const natural = app.layout(`id:natural-${key}`)!
+      expect(actual.width).toBeGreaterThanOrEqual(natural.width - 1)
+    }
+  }
 })

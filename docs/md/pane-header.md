@@ -261,7 +261,7 @@ export function PaneHeaderCustom() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 依次到返回、动作、关闭；标题不可聚焦 |
+| Tab | 依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。 |
 
 ## 无障碍
 
@@ -290,6 +290,7 @@ export function PaneHeaderCustom() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
 | `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
 | `size` | `PaneHeaderSize` | — |  |
 | `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |

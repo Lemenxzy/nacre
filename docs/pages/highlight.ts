@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'highlight',
   title: '高亮 Highlight',
-  summary: '搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。',
+  summary: '命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。',
   status: 'stable',
   components: ['Highlight'],
   usage: { fn: 'HighlightUsage', title: '用法' },
@@ -14,11 +14,11 @@ export const doc: ComponentDoc = {
   ],
   a11y: ['读屏读整行原文，高亮只是视觉强调，不单独念。'],
   dos: ['只高亮用户输入的关键字', '其余文字用 muted-foreground，命中段才跳出来'],
-  donts: ['用来强调普通文案', '在多行正文里用（Highlight 是单行，会截断）'],
+  donts: ['用来强调普通文案', '在需要完整阅读的长正文里用'],
   related: ['search-field', 'list'],
   en: {
     title: 'Highlight',
-    summary: 'Gives the parts of a search result that match the keyword the brand text color (brand-text) at weight 500, with no background; single line, truncated when it doesn’t fit.',
+    summary: 'Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.',
     examples: {
       HighlightUsage: { title: 'Usage' },
       HighlightSearch: { title: 'Following a search field', description: 'keyword takes the search field’s value directly, so results highlight as you type; with an empty keyword the whole line shows as is.' },
@@ -26,6 +26,6 @@ export const doc: ComponentDoc = {
     },
     a11y: ['Screen readers read the whole original line; the highlight is visual emphasis only and isn’t read separately.'],
     dos: ['Highlight only the keyword the user typed', 'Use muted-foreground for the rest so only the matches stand out'],
-    donts: ['Use it to emphasize ordinary copy', 'Use it in multi-line body text (Highlight is single-line and truncates)'],
+    donts: ['Use it to emphasize ordinary copy', 'Use it for long passages that must stay fully visible'],
   },
 }

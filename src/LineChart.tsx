@@ -1,7 +1,7 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
 import { controlRadius } from './controlMetrics'
 import { estimateTextWidth } from './HelpTip'
-import { TEXT_SIZE, TOUCH } from './textSize'
+import { TEXT_SIZE } from './textSize'
 import { CHART_DOT, axisTop, chartColor, chartGap, chartInk, chartStroke, createDrawIn, legendSpacing, linePath, segments } from './chartKit'
 import type { ChartTone, Point } from './chartKit'
 
@@ -48,8 +48,8 @@ export type LineChartProps = {
 const LABEL_GAP = 8
 /** 刻度隔格（同 ColumnChart）：1 / 2 / 3 / 4 / 6 / 8 / 12 */
 const NICE_STEPS = [1, 2, 3, 4, 6, 8, 12]
-/** 横轴标签的字号（caption：桌面 11、手机 12），估宽用 */
-const LABEL_FONT = TOUCH ? 12 : 11
+/** 横轴标签的字号（caption，两端都是 12），估宽用 */
+const LABEL_FONT = 12
 const DEFAULT_TONES: ChartTone[] = ['brand', 'chart-2', 'chart-3', 'chart-4', 'chart-5']
 
 const toneOf = (series: readonly LineSeries[], i: number): ChartTone => series[i].tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]

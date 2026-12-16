@@ -1,6 +1,6 @@
 # 高亮 Highlight
 
-> 搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。
+> 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
 
 状态：stable · 组件：Highlight
 
@@ -20,6 +20,8 @@ export function HighlightUsage() {
   return (
     <View class="w-80 max-w-full">
       <Highlight
+        lines={2}
+        showFullText
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="港股开户需要准备身份证与地址证明"
         keyword="开户"
@@ -101,7 +103,7 @@ export function HighlightMatches() {
 **不该用**
 
 - 用来强调普通文案
-- 在多行正文里用（Highlight 是单行，会截断）
+- 在需要完整阅读的长正文里用
 
 ## API
 
@@ -111,6 +113,8 @@ export function HighlightMatches() {
 |---|---|---|---|
 | `text` * | `string` | — |  |
 | `keyword` | `string` | — |  |
+| `lines` | `1 \| 2` | — | 最多显示的行数，默认 1 行。 |
+| `showFullText` | `boolean` | — | 文字截断时，悬停显示全文。已有整行预览时无需开启。 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 

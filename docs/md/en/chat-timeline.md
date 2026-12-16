@@ -12,7 +12,7 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ## Dates and unread boundaries
 
-On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the sender name in the first bubble with separator spacing.
+On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider shows a centered, muted label without lines above the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header above the first bubble with separator spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -23,9 +23,9 @@ export function ChatTimelineUsage() {
   const customer = () => 'Chen Zhiyuan'
   const agent = () => 'Lin Jiayi'
   const line = (side: 'incoming' | 'outgoing', time: string, body: string, first = true, last = true, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator} inset={21}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
-      {/* 左右气泡：名字在组首气泡里，头像贴组尾气泡的底边 */}
+    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
+      {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
       <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
         status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label="Read" /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
@@ -40,7 +40,7 @@ export function ChatTimelineUsage() {
       <ChatDatePill label="Today" />
       {line('incoming', '09:32', 'It hasn’t arrived yet', true, true, true)}
       {line('outgoing', '09:33', 'Please send the transfer reference so I can check its status.')}
-      <ChatUnreadDivider testID="demo-unread" inset={21} label="New messages" />
+      <ChatUnreadDivider testID="demo-unread" label="New messages" />
       {line('incoming', '10:04', 'Could you check for me?', true, false, true)}
       {line('incoming', '10:04', 'Reference T0123', false, true)}
     </View>

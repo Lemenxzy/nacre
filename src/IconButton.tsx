@@ -70,11 +70,11 @@ const BOX: Record<NonNullable<IconButtonProps['size']>, string> = { '2xs': TOUCH
 /** 手机端（触控档 28 / 36 / 44 / 50 的盒子）图标放大到 18 / 20 / 20 / 22，2xs 行内钮 16 */
 // 纯图标按钮比文字旁的图标大一档，保留各端原有的差值。
 const ICON_EXTRA = TOUCH ? { xs: 4, sm: 4, md: 2, lg: 2 } : { xs: 2, sm: 2, md: 0, lg: 2 }
-/** 圆角只看高：≤ 28 → 8，≥ 32 → 10（component-standard.md §2） */
+/** 圆角只看高：24 → 8，≥ 28 → 10（component-standard.md §2） */
 /** media 的小叉：16 的圆里图标 10，不顶满 */
 const MEDIA_GLYPH: Partial<Record<NonNullable<IconButtonProps['size']>, number>> = { '2xs': 10, xs: 12 }
 // 2xs 嵌在行内，取内层圆角。
-const RADIUS = { '2xs': TOUCH ? 'rounded-(--r-pill)' : 'rounded-(--r-control-inner-sm)', ...ACTION_RADIUS }
+const RADIUS = { '2xs': TOUCH ? 'rounded-(--r-pill)' : 'rounded-(--r-control-inner-xs)', ...ACTION_RADIUS }
 
 export function IconButton(props: IconButtonProps) {
   const chrome = () => props.surface === 'chrome'

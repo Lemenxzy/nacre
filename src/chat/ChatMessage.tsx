@@ -1,37 +1,36 @@
 import { View, createMotion, signal, untracked } from 'nsh'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { BubbleLocateContext } from './bubbleLocate'
 import { LocateRing } from './LocateRing'
 import { TouchChatMessage } from '../touch/ChatMessage'
 import { TOUCH } from '../textSize'
-import { AVATAR_GAP, BUBBLE_CAP } from './bubbleMetrics'
+import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX } from './bubbleMetrics'
 /** 气泡列最宽占消息区的 2/3（另由 BUBBLE_CAP 封顶 520），窗口窄时按比例缩；对侧留出三分之一空白分左右（2026-12-09 用户定）；按百分比交给排版，不量行宽 */
 const BUBBLE_MAX = '66.667%'
 /** 工具条与气泡的间距 */
 const BAR_GAP = 8
-/** 工具条对着单行气泡（上下 8 + 行高 20）居中，多行时对着第一行附近 */
-const BAR_LINE = 36
 
 /** 消息在哪一侧：对方（客户）在左、我方（坐席、AI）在右 */
 export type ChatSide = 'incoming' | 'outgoing'
 
 export type ChatMessageProps = {
   side: ChatSide
-  /** 一组的第一条：上方留组间距 12（macOS「信息」的组间 8–12）；组内后续消息只隔 2，连成一串 */
+  /** 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 */
   first?: boolean
-  /** 一组的最后一条：头像贴在这条气泡的底边旁（气泡的尾巴由 ChatBubble last 画） */
+  /** 一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角 */
   last?: boolean
-  /** 紧跟在分隔（日期、未读线、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 12 */
+  /** 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 */
   afterSeparator?: boolean
   /**
-   * 头像（只在 last 时画）：对方在气泡左侧、我方在右侧，底边贴组内最后一条气泡的底边（Telegram）。
-   * 组内每条都按头像列宽留出同样的边距，气泡外缘对齐；手机我方不画头像
+   * 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。
+   * 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。两侧都画，自己的就是自己的头像；手机我方不画头像
    */
   avatar?: JSX.Element
   /** 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 */
   avatarSize?: number
   /**
-   * 悬停工具条里的操作（xs IconButton，只放图标钮：时间与送达状态在气泡里，不进工具条）：贴在气泡外侧（对方在右、我方在左），没有底板、描边和投影，对着气泡第一行；
+   * 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）；
    * 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）
    */
   actions?: JSX.Element
@@ -40,7 +39,7 @@ export type ChatMessageProps = {
   actionsTestID?: string
   /** 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单） */
   compact?: boolean
-  /** 气泡旁的小件（发送失败的感叹号）：在气泡靠消息区中间的一侧、与气泡底对齐。送达状态放进气泡右下角（ChatBubble status），不走这里 */
+  /** 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status */
   leading?: JSX.Element
   /** 气泡（ChatBubble）或撤回占位这类替代内容 */
   children: JSX.Element
@@ -70,18 +69,21 @@ export type ChatMessageProps = {
 }
 
 /**
- * 消息流里的一行（coss ChatMessage 的展示部分）：左右气泡（Telegram），对方在左、我方在右，头像在组的最后一条旁、贴气泡底边；
- * 同一发送方的连续消息成组，名字写在组首气泡的第一行（ChatBubble author）。只管排版与状态外观；谁在哪一侧、是否成组、能不能撤回 / 重发由应用决定。
+ * 消息流里的一行（coss ChatMessage 的展示部分）：左右气泡，对方在左、我方在右，头像在组首、与组头顶对齐；
+ * 同一发送方的连续消息成组，名字和时间写在组首气泡外上方（ChatBubble 组头）。只管排版与状态外观；谁在哪一侧、是否成组、能不能撤回 / 重发由应用决定。
  * 挂载要轻（消息流打开时一帧挂一屏）：不量行宽，最大宽度交给百分比；头像浮在留好的边距里，不挂列；工具条、入场动效只在用到时建。
  */
 export function ChatMessage(props: ChatMessageProps) {
   if (TOUCH) return TouchChatMessage(props)
   const outgoing = () => props.side === 'outgoing'
+  // 里面的 ChatBubble 登记后由它只圈气泡画定位描边
+  const bubbleRing = signal(false)
+  const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
   const inset = () => props.inset ?? 16
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.rise }) : undefined
-  // 头像那一侧按头像列宽留边距：组内每条气泡的外缘对齐，头像只在最后一条浮进这段边距
+  // 组内每条气泡的外缘对齐，头像只在第一条浮进这段边距
   const reserve = () => (avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
   // 工具条外侧放不放得下：挂上后量一次（只在悬停时发生，不在挂载帧量行宽）；null 是还没量，先不显示免得闪一下越界的位置
   const fits = signal<boolean | null>(null)
@@ -119,8 +121,6 @@ export function ChatMessage(props: ChatMessageProps) {
         paddingRight: inset() + (outgoing() ? reserve() : 0),
         transformOrigin: outgoing() ? ['100%', '100%'] : ['0%', '100%'],
       }}
-      onMouseEnter={enter}
-      onMouseLeave={() => props.onHoverChange?.(false)}
       onContextMenu={props.onContextMenu}
       onLongPress={props.onLongPress}
       focusable={props.focusable}
@@ -134,29 +134,34 @@ export function ChatMessage(props: ChatMessageProps) {
       class={`flex-row ${FOCUS_RING_INSET}`}
       classList={{
         'justify-end': outgoing(),
-        'pt-3': spaced(),
-        // 分隔（日期、未读线、居中的系统行）自己带上方留白，紧跟其后的消息只补 6，和系统行下沿的 6 合成 12
+        'pt-4': spaced(),
+        // 分隔（日期、未读提示、居中的系统行）自己带上方留白，紧跟其后的消息只补 6，和系统行下沿的 6 合成 12
         'pt-1.5': props.first === true && props.afterSeparator === true,
-        'pt-0.5': props.first !== true,
+        'pt-1': props.first !== true,
         'bg-selected-tint': props.highlighted === 'current',
         'bg-hover-tint': props.highlighted === 'hit',
       }}
     >
       {/* 气泡列：最宽 2/3、封顶 520；不量行宽、不做收缩，宽度交给百分比一次排定 */}
       <View style={{ maxWidth: BUBBLE_MAX }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
-        <View class="relative max-w-full flex-row items-end gap-1.5">
-          {props.leading}
+        {/* 留白供阅读。气泡和工具条在同一个悬停区，指针横移到按钮时保持可见。 */}
+        <View class="relative max-w-full flex-row items-end gap-1.5" onMouseEnter={enter} onMouseLeave={() => props.onHoverChange?.(false)}>
+          <If when={props.leading}>
+            {/* 气泡旁的附加内容与送达状态一样，对齐正文最后一行 */}
+            <View class="shrink-0 justify-center" style={{ height: BUBBLE_LINE_BOX }}>{props.leading}</View>
+          </If>
           <View class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
-            {props.children}
-            <If when={props.highlighted === 'flash'}>
-              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-3xl" hug />
+            {/* 描边由里面的 ChatBubble 只圈气泡画（bubbleLocate）；不是气泡的内容才由这里圈整块 */}
+            <BubbleLocateContext.Provider value={locate}>{props.children}</BubbleLocateContext.Provider>
+            <If when={props.highlighted === 'flash' && !bubbleRing()}>
+              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-xl" hug />
             </If>
           </View>
-          <If when={props.last === true && avatarSize() > 0 ? props.avatar : undefined}>
-            {/* 头像底边贴这条气泡的底边，浮在留好的边距里 */}
+          <If when={props.first === true && avatarSize() > 0 ? props.avatar : undefined}>
+            {/* 头像顶边与组头对齐，浮在留好的边距里 */}
             <View
               class="absolute"
-              style={outgoing() ? { bottom: 0, left: '100%', paddingLeft: AVATAR_GAP } : { bottom: 0, right: '100%', paddingRight: AVATAR_GAP }}
+              style={outgoing() ? { top: 0, left: '100%', paddingLeft: AVATAR_GAP } : { top: 0, right: '100%', paddingRight: AVATAR_GAP }}
             >
               {props.avatar}
             </View>
@@ -169,8 +174,8 @@ export function ChatMessage(props: ChatMessageProps) {
               classList={{ 'opacity-0': fits() === null }}
               style={
                 outgoing()
-                  ? { top: 0, height: BAR_LINE, right: '100%', paddingRight: BAR_GAP }
-                  : { top: 0, height: BAR_LINE, left: '100%', paddingLeft: BAR_GAP }
+                  ? { bottom: 0, height: BUBBLE_LINE_BOX, right: '100%', paddingRight: BAR_GAP }
+                  : { bottom: 0, height: BUBBLE_LINE_BOX, left: '100%', paddingLeft: BAR_GAP }
               }
             >
               {props.actions}

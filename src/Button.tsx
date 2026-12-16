@@ -16,7 +16,7 @@ import { takeValueAnchor } from './selectAnchor'
 
 /** subtle：次要文字操作（查看、收起、编辑），muted 字、悬停加深，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影 */
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link' | 'accent'
-/** xs 24 / sm 28（默认）/ md 32 / lg 36（component-standard.md §2）；inline 不占高也不留边距，嵌在一行字里的文字按钮（11pt） */
+/** xs 24 / sm 28（默认）/ md 32 / lg 36（component-standard.md §2）；inline 不占高也不留边距，嵌在一行字里的文字按钮（12pt） */
 export type ButtonSize = 'inline' | 'xs' | 'sm' | 'md' | 'lg'
 /**
  * 语义色调：warning 浅黄底深黄字（话后小记、要尽快处理的提醒动作）；destructive 配 primary 是红色实底（挂断），配其它变体同 variant="destructive"。
@@ -158,7 +158,7 @@ const SPINNER: Record<ButtonVariant, ColorToken> = {
   accent: 'brand-text',
 }
 
-/** 圆角按档取 token（默认种子：≤ 28 → 8，≥ 32 → 10，component-standard.md §2；胶囊种子取高的一半） */
+/** 圆角按档取 token（默认种子：24 → 8，≥ 28 → 10，component-standard.md §2；胶囊种子取高的一半） */
 const RADII: Record<ButtonSize, string> = { inline: 'rounded-sm', ...ACTION_RADIUS }
 
 /** 有立体的变体：主按钮上沿高光 + 短投影，outline 凸起；其余是填充 / 无底，不加 */

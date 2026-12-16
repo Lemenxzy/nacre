@@ -23,15 +23,20 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
     inside(app, 'example-ChatMessageUsage', 'id:demo-chat')
     inside(app, 'demo-chat', 'id:demo-chat-in-1 >> text:那中签率大概多少？')
     inside(app, 'demo-chat', 'id:demo-chat-out-1 >> text:中签结果一般在上市前一个交易日晚上公布')
+    inside(app, 'demo-chat', 'id:demo-chat-out-1-status')
+    const status = app.layout('id:demo-chat-out-1-status')!
+    const bubble = app.layout('id:demo-chat-out-1-bubble')!
+    expect(Math.abs(bubble.x - status.x - status.width - 6)).toBeLessThanOrEqual(1)
     const top = app.layout('id:demo-chat')!.y
     await app.scroll('id:touch-detail-chat-message', top - 100)
     const lastMessage = 'id:demo-chat-out-2 >> text:稍后我把链接发给您'
     inside(app, 'demo-chat', lastMessage)
     inside(app, 'phone-preview-ChatMessageUsage', lastMessage)
-    // 名字写在组首气泡第一行；消息流只按日期插胶囊，时刻在每个气泡右下角
-    expect(app.shows('id:demo-chat-out-1-bubble >> text:林嘉怡')).toBe(true)
+    // 组头在组首气泡外上方：我方写「时间 我」；消息流只按日期插胶囊，组内其余气泡不写时间
+    expect(app.shows('id:demo-chat-out-1-bubble-header >> text:我')).toBe(true)
     expect(app.shows('id:demo-chat-date')).toBe(true)
-    expect(app.shows('id:demo-chat-in-2-bubble >> id:demo-chat-group-time')).toBe(true)
+    expect(app.shows('id:demo-chat-in-1-bubble-header >> id:demo-chat-group-time')).toBe(true)
+    expect(app.shows('id:demo-chat-in-2-bubble-header')).toBe(false)
     await shotOf(app, `.nsh/shots/touch-chat-fit-${width}-${scheme}.png`)
     await app.longPress('id:demo-chat-in-2')
     await app.press('id:touch-menu >> text:回复')

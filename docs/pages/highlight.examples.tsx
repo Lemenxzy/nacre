@@ -6,6 +6,8 @@ export function HighlightUsage() {
   return (
     <View class="w-80 max-w-full">
       <Highlight
+        lines={2}
+        showFullText
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text={tx('港股开户需要准备身份证与地址证明', 'Opening an HK stock account requires an ID card and proof of address', '香港株の口座開設には身分証明書と住所証明が必要です', '港股開戶需要準備身份證與地址證明')}
         keyword={tx('开户', 'account', '口座開設', '開戶')}

@@ -72,7 +72,7 @@ export const doc: ComponentDoc = {
       },
       DescriptionListTiles: {
         title: 'Key facts as tiles: layout="tiles"',
-        description: 'For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.',
+        description: 'For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (12pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.',
       },
       DescriptionListSpread: {
         title: 'Property rows: layout="spread"',

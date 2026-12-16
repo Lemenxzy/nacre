@@ -261,7 +261,7 @@ export function PaneHeaderCustom() {
 
 | Key | Action |
 |---|---|
-| Tab | Tab moves through back, actions and close; the title is not focusable |
+| Tab | Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped. |
 
 ## Accessibility
 
@@ -290,6 +290,7 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
 | `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
 | `size` | `PaneHeaderSize` | — |  |
 | `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |

@@ -29,6 +29,11 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
     const heights = () => ['row-1', 'mini', 'donut', 'ring', 'legend', 'ratio', 'part-1-bar', 'progress'].map(id => box(id).height)
     await app.press('id:small')
     expect(gap()).toBe(2)
+    // 长时长与短时长保持单行，两个数的右边沿仍然对齐。
+    const long = app.layout('id:legend-0 >> text:12h 50m')!
+    const short = app.layout('id:legend-1 >> text:5m')!
+    expect(long.height).toBe(short.height)
+    expect(Math.abs(long.x + long.width - short.x - short.width)).toBeLessThan(1)
     const small = heights()
     const ratio = box('ratio-fill').width
     await app.press('id:large')

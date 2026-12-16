@@ -145,7 +145,7 @@ function BadgeBody(props: CountProps & { leave: Leave; animate: boolean }) {
             [SOFT_TEXT[props.tone]]: !solid() && !plain(),
             'text-muted-foreground': plain(),
             [TEXT_SIZE.caption]: TOUCH || !ring(),
-            // 唯一低于 caption 11 的字号：叠角 14 高放不下 11pt（component-standard.md §2 指示类例外）；scale-allow: 指示类字号例外
+            // 唯一低于 caption 12 的字号：叠角 14 高放不下 12pt（component-standard.md §2 指示类例外）；scale-allow: 指示类字号例外
             'text-[10px] leading-3.5': !TOUCH && ring(),
           }}
         >

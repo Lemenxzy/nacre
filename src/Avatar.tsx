@@ -108,6 +108,7 @@ export function Avatar(props: AvatarProps) {
     const fit = Math.floor(size() * 0.4)
     return fit < scale ? fit : undefined
   }
+  const initialsSize = () => (TOUCH ? touchInitialsSize() : undefined)
   const shape = () => props.shape ?? 'circle'
   const radius = () => avatarRadius(size(), shape()).class
   // 圆头像的角标锚在圆周 45° 处（离外框边 inset），角标自身居中在锚点上：不管角标多大都压在圆边上
@@ -144,9 +145,9 @@ export function Avatar(props: AvatarProps) {
                 testID={props.fallbackTestID}
                 class="font-semibold"
                 // 手机字阶大一档：两个拉丁字母在小头像里会顶出圆形，按头像宽收字号（约 0.4 倍，不大于本档字号）；单个字照常
-                style={{ color: token(fg()) as string, ...(touchInitialsSize() ? { fontSize: touchInitialsSize() } : {}) }}
-                // 首字随头像分档：≤ 24 → 11，≤ 32 → 12，≤ 40 → 13，更大 16（Panelo：22–28 的头像 10 / 600）
-                classList={{ [TEXT_SIZE.caption]: size() <= 24, [TEXT_SIZE.small]: size() > 24 && size() <= 32, [TEXT_SIZE.body]: size() > 32 && size() <= 40, [TEXT_SIZE.title]: size() > 40 }}
+                style={{ color: token(fg()) as string, ...(initialsSize() ? { fontSize: initialsSize() } : {}) }}
+                // 首字随头像分档：≤ 24 → 11（12 号会压到状态点），≤ 32 → 12，≤ 40 → 13，更大 16
+                classList={{ [TEXT_SIZE.avatarInitial]: size() <= 24, [TEXT_SIZE.small]: size() > 24 && size() <= 32, [TEXT_SIZE.body]: size() > 32 && size() <= 40, [TEXT_SIZE.title]: size() > 40 }}
               >
                 {avatarInitials(props.name, size())}
               </Text>

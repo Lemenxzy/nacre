@@ -430,9 +430,11 @@ test('FilterChip（自定义菜单编辑器）空芯片选中后立刻再打开�
   expect(app.layout('id:custom-options >> text:开户')!.x).toBe(left)
   await app.press('id:custom-options >> text:入金')
   await app.waitFor('id:later-value')
+  const trigger = app.layout('id:later')!
   // 不等退场结束就再开（交给编辑器的宽是读取器；回归见 app/chat/kb/kb.test.tsx）：有值后选项也不往右缩去对齐值
   await app.press('id:later')
   await app.waitFor('id:custom-options')
+  expect(app.layout('id:custom-options')!.x - 1).toBe(trigger.x)
   expect(app.layout('id:custom-options >> text:开户')!.x).toBe(left)
   await app.keyboard.press('escape')
 })

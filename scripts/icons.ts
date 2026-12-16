@@ -26,6 +26,19 @@ function table(folder: string, variable: string): string {
   return 'export const ' + variable + ' = {\n' + entries.join('\n') + '\n}\n'
 }
 
+function illustrations(): string {
+  const directory = join(root, 'assets/illustrations')
+  const entries = readdirSync(directory).filter((name) => name.endsWith('.svg')).sort().map((file) => {
+    const svg = readFileSync(join(directory, file))
+    const tag = /<svg\b[^>]*>/.exec(svg.toString('utf8'))?.[0] ?? ''
+    const width = Number(/\swidth="([\d.]+)"/.exec(tag)?.[1])
+    const height = Number(/\sheight="([\d.]+)"/.exec(tag)?.[1])
+    assert.ok(width > 0 && height > 0, file + ' 缺少有效的 width / height')
+    return `  '${file.slice(0, -4)}': asset('${svg.toString('base64')}', ${width}, ${height}),`
+  })
+  return 'export const ILLUSTRATIONS = {\n' + entries.join('\n') + '\n}\n'
+}
+
 const output = [
   '// 由 scripts/icons.ts 从 assets/ 生成。',
   'function asset(svg: string, width: number, height: number) {',
@@ -33,6 +46,7 @@ const output = [
   '}\n',
   table('icons', 'UNIFORM_ICONS'),
   table('icons-vw', 'ICONS_VARIABLE'),
+  illustrations(),
 ].join('\n')
 const target = join(root, 'src/icons.generated.ts')
 if (process.argv.includes('--check')) {

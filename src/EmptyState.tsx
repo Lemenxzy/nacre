@@ -2,8 +2,12 @@ import { Image, Text, View, token } from 'nsh'
 import type { ImageAsset, JSX } from 'nsh'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
+import { ILLUSTRATIONS } from './icons.generated'
 import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { present, slot } from './slot'
+
+/** 灰阶插画：无数据、搜索或筛选无结果、加载失败、无权限 */
+export type EmptyArt = keyof typeof ILLUSTRATIONS
 
 export type EmptyStateProps = {
   /** 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） */
@@ -15,6 +19,11 @@ export type EmptyStateProps = {
    * 给了就不画 icon
    */
   illustration?: JSX.Element
+  /**
+   * 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号；
+   * 触控端不画（仍是图标）。给了 illustration 时不画
+   */
+  art?: EmptyArt
   title: string
   description?: string
   action?: JSX.Element
@@ -24,8 +33,10 @@ export type EmptyStateProps = {
   class?: string
 }
 
+const ART_SIZE = { md: { width: 192, height: 112 }, sm: { width: 128, height: 75 } }
+
 /**
- * 空态：图标徽记 + 标题 + 一句引导 + 可选动作，上下等距（放进卡片时不会底下空一大块，评审 B9）。
+ * 空态：插画或图标 + 标题 + 一句引导 + 可选动作，上下等距（放进卡片时不会底下空一大块，评审 B9）。
  * 图标徽记只有一层：淡品牌底（brand-subtle）圆角方块 + 品牌标记色图标，不叠描边、投影或第二层卡（一处装饰只用一种深度手段，
  * component-standard §15 D5；原先「淡底套白卡」的双层在 2026-11-27 用户审查里读成多出来的描边）
  */
@@ -45,6 +56,12 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
   const glyph = () => props.iconSize ?? (TOUCH ? (compact() ? 28 : 40) : compact() ? 20 : 28)
   const illustration = slot(() => props.illustration)
   const action = slot(() => props.action)
+  const art = (): EmptyArt | undefined => {
+    if (TOUCH || present(illustration())) return undefined
+    return props.art
+  }
+  const page = () => !compact() && art() !== undefined
+  const roomy = () => !compact() && !TOUCH
   return (
     <View
       testID={props.testID}
@@ -56,8 +73,15 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
           {illustration() as JSX.Element}
         </View>
       </If>
+      <If when={art()}>
+        {(name) => (
+          <View testID={props.testID ? `${props.testID}-art` : undefined} classList={{ 'mb-5': !compact(), 'mb-3': compact() }}>
+            <Image src={ILLUSTRATIONS[name()]} accessible={false} style={{ ...ART_SIZE[compact() ? 'sm' : 'md'], tintColor: token('text-tertiary') }} />
+          </View>
+        )}
+      </If>
       {/* 只画一个次要色图标，不套品牌色徽记块（手机：iOS ContentUnavailableView；桌面：ADR 0027 / 0028，Panelo 的空态没有彩色块） */}
-      <If when={!present(illustration()) ? props.icon : undefined}>
+      <If when={!present(illustration()) && !art() ? props.icon : undefined}>
         {(name) => (
           <View testID={props.testID ? `${props.testID}-icon` : undefined} classList={{ 'mb-3': !compact(), 'mb-2': compact() }}>
             <If when={typeof name() === 'string' ? (name() as IconName) : undefined} else={<Image src={name() as ImageAsset} style={{ width: iconSize(glyph()), height: iconSize(glyph()), tintColor: token('text-tertiary') }} />}>
@@ -66,16 +90,16 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
           </View>
         )}
       </If>
-      <Text class="font-medium text-foreground text-center" classList={{ [TEXT_SIZE.bodyLg]: !compact() && !TOUCH, [TEXT_SIZE.body]: compact() || TOUCH }}>
+      <Text class="text-foreground text-center" classList={{ [`${TEXT_SIZE.title} font-semibold`]: page(), [`${roomy() ? TEXT_SIZE.bodyLg : TEXT_SIZE.body} font-medium`]: !page() }}>
         {props.title}
       </Text>
       <If when={props.description}>
-        <Text class="mt-1 max-w-70 text-muted-foreground text-center" classList={{ [TEXT_SIZE.body]: !compact() && !TOUCH, [TEXT_SIZE.small]: compact() || TOUCH }}>
+        <Text class="max-w-70 text-muted-foreground text-center" classList={{ [`mt-1.5 ${TEXT_SIZE.body}`]: page(), [`mt-1 ${roomy() ? TEXT_SIZE.body : TEXT_SIZE.small}`]: !page() }}>
           {props.description}
         </Text>
       </If>
       <If when={present(action())}>
-        <View class="mt-3">{action() as JSX.Element}</View>
+        <View classList={{ 'mt-4': page(), 'mt-3': !page() }}>{action() as JSX.Element}</View>
       </If>
     </View>
   )

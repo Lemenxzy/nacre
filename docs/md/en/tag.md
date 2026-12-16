@@ -212,7 +212,7 @@ export function TagSelectable() {
 | `label` * | `string` | — |  |
 | `tone` | `TagTone` | `'neutral'` |  |
 | `variant` | `TagVariant` | `'text'` |  |
-| `size` | `'sm' \| 'md'` | — | sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） |
+| `size` | `'sm' \| 'md'` | — | sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态） |
 | `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
 | `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
 | `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |

@@ -607,6 +607,7 @@ Use the public `nacre` components and semantic colors. Share data and actions ac
 - Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.
 - Use `SelectMenu`, `ComboboxPopover` or `Cascader`. On phones these open a bottom sheet. Single selection commits on tap. Multiple selection commits on confirmation. Cancel or swipe down to discard drafts. Go back one level at a time in a cascade.
 - Use `TouchSheet` for custom panels. Cancel and Back share the leading slot. Keep confirmation at the bottom. Give each `TouchAction` an accessible label and expose its expanded state when applicable.
+- Reveal a row’s trailing actions (flag, delete, more) with `SwipeRow`; the same actions must also be reachable from the detail or a long press menu. Call `closeSwipeRows()` when the list scrolls.
 
 ## Sizes and shapes
 
@@ -3740,7 +3741,7 @@ export function FieldHorizontal() {
 | `orientation` | `'vertical' \| 'horizontal'` | — | vertical（默认）：标签在上，表单与右栏 horizontal：标签在左定宽（默认 96）。手机放不下 160pt 控件时标签移到上方 |
 | `labelWidth` | `number \| 'flex'` | — | horizontal 时标签列宽；flex 是设置行：标签与说明占左边剩余宽度（说明、错误在标签下面），控件贴右。 |
 | `alignTop` | `boolean` | — | horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 |
-| `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） |
+| `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt） |
 | `labelWeight` | `'medium' \| 'normal'` | — | 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 |
 | `errorTestID` | `string` | — | 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） |
 | `class` | `string` | — |  |
@@ -3866,7 +3867,7 @@ export function SegmentedSizes() {
 
 ### Fill
 
-fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.
+Use fill to align a list filter with the search field above it. Each segment takes its content width and an equal share of the remaining space. On desktop, sm segments reduce side padding before truncating labels. Omit counts in narrow columns.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -4513,6 +4514,103 @@ export function TouchNavigationUsage() {
 ## Related
 
 - Tabs (tabs)
+
+---
+
+# Swipe row · SwipeRow
+
+> A phone list row that reveals trailing actions on a left swipe: the buttons slide in over the right edge and the row body only moves out of the way of its leading avatar. It binds horizontal drags only, so vertical gestures still scroll the list, and only one row is open at a time.
+
+Status: experimental · Components: SwipeRow, closeSwipeRows
+
+## Import
+
+```tsx
+import { SwipeRow, closeSwipeRows } from 'nacre'
+```
+
+## Swipe to reveal actions
+
+Release past half of the total button width to open; otherwise the row springs back. Pressing a button closes the row and then runs the action. Swiping another row, scrolling the list, or tapping an open row’s content closes it.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows } from 'nacre'
+
+export function SwipeRowUsage() {
+  const people = signal([
+    { id: 'a', name: 'Amy Chen', note: 'Call back by Friday' },
+    { id: 'b', name: 'Ben Ito', note: 'Documents submitted' },
+    { id: 'c', name: 'Cara Lin', note: 'Waiting for confirmation' },
+  ])
+  const flagged = signal<string[]>([])
+  return (
+    <View class="bg-card">
+      {people().map((person) => (
+        <SwipeRow
+          rowKey={person.id}
+          shift={64}
+          testID={`swipe-${person.id}`}
+          actions={[
+            { key: 'flag', label: flagged().includes(person.id) ? 'Unflag' : 'Flag', tone: 'brand', onPress: () => flagged.update((ids) => (ids.includes(person.id) ? ids.filter((id) => id !== person.id) : [...ids, person.id])) },
+            { key: 'delete', label: 'Delete', tone: 'destructive', onPress: () => people.update((list) => list.filter((p) => p.id !== person.id)) },
+          ]}
+        >
+          <View testID={`swipe-row-${person.id}`} class="h-16 px-4 flex-row items-center gap-3" onPress={() => closeSwipeRows()}>
+            <Avatar name={person.name} />
+            <View class="flex-1 min-w-0">
+              <Text class={`${TEXT_SIZE.body} text-foreground`}>{person.name}</Text>
+              <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{flagged().includes(person.id) ? 'Flagged · ' + person.note : person.note}</Text>
+            </View>
+          </View>
+        </SwipeRow>
+      ))}
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- The actions are also exposed as screen reader custom actions named by label, so they don’t depend on the gesture.
+- While closed, the button layer is hidden from screen readers; it enters the tree once the row is open.
+
+## Do / Don’t
+
+**Do**
+
+- Wire the list’s onScrollDragStart to closeSwipeRows() so scrolling closes an open row
+- Call closeSwipeRows() first in the row’s own press handler and stop if it returns true, so the press only closes
+- Keep to three actions or fewer, destructive on the right
+- Set shift to the distance from the row start to the text start plus a margin, so the row body only gives up its avatar
+
+**Don’t**
+
+- Make a swipe the only way to reach an action (it must also be in the detail or a long press menu)
+- Put a horizontal scroller inside SwipeRow
+
+## API
+
+### SwipeRow
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `rowKey` * | `string` | — | 行的标识；同一时刻只有一行展开，列表复用格子时换了 key 的行直接归位 |
+| `actions` * | `SwipeRowAction[]` | — |  |
+| `shift` * | `number` | — | 展开时行身左移的距离（行首到文字起点再留出边距）：按钮从右缘盖上来，行身只让出这一截，其余内容仍可见 |
+| `testID` | `string` | — |  |
+| `children` * | `JSX.Element` | — |  |
+
+\* required
+
+### closeSwipeRows
+
+(see the source)
+
+## Related
+
+- List (list)
+- DropdownMenu (dropdown-menu)
 
 ---
 
@@ -6470,7 +6568,7 @@ export function TagSelectable() {
 | `label` * | `string` | — |  |
 | `tone` | `TagTone` | `'neutral'` |  |
 | `variant` | `TagVariant` | `'text'` |  |
-| `size` | `'sm' \| 'md'` | — | sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） |
+| `size` | `'sm' \| 'md'` | — | sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态） |
 | `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
 | `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
 | `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |
@@ -7979,7 +8077,7 @@ export function DescriptionListUsage() {
       <DescriptionList testID="desc-usage">
         <DescriptionItem label="Chat ID" value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label="Channel" value="Acme app" />
-        <DescriptionItem label="Started at" value="2026-11-05 09:12:30" />
+        <DescriptionItem label="Started at" value="2026-11-05 09:12:30" detail="Queued 45s" />
         <DescriptionItem label="Ended at" value={undefined} testID="desc-usage-empty" />
       </DescriptionList>
     </View>
@@ -8078,7 +8176,7 @@ export function DescriptionListDensity() {
 
 ### Key facts as tiles: layout="tiles"
 
-For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
+For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (12pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
 
 ```tsx
 import { View } from 'nsh'
@@ -8222,7 +8320,7 @@ export function CopyButtonUsage() {
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
 | `icon` | `IconName` | — | 标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
-| `detail` | `string` | — | 值后面的补充说明（排队时长、单位）：常规字重、弱化灰，跟在值后；说明内部不断行（窄栏里整段换到下一行），只对文字值生效 |
+| `detail` | `string` | — | rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。 |
 | `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |
@@ -8644,7 +8742,7 @@ export function TimelineRich() {
 
 # Highlight
 
-> Gives the parts of a search result that match the keyword the brand text color (brand-text) at weight 500, with no background; single line, truncated when it doesn’t fit.
+> Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.
 
 Status: stable · Components: Highlight
 
@@ -8664,6 +8762,8 @@ export function HighlightUsage() {
   return (
     <View class="w-80 max-w-full">
       <Highlight
+        lines={2}
+        showFullText
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="Opening an HK stock account requires an ID card and proof of address"
         keyword="account"
@@ -8745,7 +8845,7 @@ export function HighlightMatches() {
 **Don’t**
 
 - Use it to emphasize ordinary copy
-- Use it in multi-line body text (Highlight is single-line and truncates)
+- Use it for long passages that must stay fully visible
 
 ## API
 
@@ -8755,6 +8855,8 @@ export function HighlightMatches() {
 |---|---|---|---|
 | `text` * | `string` | — |  |
 | `keyword` | `string` | — |  |
+| `lines` | `1 \| 2` | — | 最多显示的行数，默认 1 行。 |
+| `showFullText` | `boolean` | — | 文字截断时，悬停显示全文。已有整行预览时无需开启。 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -9816,7 +9918,7 @@ export function DisclosureSection() {
 
 ### Group heading with an action
 
-variant="group": a list’s group heading, with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
+variant="group" + size="sm": a list’s group heading (size sets the fixed height and horizontal padding, so you don’t write heights yourself), with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -9831,7 +9933,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-active"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="Active"
         count={5}
         expanded={active()}
@@ -9840,7 +9942,7 @@ export function DisclosureActions() {
       <Disclosure
         testID="group-ended"
         variant="group"
-        class="h-7 px-1.5 rounded-md"
+        size="sm"
         title="Ended"
         count={endedCount()}
         actions={
@@ -9853,6 +9955,36 @@ export function DisclosureActions() {
         expanded={ended()}
         onPress={() => ended.update((v) => !v)}
       />
+    </View>
+  )
+}
+```
+
+### Sizes
+
+size sets the desktop heading row’s height and horizontal padding: the height is the control height token of the same size (by default xs 24 / sm 28 / md 32 / lg 36), with 12 padding for lg and 8 for the rest, following the theme density; use one size for the group headings in a list. It has no effect on phones.
+
+Phone: Phones don’t size the row with size: the heading is as tall as its text, and hitSlop extends the tap area to 44.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Disclosure } from 'nacre'
+
+export function DisclosureSizes() {
+  const open = signal<string | null>('md')
+  return (
+    <View class="w-80 max-w-full">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Disclosure
+          testID={`size-${size}`}
+          variant="group"
+          size={size}
+          title={'Group' + ' ' + size}
+          count={size.length}
+          expanded={open() === size}
+          onPress={() => open.set(open() === size ? null : size)}
+        />
+      ))}
     </View>
   )
 }
@@ -9949,7 +10081,7 @@ export function DisclosureLongTitle() {
 - Expand the most-used group by default
 - Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text
 - Expand only one record row at a time
-- Give the collapsible headings in one place the same variant and chevron position
+- Give the collapsible headings in one place the same variant, size and chevron position
 - Put actions on a group heading (Clear, New) in actions
 
 **Don’t**
@@ -9970,6 +10102,7 @@ export function DisclosureLongTitle() {
 | `onPress` * | `() => void` | — |  |
 | `disabled` | `boolean` | — |  |
 | `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
+| `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
 | `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
@@ -9979,7 +10112,7 @@ export function DisclosureLongTitle() {
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
 | `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类（高度、内边距、外边距、整行悬停底） |
+| `class` | `string` | — | 根节点的布局类（外边距、宽度） |
 
 \* required
 
@@ -10441,7 +10574,7 @@ export function PaneHeaderCustom() {
 
 | Key | Action |
 |---|---|
-| Tab | Tab moves through back, actions and close; the title is not focusable |
+| Tab | Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped. |
 
 ## Accessibility
 
@@ -10470,6 +10603,7 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
 | `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
 | `size` | `PaneHeaderSize` | — |  |
 | `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
@@ -10771,7 +10905,7 @@ export function ListTwoLine() {
 
 ### Compound rows
 
-content takes any content (title, time, a two-line summary, tags) with leading aligned to the top; actions are separate trailing actions that show on hover or while the row has focus and never press the row; onContextMenu takes the right-click.
+Use content for the title and summary. Place tags in footer on auto-height rows to keep actions below the summary. Hovering or focusing a row leaves the text width unchanged. Use onContextMenu for right-clicks.
 
 Phone: content holds anything (title, time, two-line excerpt, tags) with leading aligned to the top; trailing actions are always visible on phones and don’t trigger the row.
 
@@ -10821,14 +10955,10 @@ export function ListCompound() {
                     <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
                     <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
                   </View>
-                  <Text class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                  {notice.tag ? (
-                    <View class="flex-row pt-0.5">
-                      <Tag variant="soft" tone="warning" label={notice.tag} />
-                    </View>
-                  ) : undefined}
+                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
                 </View>
               }
+              footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$Delete: ${notice.title}`)} />}
             />
           ))}
@@ -10942,9 +11072,9 @@ export function ListDisabledCompound() {
 }
 ```
 
-### Flush rows (main list)
+### Flush rows
 
-Give flush to a main list that shows which item is open, such as the conversation list column: the row spans the column with no rounding and 16 side padding (the page margin), outside a ListBox; draw separators yourself (h-px bg-border). Selection only switches to a lighter neutral fill (row-selected) with no bar on the left edge, and the text keeps its colors (ADR 0035). Popover and picker lists keep the default inset rounded rows.
+Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on each side and uses row-selected for its selected background. Add separators if needed. Use the default inset rows to keep space between hovered and selected items.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -10989,9 +11119,9 @@ export function ListFlush() {
 
 ### Fixed height
 
-Give height when a virtual list needs rows of equal height (80 in the conversation list): the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
+Give height when a virtual list needs rows of equal height: the row no longer grows with its content, and the avatar and content center vertically; onHoverChange reports the pointer entering and leaving, for hints in content that only show on hover.
 
-Phone: Give a height for equal-height rows in a virtual list (80 in the chat list): rows no longer grow with content, and avatar and content center vertically.
+Phone: Give a height for equal-height rows in a virtual list: rows no longer grow with content, and avatar and content center vertically.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -11057,7 +11187,7 @@ export function ListFixedHeight() {
 
 **Do**
 
-- Put ListRow in a ListBox (except flush rows)
+- Use ListBox for inset rows and leave space around each cell in virtual lists
 - Truncate long titles and show them in full on hover
 - Use a fixed trailingWidth for trailing status
 - Put edit and delete in actions, not in content
@@ -11079,15 +11209,16 @@ export function ListFixedHeight() {
 | `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
 | `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
 | `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 |
+| `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
-| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
+| `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
 | `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
-| `flush` | `boolean` | — | 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
+| `flush` | `boolean` | — | 需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
 | `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
 | `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
 | `disabled` | `boolean` | — |  |
@@ -12179,7 +12310,7 @@ export function TableAutoFit() {
 | `state` | `QueryTableState` | — |  |
 | `loading` | `boolean` | — |  |
 | `replacing` | `boolean` | — | 这次加载的是另一份结果（换了分段、筛选、翻页、排序），旧行不再有看的意义：加载一开始行区就盖上骨架， 新行换完再淡出。不给（或原页重查）时加载态是半透明淡化，旧结果照样看得见、滚得动 |
-| `density` | `'default' \| 'compact' \| 'dense'` | — | default 表头 40 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 |
+| `density` | `'default' \| 'compact' \| 'dense'` | — | default 表头 36 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 |
 | `arrowKeys` | `'focus' \| 'page'` | — | ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键； `page` 整页都归表格（记录页：表格是页面的主体，进页就能 ↑↓）。整页键盘模型第二期接上区域后，`page` 改为「表格所在区域有焦点」 |
 | `verticalScrollbar` | `boolean` | — | 竖向滚动条，默认显示；所在分栏做宽度动画时关掉，免得它跟着表格右缘横扫过去 |
 | `sort` | `QuerySort \| null` | — |  |
@@ -15260,7 +15391,7 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ## Grouped messages and actions
 
-Left and right bubbles, as in Telegram and WhatsApp: incoming on the left, outgoing on the right. Consecutive messages from one sender form a group. The name appears only on the first line of the group’s first bubble, as the name alone (ChatBubble author). Position and fill already tell clients from agents, so those get no role label; only senders that share the agent side but aren’t human agents, such as AI or the system, get one, as “name · AI” (authorTag; the app derives it from the sender type), colored per person (authorColor, the same palette as initials avatars). Avatars on both sides sit at the bottom of the group’s last bubble, which also carries the tail. Inside a group, corners on the sender’s side tighten so the bubbles read as one chain, 2pt apart. Images and files in a group are bubbles of that group and share its left edge. Bubbles take at most two thirds of the message area, capped at 520 and shrinking with narrow windows, and the avatar sits 12 away (6 from the tail tip). The app decides whether a group head shows the name (not when the same person continues on that side). A group head right after a date, unread line or system line passes afterSeparator so the group gap is not added twice. The hover toolbar sits just outside that bubble and stays hidden when it does not fit (the context menu still has every action). Each bubble shows its own time in the bottom-right corner (ChatBubble time), followed by delivery for outgoing messages (ChatDeliveryIndicator size="sm" in ChatBubble status): beside the text when it fits, otherwise on the next line, aligned right. Hover or focus the second question to reveal an icon-only toolbar beside the bubble; it never repeats the time or delivery. The app controls actionsVisible. Set pending while sending to announce the row as busy.
+Incoming messages appear on the left and outgoing messages on the right. Pass matching first and last flags to ChatMessage and ChatBubble to mark the edges of a group. The avatar aligns with the top of the header and the name aligns with the inner text edge. Put the time toward the center and use authorTag for roles such as AI. Leave 4pt between messages and 16pt between groups. Set afterSeparator below a divider. Desktop avatars sit 8pt from the bubble. The bubble column uses up to two thirds of the available width, capped at 520pt. Hover over later bubbles for timeTooltip. Delivery marks and actions align with the last line. Hover or focus the second question to reply.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -15270,27 +15401,29 @@ import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReply
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
   const agent = () => 'Lin Jiayi'
+  // 自己发的组头写「我」（GoMyDesk 的 Me），头像仍是自己的
+  const me = () => 'Me'
   const question = () => 'When are the results out?'
   const reply = () => 'Reply'
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
   const read = () => <ChatDeliveryIndicator size="sm" status="read" label="Read" />
-  const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />
+  const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} />
   const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
-    <ChatMessage side={side} first last afterSeparator={afterSeparator} inset={21} avatar={avatarOf(side)}>
-      <ChatBubble side={side} first last author={side === 'incoming' ? customer() : agent()} time={time} status={side === 'outgoing' ? read() : undefined}>
+    <ChatMessage side={side} first last afterSeparator={afterSeparator} avatar={avatarOf(side)}>
+      <ChatBubble side={side} first last author={side === 'incoming' ? customer() : me()} time={time} status={side === 'outgoing' ? read() : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
   )
   const questionRow = (openMenu?: () => void) => (
     <View onFocusIn={() => focused.set(true)} onFocusOut={() => focused.set(false)}>
-      <ChatMessage testID="demo-chat-in-2" side="incoming" last inset={21} avatar={<Avatar testID="demo-chat-in-avatar" size={32} name={customer()} />}
+      <ChatMessage testID="demo-chat-in-2" side="incoming" last
         onLongPress={openMenu} focusable={!TOUCH} accessibilityLabel={question()} onHoverChange={(next) => hovered.set(next)}
         actionsVisible={hovered() || focused()} actionsTestID="demo-chat-actions"
-        actions={<IconButton size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
-        <ChatBubble testID="demo-chat-in-2-bubble" side="incoming" last time="10:42" timeTestID="demo-chat-group-time">
+        actions={<IconButton round size="xs" icon="reply" testID="demo-chat-reply" label={reply()} onPress={() => quoting.set(true)} />}>
+        <ChatBubble testID="demo-chat-in-2-bubble" side="incoming" last time="10:42" timeTooltip="Today 10:42:18">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{question()}</Text>
         </ChatBubble>
       </ChatMessage>
@@ -15301,21 +15434,21 @@ export function ChatMessageUsage() {
       <ChatDatePill testID="demo-chat-date" label="Today" />
       {earlier('incoming', '10:32', 'Hi, I applied for an IPO yesterday. Where can I check its status?', true)}
       {earlier('outgoing', '10:33', 'Open your subscription history and select the application to see its status.')}
-      {/* 一组两条：名字只在组首气泡里，头像与尾巴只在组尾 */}
-      <ChatMessage testID="demo-chat-in-1" side="incoming" first inset={21}>
-        <ChatBubble testID="demo-chat-in-1-bubble" side="incoming" first author={customer()} authorTestID="demo-chat-in-1-author" time="10:42">
+      {/* 一组两条：组头（名字、时间）和头像只在组首；组内第二条不写时间，悬停气泡看完整时间 */}
+      <ChatMessage testID="demo-chat-in-1" side="incoming" first avatar={<Avatar testID="demo-chat-in-avatar" size={32} name={customer()} />}>
+        <ChatBubble testID="demo-chat-in-1-bubble" side="incoming" first author={customer()} authorTestID="demo-chat-in-1-author" time="10:42" timeTestID="demo-chat-group-time">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>What’s the allotment rate, roughly?</Text>
         </ChatBubble>
       </ChatMessage>
       {TOUCH
         ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
         : questionRow()}
-      <ChatMessage testID="demo-chat-out-1" side="outgoing" first inset={21}>
-        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={agent()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label="Read" />}>
+      <ChatMessage testID="demo-chat-out-1" side="outgoing" first avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} />}>
+        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label="Read" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Results usually come out the evening before listing</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" last inset={21} pending avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} self />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" last pending>
         <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" label="Sending" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I’ll send you the link shortly</Text>
         </ChatBubble>
@@ -15356,9 +15489,9 @@ export function ChatCurrentBubble() {
 
 ### Bubble surfaces
 
-filled (the default) draws left and right bubbles: bubble-other for incoming and bubble-self for outgoing. In a group, corners on the sender’s side tighten and the last bubble carries the tail. borderClass (such as a quality review flag) traces the bubble edge without taking space, so a late result does not rewrap the text. attachment holds file rows, audio, video and card messages directly on the bubble, with the time on its own line at the right. time and status sit in the bottom-right corner. Use media for a single image: the image sits inside a bubble of the same fill with a 4pt inset, clipped to concentric corners (the outer radius minus 4). The name and quote go above the image, and the tail of the last bubble grows from the outer bubble. plain is deprecated and draws as filled.
+The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop corners are 12pt, tightening to 4pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
 
-Phone: Touch devices use the same colors as desktop: a brand tint for outgoing bubbles, a dark brand color with light text in Dark Mode. Apply chatTextClass(side) to the text.
+Phone: On touch devices a single line has a 44pt bubble with a 16pt radius. Adjacent corners use 6pt. Use chatTextClass(side) for the text.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -15369,9 +15502,9 @@ export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="Chen Zhiyuan">{text('incoming', 'Incoming · with tail')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="Read" />}>{text('outgoing', 'Outgoing · brand tint')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-destructive">{text('outgoing', 'Border (QC hit)')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="Chen Zhiyuan">{text('incoming', 'Incoming · neutral, on the left')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="Read" />}>{text('outgoing', 'Outgoing · theme tint on the right')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', 'Custom outline')}</ChatBubble>
       <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment · card inside the bubble', 'attachment')}</ChatBubble>
     </View>
   )
@@ -15412,7 +15545,7 @@ export function ChatMessageCollapsible() {
 
 ### Delivery and retry
 
-Sending shows a loader, sent a single check, delivered two gray checks and read two success-colored checks. A red warning marks a failed send. It can be activated when onRetry is provided and retry is enabled.
+Sending shows a loader, sent a single check, delivered two gray checks and read two checks in bubble-self-accent. A red warning marks a failed send. It can be activated when onRetry is provided and retry is enabled.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -15462,7 +15595,7 @@ export function ChatMessageDelivery() {
 ## Accessibility
 
 - Give a focusable row an accessibilityLabel that identifies the message.
-- Delivery states announce label. A failed send uses retryLabel when provided.
+- Delivery states announce label. When retry is available, the button uses retryLabel if provided.
 - Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance.
 
 ## Do / Don’t
@@ -15486,16 +15619,16 @@ export function ChatMessageDelivery() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 一组的第一条：上方留组间距 12（macOS「信息」的组间 8–12）；组内后续消息只隔 2，连成一串 |
-| `last` | `boolean` | — | 一组的最后一条：头像贴在这条气泡的底边旁（气泡的尾巴由 ChatBubble last 画） |
-| `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读线、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 12 |
-| `avatar` | `JSX.Element` | — | 头像（只在 last 时画）：对方在气泡左侧、我方在右侧，底边贴组内最后一条气泡的底边（Telegram）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐；手机我方不画头像 |
+| `first` | `boolean` | — | 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 |
+| `last` | `boolean` | — | 一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角 |
+| `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
+| `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。两侧都画，自己的就是自己的头像；手机我方不画头像 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
-| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间与送达状态在气泡里，不进工具条）：贴在气泡外侧（对方在右、我方在左），没有底板、描边和投影，对着气泡第一行； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
+| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
 | `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
 | `actionsTestID` | `string` | — |  |
 | `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单） |
-| `leading` | `JSX.Element` | — | 气泡旁的小件（发送失败的感叹号）：在气泡靠消息区中间的一侧、与气泡底对齐。送达状态放进气泡右下角（ChatBubble status），不走这里 |
+| `leading` | `JSX.Element` | — | 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
@@ -15520,24 +15653,23 @@ export function ChatMessageDelivery() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 在一组里的位置（Telegram 的成组圆角）：外侧一律大圆角；组内相邻的气泡在发送方那一侧（对方左、我方右）的角收小，连成一串。 first：组首，发送方一侧的上角保持大圆角；last：组尾，发送方一侧的下角接尾巴。都不给是单独一条普通气泡（没有尾巴，通话转写这类用） |
+| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
 | `last` | `boolean` | — |  |
-| `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方 bubble-other 底（浅色是 iMessage 那种浅灰），我方 bubble-self 底（页面底叠一点品牌色）；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片），时间单独一行靠右； compact 缩小纵向内边距并保留 1pt 描边；media 用在单张图片：图片放进同色气泡里，四周 4 的窄边、同心圆角，组尾的尾巴长在外层气泡上 |
-| `author` | `string` | — | 组首气泡第一行的名字（半粗）；组内其余气泡不给 |
+| `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
+| `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
 | `authorTestID` | `string` | — |  |
-| `authorColor` | `ColorToken` | — | 名字的颜色，一人一色（Telegram）：应用按人的稳定 id 从人名色板取（同字母头像的取号）。 不给时按一侧取 bubble-other-accent / bubble-self-accent |
-| `authorTag` | `string` | — | 名字后的发送方角色，写成「名字 · AI」：只给靠左右位置和气泡底色分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席不写（位置和底色已经说清楚，再写一遍是重复信息）。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
+| `authorTag` | `string` | — | 名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
 | `authorTagTestID` | `string` | — |  |
-| `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在名字之后、正文之上，单独占一行、撑满气泡的内容宽；气泡右下角的时间只跟正文排，不挂在引用块旁边。 没有引用时不给（给了就留出与正文的间距） |
+| `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距） |
 | `current` | `boolean` | — | 当前句。传入后切换时保留相同的描边宽度 |
 | `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
-| `borderClass` | `string` | `'border-border'` | 描边颜色类（如质检命中 `border-destructive`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
-| `time` | `string` | — | 气泡右下角的小号时间（应用格式化，如「18:06」）：正文放得下就和最后一行并排，放不下换到下一行靠右，不会压住正文； 单张图片（media）浮在图片右下角的暗底上；attachment 单独一行靠右 |
-| `timeTooltip` | `string` | — | 时间的悬停提示（完整时间，含秒） |
+| `borderClass` | `string` | `'border-border'` | 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
+| `time` | `string` | — | 组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip |
+| `timeTooltip` | `string` | — | 完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它 |
 | `timeTestID` | `string` | — |  |
-| `status` | `JSX.Element` | — | 跟在时间后面的送达状态（ChatDeliveryIndicator size="sm"），只给我方消息 |
+| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
 | `children` * | `JSX.Element` | — |  |
 
@@ -15551,8 +15683,8 @@ export function ChatMessageDelivery() {
 | `label` * | `string` | — | 状态说明（读屏名与悬停提示）：「发送中」「已发送」「已读」；失败时是失败原因 |
 | `onRetry` | `() => void` | — | 失败时点了重发；不给或 retryDisabled 时不可点，但红色标识仍是实色（不跟着淡到 40%） |
 | `retryDisabled` | `boolean` | — |  |
-| `retryLabel` | `string` | — | 失败钮的读屏名，如「重试」 |
-| `size` | `'sm' \| 'md'` | — | sm 用在气泡右下角、跟在时间后面（图标 14）；默认 md（图标 16） |
+| `retryLabel` | `string` | — | 可重试时的读屏名，如「重试」。未设置或不可重试时读 label |
+| `size` | `'sm' \| 'md'` | — | sm 用在气泡旁（ChatBubble status，气泡内侧对着最后一行，图标 14）；默认 md（图标 16） |
 | `testID` | `string` | — |  |
 
 \* required
@@ -15593,23 +15725,35 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## A reference inside a bubble
 
-Pass the reference to ChatBubble’s quote. It sits on its own line after the sender name and above the reply text, spans the bubble, and keeps the bubble’s time next to the text only. Show the original author and a one-line excerpt. The reference has one small 4pt radius, and the bar is its left edge. Pass color for the quoted person’s name color (one color per person, as in their bubble’s first line) for the bar, name and tint, and side for the bubble that contains it so the tint mixes into that bubble as a solid color. In the example an agent’s bubble quotes the client in the client’s color. In the workbench, pressing it scrolls to the original and briefly highlights it. The reply context opens from the context menu instead. In the example, press the reference to highlight the original above.
+Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. The author and single-line excerpt share the bubble background, 8pt above the reply. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, cleanup, signal } from 'nsh'
 import { Avatar, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
+function createReplyHighlight() {
+  const highlighted = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
+  return { highlighted, locate }
+}
+
 export function ChatReplyUsage() {
-  const located = signal(false)
+  const { highlighted, locate } = createReplyHighlight()
   const original = () => 'Change the settlement currency in “Assets › Cash › Settlement currency”'
   const reply = () => 'After the change, new trades settle in HKD'
   const customer = () => 'Chen Zhiyuan'
   const agent = () => 'Lin Jiayi'
   const read = () => <ChatDeliveryIndicator size="sm" status="read" label="Read" />
   const row = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false, testID?: string) => (
-    <ChatMessage testID={testID} side={side} first last afterSeparator={afterSeparator} inset={21} highlighted={testID && located() ? 'flash' : null}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
+    <ChatMessage testID={testID} side={side} first last afterSeparator={afterSeparator} highlighted={testID && highlighted() ? 'flash' : null}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
       <ChatBubble side={side} first last author={side === 'incoming' ? customer() : agent()} time={time} status={side === 'outgoing' ? read() : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
@@ -15621,12 +15765,12 @@ export function ChatReplyUsage() {
       {row('incoming', '09:45', 'Where do I change my settlement currency to HKD?', true)}
       {row('outgoing', '09:46', original(), false, 'demo-reply-original-row')}
       {row('incoming', '09:56', 'Found it and made the change. What currency will my new orders settle in?')}
-      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first last inset={21} avatar={<Avatar size={32} name={agent()} self />}>
-        {/* 引用块在名字之后、单独一行在正文之上，颜色跟所在气泡；点了跳到原消息并闪一下 */}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first last avatar={<Avatar size={32} name={agent()} />}>
+        {/* 原作者与摘要直接排在回复上方。点击或按回车定位原消息。 */}
         <ChatBubble side="outgoing" first last author={agent()} time="09:57" status={read()}
           quote={<ChatReplyReference testID="demo-reply" author={agent()} side="outgoing" preview={original()}
-            accessibilityLabel="Go to the original message"
-            onPress={() => located.set(true)} />}>
+            openHint="Go to original message"
+            onPress={locate} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         </ChatBubble>
       </ChatMessage>
@@ -15639,7 +15783,7 @@ export function ChatReplyUsage() {
 
 ### Media, files and recalled messages
 
-Use leading for an image or video thumbnail or type icon, a speaker icon for audio, and an icon with the filename for a file. Omit onPress for a read-only preview. Pass disabled when the original has been recalled and use disabledHint to explain the reason on desktop.
+Use leading for a thumbnail or type icon and preview for the filename or excerpt. Omit onPress for read-only content. When the original is recalled, remove the thumbnail, replace preview with a recall notice and set disabled.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -15649,7 +15793,7 @@ import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 export function ChatReplyKinds() {
   const customer = () => 'Chen Zhiyuan'
   const recalled = () => 'The original was recalled'
-  // 引用块的颜色跟所在气泡：对方气泡里是对方的名字色，我方气泡里是我方的，不管被引用的是谁
+  // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
@@ -15667,9 +15811,8 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I got your voice message</Text>
       </ChatBubble>
       <ChatBubble side="outgoing"
-        quote={<ChatReplyReference side="outgoing" color="bubble-other-accent" testID="demo-reply-disabled" author={customer()} preview="Add me on WeChat"
-          disabled disabledHint={recalled()} onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{recalled()}</Text>
+        quote={<ChatReplyReference side="outgoing" color="bubble-other-accent" testID="demo-reply-disabled" author={customer()} preview={recalled()} disabled />}>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Could you send it again?</Text>
       </ChatBubble>
     </View>
   )
@@ -15687,10 +15830,8 @@ import { Text, View, cleanup, signal } from 'nsh'
 import { Button, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
-export function ChatReplyComposer() {
-  const quoting = signal(true)
+function createReplyHighlight() {
   const highlighted = signal(false)
-  const original = () => 'What’s the allotment rate, roughly?'
   let timer: ReturnType<typeof setTimeout> | undefined
   const locate = () => {
     if (timer !== undefined) clearTimeout(timer)
@@ -15698,6 +15839,13 @@ export function ChatReplyComposer() {
     timer = setTimeout(() => highlighted.set(false), 1500)
   }
   cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
+  return { highlighted, locate }
+}
+
+export function ChatReplyComposer() {
+  const quoting = signal(true)
+  const { highlighted, locate } = createReplyHighlight()
+  const original = () => 'What’s the allotment rate, roughly?'
   return (
     <View class="w-105 max-w-full gap-2">
       <ChatMessage testID="demo-reply-original" side="incoming" first last highlighted={highlighted() ? 'flash' : null}>
@@ -15755,18 +15903,19 @@ export function ChatReplyComposer() {
 |---|---|---|---|
 | `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
-| `side` | `ChatSide` | `'incoming'` | 引用块所在气泡的一侧（message 变体）：淡底按这只气泡的底色混出来 |
-| `color` | `ColorToken` | — | 被引用人的人名色（message 变体）：竖条、名字与淡底都用它，同这个人在气泡第一行的名字色（Telegram 一人一色）。 不给时按 side 取 bubble-other-accent / bubble-self-accent |
+| `side` | `ChatSide` | `'incoming'` | 引用所在气泡的一侧，未传 color 时决定竖线颜色 |
+| `color` | `ColorToken` | — | message 变体左侧竖线的颜色，通常取原作者的头像色号。作者和摘要使用中性文字色 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
 | `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
+| `openHint` | `string` | — | message 变体的跳转操作说明，用于悬停提示和默认读屏名 |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
 | `dismissLabel` | `string` | — |  |
 | `accessibilityLabel` | `string` | — |  |
-| `testID` | `string` | — | 根节点；可点区 `${testID}-open`、取消钮 `${testID}-dismiss`、摘要 `${testID}-text` |
+| `testID` | `string` | — | message 的操作在根节点，竖线为 `${testID}-mark`。composer 的可点区为 `${testID}-open`、取消钮为 `${testID}-dismiss`。摘要为 `${testID}-text` |
 | `class` | `string` | — |  |
 
 \* required
@@ -15793,7 +15942,7 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ## Dates and unread boundaries
 
-On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider precedes the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the sender name in the first bubble with separator spacing.
+On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider shows a centered, muted label without lines above the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header above the first bubble with separator spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -15804,9 +15953,9 @@ export function ChatTimelineUsage() {
   const customer = () => 'Chen Zhiyuan'
   const agent = () => 'Lin Jiayi'
   const line = (side: 'incoming' | 'outgoing', time: string, body: string, first = true, last = true, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator} inset={21}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
-      {/* 左右气泡：名字在组首气泡里，头像贴组尾气泡的底边 */}
+    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
+      {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
       <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
         status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label="Read" /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
@@ -15821,7 +15970,7 @@ export function ChatTimelineUsage() {
       <ChatDatePill label="Today" />
       {line('incoming', '09:32', 'It hasn’t arrived yet', true, true, true)}
       {line('outgoing', '09:33', 'Please send the transfer reference so I can check its status.')}
-      <ChatUnreadDivider testID="demo-unread" inset={21} label="New messages" />
+      <ChatUnreadDivider testID="demo-unread" label="New messages" />
       {line('incoming', '10:04', 'Could you check for me?', true, false, true)}
       {line('incoming', '10:04', 'Reference T0123', false, true)}
     </View>
@@ -16046,7 +16195,7 @@ export function ChatSystemLineUsage() {
       <View testID="demo-system-thread" class="w-full pb-4">
         <ChatDatePill label="Today" />
         {TOUCH ? <LongPressMenu scrim={false} inverse items={() => [{ label: copyLabel(), icon: 'copy', onSelect: () => copied.set(true) }]}>{line}</LongPressMenu> : line()}
-        <ChatMessage side="incoming" first last inset={21} avatar={<Avatar size={32} name={customer()} />}>
+        <ChatMessage side="incoming" first last avatar={<Avatar size={32} name={customer()} />}>
           <ChatBubble side="incoming" first last author={customer()} time="09:41">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>OK, I’ll ask again tomorrow</Text>
           </ChatBubble>
@@ -16842,7 +16991,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 
 ## Usage
 
-Full-page empty state (md, the default): fills its parent, which needs a height; put the action in action.
+Full-page empty state (md, the default): fills its parent, which needs a height; on desktop, when art is given, a grayscale illustration sits above a 16pt semibold title; put the action in action.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -16903,6 +17052,7 @@ export function EmptyStateFiltered() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
+        art="no-results"
         title={
           filters().length > 0
             ? 'No chat records match the filters'
@@ -16941,6 +17091,7 @@ export function EmptyStateError() {
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Customer profile loaded</Text>}>
         <EmptyState
           icon="warning"
+          art="error"
           title="Failed to load"
           description="Network error: the customer profile didn’t load"
           action={
@@ -16957,7 +17108,9 @@ export function EmptyStateError() {
 
 ### Loading a section
 
-PanelLoading is the loading state for right-panel sections and detail panels: a loader and a “Loading…” line, centered, at the same position as the title of an EmptyState size="sm", so nothing jumps when it turns into the empty state. In a panel that fills its height, pass class="grow mb-16" to both so they sit centered, slightly above the middle. It draws nothing for the first 300ms, then fades in, so fast responses never flash. Don’t draw a skeleton that guesses the final shape; when data is already there, refresh silently instead of showing it.
+PanelLoading is the first-load skeleton for right-panel sections and detail panels: no spinner and no “Loading…” text, though screen readers still hear “Loading”. It stays transparent for the first 300ms so fast responses never flash; the pulse stops when the system asks for reduced motion. When data is already there, refresh silently instead of showing it.
+
+Phone: PanelLoading is the first-load hint for sections and sheets: a loader and a “Loading…” line, centered. It draws nothing for the first 300ms, then fades in. When data is already there, refresh silently instead of showing it.
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
@@ -16976,8 +17129,35 @@ export function PanelLoadingExample() {
       <Button testID="demo-panel-reload" size="sm" onPress={reload}>Reload</Button>
       <View class="rounded-lg border border-border">
         <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="No tickets" />}>
-          <PanelLoading testID="demo-panel-loading" />
+          <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
+      </View>
+    </View>
+  )
+}
+```
+
+### Skeleton shapes
+
+Pick the shape closest to the real content: detail (default) is label and value rows for forms and details; list is two-line list items for notes, tickets and records; cards is equal-height blocks. count sets the number of rows.
+
+Phone: Touch draws no skeleton; shape and count have no effect.
+
+```tsx
+import { View } from 'nsh'
+import { PanelLoading } from 'nacre'
+
+export function PanelLoadingShapes() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-detail" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-list" shape="list" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-cards" shape="cards" count={2} />
       </View>
     </View>
   )
@@ -17046,6 +17226,39 @@ export function LoadMoreExample() {
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />
       </If>
+    </View>
+  )
+}
+```
+
+### Grayscale illustrations
+
+art picks a built-in illustration: no-data, no-results (search or filters), error (failed to load) and no-access. It is drawn only when you pass art: md draws the 192-wide page version, sm a 128-wide one; without art it is still the icon. Use it for whole-page and main-area empty states, not for side-panel sections, popovers or narrow panels. The illustration is tinted text-tertiary, so it works in light and dark.
+
+Phone: Touch draws no illustration and ignores art; it is still one secondary-colored icon.
+
+```tsx
+import { View } from 'nsh'
+import { EmptyState, TOUCH } from 'nacre'
+
+export function EmptyStateArt() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title="No records" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title="No matching customers" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-error" size="sm" art="error" title="Failed to load" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title="No access" />
+      </View>
+      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+        <EmptyState testID="demo-art-off" icon="chat" title="No chats" />
+      </View>
     </View>
   )
 }
@@ -17120,6 +17333,7 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
 | `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
 | `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
+| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
 | `title` * | `string` | — |  |
 | `description` | `string` | — |  |
 | `action` | `JSX.Element` | — |  |
@@ -17133,8 +17347,10 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | 文字，缺省为当前语言的「加载中…」。 |
-| `testID` | `string` | — | 根节点的测试标识。 |
+| `shape` | `PanelLoadingShape` | `'detail'` | 桌面骨架的形态，选最接近真实内容的一种，缺省 detail；触控端不看它 |
+| `count` | `number` | — | 几行或几块，缺省 detail 4、list 与 cards 3 |
+| `label` | `string` | — | 读屏名，缺省为当前语言的「加载中…」；桌面不显示成文字，触控端是 loader 旁的小字 |
+| `testID` | `string` | — | 根节点的测试标识；骨架是 `<testID>-skeleton`，每行 `<testID>-skeleton-row-<序号>` |
 | `class` | `string` | — | 补充布局类。 |
 
 \* required

@@ -9,7 +9,7 @@
     "control-icon-xs": "12px",
     "control-h-sm": "28px",
     "control-px-sm": "10px",
-    "r-control-sm": "8px",
+    "r-control-sm": "10px",
     "r-pill": "9999px",
     "r-detail-sm": "6px",
     "r-detail-md": "8px",
@@ -31,7 +31,7 @@
     "r-control-inner-xs": "6px",
     "field-px-sm": "13px",
     "field-inset-sm": "12px",
-    "r-control-inner-sm": "5px",
+    "r-control-inner-sm": "7px",
     "field-px-md": "13px",
     "field-inset-md": "12px",
     "r-control-inner-md": "7px",
@@ -45,9 +45,9 @@
   },
   "tokens": {
     "destructive-text": {
-      "note": "见 docs/design/2026-11-workbench/tokens.md §8；深色提亮一档，Tag 文字放在 muted 与 10% 浅色调底上 ≥ 4.5:1（评分 B9）；2026-11-27 再提到 #ff9494：危险菜单项在四种皮肤的当前行底上 ≥ 4.5:1（原 4.23，theme-import 校验）",
-      "light": "#9f0712",
-      "dark": "#ff9494"
+      "note": "错误和超时的文字与线性图标。各皮肤共用，当前菜单项和选中行浅底标签也要达到 4.5:1。",
+      "light": "#a52b3a",
+      "dark": "#ff9b9b"
     },
     "popover-glass": {
       "note": "浮层（菜单、下拉、提示、Toast）的玻璃底：半透明 popover，配 backdropFilter 模糊 + 饱和（packages/ui surface.ts floatStyle，tokens.md §1.7.3）",
@@ -82,14 +82,14 @@
       "dark": "#21c586"
     },
     "warning": {
-      "note": "警告状态色（Toast、待处理徽标）",
-      "light": "#f97316",
-      "dark": "#f59e0b"
+      "note": "警示标记和浅底色。与危险红分开，浅色在卡片和页面上的非文字对比度至少 3:1。",
+      "light": "#ac7600",
+      "dark": "#efb746"
     },
     "warning-text": {
-      "note": "见 docs/design/2026-11-workbench/tokens.md §8",
-      "light": "#733e0a",
-      "dark": "#f0b100"
+      "note": "等待、待跟进、警告文案和图标。选中行叠 14% 警示底后仍达到 4.5:1。",
+      "light": "#7a5900",
+      "dark": "#f3c363"
     },
     "info": {
       "note": "见 docs/design/2026-11-workbench/tokens.md §8",
@@ -159,24 +159,24 @@
       "dark": "#e3e5eb"
     },
     "bubble-other": {
-      "note": "对方（客户）消息气泡底。浅色是 iMessage 收到的消息那种浅灰，落在页面底（background）上分得出；深色 #2f3034 比页面底亮一级（macOS 的抬升层级）。消息流不铺底色，直接用页面底（2026-12-09 用户评审：消息流加灰底不对）",
-      "light": "#e7e9ed",
+      "note": "客户消息使用中性底色，浅色比页面深，深色比页面亮一级",
+      "light": "#eff0f3",
       "dark": "#2c303c"
     },
     "bubble-other-accent": {
-      "note": "对方（客户）的名字色：气泡第一行的名字、引用客户时的竖条与名字（引用块底是它的 10%）。蓝，与坐席的青分开；对两种气泡底和自身 10% 色调都过 AA",
+      "note": "对方气泡内引用竖线的默认色，传入原作者色时使用原作者色",
       "light": "#1857b3",
       "dark": "#a4c8ff"
     },
     "bubble-self-accent": {
-      "note": "我方（坐席、AI）的名字色：气泡第一行的名字、引用坐席时的竖条与名字（引用块底是它的 10%）。跟品牌色相，皮肤各自写；对两种气泡底和自身 10% 色调都过 AA",
+      "note": "已读双勾与我方引用竖线的默认色，引用传入原作者色时使用原作者色",
       "light": "#006b69",
       "dark": "#7ee3cf"
     },
     "bubble-self": {
-      "note": "自己消息气泡底：中性为主、只带一点品牌色。浅色是页面底上叠 8% 的 brand，深色是对方气泡底（比页面底亮一级）上叠 8% 的 brand；sRGB 叠色，结果写成实色，不靠半透明（NSH 读不到「减少透明度」，FINDINGS #158）。浅色读成带一点品牌色的白，与页面底、客户浅灰气泡三者分得开；深色是和对方气泡同一抬升层的带色灰（2026-12-09 用户评审：墨绿整块太深、抢发送按钮）。皮肤按同一比例各自写（neutral 的 brand 是灰，按 4%，否则和客户浅灰分不开）。对比度与三层色差由 app/chat/bubbleContrast.test.ts 钉住",
-      "light": "#e8f8f8",
-      "dark": "#2b3f40"
+      "note": "坐席回复使用低饱和度的皮肤色，与中性客户气泡区分，正文和引文仍使用高对比度文字",
+      "light": "#e1f4f2",
+      "dark": "#203b40"
     },
     "bubble-self-foreground": {
       "note": "自己消息气泡文字，跟随 foreground",
@@ -189,9 +189,13 @@
       "dark": "#00bc7d"
     },
     "presence-break": {
-      "note": "小休状态点：浅色压深到对白底 3.72:1（原 warning #f0b100 只有 1.91:1），深色仍跟 warning；形状是半实心点，不只靠颜色和在线区分",
-      "light": "#b77700",
-      "dark": "#f0b100"
+      "note": "小休的半实心点沿用警示标记，与在线实心点、离线空心点分开。",
+      "light": {
+        "from": "warning"
+      },
+      "dark": {
+        "from": "warning"
+      }
     },
     "presence-offline": {
       "note": "挂起 / 离线状态点（空心圈）：浅色同 control-border，对白底 3.45:1（原 text-tertiary 2.58:1）",
@@ -292,6 +296,11 @@
       "note": "勾选框、单选圈、开关关态的边界：对 background / card 至少 3:1（WCAG 1.4.11），input 只有 1.26:1",
       "light": "#848a98",
       "dark": "#767c90"
+    },
+    "filter-chip-active-border": {
+      "note": "生效筛选条件的描边：配 muted 底，比 border 深一档，和未生效的芯片分得开，又不用品牌色（品牌色只留给主操作与选中控件）。深色由 border 往前景色提亮一档（derived）",
+      "light": "#d1d5db",
+      "dark": "#3b404d"
     },
     "secondary-hover": {
       "note": "次按钮悬停底：reui secondary 往 foreground 混 5%（oklch），NSH 不支持 color-mix 所以落成实色",
@@ -404,32 +413,32 @@
       "dark": "#edcbe9"
     },
     "author-0": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#8f3735",
       "dark": "#ffaba4"
     },
     "author-1": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#7a4e00",
       "dark": "#e6bd77"
     },
     "author-2": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#0f6a31",
       "dark": "#95d7a2"
     },
     "author-3": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#00628d",
       "dark": "#7bd1f8"
     },
     "author-4": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#45509a",
       "dark": "#b0bfff"
     },
     "author-5": {
-      "note": "消息里的人名色（气泡第一行的名字、引用块的竖条 / 名字 / 淡底），一人一色：与字母头像同一函数按人的稳定 id 取第几号（packages/ui/src/avatarTone.ts 的 toneIndex），色相同 letter-*，明度另取（OKLCH 浅色 L .46 C .12、深色 L .82 C .10），在客户浅灰 / 各皮肤坐席气泡底与引用淡底上文字都 ≥ 4.5:1。由消息流接入（气泡名字与引用块），对比度由 app/chat/bubbleContrast.test.ts 按四套皮肤 × 浅深钉住",
+      "note": "原作者的引用竖线，色号与首字头像一致。取色按稳定身份分配，聊天正文和引文使用中性文字色。",
       "light": "#7c3b77",
       "dark": "#eaade3"
     },

@@ -145,7 +145,8 @@ function ChipFace(props: ChipFaceProps) {
         'border-border': !summary(),
         'hover:bg-hover-tint active:bg-selected-tint': !summary() && !props.open,
         'bg-selected-tint': !summary() && props.open,
-        'border-transparent': !!summary(),
+        'border-transparent': !!summary() && TOUCH,
+        'border-filter-chip-active-border': !!summary() && !TOUCH,
         // 有值：悬停 secondary-hover，按下与打开 secondary-pressed（比悬停深一档，打开时和悬停分得开）
         'bg-secondary hover:bg-secondary-hover active:bg-secondary-pressed': !!summary() && !props.open,
         'bg-secondary-pressed': !!summary() && props.open,

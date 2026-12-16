@@ -149,14 +149,10 @@ export function ListCompound() {
                     <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
                     <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
                   </View>
-                  <Text class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                  {notice.tag ? (
-                    <View class="flex-row pt-0.5">
-                      <Tag variant="soft" tone="warning" label={notice.tag} />
-                    </View>
-                  ) : undefined}
+                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
                 </View>
               }
+              footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} testID={`compound-delete-${notice.id}`} onPress={() => last.set(`${tx('删除：', 'Delete: ', '削除：', '刪除：')}${notice.title}`)} />}
             />
           ))}

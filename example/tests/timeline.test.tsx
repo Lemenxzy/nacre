@@ -20,9 +20,9 @@ test('Timeline：非末项底部留间距接连线，末项不留；当前节点
   await app.waitFor('id:example-TimelineUsage')
   const first = app.layout('id:timeline-usage-first')!
   const last = app.layout('id:timeline-usage-last')!
-  // 时间 14 + 2 + 正文 16 = 32；非末项再加 10
-  expect(first.height).toBe(42)
-  expect(last.height).toBe(32)
+  // 时间 16 + 2 + 正文 16 = 34；非末项再加 10
+  expect(first.height).toBe(44)
+  expect(last.height).toBe(34)
   // 当前节点圆点外有光晕层（测试树不报 accessibilityState.current，看截图）
   expect(app.shows('id:timeline-current-node')).toBe(true)
 })
@@ -67,8 +67,8 @@ test('Timeline collapseAfter：只排前 N 条，展开其余后能再收起；�
   expect(app.shows('id:timeline-collapse-2')).toBe(true)
   expect(app.shows('id:timeline-collapse-3')).toBe(false)
   expect(app.texts()).toContain('展开其余 2 条')
-  // 折起时第 N 条是末项：不留接连线的底距（时间 14 + 2 + 正文 16）
-  expect(app.layout('id:timeline-collapse-2')!.height).toBe(32)
+  // 折起时第 N 条是末项：不留接连线的底距（时间 16 + 2 + 正文 16）
+  expect(app.layout('id:timeline-collapse-2')!.height).toBe(34)
   const toggle = app.layout('id:timeline-collapse-toggle')!
   const body = app.layout('text:分配给 周雅')!
   expect(toggle.x).toBe(body.x)

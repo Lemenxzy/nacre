@@ -29,7 +29,7 @@ export type TagProps = {
   label: string
   tone?: TagTone
   variant?: TagVariant
-  /** sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态） */
+  /** sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态） */
   size?: 'sm' | 'md'
   /** 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 */
   icon?: IconName

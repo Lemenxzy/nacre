@@ -1,5 +1,5 @@
 // covers: ChatReplyReference
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
 test('ChatReplyReference：引用块在正文之上，点了定位原消息；只读内容与已撤回引用均不触发', async () => {
@@ -13,6 +13,30 @@ test('ChatReplyReference：引用块在正文之上，点了定位原消息；�
   await app.waitFor('id:demo-reply-original-row-locate')
   expect(app.accessibility('id:demo-reply-audio')?.role).not.toBe('button')
   expect(app.enabled('id:demo-reply-disabled')).toBe(false)
+})
+
+test('ChatReplyReference：浅深色都直接排在气泡底上，悬停不移动正文，键盘可定位', async () => {
+  const app = await open('./fixtures/chat-reply-usage.tsx', { platform: 'macos', width: 640, height: 640, clock: {} })
+  const quote = 'id:demo-reply'
+  await app.waitFor(quote)
+  const body = 'id:demo-reply-outgoing >> text:改完之后新成交按港币结算'
+  for (const scheme of ['light', 'dark'] as const) {
+    await app.setColorScheme(scheme)
+    const before = app.layout(body)!
+    expect(app.viewStyle(quote)?.backgroundColor).toBeUndefined()
+    expect(app.spanStyle('id:demo-reply >> text:结算币种在「资产 › 现金 › 结算币种」里改').color).not.toBe(app.spanStyle(body).color)
+    await app.hover(quote)
+    expect(app.layout(body)).toEqual(before)
+    await app.hover(body)
+  }
+  app.clock?.pause()
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.waitFor('id:demo-reply-original-row-locate')
+  await app.clock?.runFor(1600)
+  expect(app.shows('id:demo-reply-original-row-locate')).toBe(false)
+  await app.press(quote)
+  await app.waitFor('id:demo-reply-original-row-locate')
 })
 
 test('ChatReplyReference composer：「回复 作者：」+ 摘要，× 取消', async () => {

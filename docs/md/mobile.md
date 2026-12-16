@@ -10,6 +10,7 @@
 - 列表用 `TouchGroup` 包一组 `TouchRow`。说明放 `description`，行尾开关放 `trailing`，成对的标签和值用 `TouchValueRow`。进入下一级或选择时整行可点。
 - 选择用 `SelectMenu`、`ComboboxPopover`、`Cascader`。手机上用底部面板。单选点行提交，多选确认后提交，取消或下滑关闭时丢弃草稿。级联逐级返回。
 - 自定义面板用 `TouchSheet`。取消和返回共用标题栏起始侧，固定的确认操作留在底部。工具图标用 `TouchAction`，提供可读名称和展开状态。
+- 列表行的尾部动作（标记、删除、更多）用 `SwipeRow` 左滑露出，同一动作在详情或长按菜单里也要能到；滚动时调 `closeSwipeRows()`。
 
 ## 尺寸与形状
 

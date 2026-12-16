@@ -37,20 +37,46 @@ test('EmptyState illustration：插画代替图标徽记放在标题上方', asy
   await shotOf(app, '/tmp/loc-sync/gaps/empty-dark.png')
 })
 
-test('PanelLoading：300ms 内不渲染，之后出现，数据回来后换成空态且标题行位置不跳', async () => {
+test('PanelLoading：挂上 300ms 内骨架透明，之后出现、不写「加载中…」，读屏仍报忙；数据回来后换成空态', async () => {
   const app = await openPage('empty-state')
   await app.waitFor('id:demo-panel-loaded')
-  const title = app.layout('text:暂无提单')!
   await app.press('id:demo-panel-reload')
   await app.waitFor('id:demo-panel-loading')
+  expect(app.viewStyle('id:demo-panel-loading-skeleton')?.opacity).toBe(0)
+  await app.waitUntil(() => app.viewStyle('id:demo-panel-loading-skeleton')?.opacity === 1)
+  expect(app.count('id:demo-panel-loading-skeleton-row-0')).toBe(1)
   expect(app.shows('text:加载中…')).toBe(false)
-  await app.waitFor('text:加载中…')
-  const row = app.layout('text:加载中…')!
-  const frame = app.layout('id:demo-panel-loading')!
-  expect(Math.abs(row.y + row.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(2)
-  expect(Math.abs(frame.x + frame.width / 2 - (row.x + row.width / 2 - 11))).toBeLessThanOrEqual(2)
+  expect(app.accessibility('id:demo-panel-loading')?.busy).toBe(true)
+  expect(app.accessibility('id:demo-panel-loading')?.label).toBe('加载中…')
   await app.waitFor('id:demo-panel-loaded')
-  expect(app.shows('text:加载中…')).toBe(false)
+  expect(app.shows('id:demo-panel-loading')).toBe(false)
+})
+
+test('PanelLoading shape：detail 缺省 4 行字段，list 缺省 3 行，cards 按 count 画块且比列表行高', async () => {
+  const app = await openPage('empty-state')
+  await app.waitFor('id:example-PanelLoadingShapes')
+  await app.waitUntil(() => app.viewStyle('id:demo-panel-cards-skeleton')?.opacity === 1)
+  expect(app.count('id:demo-panel-detail-skeleton-row-3')).toBe(1)
+  expect(app.count('id:demo-panel-detail-skeleton-row-4')).toBe(0)
+  expect(app.count('id:demo-panel-list-skeleton-row-2')).toBe(1)
+  expect(app.count('id:demo-panel-list-skeleton-row-3')).toBe(0)
+  expect(app.count('id:demo-panel-cards-skeleton-row-1')).toBe(1)
+  expect(app.count('id:demo-panel-cards-skeleton-row-2')).toBe(0)
+  expect(app.layout('id:demo-panel-cards-skeleton-row-0')!.height).toBeGreaterThan(app.layout('id:demo-panel-list-skeleton-row-0')!.height)
+})
+
+test('EmptyState art：给了类型画插画、不画图标，插画在标题上方；不传 art 仍是图标', async () => {
+  const app = await openPage('empty-state')
+  await app.waitFor('id:example-EmptyStateArt')
+  for (const name of ['no-data', 'no-results', 'error', 'no-access']) {
+    expect(app.shows(`id:demo-art-${name}-art`)).toBe(true)
+    expect(app.shows(`id:demo-art-${name}-icon`)).toBe(false)
+  }
+  const art = app.layout('id:demo-art-error-art')!
+  const title = app.layout('id:demo-art-error >> text:加载失败')!
+  expect(title.y).toBeGreaterThanOrEqual(art.y + art.height)
+  expect(app.shows('id:demo-art-off-art')).toBe(false)
+  expect(app.shows('id:demo-art-off-icon')).toBe(true)
 })
 
 test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成', async () => {

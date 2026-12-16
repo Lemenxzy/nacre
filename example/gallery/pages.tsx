@@ -47,6 +47,7 @@ import * as listExamples from '../../docs/pages/list.examples'
 import * as sidebarExamples from '../../docs/pages/sidebar.examples'
 import * as tabsExamples from '../../docs/pages/tabs.examples'
 import * as touchNavigationExamples from '../../docs/pages/touch-navigation.examples'
+import * as touchSwipeRowExamples from '../../docs/pages/touch-swipe-row.examples'
 import * as mediaButtonExamples from '../../docs/pages/media-button.examples'
 import * as mediaViewerExamples from '../../docs/pages/media-viewer.examples'
 import * as skeletonExamples from '../../docs/pages/skeleton.examples'
@@ -189,6 +190,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'call-panel-header', group: '展示', icon: 'phone', label: '软电话 · 来电与拨号表头 CallPanelHeader', summary: DOCS['call-panel-header']!.summary, components: ['CallPanelHeader'], dos: [], donts: [], sections: [], doc: DOCS['call-panel-header'], examples: callPanelHeaderExamples }),
   page({ key: 'tabs', group: '导航', icon: 'columns', label: '页签 Tabs', summary: DOCS['tabs']!.summary, components: ['Tabs', 'TabPanel'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
   page({ key: 'touch-navigation', group: '导航', icon: 'columns', label: '标题栏与底部导航', summary: DOCS['touch-navigation']!.summary, components: ['TouchNavigationBar', 'TouchTabBar'], dos: [], donts: [], sections: [], doc: DOCS['touch-navigation'], examples: touchNavigationExamples }),
+  page({ key: 'touch-swipe-row', group: '列表与查询', icon: 'columns', label: '左滑行 SwipeRow', summary: DOCS['touch-swipe-row']!.summary, components: ['SwipeRow', 'closeSwipeRows'], dos: [], donts: [], sections: [], doc: DOCS['touch-swipe-row'], examples: touchSwipeRowExamples }),
   page({ key: 'sidebar-status-entry', group: '导航', icon: 'headset', label: '侧栏状态入口 SidebarStatusEntry', summary: DOCS['sidebar-status-entry']!.summary, components: ['SidebarStatusEntry'], dos: ['外观同导航项，平铺不画卡', '状态点给读屏名'], donts: ['行里嵌套可点控件（用 action）'], sections: [], doc: DOCS['sidebar-status-entry'], examples: SidebarStatusEntryExamples }),
 
   // 菜单

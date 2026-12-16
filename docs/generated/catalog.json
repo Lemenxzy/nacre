@@ -917,6 +917,33 @@
       ]
     },
     {
+      "key": "touch-swipe-row",
+      "kind": "component",
+      "group": "列表与查询",
+      "groupEn": "Lists and queries",
+      "title": "左滑行 SwipeRow",
+      "en": "Swipe row · SwipeRow",
+      "summary": "手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。",
+      "summaryEn": "A phone list row that reveals trailing actions on a left swipe: the buttons slide in over the right edge and the row body only moves out of the way of its leading avatar. It binds horizontal drags only, so vertical gestures still scroll the list, and only one row is open at a time.",
+      "components": [
+        "SwipeRow",
+        "closeSwipeRows"
+      ],
+      "status": "experimental",
+      "device": "touch",
+      "related": [
+        "list",
+        "dropdown-menu"
+      ],
+      "examples": [
+        {
+          "fn": "SwipeRowUsage",
+          "title": "左滑露出动作",
+          "en": "Swipe to reveal actions"
+        }
+      ]
+    },
+    {
       "key": "media-button",
       "kind": "component",
       "group": "展示",
@@ -1732,8 +1759,8 @@
       "groupEn": "Display",
       "title": "高亮 Highlight",
       "en": "Highlight",
-      "summary": "搜索结果里命中关键字的部分换品牌文字色（brand-text）并加到 500，不加底色；单行，放不下截断。",
-      "summaryEn": "Gives the parts of a search result that match the keyword the brand text color (brand-text) at weight 500, with no background; single line, truncated when it doesn’t fit.",
+      "summary": "命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。",
+      "summaryEn": "Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.",
       "components": [
         "Highlight"
       ],
@@ -2023,6 +2050,11 @@
           "en": "Group heading with an action"
         },
         {
+          "fn": "DisclosureSizes",
+          "title": "尺寸档",
+          "en": "Sizes"
+        },
+        {
           "fn": "DisclosureRows",
           "title": "记录行",
           "en": "Record rows"
@@ -2203,8 +2235,8 @@
         },
         {
           "fn": "ListFlush",
-          "title": "贴边行（主栏列表）",
-          "en": "Flush rows (main list)"
+          "title": "贴边行",
+          "en": "Flush rows"
         },
         {
           "fn": "ListFixedHeight",
@@ -3192,6 +3224,11 @@
           "en": "Loading a section"
         },
         {
+          "fn": "PanelLoadingShapes",
+          "title": "骨架形态",
+          "en": "Skeleton shapes"
+        },
+        {
           "fn": "RetryRowExample",
           "title": "分区加载失败",
           "en": "Retry a section"
@@ -3200,6 +3237,11 @@
           "fn": "LoadMoreExample",
           "title": "加载更多",
           "en": "Load more"
+        },
+        {
+          "fn": "EmptyStateArt",
+          "title": "灰阶插画",
+          "en": "Grayscale illustrations"
         },
         {
           "fn": "EmptyStateIllustration",
@@ -3217,5 +3259,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 162
+  "componentCount": 163
 }

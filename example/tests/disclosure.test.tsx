@@ -1,6 +1,7 @@
 // covers: Disclosure, DisclosureRow
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
+import { CONTROL_SIZES, structureTokens } from 'nacre'
 import { realPlatform, shot } from 'nacre/testing'
 
 test('Disclosure：点标题切换展开态与内容；禁用不可点', async () => {
@@ -54,6 +55,18 @@ test('Disclosure actions：在展开按钮之外，点它不切换展开', async
   expect(app.shows('id:group-ended-clear')).toBe(false)
   await app.press('id:group-ended')
   expect(app.accessibility('id:group-ended')?.expanded).toBe(false)
+})
+
+test('Disclosure size：桌面标题行等于同档控件高度 token', async () => {
+  const app = await openPage('disclosure')
+  await app.waitFor('id:example-DisclosureSizes')
+  const tokens = structureTokens()
+  for (const size of CONTROL_SIZES) {
+    expect(app.layout(`id:size-${size}`)!.height).toBe(parseFloat(tokens[`control-h-${size}`]))
+  }
+  await app.press('id:size-sm')
+  expect(app.accessibility('id:size-sm')?.expanded).toBe(true)
+  expect(app.accessibility('id:size-md')?.expanded).toBe(false)
 })
 
 test('Disclosure 截图：次要说明行、面板分区头、分组头与操作（浅色 / 深色）', async () => {

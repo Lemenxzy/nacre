@@ -116,6 +116,7 @@ export type { ControlSize, DensitySeed, RadiusSeed, StylePreset, StyleSeed, Surf
 export * from './src/textSize'
 export * from './src/ComboboxPopover'
 export * from './src/touch/Sheet'
+export * from './src/touch/SwipeRow'
 export * from './src/touch/Navigation'
 export * from './src/touch/list'
 export { touchTextStyle, touchPageValue, touchContentInset } from './src/touch/page'

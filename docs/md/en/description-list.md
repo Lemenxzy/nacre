@@ -24,7 +24,7 @@ export function DescriptionListUsage() {
       <DescriptionList testID="desc-usage">
         <DescriptionItem label="Chat ID" value="C202611050001" copyValue="C202611050001" testID="desc-usage-id" copyTestID="desc-usage-copy" />
         <DescriptionItem label="Channel" value="Acme app" />
-        <DescriptionItem label="Started at" value="2026-11-05 09:12:30" />
+        <DescriptionItem label="Started at" value="2026-11-05 09:12:30" detail="Queued 45s" />
         <DescriptionItem label="Ended at" value={undefined} testID="desc-usage-empty" />
       </DescriptionList>
     </View>
@@ -123,7 +123,7 @@ export function DescriptionListDensity() {
 
 ### Key facts as tiles: layout="tiles"
 
-For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (11pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
+For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (12pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
 
 ```tsx
 import { View } from 'nsh'
@@ -267,7 +267,7 @@ export function CopyButtonUsage() {
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
 | `icon` | `IconName` | — | 标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
-| `detail` | `string` | — | 值后面的补充说明（排队时长、单位）：常规字重、弱化灰，跟在值后；说明内部不断行（窄栏里整段换到下一行），只对文字值生效 |
+| `detail` | `string` | — | rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。 |
 | `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
 | `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
 | `copyTestID` | `string` | — |  |

@@ -19,8 +19,12 @@
     },
     "fontSize": {
       "caption": [
+        12,
+        1.333
+      ],
+      "avatar-initial": [
         11,
-        1.27
+        1.333
       ],
       "small": [
         12,

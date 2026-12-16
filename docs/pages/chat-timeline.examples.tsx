@@ -7,9 +7,9 @@ export function ChatTimelineUsage() {
   const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
   const agent = () => tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')
   const line = (side: 'incoming' | 'outgoing', time: string, body: string, first = true, last = true, afterSeparator = false) => (
-    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator} inset={21}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
-      {/* 左右气泡：名字在组首气泡里，头像贴组尾气泡的底边 */}
+    <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
+      {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
       <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
         status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
@@ -24,7 +24,7 @@ export function ChatTimelineUsage() {
       <ChatDatePill label={tx('今天', 'Today', '今日', '今天')} />
       {line('incoming', '09:32', tx('还没到账', 'It hasn’t arrived yet', 'まだ入金されていません', '還沒到賬'), true, true, true)}
       {line('outgoing', '09:33', tx('麻烦发一下这笔转账的流水号，我帮您核对进度。', 'Please send the transfer reference so I can check its status.', '進捗を確認しますので、振込の取引番号を教えてください。', '麻煩發一下這筆轉賬的流水號，我幫您核對進度。'))}
-      <ChatUnreadDivider testID="demo-unread" inset={21} label={tx('以下为新消息', 'New messages', 'ここから新着', '以下為新訊息')} />
+      <ChatUnreadDivider testID="demo-unread" label={tx('以下为新消息', 'New messages', 'ここから新着', '以下為新訊息')} />
       {line('incoming', '10:04', tx('能帮我查一下吗？', 'Could you check for me?', '確認してもらえますか？', '能幫我查一下嗎？'), true, false, true)}
       {line('incoming', '10:04', tx('流水号 T0123', 'Reference T0123', '取引番号 T0123', '流水號 T0123'), false, true)}
     </View>

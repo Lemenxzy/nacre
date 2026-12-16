@@ -27,7 +27,7 @@ export type FieldProps = {
   labelWidth?: number | 'flex'
   /** horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 */
   alignTop?: boolean
-  /** sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt） */
+  /** sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt） */
   size?: 'sm' | 'md'
   /** 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 */
   labelWeight?: 'medium' | 'normal'

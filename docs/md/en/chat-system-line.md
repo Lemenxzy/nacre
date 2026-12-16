@@ -39,7 +39,7 @@ export function ChatSystemLineUsage() {
       <View testID="demo-system-thread" class="w-full pb-4">
         <ChatDatePill label="Today" />
         {TOUCH ? <LongPressMenu scrim={false} inverse items={() => [{ label: copyLabel(), icon: 'copy', onSelect: () => copied.set(true) }]}>{line}</LongPressMenu> : line()}
-        <ChatMessage side="incoming" first last inset={21} avatar={<Avatar size={32} name={customer()} />}>
+        <ChatMessage side="incoming" first last avatar={<Avatar size={32} name={customer()} />}>
           <ChatBubble side="incoming" first last author={customer()} time="09:41">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>OK, I’ll ask again tomorrow</Text>
           </ChatBubble>

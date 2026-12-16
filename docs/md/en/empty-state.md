@@ -14,7 +14,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 
 ## Usage
 
-Full-page empty state (md, the default): fills its parent, which needs a height; put the action in action.
+Full-page empty state (md, the default): fills its parent, which needs a height; on desktop, when art is given, a grayscale illustration sits above a 16pt semibold title; put the action in action.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -75,6 +75,7 @@ export function EmptyStateFiltered() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
+        art="no-results"
         title={
           filters().length > 0
             ? 'No chat records match the filters'
@@ -113,6 +114,7 @@ export function EmptyStateError() {
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Customer profile loaded</Text>}>
         <EmptyState
           icon="warning"
+          art="error"
           title="Failed to load"
           description="Network error: the customer profile didn’t load"
           action={
@@ -129,7 +131,9 @@ export function EmptyStateError() {
 
 ### Loading a section
 
-PanelLoading is the loading state for right-panel sections and detail panels: a loader and a “Loading…” line, centered, at the same position as the title of an EmptyState size="sm", so nothing jumps when it turns into the empty state. In a panel that fills its height, pass class="grow mb-16" to both so they sit centered, slightly above the middle. It draws nothing for the first 300ms, then fades in, so fast responses never flash. Don’t draw a skeleton that guesses the final shape; when data is already there, refresh silently instead of showing it.
+PanelLoading is the first-load skeleton for right-panel sections and detail panels: no spinner and no “Loading…” text, though screen readers still hear “Loading”. It stays transparent for the first 300ms so fast responses never flash; the pulse stops when the system asks for reduced motion. When data is already there, refresh silently instead of showing it.
+
+Phone: PanelLoading is the first-load hint for sections and sheets: a loader and a “Loading…” line, centered. It draws nothing for the first 300ms, then fades in. When data is already there, refresh silently instead of showing it.
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
@@ -148,8 +152,35 @@ export function PanelLoadingExample() {
       <Button testID="demo-panel-reload" size="sm" onPress={reload}>Reload</Button>
       <View class="rounded-lg border border-border">
         <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="No tickets" />}>
-          <PanelLoading testID="demo-panel-loading" />
+          <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
+      </View>
+    </View>
+  )
+}
+```
+
+### Skeleton shapes
+
+Pick the shape closest to the real content: detail (default) is label and value rows for forms and details; list is two-line list items for notes, tickets and records; cards is equal-height blocks. count sets the number of rows.
+
+Phone: Touch draws no skeleton; shape and count have no effect.
+
+```tsx
+import { View } from 'nsh'
+import { PanelLoading } from 'nacre'
+
+export function PanelLoadingShapes() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-detail" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-list" shape="list" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-cards" shape="cards" count={2} />
       </View>
     </View>
   )
@@ -218,6 +249,39 @@ export function LoadMoreExample() {
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />
       </If>
+    </View>
+  )
+}
+```
+
+### Grayscale illustrations
+
+art picks a built-in illustration: no-data, no-results (search or filters), error (failed to load) and no-access. It is drawn only when you pass art: md draws the 192-wide page version, sm a 128-wide one; without art it is still the icon. Use it for whole-page and main-area empty states, not for side-panel sections, popovers or narrow panels. The illustration is tinted text-tertiary, so it works in light and dark.
+
+Phone: Touch draws no illustration and ignores art; it is still one secondary-colored icon.
+
+```tsx
+import { View } from 'nsh'
+import { EmptyState, TOUCH } from 'nacre'
+
+export function EmptyStateArt() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title="No records" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title="No matching customers" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-error" size="sm" art="error" title="Failed to load" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title="No access" />
+      </View>
+      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+        <EmptyState testID="demo-art-off" icon="chat" title="No chats" />
+      </View>
     </View>
   )
 }
@@ -292,6 +356,7 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
 | `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
 | `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
+| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
 | `title` * | `string` | — |  |
 | `description` | `string` | — |  |
 | `action` | `JSX.Element` | — |  |
@@ -305,8 +370,10 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | 文字，缺省为当前语言的「加载中…」。 |
-| `testID` | `string` | — | 根节点的测试标识。 |
+| `shape` | `PanelLoadingShape` | `'detail'` | 桌面骨架的形态，选最接近真实内容的一种，缺省 detail；触控端不看它 |
+| `count` | `number` | — | 几行或几块，缺省 detail 4、list 与 cards 3 |
+| `label` | `string` | — | 读屏名，缺省为当前语言的「加载中…」；桌面不显示成文字，触控端是 loader 旁的小字 |
+| `testID` | `string` | — | 根节点的测试标识；骨架是 `<testID>-skeleton`，每行 `<testID>-skeleton-row-<序号>` |
 | `class` | `string` | — | 补充布局类。 |
 
 \* required

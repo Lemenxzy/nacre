@@ -34,6 +34,8 @@ export type PaneHeaderBack = {
 export type PaneHeaderCopy = { value: string; label?: string; copiedLabel?: string }
 
 export type PaneHeaderProps = {
+  /** 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 */
+  leading?: JSX.Element
   /** 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） */
   title?: string
   size?: PaneHeaderSize
@@ -134,6 +136,7 @@ export function PaneHeader(props: PaneHeaderProps) {
       classList={{ 'pr-2': !!props.close, 'pr-(--space-panel)': !props.close, 'border-b border-border': props.divider !== false }}
     >
       <If when={props.back}>{(back) => <BackButton back={back()} testID={id('return')} />}</If>
+      {props.leading}
       <If
         when={!present(children())}
         else={<View class="flex-1 min-w-0 flex-row items-center gap-2">{children() as JSX.Element}</View>}

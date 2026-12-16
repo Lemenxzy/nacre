@@ -85,7 +85,7 @@ export function SegmentedSizes() {
 
 ### Fill
 
-fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.
+Use fill to align a list filter with the search field above it. Each segment takes its content width and an equal share of the remaining space. On desktop, sm segments reduce side padding before truncating labels. Omit counts in narrow columns.
 
 ```tsx
 import { View, signal } from 'nsh'

@@ -14,7 +14,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 
 ## 用法
 
-整页空态（md，默认）：撑满父容器，父容器要有高度；动作放 action。
+整页空态（md，默认）：撑满父容器，父容器要有高度；给了 art 时桌面在标题上方画灰阶插画，标题 16 半粗；动作放 action。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -75,6 +75,7 @@ export function EmptyStateFiltered() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="filter"
+        art="no-results"
         title={
           filters().length > 0
             ? '没有符合条件的会话记录'
@@ -113,6 +114,7 @@ export function EmptyStateError() {
       <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>客户资料已载入</Text>}>
         <EmptyState
           icon="warning"
+          art="error"
           title="加载失败"
           description="网络异常，客户资料没有加载出来"
           action={
@@ -129,7 +131,9 @@ export function EmptyStateError() {
 
 ### 分区加载中
 
-PanelLoading 是右栏分区、详情面板的加载态：一个 loader 加一行「加载中…」，水平居中，位置与 size="sm" 空态的标题行重合，加载换成空态时不跳。挂上 300ms 内什么都不画，之后淡入，接口很快返回就不闪。放进撑满高度的面板时，和空态一起传 class="grow mb-16"，在面板里垂直居中并略上抬，加载换空态不跳。不要按最终内容猜形状画骨架；已有数据的刷新不要再显示它，保持旧内容静默刷新。
+PanelLoading 是右栏分区、详情面板首次加载的骨架：不画转圈，也不写「加载中…」，读屏仍读到「加载中」。挂上 300ms 内透明，接口很快返回就不闪；脉动在系统减少动态效果时停。已有数据的刷新不要再显示它，保持旧内容静默刷新。
+
+手机：PanelLoading 是分区、面板首次加载的提示：一个 loader 加一行「加载中…」，水平居中。挂上 300ms 内什么都不画，之后淡入。已有数据的刷新不要再显示它。
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
@@ -148,8 +152,35 @@ export function PanelLoadingExample() {
       <Button testID="demo-panel-reload" size="sm" onPress={reload}>重新加载</Button>
       <View class="rounded-lg border border-border">
         <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="暂无提单" />}>
-          <PanelLoading testID="demo-panel-loading" />
+          <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
+      </View>
+    </View>
+  )
+}
+```
+
+### 骨架形态
+
+shape 选最接近真实内容的一种：detail（缺省）是标签加值的字段行，给表单和详情；list 是两行字的列表项，给小记、工单、记录列表；cards 是等高的卡片块。count 改行数。
+
+手机：触控端不画骨架，shape 与 count 不起作用。
+
+```tsx
+import { View } from 'nsh'
+import { PanelLoading } from 'nacre'
+
+export function PanelLoadingShapes() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-detail" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-list" shape="list" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <PanelLoading testID="demo-panel-cards" shape="cards" count={2} />
       </View>
     </View>
   )
@@ -218,6 +249,39 @@ export function LoadMoreExample() {
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />
       </If>
+    </View>
+  )
+}
+```
+
+### 灰阶插画
+
+art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限。只有传了 art 才画：md 画 192 宽的整页大号，sm 画 128 宽的小号；不传仍是图标。整页和主内容区的空态用，右栏分区、浮层、窄面板不传。插画用 text-tertiary 着色，浅深两套都成立。
+
+手机：触控端不画插画，art 不起作用，仍是一个次要色图标。
+
+```tsx
+import { View } from 'nsh'
+import { EmptyState, TOUCH } from 'nacre'
+
+export function EmptyStateArt() {
+  return (
+    <View class="w-full flex-row flex-wrap gap-3">
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title="暂无记录" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title="找不到匹配的客户" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-error" size="sm" art="error" title="加载失败" />
+      </View>
+      <View class="w-56 rounded-lg border border-border">
+        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title="没有查看权限" />
+      </View>
+      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+        <EmptyState testID="demo-art-off" icon="chat" title="暂无会话" />
+      </View>
     </View>
   )
 }
@@ -292,6 +356,7 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
 | `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
 | `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
+| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
 | `title` * | `string` | — |  |
 | `description` | `string` | — |  |
 | `action` | `JSX.Element` | — |  |
@@ -305,8 +370,10 @@ export function EmptyStateIllustration() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` | `string` | — | 文字，缺省为当前语言的「加载中…」。 |
-| `testID` | `string` | — | 根节点的测试标识。 |
+| `shape` | `PanelLoadingShape` | `'detail'` | 桌面骨架的形态，选最接近真实内容的一种，缺省 detail；触控端不看它 |
+| `count` | `number` | — | 几行或几块，缺省 detail 4、list 与 cards 3 |
+| `label` | `string` | — | 读屏名，缺省为当前语言的「加载中…」；桌面不显示成文字，触控端是 loader 旁的小字 |
+| `testID` | `string` | — | 根节点的测试标识；骨架是 `<testID>-skeleton`，每行 `<testID>-skeleton-row-<序号>` |
 | `class` | `string` | — | 补充布局类。 |
 
 \* 必填

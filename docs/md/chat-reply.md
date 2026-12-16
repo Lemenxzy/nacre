@@ -12,23 +12,35 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## 气泡内的引用
 
-把引用块传给 ChatBubble 的 quote：在名字之后、单独一行在正文之上、撑满气泡宽，气泡右下角的时刻只跟正文排；写原作者和单行摘要。引用块只一层 4 的小圆角，左缘就是竖条。color 给被引用人的人名色（一人一色，同他在气泡第一行的名字），竖条、名字与淡底都用它；side 给所在气泡那一侧，淡底按那只气泡的底色混成实色。示例里坐席气泡引用客户，用的是客户的颜色。应用里点它跳到原消息并短暂高亮，回复上下文改从右键菜单打开。示例里点引用会高亮上面那条原消息。
+把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。作者和单行摘要使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, cleanup, signal } from 'nsh'
 import { Avatar, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
+function createReplyHighlight() {
+  const highlighted = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const locate = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    highlighted.set(true)
+    timer = setTimeout(() => highlighted.set(false), 1500)
+  }
+  cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
+  return { highlighted, locate }
+}
+
 export function ChatReplyUsage() {
-  const located = signal(false)
+  const { highlighted, locate } = createReplyHighlight()
   const original = () => '结算币种在「资产 › 现金 › 结算币种」里改'
   const reply = () => '改完之后新成交按港币结算'
   const customer = () => '陈智源'
   const agent = () => '林嘉怡'
   const read = () => <ChatDeliveryIndicator size="sm" status="read" label="已读" />
   const row = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false, testID?: string) => (
-    <ChatMessage testID={testID} side={side} first last afterSeparator={afterSeparator} inset={21} highlighted={testID && located() ? 'flash' : null}
-      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} self={side === 'outgoing'} />}>
+    <ChatMessage testID={testID} side={side} first last afterSeparator={afterSeparator} highlighted={testID && highlighted() ? 'flash' : null}
+      avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
       <ChatBubble side={side} first last author={side === 'incoming' ? customer() : agent()} time={time} status={side === 'outgoing' ? read() : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
@@ -40,12 +52,12 @@ export function ChatReplyUsage() {
       {row('incoming', '09:45', '我想把结算币种换成港币，请问在哪里设置？', true)}
       {row('outgoing', '09:46', original(), false, 'demo-reply-original-row')}
       {row('incoming', '09:56', '找到了，已经改好了。今天新下的单用哪种币结算？')}
-      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first last inset={21} avatar={<Avatar size={32} name={agent()} self />}>
-        {/* 引用块在名字之后、单独一行在正文之上，颜色跟所在气泡；点了跳到原消息并闪一下 */}
+      <ChatMessage testID="demo-reply-outgoing" side="outgoing" first last avatar={<Avatar size={32} name={agent()} />}>
+        {/* 原作者与摘要直接排在回复上方。点击或按回车定位原消息。 */}
         <ChatBubble side="outgoing" first last author={agent()} time="09:57" status={read()}
           quote={<ChatReplyReference testID="demo-reply" author={agent()} side="outgoing" preview={original()}
-            accessibilityLabel="跳到原消息"
-            onPress={() => located.set(true)} />}>
+            openHint="跳转到原消息"
+            onPress={locate} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{reply()}</Text>
         </ChatBubble>
       </ChatMessage>
@@ -58,7 +70,7 @@ export function ChatReplyUsage() {
 
 ### 媒体、文件与已撤回引用
 
-图片和视频用 leading 放缩略图或类型图标，音频用音量图标，文件显示图标与文件名。不提供 onPress 可作只读预览。原消息撤回时传 disabled，桌面可用 disabledHint 解释原因。
+通过 leading 放图片、视频缩略图或类型图标，preview 放文件名或摘要。只读引用省略 onPress。原消息撤回后移除缩略图，用撤回说明替换 preview 并设置 disabled。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -68,7 +80,7 @@ import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
 export function ChatReplyKinds() {
   const customer = () => '陈智源'
   const recalled = () => '原消息已撤回'
-  // 引用块的颜色跟所在气泡：对方气泡里是对方的名字色，我方气泡里是我方的，不管被引用的是谁
+  // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
@@ -86,9 +98,8 @@ export function ChatReplyKinds() {
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>语音收到了</Text>
       </ChatBubble>
       <ChatBubble side="outgoing"
-        quote={<ChatReplyReference side="outgoing" color="bubble-other-accent" testID="demo-reply-disabled" author={customer()} preview="加我微信私聊"
-          disabled disabledHint={recalled()} onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{recalled()}</Text>
+        quote={<ChatReplyReference side="outgoing" color="bubble-other-accent" testID="demo-reply-disabled" author={customer()} preview={recalled()} disabled />}>
+        <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>方便再发一次吗？</Text>
       </ChatBubble>
     </View>
   )
@@ -106,10 +117,8 @@ import { Text, View, cleanup, signal } from 'nsh'
 import { Button, TEXT_SIZE } from 'nacre'
 import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
 
-export function ChatReplyComposer() {
-  const quoting = signal(true)
+function createReplyHighlight() {
   const highlighted = signal(false)
-  const original = () => '那中签率大概多少？'
   let timer: ReturnType<typeof setTimeout> | undefined
   const locate = () => {
     if (timer !== undefined) clearTimeout(timer)
@@ -117,6 +126,13 @@ export function ChatReplyComposer() {
     timer = setTimeout(() => highlighted.set(false), 1500)
   }
   cleanup(() => { if (timer !== undefined) clearTimeout(timer) })
+  return { highlighted, locate }
+}
+
+export function ChatReplyComposer() {
+  const quoting = signal(true)
+  const { highlighted, locate } = createReplyHighlight()
+  const original = () => '那中签率大概多少？'
   return (
     <View class="w-105 max-w-full gap-2">
       <ChatMessage testID="demo-reply-original" side="incoming" first last highlighted={highlighted() ? 'flash' : null}>
@@ -174,18 +190,19 @@ export function ChatReplyComposer() {
 |---|---|---|---|
 | `variant` | `'message' \| 'composer'` | — | message：气泡里的原消息摘要，激活时调用 onPress； composer：输入区上方「回复 某人：…」条，带取消 |
 | `author` | `string` | — | 原消息作者 |
-| `side` | `ChatSide` | `'incoming'` | 引用块所在气泡的一侧（message 变体）：淡底按这只气泡的底色混出来 |
-| `color` | `ColorToken` | — | 被引用人的人名色（message 变体）：竖条、名字与淡底都用它，同这个人在气泡第一行的名字色（Telegram 一人一色）。 不给时按 side 取 bubble-other-accent / bubble-self-accent |
+| `side` | `ChatSide` | `'incoming'` | 引用所在气泡的一侧，未传 color 时决定竖线颜色 |
+| `color` | `ColorToken` | — | message 变体左侧竖线的颜色，通常取原作者的头像色号。作者和摘要使用中性文字色 |
 | `preview` | `string` | — | 原消息摘要（文字、文件名）；图片等用 leading 放缩略图，可不给 |
 | `leading` | `JSX.Element` | — | 摘要前的缩略图或类型图标（message 变体） |
 | `prefix` | `string` | — | composer 变体作者前的动词，如「回复」 |
 | `disabled` | `boolean` | — | message 变体的原消息不可查看时禁用点击，桌面用 disabledHint 提示原因 |
 | `disabledHint` | `string` | — |  |
+| `openHint` | `string` | — | message 变体的跳转操作说明，用于悬停提示和默认读屏名 |
 | `onPress` | `() => void` | — |  |
 | `onDismiss` | `() => void` | — | composer 变体的取消 |
 | `dismissLabel` | `string` | — |  |
 | `accessibilityLabel` | `string` | — |  |
-| `testID` | `string` | — | 根节点；可点区 `${testID}-open`、取消钮 `${testID}-dismiss`、摘要 `${testID}-text` |
+| `testID` | `string` | — | message 的操作在根节点，竖线为 `${testID}-mark`。composer 的可点区为 `${testID}-open`、取消钮为 `${testID}-dismiss`。摘要为 `${testID}-text` |
 | `class` | `string` | — |  |
 
 \* 必填

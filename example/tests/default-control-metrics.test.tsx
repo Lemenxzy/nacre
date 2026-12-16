@@ -24,7 +24,7 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
     // 窄图的柱间距保持默认 4（超过 16 根），不因宽度被压缩
     expect(box('columns-column-1').x - (box('columns-column-0').x + box('columns-column-0').width)).toBe(4)
     // 分段选项（未选中）的按下底与焦点环用内圆角，触控只有轨道和滑块是胶囊
-    expect(app.viewStyle('id:range-month')?.cornerRadii?.[0]).toBe(desktop ? 5 : 9)
+    expect(app.viewStyle('id:range-month')?.cornerRadii?.[0]).toBe(desktop ? 7 : 9)
   })
 
   test(`${platform} 默认胶囊和卡片保持原尺寸，切到直角主题后可恢复`, async () => {
@@ -32,16 +32,16 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
     const desktop = platform === 'macos'
     // 键名对应控件，数值依次为默认高度和圆角。9999 为 rounded-full。
     const shapes: Record<string, [number, number]> = {
-      button: desktop ? [28, 8] : [36, 9999],
-      icon: desktop ? [28, 8] : [36, 9999],
-      'search-frame': desktop ? [28, 8] : [36, 9999],
+      button: desktop ? [28, 10] : [36, 9999],
+      icon: desktop ? [28, 10] : [36, 9999],
+      'search-frame': desktop ? [28, 10] : [36, 9999],
       choice: desktop ? [28, 9999] : [32, 9999],
       switch: desktop ? [24, 9999] : [48, 9999],
       tag: desktop ? [20, 6] : [32, 9999],
-      filter: desktop ? [28, 8] : [32, 9999],
-      range: desktop ? [28, 8] : [32, 9999],
+      filter: desktop ? [28, 10] : [32, 9999],
+      range: desktop ? [28, 10] : [32, 9999],
       command: desktop ? [28, 9999] : [44, 14],
-      'note-box': desktop ? [54, 8] : [70, 24],
+      'note-box': desktop ? [54, 10] : [70, 24],
     }
     const check = (square: boolean) => {
       for (const [id, [height, radius]] of Object.entries(shapes)) {

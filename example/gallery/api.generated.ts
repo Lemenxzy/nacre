@@ -657,7 +657,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "first",
       "type": "boolean",
       "required": false,
-      "doc": "在一组里的位置（Telegram 的成组圆角）：外侧一律大圆角；组内相邻的气泡在发送方那一侧（对方左、我方右）的角收小，连成一串。 first：组首，发送方一侧的上角保持大圆角；last：组尾，发送方一侧的下角接尾巴。都不给是单独一条普通气泡（没有尾巴，通话转写这类用）"
+      "doc": "在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头"
     },
     {
       "name": "last",
@@ -668,14 +668,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'filled' | 'attachment' | 'compact' | 'media'",
       "required": false,
-      "doc": "filled（默认）是左右气泡：对方 bubble-other 底（浅色是 iMessage 那种浅灰），我方 bubble-self 底（页面底叠一点品牌色）；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片），时间单独一行靠右； compact 缩小纵向内边距并保留 1pt 描边；media 用在单张图片：图片放进同色气泡里，四周 4 的窄边、同心圆角，组尾的尾巴长在外层气泡上",
+      "doc": "filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角",
       "default": "'filled'"
     },
     {
       "name": "author",
       "type": "string",
       "required": false,
-      "doc": "组首气泡第一行的名字（半粗）；组内其余气泡不给"
+      "doc": "组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」"
     },
     {
       "name": "authorTestID",
@@ -683,16 +683,10 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
-      "name": "authorColor",
-      "type": "ColorToken",
-      "required": false,
-      "doc": "名字的颜色，一人一色（Telegram）：应用按人的稳定 id 从人名色板取（同字母头像的取号）。 不给时按一侧取 bubble-other-accent / bubble-self-accent"
-    },
-    {
       "name": "authorTag",
       "type": "string",
       "required": false,
-      "doc": "名字后的发送方角色，写成「名字 · AI」：只给靠左右位置和气泡底色分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席不写（位置和底色已经说清楚，再写一遍是重复信息）。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断"
+      "doc": "名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断"
     },
     {
       "name": "authorTagTestID",
@@ -703,7 +697,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "quote",
       "type": "JSX.Element",
       "required": false,
-      "doc": "引用块（ChatReplyReference）：在名字之后、正文之上，单独占一行、撑满气泡的内容宽；气泡右下角的时间只跟正文排，不挂在引用块旁边。 没有引用时不给（给了就留出与正文的间距）"
+      "doc": "引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距）"
     },
     {
       "name": "current",
@@ -731,20 +725,20 @@ export const API: Record<string, ApiProp[]> = {
       "name": "borderClass",
       "type": "string",
       "required": false,
-      "doc": "描边颜色类（如质检命中 `border-destructive`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色",
+      "doc": "自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色",
       "default": "'border-border'"
     },
     {
       "name": "time",
       "type": "string",
       "required": false,
-      "doc": "气泡右下角的小号时间（应用格式化，如「18:06」）：正文放得下就和最后一行并排，放不下换到下一行靠右，不会压住正文； 单张图片（media）浮在图片右下角的暗底上；attachment 单独一行靠右"
+      "doc": "组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip"
     },
     {
       "name": "timeTooltip",
       "type": "string",
       "required": false,
-      "doc": "时间的悬停提示（完整时间，含秒）"
+      "doc": "完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它"
     },
     {
       "name": "timeTestID",
@@ -755,7 +749,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "status",
       "type": "JSX.Element",
       "required": false,
-      "doc": "跟在时间后面的送达状态（ChatDeliveryIndicator size=\"sm\"），只给我方消息"
+      "doc": "送达状态（ChatDeliveryIndicator size=\"sm\"），在气泡内侧、对着气泡最后一行，只给我方消息"
     },
     {
       "name": "testID",
@@ -857,13 +851,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "retryLabel",
       "type": "string",
       "required": false,
-      "doc": "失败钮的读屏名，如「重试」"
+      "doc": "可重试时的读屏名，如「重试」。未设置或不可重试时读 label"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 用在气泡右下角、跟在时间后面（图标 14）；默认 md（图标 16）"
+      "doc": "sm 用在气泡旁（ChatBubble status，气泡内侧对着最后一行，图标 14）；默认 md（图标 16）"
     },
     {
       "name": "testID",
@@ -923,25 +917,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "first",
       "type": "boolean",
       "required": false,
-      "doc": "一组的第一条：上方留组间距 12（macOS「信息」的组间 8–12）；组内后续消息只隔 2，连成一串"
+      "doc": "一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4"
     },
     {
       "name": "last",
       "type": "boolean",
       "required": false,
-      "doc": "一组的最后一条：头像贴在这条气泡的底边旁（气泡的尾巴由 ChatBubble last 画）"
+      "doc": "一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角"
     },
     {
       "name": "afterSeparator",
       "type": "boolean",
       "required": false,
-      "doc": "紧跟在分隔（日期、未读线、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 12"
+      "doc": "紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距"
     },
     {
       "name": "avatar",
       "type": "JSX.Element",
       "required": false,
-      "doc": "头像（只在 last 时画）：对方在气泡左侧、我方在右侧，底边贴组内最后一条气泡的底边（Telegram）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐；手机我方不画头像"
+      "doc": "头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。两侧都画，自己的就是自己的头像；手机我方不画头像"
     },
     {
       "name": "avatarSize",
@@ -954,7 +948,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "actions",
       "type": "JSX.Element",
       "required": false,
-      "doc": "悬停工具条里的操作（xs IconButton，只放图标钮：时间与送达状态在气泡里，不进工具条）：贴在气泡外侧（对方在右、我方在左），没有底板、描边和投影，对着气泡第一行； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）"
+      "doc": "悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）"
     },
     {
       "name": "actionsVisible",
@@ -977,7 +971,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "气泡旁的小件（发送失败的感叹号）：在气泡靠消息区中间的一侧、与气泡底对齐。送达状态放进气泡右下角（ChatBubble status），不走这里"
+      "doc": "气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status"
     },
     {
       "name": "children",
@@ -1087,14 +1081,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "side",
       "type": "ChatSide",
       "required": false,
-      "doc": "引用块所在气泡的一侧（message 变体）：淡底按这只气泡的底色混出来",
+      "doc": "引用所在气泡的一侧，未传 color 时决定竖线颜色",
       "default": "'incoming'"
     },
     {
       "name": "color",
       "type": "ColorToken",
       "required": false,
-      "doc": "被引用人的人名色（message 变体）：竖条、名字与淡底都用它，同这个人在气泡第一行的名字色（Telegram 一人一色）。 不给时按 side 取 bubble-other-accent / bubble-self-accent"
+      "doc": "message 变体左侧竖线的颜色，通常取原作者的头像色号。作者和摘要使用中性文字色"
     },
     {
       "name": "preview",
@@ -1126,6 +1120,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "openHint",
+      "type": "string",
+      "required": false,
+      "doc": "message 变体的跳转操作说明，用于悬停提示和默认读屏名"
+    },
+    {
       "name": "onPress",
       "type": "() => void",
       "required": false
@@ -1150,7 +1150,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "根节点；可点区 `${testID}-open`、取消钮 `${testID}-dismiss`、摘要 `${testID}-text`"
+      "doc": "message 的操作在根节点，竖线为 `${testID}-mark`。composer 的可点区为 `${testID}-open`、取消钮为 `${testID}-dismiss`。摘要为 `${testID}-text`"
     },
     {
       "name": "class",
@@ -2494,7 +2494,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "detail",
       "type": "string",
       "required": false,
-      "doc": "值后面的补充说明（排队时长、单位）：常规字重、弱化灰，跟在值后；说明内部不断行（窄栏里整段换到下一行），只对文字值生效"
+      "doc": "rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。"
     },
     {
       "name": "span",
@@ -2779,6 +2779,12 @@ export const API: Record<string, ApiProp[]> = {
       "default": "'default'"
     },
     {
+      "name": "size",
+      "type": "DisclosureSize",
+      "required": false,
+      "doc": "桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足）"
+    },
+    {
       "name": "chevron",
       "type": "'start' | 'end'",
       "required": false,
@@ -2835,7 +2841,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局类（高度、内边距、外边距、整行悬停底）"
+      "doc": "根节点的布局类（外边距、宽度）"
     }
   ],
   "DisclosureContent": [
@@ -3164,6 +3170,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon"
     },
     {
+      "name": "art",
+      "type": "EmptyArt",
+      "required": false,
+      "doc": "桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画"
+    },
+    {
       "name": "title",
       "type": "string",
       "required": true
@@ -3276,7 +3288,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm：右栏、浮层里（标签 11pt）；md（默认）：对话框、设置页（标签 12pt）"
+      "doc": "sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt）"
     },
     {
       "name": "labelWeight",
@@ -3894,6 +3906,18 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "lines",
+      "type": "1 | 2",
+      "required": false,
+      "doc": "最多显示的行数，默认 1 行。"
+    },
+    {
+      "name": "showFullText",
+      "type": "boolean",
+      "required": false,
+      "doc": "文字截断时，悬停显示全文。已有整行预览时无需开启。"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false
@@ -4447,6 +4471,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管"
     },
     {
+      "name": "footer",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。"
+    },
+    {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
@@ -4487,7 +4517,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "height",
       "type": "number",
       "required": false,
-      "doc": "固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样"
+      "doc": "固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样"
     },
     {
       "name": "selected",
@@ -4499,7 +4529,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "flush",
       "type": "boolean",
       "required": false,
-      "doc": "整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035）"
+      "doc": "需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035）"
     },
     {
       "name": "current",
@@ -5006,6 +5036,12 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "PaneHeader": [
     {
+      "name": "leading",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。"
+    },
+    {
       "name": "title",
       "type": "string",
       "required": false,
@@ -5073,16 +5109,29 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "PanelLoading": [
     {
+      "name": "shape",
+      "type": "PanelLoadingShape",
+      "required": false,
+      "doc": "桌面骨架的形态，选最接近真实内容的一种，缺省 detail；触控端不看它",
+      "default": "'detail'"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": false,
+      "doc": "几行或几块，缺省 detail 4、list 与 cards 3"
+    },
+    {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "文字，缺省为当前语言的「加载中…」。"
+      "doc": "读屏名，缺省为当前语言的「加载中…」；桌面不显示成文字，触控端是 loader 旁的小字"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "根节点的测试标识。"
+      "doc": "根节点的测试标识；骨架是 `<testID>-skeleton`，每行 `<testID>-skeleton-row-<序号>`"
     },
     {
       "name": "class",
@@ -5449,7 +5498,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "density",
       "type": "'default' | 'compact' | 'dense'",
       "required": false,
-      "doc": "default 表头 40 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同"
+      "doc": "default 表头 36 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同"
     },
     {
       "name": "arrowKeys",
@@ -6353,7 +6402,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "fill",
       "type": "boolean",
       "required": false,
-      "doc": "铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按自己的内容宽再平分多出来的宽，sm 的左右内边收到 8， 窄栏里先让出内边、不先截断文字。默认按内容宽（手机一律铺满）"
+      "doc": "铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽平分剩余空间。 桌面 sm 窄栏优先缩小两侧留白，再截断文字。默认按内容宽（手机一律铺满）"
     },
     {
       "name": "focusRef",
@@ -7443,6 +7492,35 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "SwipeRow": [
+    {
+      "name": "rowKey",
+      "type": "string",
+      "required": true,
+      "doc": "行的标识；同一时刻只有一行展开，列表复用格子时换了 key 的行直接归位"
+    },
+    {
+      "name": "actions",
+      "type": "SwipeRowAction[]",
+      "required": true
+    },
+    {
+      "name": "shift",
+      "type": "number",
+      "required": true,
+      "doc": "展开时行身左移的距离（行首到文字起点再留出边距）：按钮从右缘盖上来，行身只让出这一截，其余内容仍可见"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": true
+    }
+  ],
   "Switch": [
     {
       "name": "checked",
@@ -7620,7 +7698,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 18 高 11pt（行内标记，默认）；md 20 高 12pt（表格与详情里的状态）"
+      "doc": "sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态）"
     },
     {
       "name": "icon",

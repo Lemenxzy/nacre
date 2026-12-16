@@ -1,15 +1,19 @@
-import { View, createMotion, untracked } from 'nsh'
+import { View, createMotion, signal, untracked } from 'nsh'
 import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { BubbleLocateContext } from '../chat/bubbleLocate'
 import { LocateRing } from '../chat/LocateRing'
-import { AVATAR_GAP } from '../chat/bubbleMetrics'
+import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX } from '../chat/bubbleMetrics'
 import type { ChatMessageProps } from '../chat/ChatMessage'
 
 /**
- * 触控端的消息行（与桌面同一套左右气泡）：对方在左、头像贴组内最后一条气泡的底边；我方在右、不画头像（屏幕窄，Telegram 手机同样只给对方画）。
- * 名字写在组首气泡的第一行，时间与送达状态在气泡右下角（ChatBubble），消息流只按日期插胶囊；没有悬停工具条（操作走长按菜单）
+ * 触控端的消息行（与桌面同一套左右气泡）：对方在左、头像在组首、与组头顶对齐；我方在右、不画头像（屏幕窄，名字和时间写在组头里就分得清）。
+ * 组头（名字、时间）在组首气泡外上方，送达状态在气泡内侧（ChatBubble），消息流只按日期插胶囊；没有悬停工具条（操作走长按菜单）
  */
 export function TouchChatMessage(props: ChatMessageProps) {
   const outgoing = () => props.side === 'outgoing'
+  // 里面的 ChatBubble 登记后由它只圈气泡画定位描边
+  const bubbleRing = signal(false)
+  const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.rise }) : undefined
@@ -29,24 +33,28 @@ export function TouchChatMessage(props: ChatMessageProps) {
       class={`flex-row ${FOCUS_RING_INSET}`}
       classList={{
         'justify-end': outgoing(),
-        'pt-3': spaced(),
+        'pt-4': spaced(),
         'pt-1.5': props.first === true && props.afterSeparator === true,
-        'pt-0.5': props.first !== true,
+        'pt-1': props.first !== true,
         'bg-selected-tint': props.highlighted === 'current',
         'bg-hover-tint': props.highlighted === 'hit',
       }}
     >
       <View style={{ maxWidth: '80%' }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
         <View class="relative max-w-full flex-row items-end gap-2">
-          {props.leading}
-          <View class="relative shrink min-w-0">
-            {props.children}
-            <If when={props.highlighted === 'flash'}>
-              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-3xl" hug />
+          <If when={props.leading}>
+            {/* 气泡旁的附加内容与送达状态一样，对齐正文最后一行 */}
+            <View class="shrink-0 justify-center" style={{ height: BUBBLE_LINE_BOX }}>{props.leading}</View>
+          </If>
+          <View class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
+            {/* 描边由里面的 ChatBubble 只圈气泡画（bubbleLocate）；不是气泡的内容才由这里圈整块 */}
+            <BubbleLocateContext.Provider value={locate}>{props.children}</BubbleLocateContext.Provider>
+            <If when={props.highlighted === 'flash' && !bubbleRing()}>
+              <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-xl" hug />
             </If>
           </View>
-          <If when={props.last === true && reserve() > 0 ? props.avatar : undefined}>
-            <View class="absolute" style={{ bottom: 0, right: '100%', paddingRight: AVATAR_GAP }}>
+          <If when={props.first === true && reserve() > 0 ? props.avatar : undefined}>
+            <View class="absolute" style={{ top: 0, right: '100%', paddingRight: AVATAR_GAP }}>
               {props.avatar}
             </View>
           </If>

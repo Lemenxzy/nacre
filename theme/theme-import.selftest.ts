@@ -113,6 +113,17 @@ const cases: Case[] = [
     output: '叠在 background（选中行里的浅底标签）',
   },
   {
+    name: '选中行的警示标签静止合格，悬停后仍需满足文字对比度',
+    source: source(),
+    extensions: extensions({ tokens: { ...BRAND,
+      'row-selected': { note: '选中行', light: '#e9e9e9', dark: '#262626' },
+      warning: { note: '警示', light: '#ac7600', dark: '#efb746' },
+      'warning-text': { note: '警示字', light: '#805a00', dark: '#f3c363' },
+    } }),
+    ok: false,
+    output: '叠在 background（选中行里的交互标签）',
+  },
+  {
     name: '多余的豁免要删',
     source: source(),
     extensions: extensions({ contrastWaivers: [{ fg: 'foreground', bg: 'background', mode: 'light', min: 3, reason: 'x' }] }),

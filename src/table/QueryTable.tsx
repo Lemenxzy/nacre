@@ -26,7 +26,7 @@ import { createTableState } from './state'
 import type { QueryTableState } from './state'
 import type { RowAction } from './RowActions'
 import { estimateTextWidth, textTooltip } from '../HelpTip'
-import { TEXT_SIZE } from '../textSize'
+import { TEXT_SIZE, TOUCH } from '../textSize'
 import { focusedField } from '../focusMemory'
 
 export type QueryColumn<Row> = {
@@ -73,7 +73,7 @@ export type QueryTableProps<Row> = {
    * 新行换完再淡出。不给（或原页重查）时加载态是半透明淡化，旧结果照样看得见、滚得动
    */
   replacing?: boolean
-  /** default 表头 40 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 */
+  /** default 表头 36 / 行 44；compact 32 / 32。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 */
   density?: 'default' | 'compact' | 'dense'
   /**
    * ↑↓ 选行、⏎ 打开什么时候生效：`focus`（默认）只在焦点在表格里时，不抢页面上别的控件的方向键；
@@ -197,13 +197,16 @@ const sameContent = (a: object, b: object): boolean => {
   }
   return true
 }
-/** content 档空表的表体高：sm 空态的上下边距 + 图标 + 标题；有说明、有「清空筛选」时各加一行 */
+/** content 档空表的表体高：sm 空态的上下边距 + 图标 + 标题；有说明、有「清空筛选」时各加一行；桌面非 dense 画小号插画，比图标高出 EMPTY_ART */
 const EMPTY_BODY = 116
 const EMPTY_DESCRIPTION = 18
 const EMPTY_ACTION = 36
+const EMPTY_ART = 75 + 12 - (20 + 8)
 /** 覆盖式横向滚动条的高（scrollbar.ts h-[11px]）加 1 */
 const SCROLLBAR_GUTTER = 12
 const PAGER_HEIGHT = 48
+/** 表头底：桌面同表体白底，触控保持 surface 灰底 */
+const HEADER_BG = TOUCH ? 'bg-surface' : 'bg-background'
 const UPDATING_HEIGHT = 26
 const ACTIONS_KEY = '__actions'
 /** 还没量到展开内容时先占几行 */
@@ -330,7 +333,7 @@ function TableSkeleton(props: { testID: string; header: number | null; row: numb
   return (
     <View testID={props.testID} class="flex-1 bg-background overflow-hidden">
       <If when={props.header !== null}>
-        <View class="bg-surface border-b border-border" style={{ height: headerHeight() }} />
+        <View class={`${HEADER_BG} border-b border-border`} style={{ height: headerHeight() }} />
       </If>
       <Each of={Array.from({ length: rowCount() }, (_, i) => i)} key="index">
         {() => <View class="border-b border-border" style={{ height: props.row }} />}
@@ -870,17 +873,19 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const maxLines = () => props.columns.reduce((max, c) => Math.max(max, c.lines ?? 1), 1)
   /**
    * 行高随密度种子（ADR 0015）：单行 = control-h-lg（默认 36）、compact = control-h-md（32）；两行 48、三行 64
-   * 加同样的密度偏移。表头同理（40 / compact 32 加偏移）。DataTable 要数字，运行时从 token 读
+   * 加同样的密度偏移。表头同理（桌面 36、触控 40 / compact 32 加偏移）。DataTable 要数字，运行时从 token 读
    */
   const densityShift = () => (Number(token('control-h-lg')) || 36) - 36
   // 默认行高 44（Panelo tables-1 的表格视图 h-11）：一行一条记录，行间有呼吸；compact 32 给嵌在面板里的小表
   const rowHeight = () => (maxLines() >= 3 ? 64 : maxLines() === 2 ? 48 : dense() ? 32 : 44) + densityShift()
-  const headerHeight = () => (dense() ? 32 : 40) + densityShift()
+  const headerHeight = () => (dense() ? 32 : TOUCH ? 40 : 36) + densityShift()
+  const emptyArt = () => !dense() && !TOUCH
   const emptyView = () =>
     props.onClearFilters ? (
       <EmptyState
         testID={`${id()}-empty`}
         size="sm"
+        art={emptyArt() ? 'no-results' : undefined}
         icon="search"
         title={uiText('ui.table.empty_filtered')}
         description={uiText('ui.table.empty_filtered_hint')}
@@ -891,14 +896,14 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         }
       />
     ) : (
-      <EmptyState testID={`${id()}-empty`} size="sm" icon="clipboard-list" title={props.emptyTitle ?? uiText('ui.common.no_data')} description={props.emptyDescription} />
+      <EmptyState testID={`${id()}-empty`} size="sm" art={emptyArt() ? 'no-data' : undefined} icon="clipboard-list" title={props.emptyTitle ?? uiText('ui.common.no_data')} description={props.emptyDescription} />
     )
   const selectionBar = () => !props.pager && !props.loadMore && !!props.selection && state.selected().length > 0
   const updatingLine = () => props.loading === true && !props.pager && !props.loadMore && !covering()
   /** content 档的总高：根节点的顶线 + 表头 + 行（空表是空态）+ 横向滚动条让位 + 更新提示 + 分页条 / 批量条 */
   const contentHeight = () => {
     const filtered = !!props.onClearFilters
-    const empty = EMPTY_BODY + (filtered || props.emptyDescription ? EMPTY_DESCRIPTION : 0) + (filtered ? EMPTY_ACTION : 0)
+    const empty = EMPTY_BODY + (emptyArt() ? EMPTY_ART : 0) + (filtered || props.emptyDescription ? EMPTY_DESCRIPTION : 0) + (filtered ? EMPTY_ACTION : 0)
     const body = rows().length > 0 ? displayCount() * rowHeight() : empty
     const gutter = rows().length > 0 && overflowX() ? SCROLLBAR_GUTTER : 0
     const footer = props.pager || props.loadMore || selectionBar() ? PAGER_HEIGHT : 0
@@ -1138,8 +1143,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         classes={{
           root: 'bg-background',
           // 贴合内容的卡片表格：分隔线画在行顶，最后一行下面不画线，横向滚动条的让位与卡片底边连成内边距，不像多出一截空表尾
-          header: props.sizing === 'content' && rows().length > 0 ? 'bg-surface' : 'bg-surface border-b border-border',
-          headerCell: `${TEXT_SIZE.small} text-muted-foreground font-medium`,
+          header: props.sizing === 'content' && rows().length > 0 ? HEADER_BG : `${HEADER_BG} border-b border-border`,
+          headerCell: `${TOUCH ? TEXT_SIZE.small : textClass()} text-muted-foreground font-medium`,
           // 上下各 1pt 常驻（分隔线一边、另一边透明）：选中只换颜色不换线宽，行高固定时内容区不缩、文字不下移
           row: `${props.sizing === 'content' ? 'border-y border-t-border border-b-transparent' : 'border-y border-t-transparent border-b-border'} ${props.onOpen && props.openOnPress !== false ? POINTER : ''}`,
           rowHover: 'bg-hover-tint',

@@ -14,29 +14,34 @@ test('ChatMessage：对方气泡在左、我方在右；组首带作者，组间
   expect(out.x).toBeGreaterThan(inText.x)
   expect(out.x + out.width).toBeGreaterThan(demo.x + demo.width * 0.7)
   expect(inText.x).toBeLessThan(demo.x + demo.width * 0.3)
-  expect(app.texts()).toContain('林嘉怡')
+  expect(app.texts()).toContain('我')
   // 组首比组内多留组间距
   const gap = (a: string, b: string) => app.layout(b)!.y - (app.layout(a)!.y + app.layout(a)!.height)
   expect(app.layout('id:demo-chat-in-2')!.y).toBeGreaterThan(inFirst.y)
   // 量正文之间的空白：组间距在下一行的上内边距里，比行盒子会量成 0
-  expect(gap('id:demo-chat-in-2 >> text:结果什么时候公布？', 'id:demo-chat-out-1 >> text:林嘉怡')).toBeGreaterThan(
+  expect(gap('id:demo-chat-in-2 >> text:结果什么时候公布？', 'id:demo-chat-out-1 >> text:我')).toBeGreaterThan(
     gap('id:demo-chat-in-1 >> text:那中签率大概多少？', 'id:demo-chat-in-2 >> text:结果什么时候公布？'),
   )
   expect(app.viewStyle('id:demo-chat-out-2 >> text:稍后我把链接发给您')?.effectiveOpacity).toBe(1)
 })
 
-test('ChatMessage：名字在组首气泡第一行，头像贴组尾气泡的底边，每个气泡右下角有自己的时刻；悬停只在气泡外侧出图标钮，正文位置稳定', async () => {
+test('ChatMessage：组头（名字、时间）在组首气泡外上方，头像在组首与组头顶对齐，组内其余气泡不写时间；悬停只在气泡外侧出图标钮，正文位置稳定', async () => {
   const app = await openPage('chat-message')
   await app.waitFor('id:demo-chat-in-1-author')
-  expect(app.shows('id:demo-chat-in-1-bubble >> id:demo-chat-in-1-author')).toBe(true)
-  expect(app.shows('id:demo-chat-in-2-bubble >> text:陈智源')).toBe(false)
-  // 头像只在组尾（in-2），底边与它的气泡齐平、在气泡左边
+  // 组头在气泡外：名字不进气泡，在气泡上方；组内第二条没有组头
+  expect(app.shows('id:demo-chat-in-1-bubble >> id:demo-chat-in-1-author')).toBe(false)
+  expect(app.layout('id:demo-chat-in-1-author')!.y + app.layout('id:demo-chat-in-1-author')!.height).toBeLessThanOrEqual(app.layout('id:demo-chat-in-1-bubble')!.y)
+  expect(app.shows('id:demo-chat-in-2-bubble-header')).toBe(false)
+  // 头像只在组首（in-1），顶边与组头齐平、在气泡左边
   const avatar = app.layout('id:demo-chat-in-avatar')!
-  const tail = app.layout('id:demo-chat-in-2-bubble')!
-  expect(Math.abs(avatar.y + avatar.height - (tail.y + tail.height))).toBeLessThanOrEqual(0.5)
-  expect(avatar.x + avatar.width).toBeLessThanOrEqual(tail.x)
-  // 组内消息的时刻常显在气泡里（右下角），不等悬停
-  expect(app.shows('id:demo-chat-in-2 >> id:demo-chat-group-time')).toBe(true)
+  const head = app.layout('id:demo-chat-in-1-bubble-header')!
+  expect(Math.abs(avatar.y - head.y)).toBeLessThanOrEqual(0.5)
+  expect(avatar.x + avatar.width).toBeLessThanOrEqual(app.layout('id:demo-chat-in-1-bubble')!.x)
+  // 组内间距 4；没有尾巴
+  expect(Math.abs(app.layout('id:demo-chat-in-2-bubble')!.y - (app.layout('id:demo-chat-in-1-bubble')!.y + app.layout('id:demo-chat-in-1-bubble')!.height) - 4)).toBeLessThanOrEqual(0.5)
+  expect(app.shows('id:bubble-tail')).toBe(false)
+  // 时间只在组头：组首有，组内第二条没有
+  expect(app.shows('id:demo-chat-in-1-bubble-header >> id:demo-chat-group-time')).toBe(true)
   const text = 'id:demo-chat-in-2 >> text:结果什么时候公布？'
   const before = app.layout(text)!
   await app.hover(text)
@@ -52,21 +57,27 @@ test('ChatMessage：名字在组首气泡第一行，头像贴组尾气泡的底
   await app.waitFor('id:demo-chat-quoting', { state: 'gone' })
 })
 
-test('ChatBubble：短消息的时刻与送达状态排在正文同一行的行尾、在气泡右下角，不另占一行', async () => {
+test('ChatBubble：我方组头「时间 名字」靠右、与正文右缘齐平；送达状态在气泡内侧、对着最后一行，不进气泡；回复与收到的消息底色可区分', async () => {
   const app = await openPage('chat-message')
   await app.waitFor('id:demo-chat-out-1-status')
   const bubble = app.layout('id:demo-chat-out-1-bubble')!
-  const text = app.layout('id:demo-chat-out-1 >> text:中签结果一般在上市前一个交易日晚上公布')!
   const time = app.layout('id:demo-chat-out-1-time')!
+  const name = app.layout('id:demo-chat-out-1-bubble-header >> text:我')!
   const status = app.layout('id:demo-chat-out-1-status')!
-  // 同一行：时刻在正文右边，底边不低于正文底边；正文下面只剩气泡的下内边距（8），时刻没有另起一行（组首气泡第一行是名字，不量整高）
-  expect(time.x).toBeGreaterThanOrEqual(text.x + text.width)
-  expect(time.y + time.height).toBeLessThanOrEqual(text.y + text.height + 1)
-  expect(bubble.y + bubble.height - (text.y + text.height)).toBeLessThanOrEqual(8 + 1)
-  // 送达状态跟在时刻后面，都在气泡里、贴右下
-  expect(status.x).toBeGreaterThanOrEqual(time.x + time.width)
-  expect(status.x + status.width).toBeLessThanOrEqual(bubble.x + bubble.width)
-  expect(status.y + status.height).toBeLessThanOrEqual(bubble.y + bubble.height)
+  // 组头在气泡上方，时间在名字左边，名字右缘与正文右缘齐平（缩进同气泡内边距）
+  expect(time.y + time.height).toBeLessThanOrEqual(bubble.y)
+  expect(time.x + time.width).toBeLessThanOrEqual(name.x)
+  const text = app.layout('id:demo-chat-out-1-bubble >> text:' + (app.texts().find((x) => x.startsWith('中签结果')) ?? ''))!
+  expect(Math.abs(name.x + name.width - (text.x + text.width))).toBeLessThanOrEqual(1)
+  // 送达状态在气泡左边（朝消息区中间），对着气泡最后一行（单行气泡高 36 的一半）
+  expect(app.shows('id:demo-chat-out-1-bubble >> id:demo-chat-out-1-status')).toBe(false)
+  expect(status.x + status.width).toBeLessThanOrEqual(bubble.x)
+  expect(Math.abs(status.y + status.height / 2 - (bubble.y + bubble.height - 18))).toBeLessThanOrEqual(1)
+  const reply = app.viewStyle('id:demo-chat-out-1-bubble')?.backgroundColor
+  const incoming = app.viewStyle('id:demo-chat-in-1-bubble')?.backgroundColor
+  expect(reply).toBeTruthy()
+  expect(incoming).toBeTruthy()
+  expect(reply === incoming).toBe(false)
 })
 
 test('ChatMessage：单独一条（组首兼组尾）只给头像、不给作者和时间，头像照样画在气泡旁', async () => {
@@ -100,13 +111,13 @@ test('ChatDeliveryIndicator：五种送达状态均有读屏名，失败可点�
   await app.waitUntil(() => app.texts().includes('重试 1'))
 })
 
-test('ChatBubble：描边（质检命中）沿气泡边画、不占位，正文与不描边的气泡同样的内边距', async () => {
+test('ChatBubble：自定义描边沿气泡边画、不占位，正文与不描边的气泡同样的内边距', async () => {
   const app = await openPage('chat-message')
   await app.waitFor('id:demo-bubble-border')
   const framed = app.layout('id:demo-bubble-border')!
-  const framedText = app.layout('id:demo-bubble-border >> text:描边（质检命中）')!
+  const framedText = app.layout('id:demo-bubble-border >> text:自定义描边')!
   const plain = app.layout('id:demo-bubble-out')!
-  const plainText = app.layout('id:demo-bubble-out >> text:我方 · 品牌色调')!
+  const plainText = app.layout('id:demo-bubble-out >> text:我方 · 主题色、靠右')!
   expect([framedText.x - framed.x, framedText.y - framed.y]).toEqual([plainText.x - plain.x, plainText.y - plain.y])
   expect(app.layout('id:demo-bubble-border-ring')).toEqual(framed)
 })

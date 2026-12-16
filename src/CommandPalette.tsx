@@ -66,10 +66,10 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   testID?: string
 }
 
-/** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题 28（pt-2 + 11pt 字 + pb-1.5）、列表上下留白 8（Panelo dashboard-pages-16 的搜索对话框） */
+/** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题桌面 30（pt-2 + caption 行高 16 + pb-1.5）、列表上下留白 8（Panelo dashboard-pages-16 的搜索对话框） */
 const LIST_MAX_H = 420
 const rowHeight = () => TOUCH ? Math.max(40, menuItemHeight() - 4) : menuItemHeight() + 8
-const GROUP_H = 28
+const GROUP_H = TOUCH ? 28 : 30
 const LIST_PAD = 16
 const DEFAULT_WIDTH = 620
 /** 行区内缩：列表左右各 8（p-2），行内边距左右各 10（px-2.5） */

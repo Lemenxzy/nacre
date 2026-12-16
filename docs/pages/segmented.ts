@@ -11,7 +11,7 @@ export const doc: ComponentDoc = {
   examples: [
     { fn: 'SegmentedCounts', title: '带计数', description: 'count 跟在名称后，等宽数字；读屏名合成「待处理 3」。' },
     { fn: 'SegmentedSizes', title: '尺寸', description: 'xs 24（区块标题行里）/ sm 28（默认）/ md 32；没有 lg。同一行的控件用同一档。', touch: '手机档 xs 28 / sm 32（默认，iOS 分段）/ md 40，铺满整行时各项等宽；每个选项的点击区上下补到 44。' },
-    { fn: 'SegmentedFill', title: '铺满', description: 'fill 让分段铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽再平分多出来的宽；空间紧时先把左右内边收到 8，不先截断文字。窄栏里不放计数。' },
+    { fn: 'SegmentedFill', title: '铺满', description: '列表筛选用 fill 与搜索框等宽。各段按内容宽度平分剩余空间。桌面 sm 在窄栏中先缩小左右留白，再截断标签。窄栏里省去计数。' },
     { fn: 'SegmentedDisabled', title: '禁用', description: '整组不可点、降到 40% 不透明度。' },
     { fn: 'TrafficReport', title: '会话统计', description: '切换时间段或渠道，查看会话总量和高峰时段。指向柱形可查看该时段的会话量。' },
   ],
@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
       SegmentedUsage: { title: 'Usage' },
       SegmentedCounts: { title: 'With counts', description: 'count follows the name in tabular digits; the screen reader name combines them (“Pending 3”).' },
       SegmentedSizes: { title: 'Sizes', description: 'xs 24 (in section title rows) / sm 28 (default) / md 32; there’s no lg. Controls in one row share one size.', touch: 'On phones: xs 28 / sm 32 (default, the iOS segmented control) / md 40, with equal-width options when it fills the row; each option’s tap area is padded to 44.' },
-      SegmentedFill: { title: 'Fill', description: 'fill stretches the control across its container (the filter under a list column’s search field, the same width): segments take their content width and share the rest; when space is tight the side padding drops to 8 before any label truncates. Leave counts out in narrow columns.' },
+      SegmentedFill: { title: 'Fill', description: 'Use fill to align a list filter with the search field above it. Each segment takes its content width and an equal share of the remaining space. On desktop, sm segments reduce side padding before truncating labels. Omit counts in narrow columns.' },
       SegmentedDisabled: { title: 'Disabled', description: 'The whole group can’t be pressed and drops to 40% opacity.' },
       TrafficReport: { title: 'Conversation volume', description: 'Filter by date range and channel to see total and peak volume. Point to a column to inspect that interval.' },
     },

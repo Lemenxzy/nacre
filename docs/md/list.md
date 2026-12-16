@@ -250,7 +250,7 @@ export function ListTwoLine() {
 
 ### 复合行
 
-content 放任意内容（标题 + 时间 + 两行摘要 + 标签），leading 贴顶；actions 是行尾独立操作，手机上常显，桌面悬停或行内有焦点时显现，按下不触发行；onContextMenu 接右键。
+content 显示标题和摘要，leading 贴顶。自适应高度的行可把标签放在 footer，让 actions 在下方独立操作。悬停或聚焦时正文保持原宽。onContextMenu 接右键。
 
 手机：content 放任意内容（标题 + 时间 + 两行摘要 + 标签），leading 贴顶；行尾操作在手机上常显，按下不触发行。
 
@@ -300,14 +300,10 @@ export function ListCompound() {
                     <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
                     <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
                   </View>
-                  <Text class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                  {notice.tag ? (
-                    <View class="flex-row pt-0.5">
-                      <Tag variant="soft" tone="warning" label={notice.tag} />
-                    </View>
-                  ) : undefined}
+                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
                 </View>
               }
+              footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label="删除" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$删除：${notice.title}`)} />}
             />
           ))}
@@ -421,9 +417,9 @@ export function ListDisabledCompound() {
 }
 ```
 
-### 贴边行（主栏列表）
+### 贴边行
 
-会话列表栏这类「正在看哪一项」的主栏列表给 flush：整行贴满栏宽、不圆角，左右内边同页面边距 16，不放进 ListBox；行间细线由调用方画（h-px bg-border）。选中只换一层更浅的中性底（row-selected），不画左缘竖条，行内文字不变色（ADR 0035）。弹层、选人这类列表仍用默认的内缩圆角行。
+需要铺到容器边缘时使用 flush。行保留左右各 16 的内边距，选中底使用 row-selected。调用方按需画分隔线。要在悬停行和选中行之间留白时，使用默认的内缩圆角行。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -468,9 +464,9 @@ export function ListFlush() {
 
 ### 固定行高
 
-虚拟列表要行等高时给 height（会话列表 80）：不再按内容撑高，头像与内容垂直居中；onHoverChange 报悬停进出，content 里只在悬停时显现的次要提示用它。
+虚拟列表要行等高时给 height：不再按内容撑高，头像与内容垂直居中；onHoverChange 报悬停进出，content 里只在悬停时显现的次要提示用它。
 
-手机：虚拟列表要行等高时给 height（会话列表 80）：不再按内容撑高，头像与内容垂直居中。
+手机：虚拟列表要行等高时给 height：不再按内容撑高，头像与内容垂直居中。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -536,7 +532,7 @@ export function ListFixedHeight() {
 
 **该用**
 
-- ListRow 放在 ListBox 里（贴边行 flush 除外）
+- 普通内缩行放在 ListBox 里，虚拟列表由单元格留出行外间距
 - 长标题截断并悬停看全文
 - 行尾状态用固定的 trailingWidth
 - 行内的编辑、删除放 actions，不塞进 content
@@ -558,15 +554,16 @@ export function ListFixedHeight() {
 | `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
 | `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
 | `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 |
+| `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
-| `height` | `number` | — | 固定行高（虚拟列表要等高的行，如会话列表 80）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
+| `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
 | `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
-| `flush` | `boolean` | — | 整行贴边（主栏列表：会话列表这类「正在看哪一项」，Panelo dashboard-pages-7 的收件箱）：不圆角、不内缩，行间分隔由调用方画； 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
+| `flush` | `boolean` | — | 需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
 | `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
 | `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
 | `disabled` | `boolean` | — |  |
