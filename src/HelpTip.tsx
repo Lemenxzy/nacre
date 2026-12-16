@@ -92,6 +92,16 @@ export function textTooltip(
   return <TextHint text={text} placement={placement} shortcut={shortcut} />
 }
 
+/** 桌面纯图标操作没有可读文字，悬停时显示名称。显式说明与关闭提示的约定两种按钮共用。 */
+export function actionTooltip(
+  props: { label: string; tooltip?: TooltipContent | null; shortcut?: string | null },
+  iconOnly: boolean,
+): JSX.Element | undefined {
+  if (props.tooltip === null) return undefined
+  const fallback = props.shortcut || (iconOnly && !TOUCH) ? props.label : undefined
+  return textTooltip(props.tooltip ?? fallback, 'bottom', props.shortcut)
+}
+
 function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null }) {
   const line = (label: string, key: string) => (
     <View class="flex-row items-center justify-between gap-2">

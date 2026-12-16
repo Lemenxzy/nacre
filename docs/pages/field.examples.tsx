@@ -39,7 +39,6 @@ export function FieldAction() {
     <Field
       class="w-65 max-w-full"
       label={tx('状态', 'Status', 'ステータス', '狀態')}
-      size="sm"
       action={
         <Button variant="secondary" size="xs" icon="sparkles">
           {tx('AI 填写', 'Fill with AI', 'AI で入力', 'AI 填寫')}

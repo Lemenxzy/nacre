@@ -5,7 +5,7 @@ import { touchSlopForHeight } from './style'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 import { FOCUS_RING, FOCUS_RING_INVERSE, PRESS, POINTER } from './motion'
-import { textTooltip } from './HelpTip'
+import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -15,14 +15,14 @@ import { slot } from './slot'
 export type ToolbarIconRender = IconRender
 
 export type ToolbarButtonProps = {
-  /** 读屏名，同时是文字；不默认当悬停提示（ADR 0040） */
+  /** 读屏名称和按钮文字。桌面端只显示图标时，悬停可查看名称。 */
   label: string
   /** 图标：库图标名，或自带图标的渲染函数 */
   icon?: IconName | ToolbarIconRender
   /** 文字图形（表情），代替图标居中显示；读屏名仍是 label */
   children?: JSX.Element
   /**
-   * 显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高，label 退为读屏名（工具栏变窄、格式钮、表情、拨号键）。
+   * 显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高。桌面端纯图标悬停显示 label，表情和拨号键保留读屏名。
    * 不叫 variant：variant 已经表示有没有底（toolbar / control）
    * @default 'labeled'
    */
@@ -38,7 +38,7 @@ export type ToolbarButtonProps = {
   expanded?: boolean
   /** 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 */
   shortcut?: string
-  /** 悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡） */
+  /** 自定义悬停提示。传 null 关闭提示。已有文字且没有快捷键时默认不显示。 */
   tooltip?: TooltipContent | null
   disabled?: boolean
   /**
@@ -123,7 +123,7 @@ export function ToolbarButton(props: ToolbarButtonProps) {
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       accessibilityLabel={props.label}
       accessibilityState={state()}
-      tooltip={props.tooltip === null || (props.tooltip === undefined && !props.shortcut) ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
+      tooltip={actionTooltip(props, iconOnly() && !!props.icon)}
       disabled={props.disabled}
       onPress={(e) => props.onPress?.(e)}
       hitSlop={TOUCH ? touchSlopForHeight(height()) : undefined}

@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'icon-button',
   title: '图标钮 IconButton',
-  summary: '只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。',
+  summary: '工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。',
   status: 'stable',
   components: ['IconButton'],
   usage: { fn: 'IconButtonUsage', title: '用法' },
@@ -21,7 +21,7 @@ export const doc: ComponentDoc = {
     { keys: 'Space / Return', action: '按下' },
   ],
   a11y: [
-    'role 是 button，读屏名是 label；只在显式给 tooltip（label 之外的信息）或有 shortcut 时出悬停提示。',
+    '读屏使用 label。桌面悬停显示操作名称和快捷键。tooltip 可以提供禁用原因等补充说明，传 null 可关闭提示。',
     'pressed 写进读屏的按下态；传了 expanded 时同时报「已展开 / 已收起」。',
     'disabled 与 loading 时不可点。',
   ],
@@ -30,7 +30,7 @@ export const doc: ComponentDoc = {
   related: ['button', 'toolbar-button', 'icon', 'tooltip', 'badge'],
   en: {
     title: 'IconButton',
-    summary: 'An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.',
+    summary: 'An icon-only button for toolbars, rows and the composer. The required label provides the accessible name and the desktop tooltip. Use Button for actions with visible text.',
     examples: {
       IconButtonUsage: { title: 'Usage' },
       IconButtonVariants: { title: 'Variants', description: 'ghost has no fill (the default), for toolbars and rows; primary is a solid brand fill, only for primary actions like Send; secondary is a light gray fill; round makes it circular (the composer’s + and Send). Use float for toggles over images.' },
@@ -42,7 +42,7 @@ export const doc: ComponentDoc = {
     },
     keyboard: ['Focus and show the focus ring (not in the Tab order with focusable={false})', 'Press'],
     a11y: [
-      'The role is button and the screen reader name is label; a tooltip shows only when you pass tooltip (information beyond label) or a shortcut.',
+      'Screen readers use label. On desktop, hovering shows the action name and its shortcut. Set tooltip to explain a disabled action or pass null to hide the hint.',
       'pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.',
       'Disabled and loading buttons can’t be pressed.',
     ],

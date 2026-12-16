@@ -69,10 +69,9 @@ export function Field(props: FieldProps) {
                 'font-medium': props.labelWeight !== 'normal',
                 truncate: !TOUCH && !flexible(),
                 [`${TEXT_SIZE.caption} text-muted-foreground`]: sm(),
-                [`${TEXT_SIZE.body} text-foreground`]: !sm() && !horizontal(),
-                // 横排标签统一说明色：手机上定宽与 flex（设置行）同一种颜色，flex 只影响布局；桌面 flex 仍是前景色（设置页）
+                // 竖排与桌面设置行都用前景色。同一个类名只写一次，避免后面的条件覆盖竖排。
+                [`${TEXT_SIZE.body} text-foreground`]: !sm() && (!horizontal() || (flexible() && !TOUCH)),
                 [`${TEXT_SIZE.body} text-muted-foreground`]: !sm() && horizontal() && (TOUCH || !flexible()),
-                [`${TEXT_SIZE.body} text-foreground`]: !sm() && flexible() && !TOUCH,
               }}
             >
               {label()}

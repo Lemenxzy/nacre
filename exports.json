@@ -13,6 +13,12 @@
       "from": "src/table/RowActions.tsx",
       "entry": "nacre"
     },
+    "actionTooltip": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/HelpTip.tsx",
+      "entry": "nacre"
+    },
     "Activity": {
       "status": "internal",
       "kind": "value",

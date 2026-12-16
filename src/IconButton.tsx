@@ -12,7 +12,7 @@ import type { PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 import { FOCUS_RING, FOCUS_RING_INVERSE, MOTION, PRESS_ICON, POINTER } from './motion'
-import { textTooltip } from './HelpTip'
+import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { FLOAT_CONTROL_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow } from './surface'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
@@ -20,9 +20,9 @@ import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 export type IconButtonProps = {
   /** 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） */
   icon: IconName | IconRender
-  /** 无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0040） */
+  /** 读屏名称，也是桌面端默认的悬停提示。 */
   label: string
-  /** 悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49） */
+  /** 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 */
   tooltip?: TooltipContent | null
   /** 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip */
   shortcut?: string | null
@@ -145,7 +145,7 @@ export function IconButton(props: IconButtonProps) {
         ...(props.expanded === undefined ? {} : { expanded: props.expanded }),
         busy: props.loading === true,
       }}
-      tooltip={props.tooltip === null || (props.tooltip === undefined && !props.shortcut) ? undefined : textTooltip(props.tooltip ?? props.label, 'bottom', props.shortcut)}
+      tooltip={actionTooltip(props, true)}
       disabled={props.disabled === true || props.loading === true}
       focusable={props.focusable}
       ref={(node) => props.viewRef?.(node)}

@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   components: ['ToolbarButton'],
   usage: { fn: 'ToolbarButtonUsage', title: '用法' },
   examples: [
-    { fn: 'ToolbarButtonCompact', title: '只留图标', description: 'display="icon" 只显示图标，label 退为读屏名；工具栏变窄时整排一起切到 icon。shortcut 在只图标时只出现在悬停提示里。', touch: 'display="icon" 只显示图标，label 退为读屏名；工具栏变窄时整排一起切到 icon。' },
+    { fn: 'ToolbarButtonCompact', title: '只留图标', description: '工具栏变窄时整排切到 display="icon"。悬停图标可看操作名和快捷键。', touch: 'display="icon" 只显示图标，label 退为读屏名；工具栏变窄时整排一起切到 icon。' },
     { fn: 'ToolbarButtonStates', title: '状态', description: '切换类（自动翻译、加粗）用 pressed，读屏报「已按下」；弹浮层的触发器同时传 expanded（报展开态，按下不缩放）。tooltip 可以和 label 不同（说明当前为什么不可用），传 null 不出提示。' },
     { fn: 'ToolbarButtonCustomIcon', title: '自带图标', description: 'icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与 color 交给它，用来放应用自己的图标或图标上的叠层（提醒涟漪）。state 是 getter，在 JSX 属性里读才会跟着切换态变。' },
     { fn: 'ToolbarButtonEmoji', title: '文字图形', description: 'children 放表情这类文字图形，代替图标居中；配 display="icon"，label 写读屏名。' },
@@ -23,7 +23,7 @@ export const doc: ComponentDoc = {
     { keys: 'Space / Return', action: '按下' },
   ],
   a11y: [
-    'role 是 button，读屏名始终是 label，只图标、放表情时也一样。',
+    '读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有快捷键或显式说明才触发提示。传 tooltip={null} 可以关闭提示。',
     '传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。',
     '禁用时不可点、40% 透明。',
   ],
@@ -36,7 +36,7 @@ export const doc: ComponentDoc = {
     touchSummary: 'Icon-and-text buttons in a toolbar (composer toolbar, call controls): can be icon-only and toggle; phones show no shortcut.',
     examples: {
       ToolbarButtonUsage: { title: 'Usage' },
-      ToolbarButtonCompact: { title: 'Icon only', description: 'display="icon" shows only the icon; label becomes the screen reader name. When the toolbar gets narrow, switch the whole row to icon together. In icon mode the shortcut only appears in the tooltip.', touch: 'display="icon" shows only the icon and label becomes the screen reader name; the whole toolbar switches to icon when it narrows.' },
+      ToolbarButtonCompact: { title: 'Icon only', description: 'Switch the row to display="icon" when the toolbar gets narrow. Hover an icon to see its label and shortcut.', touch: 'display="icon" shows only the icon and label becomes the screen reader name; the whole toolbar switches to icon when it narrows.' },
       ToolbarButtonStates: { title: 'States', description: 'Toggles (auto-translate, bold) use pressed, read as pressed; triggers that open a popover also pass expanded (read as expanded, and they don’t scale when pressed). tooltip can differ from label (to explain why it’s unavailable); pass null for no tooltip.' },
       ToolbarButtonCustomIcon: { title: 'Custom icon', description: 'Besides a library icon name, icon can be a render function: the button hands it the size and color to use, for the app’s own icons or an overlay on the icon (a reminder ripple). state is made of getters; read them in JSX attributes so they follow the toggle state.' },
       ToolbarButtonEmoji: { title: 'Text glyphs', description: 'children holds a text glyph such as an emoji, centered in place of the icon; use it with display="icon", with label as the screen reader name.' },
@@ -46,7 +46,7 @@ export const doc: ComponentDoc = {
     },
     keyboard: ['Focus and show the focus ring', 'Press'],
     a11y: [
-      'The role is button and the screen reader name is always label, also when it shows only an icon or an emoji.',
+      'Screen readers always use label. Desktop icon buttons show it on hover. Labeled buttons show hints only for shortcuts and explicit tooltips. Pass tooltip={null} to suppress a hint.',
       'With pressed, the pressed state is exposed; with expanded, it reads expanded / collapsed.',
       'Disabled buttons can’t be pressed and are 40% transparent.',
     ],

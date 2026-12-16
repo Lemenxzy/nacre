@@ -19,7 +19,7 @@
 ## 操作
 
 - [按钮 Button](md/button.md): 触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。
-- [图标钮 IconButton](md/icon-button.md): 只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。
+- [图标钮 IconButton](md/icon-button.md): 工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。
 - [工具栏按钮 ToolbarButton](md/toolbar-button.md): 工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态、文字后带快捷键提示。只有图标且不在工具栏里时用 IconButton；独立的提交动作用 Button。
 - [命令面板 CommandPalette (CommandTrigger)](md/command-palette.md): ⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。
 

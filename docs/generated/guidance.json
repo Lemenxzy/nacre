@@ -495,7 +495,7 @@
         }
       ],
       "a11y": [
-        "role 是 button，读屏名是 label；只在显式给 tooltip（label 之外的信息）或有 shortcut 时出悬停提示。",
+        "读屏使用 label。桌面悬停显示操作名称和快捷键。tooltip 可以提供禁用原因等补充说明，传 null 可关闭提示。",
         "pressed 写进读屏的按下态；传了 expanded 时同时报「已展开 / 已收起」。",
         "disabled 与 loading 时不可点。"
       ]
@@ -523,7 +523,7 @@
         }
       ],
       "a11y": [
-        "The role is button and the screen reader name is label; a tooltip shows only when you pass tooltip (information beyond label) or a shortcut.",
+        "Screen readers use label. On desktop, hovering shows the action name and its shortcut. Set tooltip to explain a disabled action or pass null to hide the hint.",
         "pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.",
         "Disabled and loading buttons can’t be pressed."
       ]
@@ -552,7 +552,7 @@
         }
       ],
       "a11y": [
-        "role 是 button，读屏名始终是 label，只图标、放表情时也一样。",
+        "读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有快捷键或显式说明才触发提示。传 tooltip={null} 可以关闭提示。",
         "传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。",
         "禁用时不可点、40% 透明。"
       ]
@@ -579,7 +579,7 @@
         }
       ],
       "a11y": [
-        "The role is button and the screen reader name is always label, also when it shows only an icon or an emoji.",
+        "Screen readers always use label. Desktop icon buttons show it on hover. Labeled buttons show hints only for shortcuts and explicit tooltips. Pass tooltip={null} to suppress a hint.",
         "With pressed, the pressed state is exposed; with expanded, it reads expanded / collapsed.",
         "Disabled buttons can’t be pressed and are 40% transparent."
       ]

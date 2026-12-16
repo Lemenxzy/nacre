@@ -17,6 +17,14 @@ test('Field：标签、说明、错误文字都显示；标签旁的操作可点
   expect(app.accessibility('id:example-field-trailing-switch')?.checked).toBe('false')
 })
 
+test('Field：深色下默认竖排标签与设置行标签同用前景色', async () => {
+  const app = await openPage('field', { colorScheme: 'dark' })
+  await app.waitFor('id:example-FieldHorizontal')
+  const vertical = app.spanStyle('id:example-FieldAction >> text:状态').color
+  expect(vertical).toBe(app.spanStyle('id:example-FieldHorizontal >> text:免打扰').color)
+  expect(vertical).not.toBe(app.spanStyle('id:example-FieldVertical >> text:分类').color)
+})
+
 test('FormActions：没给 loading 的提交按钮不为转圈留位，与同文案的普通按钮一样宽', async () => {
   const app = await openPage('field')
   await app.waitFor('id:demo-form-plain')

@@ -19,7 +19,7 @@
 ## Actions
 
 - [Button](md/en/button.md): Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.
-- [IconButton](md/en/icon-button.md): An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.
+- [IconButton](md/en/icon-button.md): An icon-only button for toolbars, rows and the composer. The required label provides the accessible name and the desktop tooltip. Use Button for actions with visible text.
 - [ToolbarButton](md/en/toolbar-button.md): An icon + text button for toolbars (the composer toolbar, call controls): it can collapse to an icon, has a toggle state, and shows a shortcut hint after the text. Icon-only buttons outside a toolbar are IconButtons; standalone submit actions are Buttons.
 - [CommandPalette (CommandTrigger)](md/en/command-palette.md): A modal search field over grouped commands, opened with ⌘K: it filters by label and keywords, shows each command’s shortcut at the end of its row and says so when nothing matches; CommandTrigger is the entry point that looks like a search field. Where the commands come from and what they do stay in the app.
 

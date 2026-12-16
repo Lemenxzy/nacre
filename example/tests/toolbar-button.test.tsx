@@ -23,6 +23,21 @@ test('ToolbarButton：label 是读屏名与文字；pressed 切换时底色变�
   expect(app.texts()).not.toContain('编辑')
 })
 
+test('ToolbarButton：桌面纯图标显示名称，已有文字不重复，自定义提示优先', async () => {
+  const app = await openPage('toolbar-button')
+  await app.waitFor('id:example-ToolbarButtonCompact')
+  const writingLabels = () => app.texts().filter((text) => text === '写作助手').length
+  const before = writingLabels()
+  await app.hover('id:example-ToolbarButtonUsage >> label:写作助手')
+  await app.wait(750)
+  expect(writingLabels()).toBe(before)
+  await app.hover('id:example-ToolbarButtonCompact >> label:编辑')
+  await app.waitFor('text:编辑')
+  await app.hover('id:example-ToolbarButtonStates >> label:邀请评价')
+  await app.waitFor('text:客户已完成评价')
+  await app.waitFor('text:编辑', { state: 'gone' })
+})
+
 test('ToolbarButton：expanded 报展开态；禁用不可点；表情 children 点击生效', async () => {
   const app = await openPage('toolbar-button')
   await app.waitFor('id:example-ToolbarButtonStates')

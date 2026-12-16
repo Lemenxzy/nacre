@@ -1,6 +1,6 @@
 # IconButton
 
-> An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.
+> An icon-only button for toolbars, rows and the composer. The required label provides the accessible name and the desktop tooltip. Use Button for actions with visible text.
 
 Status: stable · Components: IconButton
 
@@ -177,7 +177,7 @@ export function IconButtonShortcut() {
 
 ## Accessibility
 
-- The role is button and the screen reader name is label; a tooltip shows only when you pass tooltip (information beyond label) or a shortcut.
+- Screen readers use label. On desktop, hovering shows the action name and its shortcut. Set tooltip to explain a disabled action or pass null to hide the hint.
 - pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.
 - Disabled and loading buttons can’t be pressed.
 
@@ -203,8 +203,8 @@ export function IconButtonShortcut() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `icon` * | `IconName \| IconRender` | — | 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） |
-| `label` * | `string` | — | 无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0040） |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49） |
+| `label` * | `string` | — | 读屏名称，也是桌面端默认的悬停提示。 |
+| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 |
 | `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
 | `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） |
 | `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |

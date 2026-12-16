@@ -34,7 +34,7 @@ export function ToolbarButtonUsage() {
 
 ### 只留图标
 
-display="icon" 只显示图标，label 退为读屏名；工具栏变窄时整排一起切到 icon。shortcut 在只图标时只出现在悬停提示里。
+工具栏变窄时整排切到 display="icon"。悬停图标可看操作名和快捷键。
 
 手机：display="icon" 只显示图标，label 退为读屏名；工具栏变窄时整排一起切到 icon。
 
@@ -217,7 +217,7 @@ export function ToolbarButtonKeypad() {
 
 ## 无障碍
 
-- role 是 button，读屏名始终是 label，只图标、放表情时也一样。
+- 读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有快捷键或显式说明才触发提示。传 tooltip={null} 可以关闭提示。
 - 传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。
 - 禁用时不可点、40% 透明。
 
@@ -241,15 +241,15 @@ export function ToolbarButtonKeypad() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — | 读屏名，同时是文字；不默认当悬停提示（ADR 0040） |
+| `label` * | `string` | — | 读屏名称和按钮文字。桌面端只显示图标时，悬停可查看名称。 |
 | `icon` | `IconName \| ToolbarIconRender` | — | 图标：库图标名，或自带图标的渲染函数 |
 | `children` | `JSX.Element` | — | 文字图形（表情），代替图标居中显示；读屏名仍是 label |
-| `display` | `'labeled' \| 'icon'` | `'labeled'` | 显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高，label 退为读屏名（工具栏变窄、格式钮、表情、拨号键）。 不叫 variant：variant 已经表示有没有底（toolbar / control） |
+| `display` | `'labeled' \| 'icon'` | `'labeled'` | 显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高。桌面端纯图标悬停显示 label，表情和拨号键保留读屏名。 不叫 variant：variant 已经表示有没有底（toolbar / control） |
 | `compact` | `boolean` | — | 已弃用，改用 `display="icon"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 display 为准。 |
 | `pressed` | `boolean` | — | 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 |
 | `expanded` | `boolean` | — | 弹浮层的触发器报给读屏的展开态；给了就不做按下缩放（ADR 0020） |
 | `shortcut` | `string` | — | 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡） |
+| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示。传 null 关闭提示。已有文字且没有快捷键时默认不显示。 |
 | `disabled` | `boolean` | — |  |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'keypad'` | `'sm'` | xs 24 / sm 28（默认）/ md 32；keypad 桌面 40、触控 44 高的拨号键：悬停时显底、children 放数字（title 字号、等宽数字）， 宽度不定，由 class 给（flex-1 均分一行） |
 | `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底 |

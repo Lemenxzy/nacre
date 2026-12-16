@@ -166,6 +166,12 @@ site-search .sr-only { position: absolute; width: 1px; height: 1px; overflow: hi
 }
 .sl-markdown-content h2 { font-size: var(--type-section); padding-top: .4rem; }
 .sl-markdown-content h3 { font-size: var(--type-subhead); }
+/* 标题旁的锚点图标：Starlight 按外层 .sl-heading-wrapper 的字号与行高算图标大小、让位和负边距，标题字号改了外层也得跟上，否则图标偏大还压进字里 */
+.sl-markdown-content .sl-heading-wrapper { --sl-line-height-headings: 1.35; --sl-anchor-icon-size: .7em; --sl-anchor-icon-gap: .3em; }
+.sl-markdown-content .sl-heading-wrapper.level-h2 { font-size: var(--type-section); }
+.sl-markdown-content .sl-heading-wrapper.level-h3 { font-size: var(--type-subhead); }
+.sl-markdown-content .sl-anchor-link { color: var(--muted); }
+.sl-markdown-content .sl-anchor-link:is(:hover, :focus-visible) { color: var(--sl-color-accent); }
 .doc-title h1#_top { font-size: var(--type-title); letter-spacing: -.025em; }
 .doc-entry { margin-block: .6rem 0; }
 .doc-status { display: inline-flex; align-items: center; gap: .35rem; height: 1.5rem; padding: 0 .6rem; border-radius: 99px; font: 500 var(--type-caption)/1 var(--sl-font) !important; letter-spacing: .02em; }

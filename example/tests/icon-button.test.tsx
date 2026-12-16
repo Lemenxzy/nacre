@@ -39,10 +39,13 @@ test('IconButton：inverse / media 表面仍是按钮；media 自带半透明底
   expect([box.width, box.height]).toEqual([16, 16])
 })
 
-test('IconButton：悬停不复述 label，只有快捷键或显式 tooltip 时才出提示（ADR 0040）', async () => {
+test('IconButton：桌面悬停显示操作名称，移到相邻按钮时更新', async () => {
   const app = await openPage('icon-button')
   await app.waitFor('id:example-IconButtonVariants')
+  expect(app.shows('text:复制')).toBe(false)
   await app.hover('id:example-IconButtonVariants >> label:复制')
-  await app.wait(800)
-  expect(app.texts()).not.toContain('复制')
+  await app.waitFor('text:复制')
+  await app.hover('id:example-IconButtonVariants >> label:更多')
+  await app.waitFor('text:更多')
+  await app.waitFor('text:复制', { state: 'gone' })
 })

@@ -467,8 +467,8 @@
       "groupEn": "Actions",
       "title": "图标钮 IconButton",
       "en": "IconButton",
-      "summary": "只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。",
-      "summaryEn": "An icon-only button for toolbars, rows and the composer. label is required and is the screen reader name, not a default tooltip; actions with text use Button.",
+      "summary": "工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。",
+      "summaryEn": "An icon-only button for toolbars, rows and the composer. The required label provides the accessible name and the desktop tooltip. Use Button for actions with visible text.",
       "components": [
         "IconButton"
       ],

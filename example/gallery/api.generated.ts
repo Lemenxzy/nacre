@@ -4039,13 +4039,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "label",
       "type": "string",
       "required": true,
-      "doc": "无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0040）"
+      "doc": "读屏名称，也是桌面端默认的悬停提示。"
     },
     {
       "name": "tooltip",
       "type": "TooltipContent | null",
       "required": false,
-      "doc": "悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49）"
+      "doc": "自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。"
     },
     {
       "name": "shortcut",
@@ -8124,7 +8124,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "label",
       "type": "string",
       "required": true,
-      "doc": "读屏名，同时是文字；不默认当悬停提示（ADR 0040）"
+      "doc": "读屏名称和按钮文字。桌面端只显示图标时，悬停可查看名称。"
     },
     {
       "name": "icon",
@@ -8143,7 +8143,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'labeled' | 'icon'",
       "required": false,
       "default": "'labeled'",
-      "doc": "显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高，label 退为读屏名（工具栏变窄、格式钮、表情、拨号键）。 不叫 variant：variant 已经表示有没有底（toolbar / control）"
+      "doc": "显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高。桌面端纯图标悬停显示 label，表情和拨号键保留读屏名。 不叫 variant：variant 已经表示有没有底（toolbar / control）"
     },
     {
       "name": "compact",
@@ -8173,7 +8173,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tooltip",
       "type": "TooltipContent | null",
       "required": false,
-      "doc": "悬停提示：只给 label 之外的信息；不给且没有快捷键时不显示；null 强制不显示（按钮上方已有气泡）"
+      "doc": "自定义悬停提示。传 null 关闭提示。已有文字且没有快捷键时默认不显示。"
     },
     {
       "name": "disabled",

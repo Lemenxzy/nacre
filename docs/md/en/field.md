@@ -72,7 +72,6 @@ export function FieldAction() {
     <Field
       class="w-65 max-w-full"
       label="Status"
-      size="sm"
       action={
         <Button variant="secondary" size="xs" icon="sparkles">
           Fill with AI

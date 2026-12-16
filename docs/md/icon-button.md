@@ -1,6 +1,6 @@
 # 图标钮 IconButton
 
-> 只有图标的按钮，用在工具栏、行内与输入区。label 必填，是读屏名，不默认当悬停提示；有文字的动作用 Button。
+> 工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。
 
 状态：stable · 组件：IconButton
 
@@ -177,7 +177,7 @@ export function IconButtonShortcut() {
 
 ## 无障碍
 
-- role 是 button，读屏名是 label；只在显式给 tooltip（label 之外的信息）或有 shortcut 时出悬停提示。
+- 读屏使用 label。桌面悬停显示操作名称和快捷键。tooltip 可以提供禁用原因等补充说明，传 null 可关闭提示。
 - pressed 写进读屏的按下态；传了 expanded 时同时报「已展开 / 已收起」。
 - disabled 与 loading 时不可点。
 
@@ -203,8 +203,8 @@ export function IconButtonShortcut() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `icon` * | `IconName \| IconRender` | — | 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） |
-| `label` * | `string` | — | 无障碍名；不再默认当悬停提示（桌面端不复述按钮名，ADR 0040） |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示：只给 label 之外的信息（禁用原因、补充说明）；不给且没有快捷键时不显示；null 强制不显示（它打开的菜单开着时，FINDINGS 49） |
+| `label` * | `string` | — | 读屏名称，也是桌面端默认的悬停提示。 |
+| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 |
 | `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
 | `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） |
 | `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |

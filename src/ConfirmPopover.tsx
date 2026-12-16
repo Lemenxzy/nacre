@@ -94,6 +94,7 @@ export function ConfirmPopover(props: ConfirmPopoverProps) {
           viewRef={state.ref}
           pressed={state.open()}
           expanded={state.open()}
+          tooltip={state.open() ? null : undefined}
         />
       )}
     >

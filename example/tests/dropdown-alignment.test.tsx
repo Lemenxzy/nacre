@@ -143,6 +143,16 @@ test('SelectMenu 各尺寸与外观（xs / sm / md / lg、filled、ghost）：�
     expect(app.layout(`id:demo-select-${id}-list-option-zh`)!.x).toBe(closed.x + 13)
     const mark = app.layout(`id:demo-select-${id}-list-check-zh`)!
     expect(mark.x + mark.width / 2).toBe(closed.x + closed.width - CHECK_CENTER_FROM_RIGHT)
+    if (id === 'filled') {
+      // 语言切到不同字宽的选项后，重新打开仍贴住触发器，勾与箭头同列。
+      await app.press('id:demo-select-filled-list-option-en')
+      await app.waitFor(`${trigger} >> text:English`)
+      await app.press(trigger)
+      await app.waitFor('id:demo-select-filled-list-option-en')
+      expectTextAligned(app, `${trigger} >> text:English`, 'id:demo-select-filled-list-option-en >> text:English')
+      expect(popupBox(app).x).toBe(closed.x)
+      expect(app.layout('id:demo-select-filled-list-check-en')!.x).toBe(mark.x)
+    }
     await app.keyboard.press('escape')
     await app.waitFor(`id:demo-select-${id}-list-option-zh`, { state: 'gone' })
   }
