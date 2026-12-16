@@ -46,6 +46,38 @@ export function DropdownMenuEntries() {
   )
 }
 
+export function DropdownMenuSubmenu() {
+  const preview = signal(true)
+  const sort = signal('time')
+  const SORTS = [
+    { value: 'time', label: () => tx('时间', 'Time', '時間', '時間') },
+    { value: 'name', label: () => tx('名称', 'Name', '名前', '名稱') },
+    { value: 'size', label: () => tx('大小', 'Size', 'サイズ', '大小') },
+  ]
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="view-menu"
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            {tx('视图', 'View', '表示', '檢視')}
+          </Button>
+        )}
+        items={() => [
+          { label: tx('显示预览', 'Show preview', 'プレビューを表示', '顯示預覽'), checked: preview(), onSelect: () => preview.update((v) => !v) },
+          {
+            label: tx('排序方式', 'Sort by', '並べ替え', '排序方式'),
+            checked: true,
+            submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
+          },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('排序：', 'Sort: ', '並べ替え：', '排序：')}${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+    </View>
+  )
+}
+
 export function DropdownMenuConditional() {
   const canTransfer = signal(false)
   return (

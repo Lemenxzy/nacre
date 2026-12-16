@@ -1,5 +1,5 @@
 // covers: Tabs
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shot } from 'nacre/testing'
 
@@ -60,6 +60,38 @@ test('Tabs rail：整组一个 Tab 停点，↑↓ 在项间移动并切过去�
   await app.keyboard.press('down')
   await app.wait(50)
   for (const v of ['member', 'copilot', 'note', 'quickReply']) expect(selectedOf(app, `id:rail-tabs-usage-${v}`)).toBe(false)
+})
+
+test('Tabs rail：恰好七格不占用更多位，少一点才溢出，选中的工具随窗口恢复', async () => {
+  const full = 7 * 28 + 6 * 4
+  const app = await open('./fixtures/rail-overflow.tsx', { platform: 'macos', width: full, height: 320 })
+  await app.waitFor('id:tools-bell')
+  expect(app.shows('id:tools-more')).toBe(false)
+  await app.setViewport(full - 1, 320)
+  await app.waitFor('id:tools-more')
+  expect(app.shows('id:tools-bell')).toBe(false)
+  await app.press('id:tools-more')
+  await app.waitFor('text:bell')
+  expect(app.shows('text:mail')).toBe(true)
+  expect(app.shows('text:user')).toBe(false)
+  await app.press('text:bell')
+  await app.waitUntil(() => selectedOf(app, 'id:tools-bell') === true)
+  const edge = app.layout('id:tools-more')!
+  const bell = app.layout('id:tools-bell')!
+  expect(bell.x + bell.width <= edge.x && edge.x + edge.width < full).toBe(true)
+  await app.setViewport(full, 320)
+  await app.waitFor('id:tools-more', { state: 'gone' })
+  expect(app.shows('id:tools-mail')).toBe(true)
+  expect(selectedOf(app, 'id:tools-bell')).toBe(true)
+  await app.press('id:tools-bell')
+  await app.keyboard.press('left')
+  await app.waitUntil(() => selectedOf(app, 'id:tools-mail') === true)
+  await app.setViewport(40, 320)
+  await app.waitFor('id:tools-more')
+  expect(app.shows('id:tools-mail')).toBe(false)
+  await app.setViewport(full, 320)
+  await app.waitFor('id:tools-mail')
+  expect(selectedOf(app, 'id:tools-mail')).toBe(true)
 })
 
 test('Tabs rail：截图（浅 / 深）', async () => {

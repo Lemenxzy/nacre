@@ -270,7 +270,7 @@ export function TabsRail() {
 
 ### Vertical and compact horizontal rails
 
-The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names.
+The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names. Set overflowLabel to fill the row and move excess tabs into a menu only when needed. The current tab takes priority. Use onItemContextMenu for tab actions on right-click.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -298,16 +298,19 @@ export function TabsRailLayouts() {
         value={panel()}
         onChange={(value) => panel.set(value)}
       />
-      <Tabs
-        variant="rail"
-        testID="rail-tabs-row"
-        orientation="horizontal"
-        size="sm"
-        accessibilityLabel="Panels (row)"
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
+      <View class="w-40 max-w-full">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-row"
+          orientation="horizontal"
+          size="sm"
+          overflowLabel="More tools"
+          accessibilityLabel="Panels (row)"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </View>
     </View>
   )
 }
@@ -365,6 +368,8 @@ export function TabsRailLayouts() {
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
 | `compact` | `boolean` | — | Deprecated. Use size="sm". When both are given, size wins. |
 | `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
+| `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 
 \* required

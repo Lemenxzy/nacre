@@ -2634,6 +2634,10 @@
           "action": "在可选的项之间移动（跳过组标题、分隔线与禁用项）"
         },
         {
+          "keys": "→ / ←",
+          "action": "打开子菜单、焦点进第一项 / 收起子菜单、焦点回父行"
+        },
+        {
           "keys": "Home / End",
           "action": "到第一项 / 最后一项"
         },
@@ -2643,7 +2647,7 @@
         },
         {
           "keys": "Esc",
-          "action": "收起，焦点回到触发器"
+          "action": "子菜单开着时先收子菜单，再按一次收起整个菜单，焦点回到触发器"
         }
       ],
       "a11y": [
@@ -2675,6 +2679,10 @@
           "action": "Move between selectable items (skipping headings, separators and disabled items)"
         },
         {
+          "keys": "→ / ←",
+          "action": "Open a submenu with focus on its first item / close it with focus back on its row"
+        },
+        {
           "keys": "Home / End",
           "action": "Go to the first / last item"
         },
@@ -2684,7 +2692,7 @@
         },
         {
           "keys": "Esc",
-          "action": "Close and return focus to the trigger"
+          "action": "Close an open submenu first, then the whole menu, returning focus to the trigger"
         }
       ],
       "a11y": [

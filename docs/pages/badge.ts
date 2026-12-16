@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   usage: { fn: 'BadgeUsage', title: '用法' },
   examples: [
     { fn: 'BadgeCounts', title: '计数', description: '一律 brand-strong 实底、18 高；0 整个不渲染，超过 99 显示 99+。挂载时已有数不播入场，之后从 0 变成有数才淡入，归零时缩小淡出。' },
-    { fn: 'BadgeRing', title: '叠在图标角上', description: 'ring 叠在图标右上角时只亮一个 8pt 主色点（带抠底描边），不写数字；条数在读屏名里（label，没给时读数字）。图标栏的导航项与通知铃铛同样。' },
+    { fn: 'BadgeRing', title: '叠在图标角上', description: 'ring 通常在图标右上角显示 8pt 圆点，配背景色描边。桌面 Sidebar rail 中的导航项和通知铃铛自动用 6pt 圆点，避开图标轮廓。读屏优先读 label，未传时读条数。' },
     { fn: 'BadgeLabel', title: '读屏说法', description: 'label 给读屏念完整的一句（「3 条待处理留言」）；不给就只念数字。' },
     { fn: 'BadgeDot', title: '圆点', description: 'dot：8pt 实心点，只说「这里有事」不说几件。tone brand（默认）是有新内容没看（通知未读），destructive 是有问题要处理（质检提醒）。recording 和 live 是 6pt 的录音和通话状态点。显隐由调用方控制；独立传意时给 label。坐席在线与小休用 PresenceDot。' },
   ],
@@ -28,7 +28,7 @@ export const doc: ComponentDoc = {
     examples: {
       BadgeUsage: { title: 'Usage' },
       BadgeCounts: { title: 'Counts', description: 'Always a solid brand-strong fill, 18 high; 0 renders nothing at all, and over 99 shows 99+. A count present at mount plays no entrance; after that it fades in when going from 0 to a count, and shrinks and fades out when it returns to zero.' },
-      BadgeRing: { title: 'On an icon corner', description: 'With ring it sits on the top-right corner of an icon as a single 8pt brand dot (with a cutout ring) and no number; the count goes to screen readers (label, or the number when none is given). Rail items and the notification bell look the same.' },
+      BadgeRing: { title: 'On an icon corner', description: 'With ring, a count appears as an 8pt dot with a cutout border. Desktop Sidebar rail items and the notification bell use a 6pt dot clear of the icon. Screen readers announce the label or, if omitted, the count.' },
       BadgeLabel: { title: 'Screen reader wording', description: 'label gives screen readers a full phrase (“3 pending messages”); without it, only the number is read.' },
       BadgeDot: { title: 'Dot', description: 'dot: an 8pt solid dot that says “something is here” without saying how many. tone brand (the default) means new content not yet seen (unread notifications); destructive means a problem to handle (QC reminders). The recording and live tones are 6pt dots for recording and active calls. Supply a label for standalone dots; omit it when adjacent text already names the state. Use PresenceDot for agent availability.' },
     },

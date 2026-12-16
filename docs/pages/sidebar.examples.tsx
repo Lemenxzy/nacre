@@ -37,6 +37,7 @@ export function SidebarRail() {
         <SidebarGroup collapsed>
           {pages().map((page) => (
             <SidebarItem
+              testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
               collapsed

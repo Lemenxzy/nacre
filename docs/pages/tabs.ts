@@ -14,7 +14,7 @@ export const doc: ComponentDoc = {
     { fn: 'TabsPill', title: '胶囊页签', device: 'desktop', description: 'variant="pill" 用于内容区首行的二级视图：没有分隔线和下划线，选中项淡底、正文色、500 字重，其余次要色，悬停只有更浅的底。项高 24、项间距 4，放不下的同样收进「更多」。三层导航的分工：一级 underline、二级 pill、三级卡片内 Segmented。' },
     { fn: 'TabsWithPanels', title: '切换时保留草稿', description: '每个需要保留状态的页签配一个 TabPanel，名称与页签相同。active 只控制显隐。备注输入后切去资料、再回来，草稿还在。', wide: true },
     { fn: 'TabsRail', title: '图标页签', device: 'desktop', description: '在检查器外沿用 variant="rail"。每项 52 × 46pt，用图标和短名辨认面板，悬停显示全称。collapsible 允许再点当前项收起面板，此时 onChange 收到 null，页签栏保留。' },
-    { fn: 'TabsRailLayouts', title: '竖排与紧凑横排', device: 'desktop', description: '默认竖排。检查器顶栏使用 orientation="horizontal" 和 size="sm"，28pt 见方的图标项保留悬停提示与读屏全称。' },
+    { fn: 'TabsRailLayouts', title: '竖排与紧凑横排', device: 'desktop', description: '默认竖排。检查器顶栏使用 orientation="horizontal" 和 size="sm"，28pt 见方的图标项保留悬停提示与读屏全称。指定 overflowLabel 后会占满容器，放不下才收进菜单，优先保留当前项。onItemContextMenu 可为每项添加右键操作。' },
   ],
   keyboard: [
     { keys: 'Tab', action: '整组只停一次：进组落在当前项；再按到「更多」，再按离开' },
@@ -44,7 +44,7 @@ export const doc: ComponentDoc = {
       TabsPill: { title: 'Pill tabs', description: 'Use variant="pill" on the first row of a content area for second-level views. There is no divider or underline: the current tab gets a soft fill, body color and 500 weight, the others stay muted, and hover shows a lighter fill. Tabs are 24 pt tall with 4 pt between them, and overflow goes into More. Navigation layers: underline for the first level, pill for the second, Segmented inside cards for the third.' },
       TabsWithPanels: { title: 'Keep a draft across tabs', description: 'Give each tab that should remember its state a TabPanel with the same name. The active prop controls visibility. Type a note, open Profile, and return to Notes to find the draft intact.' },
       TabsRail: { title: 'Icon rail', description: 'Use variant="rail" on the edge of an inspector. Each 52 × 46 pt tab shows its icon and short name, with the full name in its tooltip. With collapsible, pressing the current tab calls onChange with null and closes the panel. The rail stays visible.' },
-      TabsRailLayouts: { title: 'Vertical and compact horizontal rails', description: 'The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names.' },
+      TabsRailLayouts: { title: 'Vertical and compact horizontal rails', description: 'The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names. Set overflowLabel to fill the row and move excess tabs into a menu only when needed. The current tab takes priority. Use onItemContextMenu for tab actions on right-click.' },
     },
     keyboard: [
       'The group is one Tab stop: entering lands on the current tab; Tab again reaches “More”, again leaves',

@@ -57,7 +57,7 @@ export function BadgeCounts() {
 
 ### On an icon corner
 
-With ring it sits on the top-right corner of an icon as a single 8pt brand dot (with a cutout ring) and no number; the count goes to screen readers (label, or the number when none is given). Rail items and the notification bell look the same.
+With ring, a count appears as an 8pt dot with a cutout border. Desktop Sidebar rail items and the notification bell use a 6pt dot clear of the icon. Screen readers announce the label or, if omitted, the count.
 
 ```tsx
 import { View } from 'nsh'
@@ -164,11 +164,11 @@ export function BadgeDot() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `count` | `number` | `0` | 计数；0 不显示。dot 时不用 |
-| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft；叠角（ring）时一律色调实底 |
+| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft。叠角（ring）时只亮一个点。 |
 | `tone` | `BadgeTone \| BadgeDotTone` | `'brand'` | 计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand） |
-| `dot` | `boolean` | — | 圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态 |
+| `dot` | `boolean` | — | 圆点模式，显隐由调用方控制。常规提醒点 8pt，桌面图标栏和进行中状态点 6pt。 |
 | `label` | `string` | — | 读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复 |
-| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点） |
+| `ring` | `boolean` | — | 叠在图标上时用。用带 2pt 描边的点表示非零计数，读屏保留条数。桌面图标栏的点移到图形外，省去描边。 |
 | `testID` | `string` | — |  |
 
 \* required

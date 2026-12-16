@@ -263,7 +263,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "BadgeVariant",
       "required": false,
-      "doc": "计数的样子，默认 soft；叠角（ring）时一律色调实底"
+      "doc": "计数的样子，默认 soft。叠角（ring）时只亮一个点。"
     },
     {
       "name": "tone",
@@ -276,7 +276,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "dot",
       "type": "boolean",
       "required": false,
-      "doc": "圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态"
+      "doc": "圆点模式，显隐由调用方控制。常规提醒点 8pt，桌面图标栏和进行中状态点 6pt。"
     },
     {
       "name": "label",
@@ -288,7 +288,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "ring",
       "type": "boolean",
       "required": false,
-      "doc": "叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点）"
+      "doc": "叠在图标上时用。用带 2pt 描边的点表示非零计数，读屏保留条数。桌面图标栏的点移到图形外，省去描边。"
     },
     {
       "name": "testID",
@@ -7779,6 +7779,18 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: T) => string",
       "required": false,
       "doc": "每项的 testID，给了就不用默认规则（兼容应用里已有的 testID）"
+    },
+    {
+      "name": "overflowLabel",
+      "type": "string",
+      "required": false,
+      "doc": "横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。"
+    },
+    {
+      "name": "onItemContextMenu",
+      "type": "(value: T, event: ContextMenuEvent) => void",
+      "required": false,
+      "doc": "页签的右键菜单。对未选项调用时不切换当前页。"
     },
     {
       "name": "focusRef",

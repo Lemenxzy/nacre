@@ -1,7 +1,8 @@
-import { iconSize } from './textSize'
+import { iconSize, TOUCH } from './textSize'
+import { RAIL_ICON, SidebarRail } from './sidebarRail'
 import { Image, signal, token } from 'nsh'
 import type { JSX, Tokens } from 'nsh'
-import { UNIFORM_ICONS, ICONS_VARIABLE } from './icons.generated'
+import { UNIFORM_ICONS, ICONS_VARIABLE, RAIL_ICONS } from './icons.generated'
 
 export const ICONS = UNIFORM_ICONS
 
@@ -42,10 +43,19 @@ export type IconProps = {
   accessibilityLabel?: string
 }
 
+// 导航图形按 20pt 实际显示尺寸绘制。其他尺寸、可变线宽、没有专用图形的图标沿用原图。
+const railIcons: Partial<typeof ICONS> = RAIL_ICONS
+
 export function Icon(props: IconProps) {
+  const rail = !TOUCH && SidebarRail()
+  const source = () => {
+    if (iconStyle() === 'variable') return ICONS_VARIABLE[props.name]
+    if (rail && props.size === RAIL_ICON) return railIcons[props.name] ?? ICONS[props.name]
+    return ICONS[props.name]
+  }
   return (
     <Image
-      src={iconStyle() === 'variable' ? ICONS_VARIABLE[props.name] : ICONS[props.name]}
+      src={source()}
       class={props.name === 'loader' ? `motion-safe:animate-spin ${props.class ?? ''}` : props.class}
       accessibilityLabel={props.accessibilityLabel}
       accessible={props.accessibilityLabel !== undefined}

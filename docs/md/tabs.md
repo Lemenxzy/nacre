@@ -270,7 +270,7 @@ export function TabsRail() {
 
 ### 竖排与紧凑横排
 
-默认竖排。检查器顶栏使用 orientation="horizontal" 和 size="sm"，28pt 见方的图标项保留悬停提示与读屏全称。
+默认竖排。检查器顶栏使用 orientation="horizontal" 和 size="sm"，28pt 见方的图标项保留悬停提示与读屏全称。指定 overflowLabel 后会占满容器，放不下才收进菜单，优先保留当前项。onItemContextMenu 可为每项添加右键操作。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -298,16 +298,19 @@ export function TabsRailLayouts() {
         value={panel()}
         onChange={(value) => panel.set(value)}
       />
-      <Tabs
-        variant="rail"
-        testID="rail-tabs-row"
-        orientation="horizontal"
-        size="sm"
-        accessibilityLabel="面板（横排）"
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
+      <View class="w-40 max-w-full">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-row"
+          orientation="horizontal"
+          size="sm"
+          overflowLabel="更多工具"
+          accessibilityLabel="面板（横排）"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </View>
     </View>
   )
 }
@@ -365,6 +368,8 @@ export function TabsRailLayouts() {
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。 |
 | `compact` | `boolean` | — | 已弃用，改用 `size="sm"`（component-standard §1：尺寸不用布尔值表示）；两者都给时以 size 为准。 |
 | `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
+| `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 
 \* 必填

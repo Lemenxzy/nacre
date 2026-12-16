@@ -47,12 +47,16 @@ test('侧栏 ↑↓：按住连按时焦点立刻跟着走，停下后只切一�
   expect(app.shows('id:gallery-page-search-field')).toBe(false)
 })
 
-test('图标栏：计数叠在图标右上角只亮一个 8pt 点，条数在读屏名里', async () => {
+test('图标栏：6pt 未读点让开图形，整格都可点，读屏保留条数', async () => {
   const app = await openPage('sidebar')
   await app.waitFor('id:demo-rail-badge')
   const dot = app.layout('id:demo-rail-badge')!
-  expect(Math.round(dot.width)).toBe(8)
-  expect(Math.round(dot.height)).toBe(8)
+  const item = app.layout('id:demo-rail-chat')!
+  expect([item.width, item.height]).toEqual([36, 36])
+  expect([dot.width, dot.height]).toEqual([6, 6])
+  // 圆点中心对齐图形框的右上角，留出与选中底的间距。
+  expect(dot.x + dot.width / 2 - item.x).toBe(28)
+  expect(dot.y + dot.height / 2 - item.y).toBe(8)
   expect(app.accessibility('id:demo-rail-badge')?.label).toBe('3 条未读')
 })
 

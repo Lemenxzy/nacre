@@ -8,11 +8,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const names: string[] = JSON.parse(readFileSync(join(root, 'assets/icon-order.json'), 'utf8'))
 assert.equal(new Set(names).size, names.length, '图标目录中有重名')
 
-function table(folder: string, variable: string): string {
+function table(folder: string, variable: string, subset = false): string {
   const directory = join(root, 'assets', folder)
   const files = readdirSync(directory).filter((name) => name.endsWith('.svg')).sort()
-  assert.deepEqual(files, names.map((name) => name + '.svg').sort(), folder + ' 与 icon-order.json 的图标不一致')
-  const entries = names.map((name) => {
+  // 导航栏只覆盖常用图标，名称仍须来自公共图标集。
+  const keys = subset ? names.filter((name) => files.includes(name + '.svg')) : names
+  assert.deepEqual(files, keys.map((name) => name + '.svg').sort(), folder + ' 与 icon-order.json 的图标不一致')
+  const entries = keys.map((name) => {
     const file = join(directory, name + '.svg')
     const svg = readFileSync(file)
     const tag = /<svg\b[^>]*>/.exec(svg.toString('utf8'))?.[0]
@@ -47,6 +49,7 @@ const output = [
   '}\n',
   table('icons', 'UNIFORM_ICONS'),
   table('icons-vw', 'ICONS_VARIABLE'),
+  table('icons-rail', 'RAIL_ICONS', true),
   folder('illustrations', 'ILLUSTRATIONS'),
   folder('shapes', 'SHAPES'),
 ].join('\n')

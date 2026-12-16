@@ -50,7 +50,7 @@ export function SidebarUsage() {
 
 ### 图标栏
 
-rail：宽 64 的一列 36 见方的格、图标 20，没有展开态，名字在悬停提示里（弹在右侧）；当前页换实心图标（有 -filled 版本时），底仍是中性；项、组给 collapsed。计数叠在图标右上角只亮一个点，条数在读屏名里。应用的全局导航用它（ADR 0029）。
+桌面主导航用 rail，项和组传 collapsed。栏宽 64pt，每格可点区域 36pt，悬停与选中底 32pt。常用图标按 20pt 画布调整轮廓，当前页优先使用实心版。名称在右侧悬停提示里。未读点为 6pt，完整条数保留在读屏名里。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -70,6 +70,7 @@ export function SidebarRail() {
         <SidebarGroup collapsed>
           {pages().map((page) => (
             <SidebarItem
+              testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
               collapsed

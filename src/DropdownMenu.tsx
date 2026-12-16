@@ -1,6 +1,6 @@
 import { Icon } from './Icon'
 import { Text, View, cleanup, computed, effect, signal, untracked, windowSize } from 'nsh'
-import { Menu, MenuItem, MenuSeparator } from 'nsh/base'
+import { Menu, MenuItem, MenuSeparator, Submenu } from 'nsh/base'
 import type { JSX } from 'nsh'
 import { MENU_CURRENT_ROW } from './menuRow'
 import { popupMotion } from './motion'
@@ -52,6 +52,8 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
       disabled={menuItemDisabled(props.item)}
       checked={props.item.checked ?? null}
       onSelect={props.item.onSelect}
+      // 子菜单的父行只负责打开子菜单，点它不算选中，菜单不收
+      closeOnSelect={props.item.submenu ? false : undefined}
     >
       <If when={props.item.leading} else={
         <If when={props.item.icon} else={<If when={props.iconSlot}><View class={TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} /></If>}>
@@ -77,6 +79,9 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
             <Icon name="check" size={14} color="selection-indicator" />
           </If>
         </View>
+      </If>
+      <If when={props.item.submenu}>
+        <Icon name="chevron-right" size={12} color="muted-foreground" />
       </If>
     </MenuItem>
   )
@@ -114,7 +119,18 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
             when={item().type === 'separator'}
             else={
               <If when={item().type !== 'heading'} else={<Text class={`h-7 ${TOUCH ? 'px-3' : 'px-2'} leading-7 truncate ${TEXT_SIZE.small} text-muted-foreground`} tooltip={headingTip(item().label ?? '')}>{item().label}</Text>}>
-                <Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />
+                <If
+                  when={item().submenu}
+                  else={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
+                >
+                  {(sub) => (
+                    <Submenu
+                      trigger={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
+                    >
+                      <MenuEntries entries={sub()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}-sub` : undefined} />
+                    </Submenu>
+                  )}
+                </If>
               </If>
             }
           >
@@ -185,8 +201,8 @@ function estimateMenuWidth(entries: readonly MenuEntry[]): number {
       heading = Math.max(heading, lead.pad + wideTextWidth(item.label ?? '', 12) + 8)
       continue
     }
-    // 行：左内边距 + 图标位 + 文字 + 快捷键列（间距 8 + pl-4）+ 勾列（间距 8 + 16）+ 右内边距 8
-    content = Math.max(content, lead.pad + (icons ? lead.slot + lead.gap : 0) + wideTextWidth(item.label ?? '', 13) + (keys ? 24 + keys : 0) + (checks ? 24 : 0) + 8)
+    // 行：左内边距 + 图标位 + 文字 + 快捷键列（间距 8 + pl-4）+ 勾列（间距 8 + 16）+ 子菜单箭头（间距 8 + 12）+ 右内边距 8
+    content = Math.max(content, lead.pad + (icons ? lead.slot + lead.gap : 0) + wideTextWidth(item.label ?? '', 13) + (keys ? 24 + keys : 0) + (checks ? 24 : 0) + (item.submenu ? 20 : 0) + 8)
   }
   const chrome = ROWS_INSET * 2 + 8
   return Math.ceil(Math.max(POPUP_MIN, Math.min(POPUP_MAX, heading + chrome), content + chrome))

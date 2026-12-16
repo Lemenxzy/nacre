@@ -75,6 +75,49 @@ export function DropdownMenuEntries() {
 }
 ```
 
+### Submenu
+
+submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Nest one level only; deeper choices belong in a dialog or a page.
+
+Phone: On phones a tap on the parent row replaces the panel's items with the submenu's.
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuSubmenu() {
+  const preview = signal(true)
+  const sort = signal('time')
+  const SORTS = [
+    { value: 'time', label: () => 'Time' },
+    { value: 'name', label: () => 'Name' },
+    { value: 'size', label: () => 'Size' },
+  ]
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="view-menu"
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            View
+          </Button>
+        )}
+        items={() => [
+          { label: 'Show preview', checked: preview(), onSelect: () => preview.update((v) => !v) },
+          {
+            label: 'Sort by',
+            checked: true,
+            submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
+          },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Conditional items
 
 items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.
@@ -381,9 +424,10 @@ export function MenuContentValue() {
 |---|---|
 | Space / Return | Open from the trigger or choose the current item. DropdownMenu then closes. MenuContent can stay open with closeOnSelect={false}. |
 | ↑ ↓ | Move between selectable items (skipping headings, separators and disabled items) |
+| → / ← | Open a submenu with focus on its first item / close it with focus back on its row |
 | Home / End | Go to the first / last item |
 | 字母键 | Jump to the item starting with that letter |
-| Esc | Close and return focus to the trigger |
+| Esc | Close an open submenu first, then the whole menu, returning focus to the trigger |
 
 ## Accessibility
 

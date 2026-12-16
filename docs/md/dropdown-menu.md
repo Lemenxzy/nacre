@@ -75,6 +75,49 @@ export function DropdownMenuEntries() {
 }
 ```
 
+### 子菜单
+
+submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。只嵌一级，再深改用对话框或独立页面。
+
+手机：手机上点父行在原面板里换成子菜单的项。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuSubmenu() {
+  const preview = signal(true)
+  const sort = signal('time')
+  const SORTS = [
+    { value: 'time', label: () => '时间' },
+    { value: 'name', label: () => '名称' },
+    { value: 'size', label: () => '大小' },
+  ]
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="view-menu"
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            视图
+          </Button>
+        )}
+        items={() => [
+          { label: '显示预览', checked: preview(), onSelect: () => preview.update((v) => !v) },
+          {
+            label: '排序方式',
+            checked: true,
+            submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
+          },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+    </View>
+  )
+}
+```
+
 ### 条件项
 
 items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。
@@ -380,9 +423,10 @@ export function MenuContentValue() {
 |---|---|
 | Space / Return | 在触发器上展开；在菜单项上选中。DropdownMenu 随后收起，MenuContent 可用 closeOnSelect={false} 保持展开 |
 | ↑ ↓ | 在可选的项之间移动（跳过组标题、分隔线与禁用项） |
+| → / ← | 打开子菜单、焦点进第一项 / 收起子菜单、焦点回父行 |
 | Home / End | 到第一项 / 最后一项 |
 | 字母键 | 跳到以该字母开头的项 |
-| Esc | 收起，焦点回到触发器 |
+| Esc | 子菜单开着时先收子菜单，再按一次收起整个菜单，焦点回到触发器 |
 
 ## 无障碍
 

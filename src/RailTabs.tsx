@@ -1,7 +1,9 @@
 import { Tab, Tabs } from 'nsh/base'
-import { Image, Text, View, cleanup, createMotion, effect, platform, reduceMotion, signal, token, untracked } from 'nsh'
-import type { ImageAsset, ViewRef } from 'nsh'
+import { Image, Text, View, cleanup, computed, createMotion, effect, platform, reduceMotion, signal, token, untracked } from 'nsh'
+import type { ContextMenuEvent, ImageAsset, ViewRef } from 'nsh'
 import { controlHeight } from './controlMetrics'
+import { DropdownMenu } from './DropdownMenu'
+import { IconButton } from './IconButton'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { textTooltip } from './HelpTip'
@@ -18,7 +20,7 @@ const compactSize = () => controlHeight('sm', 28)
 const COMPACT_ICON = 16
 /** 短名的最大宽：格宽减两侧 2，超出才截断（四语短名都在 48 以内） */
 const LABEL_MAX = RAIL_TAB_WIDTH - 4
-/** 格间距：标准档 gap-1、紧凑档 gap-0.5，选中底按它算位移 */
+/** 标准档和自适应栏间距 4，原有紧凑栏间距 2。测宽、格子和选中底共用 */
 const GAP = 4
 const COMPACT_GAP = 2
 
@@ -55,6 +57,10 @@ export type IconRailProps<T extends string> = {
   testID?: string
   /** 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） */
   itemTestID?: (value: T) => string
+  /** 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 */
+  overflowLabel?: string
+  /** 页签的右键菜单。对未选项调用时不切换当前页。 */
+  onItemContextMenu?: (value: T, event: ContextMenuEvent) => void
   /** 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） */
   focusRef?: (focus: () => void) => void
 }
@@ -83,8 +89,26 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
     }
   }
   // 选中底是整组共用的一层，按序号算位移：格等大等距，不用量
-  const step = () => (small() ? compactSize() + COMPACT_GAP : (vertical() ? RAIL_TAB_HEIGHT : RAIL_TAB_WIDTH) + GAP)
-  const indexOf = () => props.items.findIndex((item) => item.value === props.value)
+  const fit = untracked(() => !vertical() && small() && props.overflowLabel !== undefined)
+  const room = signal(0)
+  const gap = () => small() && !fit ? COMPACT_GAP : GAP
+  const step = () => (small() ? compactSize() : vertical() ? RAIL_TAB_HEIGHT : RAIL_TAB_WIDTH) + gap()
+  // 始终量整行。先按没有更多钮计算，一行恰好放满时末项不会被挤进菜单。
+  const visible = computed(() => {
+    const all = props.items
+    if (!fit || !room()) return all
+    const capacity = Math.floor((room() + gap()) / step())
+    if (capacity >= all.length) return all
+    const shown = all.slice(0, Math.max(0, capacity - 1))
+    const current = all.find((item) => item.value === props.value)
+    if (shown.length && current && !shown.includes(current)) shown[shown.length - 1] = current
+    return shown
+  })
+  const hidden = computed(() => {
+    const keys = new Set(visible().map((item) => item.value))
+    return props.items.filter((item) => !keys.has(item.value))
+  })
+  const indexOf = () => visible().findIndex((item) => item.value === props.value)
   const startIndex = untracked(indexOf)
   // 方向建组时定下，之后不变
   const axis = untracked(vertical) ? 'translateY' : 'translateX'
@@ -116,75 +140,97 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
   }
   // 焦点区域的入口：当前项，收起（没有当前项）时第一项
   const tabs = new Map<T, ViewRef>()
+  let more: ViewRef | undefined
   props.focusRef?.(() => {
-    const value = untracked(() => props.value ?? props.items[0]?.value)
-    if (value !== undefined && value !== null) tabs.get(value)?.focus()
+    const value = untracked(() => visible().length ? props.value ?? visible()[0].value : undefined)
+    if (value !== undefined) tabs.get(value)?.focus()
+    else more?.focus()
   })
   const testIDOf = (value: T) => (props.itemTestID ? props.itemTestID(value) : props.testID ? `${props.testID}-${value}` : undefined)
-  return (
+  const rail = (
     <View class="relative">
-    <View
-      testID={props.testID ? `${props.testID}-selection` : undefined}
-      class="absolute left-0 top-0 bg-selected-tint"
-      classList={{ 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
-      style={layerStyle()}
-    />
-    <Tabs
-      testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel}
-      orientation={props.orientation ?? 'vertical'}
-      class="items-center"
-      classList={{ 'flex-col': vertical(), 'flex-row': !vertical(), 'gap-1': !small(), 'gap-0.5': small() }}
-    >
-      <Each of={props.items} key={(item) => item.value}>
-        {(item) => {
-          let tab: ViewRef | undefined
-          const value = untracked(() => item().value)
-          cleanup(() => { if (tab && tabs.get(value) === tab) tabs.delete(value) })
-          const selected = () => props.value === item().value
-          const hovered = signal(false)
-          // 同图标栏：当前项 selection-indicator，悬停前景色，平时次要文字色
-          const color = () => (selected() ? 'selection-indicator' : hovered() ? 'foreground' : 'text-secondary')
-          return (
-            <Tab
-              ref={(node) => {
-                tab = node
-                tabs.set(value, node)
-              }}
-              testID={testIDOf(item().value)}
-              selected={selected()}
-              accessibilityLabel={item().label}
-              tooltip={textTooltip(item().label)}
-              onPress={() => {
-                if (platform.desktop) tab?.focus()
-                press(item().value)
-              }}
-              // scale-allow: 图标与两字标签的光学间距，落在 2 与 4 之间
-              class={`group items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
-              classList={{ 'hover:bg-hover-tint': !selected(), 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
-              onMouseEnter={() => hovered.set(true)}
-              onMouseLeave={() => hovered.set(false)}
-              style={small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
-            >
-              {/* 按下只缩图标（同图标栏），短名不动 */}
-              <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
-                <If
-                  when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
-                  else={<Image src={item().icon as ImageAsset} style={{ width: iconSize(), height: iconSize(), tintColor: token(color()) }} />}
-                >
-                  {(name) => <Icon name={name()} size={iconSize()} color={color()} />}
+      <View
+        testID={props.testID ? `${props.testID}-selection` : undefined}
+        class="absolute left-0 top-0 bg-selected-tint"
+        classList={{ 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
+        style={layerStyle()}
+      />
+      <Tabs
+        testID={props.testID}
+        accessibilityLabel={props.accessibilityLabel}
+        orientation={props.orientation ?? 'vertical'}
+        class="items-center"
+        classList={{ 'flex-col': vertical(), 'flex-row': !vertical(), 'gap-1': gap() === GAP, 'gap-0.5': gap() === COMPACT_GAP }}
+      >
+        <Each of={visible()} key={(item) => item.value}>
+          {(item) => {
+            let tab: ViewRef | undefined
+            const value = untracked(() => item().value)
+            cleanup(() => { if (tab && tabs.get(value) === tab) tabs.delete(value) })
+            const selected = () => props.value === item().value
+            const hovered = signal(false)
+            // 同图标栏：当前项 selection-indicator，悬停前景色，平时次要文字色
+            const color = () => (selected() ? 'selection-indicator' : hovered() ? 'foreground' : 'text-secondary')
+            return (
+              <Tab
+                ref={(node) => {
+                  tab = node
+                  tabs.set(value, node)
+                }}
+                testID={testIDOf(item().value)}
+                selected={selected()}
+                accessibilityLabel={item().label}
+                tooltip={textTooltip(item().label)}
+                onContextMenu={props.onItemContextMenu ? (e) => props.onItemContextMenu?.(value, e) : undefined}
+                onPress={() => {
+                  if (platform.desktop) tab?.focus()
+                  press(item().value)
+                }}
+                // scale-allow: 图标与两字标签的光学间距，落在 2 与 4 之间
+                class={`group items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
+                classList={{ 'hover:bg-hover-tint': !selected(), 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
+                onMouseEnter={() => hovered.set(true)}
+                onMouseLeave={() => hovered.set(false)}
+                style={small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
+              >
+                {/* 按下只缩图标（同图标栏），短名不动 */}
+                <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
+                  <If
+                    when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
+                    else={<Image src={item().icon as ImageAsset} style={{ width: iconSize(), height: iconSize(), tintColor: token(color()) }} />}
+                  >
+                    {(name) => <Icon name={name()} size={iconSize()} color={color()} />}
+                  </If>
+                </View>
+                <If when={!small()}>
+                  <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
+                    {item().shortLabel}
+                  </Text>
                 </If>
-              </View>
-              <If when={!small()}>
-                <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
-                  {item().shortLabel}
-                </Text>
-              </If>
-            </Tab>
-          )
-        }}
-      </Each>
-    </Tabs>
+              </Tab>
+            )
+          }}
+        </Each>
+      </Tabs>
+    </View>
+  )
+  if (!fit) return rail
+  const menuId = () => props.testID ? `${props.testID}-overflow` : undefined
+  return (
+    <View class="w-full flex-row items-center gap-1" onLayout={(e) => room.set(e.bounds.size.width)}>
+      <If when={visible().length > 0}>{rail}</If>
+      <If when={hidden().length > 0}>
+        <DropdownMenu
+          testID={menuId()}
+          align="end"
+          items={() => hidden().map((item) => ({ label: item.label, onSelect: () => press(item.value) }))}
+          trigger={(open) => (
+            <IconButton testID={props.testID ? `${props.testID}-more` : undefined} icon="more" size="sm"
+              label={props.overflowLabel!} expanded={open()} tooltip={open() ? null : undefined}
+              viewRef={(node) => { more = node }} />
+          )}
+        />
+      </If>
     </View>
   )
 }

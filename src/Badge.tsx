@@ -3,6 +3,7 @@ import { formatBadge } from './format'
 import { MOTION, Presence } from './motion'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { SidebarRail } from './sidebarRail'
 
 /** brand / destructive 是 8pt 通知点；recording / live 是文字或计时旁的 6pt 状态点 */
 export type BadgeDotTone = 'brand' | 'destructive' | 'recording' | 'live'
@@ -19,23 +20,21 @@ type CountTone = Exclude<BadgeTone, 'attention'>
 export type BadgeProps = {
   /** 计数；0 不显示。dot 时不用 */
   count?: number
-  /** 计数的样子，默认 soft；叠角（ring）时一律色调实底 */
+  /** 计数的样子，默认 soft。叠角（ring）时只亮一个点。 */
   variant?: BadgeVariant
   /** 计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand） */
   tone?: BadgeTone | BadgeDotTone
-  /** 圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态 */
+  /** 圆点模式，显隐由调用方控制。常规提醒点 8pt，桌面图标栏和进行中状态点 6pt。 */
   dot?: boolean
   /** 读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复 */
   label?: string
-  /** 叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点） */
+  /** 叠在图标上时用。用带 2pt 描边的点表示非零计数，读屏保留条数。桌面图标栏的点移到图形外，省去描边。 */
   ring?: boolean
   testID?: string
 }
 
 /**
- * 叠角场景（侧栏收起后叠在图标右上角）由外层容器提供 true：里面的计数自动缩成 14 高（同 `ring`），调用方传同一个 `<Badge count>` 就行，
- * 不必按收起 / 展开各写一份（2026-11-27 用户审查：收起后仍是 18 高，盖住大半个图标、顶出选中底色）。
- * 值也可以是函数：同一个角标在叠角与行尾之间挪动时（侧栏项收起 / 展开）只建一次，叠角与否跟着函数变
+ * 收起后的侧栏把计数显示为圆点。用 getter 切换行尾与叠角，保留原来的 Badge。
  */
 export const BadgeOverlay = context<boolean | (() => boolean)>(false)
 
@@ -47,15 +46,16 @@ const countTone = (tone: BadgeProps['tone']): CountTone => (tone === 'destructiv
 
 /**
  * 计数徽标（ADR 0027，Panelo 的侧栏计数）：默认是 18 高的淡底胶囊，同色 600 字重的数字——有事要看，但不像实心胶囊那样抢眼；
- * `plain` 只有灰色数字（待处理这类不催人的计数，Panelo dashboard-pages-9）；`solid` 是实底胶囊；叠角（ring，图标栏）只亮一个 8pt 主色点、数字进读屏名。0 不显示。
+ * `plain` 只有灰色数字（待处理这类不催人的计数，Panelo dashboard-pages-9）；`solid` 是实底胶囊；叠角只亮一个点，数字进读屏名。0 不显示。
  * 动效：从无到有 0.96 淡入、归零缩小淡出；数字变了，新数字从变化的方向滑入 4pt（增加从下、减少从上，150ms 软落定），只动数字、框不动。
  */
 export function Badge(props: BadgeProps) {
+  const rail = !TOUCH && SidebarRail()
   const overlayValue = BadgeOverlay()
   const overlay = () => (typeof overlayValue === 'function' ? overlayValue() : overlayValue)
   const dotTone = () => (props.tone === 'attention' ? 'destructive' : props.tone ?? 'brand') as BadgeDotTone
-  // 叠在图标上的计数（ring，或图标栏的叠角）只亮一个点，不写数字（Panelo 图标栏：铃铛、导航项右上角 8pt 的主色点，2026-12-02 用户）；
-  // 数字留给读屏：调用方没给 label 时读数字。0 不显示
+  const railDot = () => rail && overlay()
+  const small = () => railDot() || dotTone() === 'recording' || dotTone() === 'live'
   const overlayCount = () => props.dot !== true && (props.ring ?? overlay()) === true
   const dot = () => props.dot === true || (overlayCount() && (props.count ?? 0) > 0)
   const dotLabel = () => (overlayCount() ? props.label ?? String(props.count ?? 0) : props.label)
@@ -67,9 +67,9 @@ export function Badge(props: BadgeProps) {
         accessibilityLabel={dotLabel()}
         class="shrink-0 rounded-full"
         classList={{
-          'ring-2 ring-cutout': props.ring === true || overlayCount(),
-          'w-1.5 h-1.5': dotTone() === 'recording' || dotTone() === 'live',
-          'w-2 h-2': dotTone() !== 'recording' && dotTone() !== 'live',
+          'ring-2 ring-cutout': !railDot() && (props.ring === true || overlayCount()),
+          'w-1.5 h-1.5': small(),
+          'w-2 h-2': !small(),
           'bg-brand-strong': dotTone() === 'brand',
           'bg-destructive': dotTone() === 'destructive' || dotTone() === 'recording',
           'bg-presence-online': dotTone() === 'live',

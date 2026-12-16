@@ -1,5 +1,5 @@
-import { View, mount } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { View, mount, signal } from 'nsh'
+import { Icon, PaneHeader, SelectMenu, SelectTrigger } from 'nacre'
 
 /** 带图标、定宽 96（fitTrigger={false}）的触发器贴着窗口右缘：内容要的宽放不下，浮层改成右沿对齐 */
 const LANGS = [
@@ -11,6 +11,18 @@ const TENANTS = [
   { value: 'lb', label: 'Acme 证券香港有限公司客户服务中心' },
   { value: 'sg', label: 'Acme 新加坡' },
 ]
+
+function LanguageMenu() {
+  const options = [{ value: 'all', label: 'All languages' }, { value: 'en', label: 'English' }]
+  const language = signal('en')
+  return (
+    <SelectMenu
+      testID="languages" accessibilityLabel="Language" options={options}
+      value={language()} onChange={language.set} searchable={false}
+      trigger={<SelectTrigger variant="filled" size="sm" textSize="small" value={options.find(o => o.value === language())?.label} />}
+    />
+  )
+}
 
 mount(() => (
   <View class="flex-1 bg-background p-4 gap-6">
@@ -36,5 +48,6 @@ mount(() => (
         trigger={<SelectTrigger testID="tenant-field" size="lg" block class="flex-1" prefix="企业：" value="Acme 证券香港有限公司客户服务中心" valueTestID="tenant-value" />}
       />
     </View>
+    <PaneHeader size="panel" title="Knowledge base" actions={<LanguageMenu />} />
   </View>
 ))

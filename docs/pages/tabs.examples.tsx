@@ -175,16 +175,19 @@ export function TabsRailLayouts() {
         value={panel()}
         onChange={(value) => panel.set(value)}
       />
-      <Tabs
-        variant="rail"
-        testID="rail-tabs-row"
-        orientation="horizontal"
-        size="sm"
-        accessibilityLabel={tx('面板（横排）', 'Panels (row)', 'パネル（横並び）', '面板（橫排）')}
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
+      <View class="w-40 max-w-full">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-row"
+          orientation="horizontal"
+          size="sm"
+          overflowLabel={tx('更多工具', 'More tools', 'その他のツール', '更多工具')}
+          accessibilityLabel={tx('面板（横排）', 'Panels (row)', 'パネル（横並び）', '面板（橫排）')}
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </View>
     </View>
   )
 }

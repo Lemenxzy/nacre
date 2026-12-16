@@ -4316,7 +4316,7 @@ export function TabsRail() {
 
 ### Vertical and compact horizontal rails
 
-The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names.
+The rail is vertical by default. Use orientation="horizontal" and size="sm" in an inspector toolbar for 28 pt square icons with tooltips and full accessible names. Set overflowLabel to fill the row and move excess tabs into a menu only when needed. The current tab takes priority. Use onItemContextMenu for tab actions on right-click.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -4344,16 +4344,19 @@ export function TabsRailLayouts() {
         value={panel()}
         onChange={(value) => panel.set(value)}
       />
-      <Tabs
-        variant="rail"
-        testID="rail-tabs-row"
-        orientation="horizontal"
-        size="sm"
-        accessibilityLabel="Panels (row)"
-        items={panels()}
-        value={panel()}
-        onChange={(value) => panel.set(value)}
-      />
+      <View class="w-40 max-w-full">
+        <Tabs
+          variant="rail"
+          testID="rail-tabs-row"
+          orientation="horizontal"
+          size="sm"
+          overflowLabel="More tools"
+          accessibilityLabel="Panels (row)"
+          items={panels()}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </View>
     </View>
   )
 }
@@ -4411,6 +4414,8 @@ export function TabsRailLayouts() {
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
 | `compact` | `boolean` | — | Deprecated. Use size="sm". When both are given, size wins. |
 | `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
+| `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 
 \* required
@@ -6657,7 +6662,7 @@ export function BadgeCounts() {
 
 ### On an icon corner
 
-With ring it sits on the top-right corner of an icon as a single 8pt brand dot (with a cutout ring) and no number; the count goes to screen readers (label, or the number when none is given). Rail items and the notification bell look the same.
+With ring, a count appears as an 8pt dot with a cutout border. Desktop Sidebar rail items and the notification bell use a 6pt dot clear of the icon. Screen readers announce the label or, if omitted, the count.
 
 ```tsx
 import { View } from 'nsh'
@@ -6764,11 +6769,11 @@ export function BadgeDot() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `count` | `number` | `0` | 计数；0 不显示。dot 时不用 |
-| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft；叠角（ring）时一律色调实底 |
+| `variant` | `BadgeVariant` | — | 计数的样子，默认 soft。叠角（ring）时只亮一个点。 |
 | `tone` | `BadgeTone \| BadgeDotTone` | `'brand'` | 计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand） |
-| `dot` | `boolean` | — | 圆点模式，显隐由调用方控制；8pt 计数提醒或 6pt 进行中状态 |
+| `dot` | `boolean` | — | 圆点模式，显隐由调用方控制。常规提醒点 8pt，桌面图标栏和进行中状态点 6pt。 |
 | `label` | `string` | — | 读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复 |
-| `ring` | `boolean` | — | 叠在侧栏图标右上角时用（侧栏收起）：计数缩成 14 高、10pt 字（「99+」左右留白收到 2，不伸出栏）；dot 时给圆点加一圈 2pt 的侧栏底色描边，压在图标上也分得清（Panelo 图标栏的提醒点） |
+| `ring` | `boolean` | — | 叠在图标上时用。用带 2pt 描边的点表示非零计数，读屏保留条数。桌面图标栏的点移到图形外，省去描边。 |
 | `testID` | `string` | — |  |
 
 \* required
@@ -12689,7 +12694,7 @@ export function SidebarUsage() {
 
 ### Icon rail
 
-rail: a 64-wide column of 36-point cells with 20-point icons and no expanded state; names are in tooltips (on the right). The current page switches to the filled icon when a -filled version exists, on the same neutral fill. Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
+For desktop navigation, set rail on Sidebar and collapsed on its groups and items. The 64pt rail gives each item a 36pt target and a 32pt hover or selection background. Common symbols are drawn for a 20pt canvas. The current page uses a filled symbol when available. Tooltips appear on the right. A 6pt dot signals unread activity and screen readers get the full count.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -12709,6 +12714,7 @@ export function SidebarRail() {
         <SidebarGroup collapsed>
           {pages().map((page) => (
             <SidebarItem
+              testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
               collapsed
@@ -13081,6 +13087,49 @@ export function DropdownMenuEntries() {
 }
 ```
 
+### Submenu
+
+submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Nest one level only; deeper choices belong in a dialog or a page.
+
+Phone: On phones a tap on the parent row replaces the panel's items with the submenu's.
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+
+export function DropdownMenuSubmenu() {
+  const preview = signal(true)
+  const sort = signal('time')
+  const SORTS = [
+    { value: 'time', label: () => 'Time' },
+    { value: 'name', label: () => 'Name' },
+    { value: 'size', label: () => 'Size' },
+  ]
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="view-menu"
+        align="start"
+        trigger={(open) => (
+          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            View
+          </Button>
+        )}
+        items={() => [
+          { label: 'Show preview', checked: preview(), onSelect: () => preview.update((v) => !v) },
+          {
+            label: 'Sort by',
+            checked: true,
+            submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
+          },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Conditional items
 
 items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.
@@ -13387,9 +13436,10 @@ export function MenuContentValue() {
 |---|---|
 | Space / Return | Open from the trigger or choose the current item. DropdownMenu then closes. MenuContent can stay open with closeOnSelect={false}. |
 | ↑ ↓ | Move between selectable items (skipping headings, separators and disabled items) |
+| → / ← | Open a submenu with focus on its first item / close it with focus back on its row |
 | Home / End | Go to the first / last item |
 | 字母键 | Jump to the item starting with that letter |
-| Esc | Close and return focus to the trigger |
+| Esc | Close an open submenu first, then the whole menu, returning focus to the trigger |
 
 ## Accessibility
 

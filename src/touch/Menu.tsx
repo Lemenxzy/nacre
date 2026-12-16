@@ -26,18 +26,40 @@ export const TOUCH_MENU_TEST_ID = 'touch-menu'
  * 选一项先收起再执行（执行里可能推页面、弹确认，收起在前不压着它们）。勾在行尾固定列，和桌面菜单一致。
  */
 export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: string; itemTestID?: string; inverse?: boolean; onDone: () => void }) {
-  const rowIndex = (index: number) => props.entries.slice(0, index).filter((e) => e.type !== 'separator' && e.type !== 'heading').length
-  const iconSlot = () => props.entries.some((item) => !!item.icon || !!item.leading)
-  const checkSlot = () => props.entries.some((item) => item.checked !== undefined)
+  // 点了带子菜单的行：面板原地换成子菜单的项，顶上一行返回（同 NSH Menu 在手机上的 Submenu）
+  const parent = signal<{ item: MenuEntry; row: number } | null>(null)
+  const entries = () => parent()?.item.submenu ?? props.entries
+  const rowIndex = (index: number) => entries().slice(0, index).filter((e) => e.type !== 'separator' && e.type !== 'heading').length
+  const iconSlot = () => entries().some((item) => !!item.icon || !!item.leading)
+  const checkSlot = () => entries().some((item) => item.checked !== undefined)
+  const itemTestID = () => {
+    const open = parent()
+    return props.itemTestID && open ? `${props.itemTestID}-item-${open.row}-sub` : props.itemTestID
+  }
   return (
     <View role="menu" testID={props.testID ?? TOUCH_MENU_TEST_ID} class={PANEL}>
-      <Each of={[...props.entries]} key={(_, index) => index}>
+      <If when={parent()}>
+        {(open) => (
+          <View
+            role="button"
+            testID={props.itemTestID ? `${props.itemTestID}-back` : undefined}
+            accessibilityLabel={open().item.label}
+            onPress={() => parent.set(null)}
+            class="h-(--menu-item-h) px-3 rounded-(--r-menu-item) flex-row items-center gap-3"
+            classList={{ 'active:bg-menu-current': !props.inverse, 'active:bg-background/15': !!props.inverse }}
+          >
+            <Icon name="chevron-left" size={18} color={props.inverse ? 'background' : 'muted-foreground'} />
+            <Text class={`flex-1 truncate ${TEXT_SIZE.body} font-medium`} classList={{ 'text-popover-foreground': !props.inverse, 'text-background': !!props.inverse }}>{open().item.label}</Text>
+          </View>
+        )}
+      </If>
+      <Each of={[...entries()]} key={(_, index) => index}>
         {(item, index) => (
           <If
             when={item().type === 'separator'}
             else={
               <If when={item().type !== 'heading'} else={<Text class={`px-3 py-1.5 truncate ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': !!props.inverse }}>{item().label}</Text>}>
-                <TouchMenuRow testID={props.itemTestID ? `${props.itemTestID}-item-${rowIndex(index())}` : undefined} item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} inverse={!!props.inverse} onDone={props.onDone} />
+                <TouchMenuRow testID={itemTestID() ? `${itemTestID()}-item-${rowIndex(index())}` : undefined} item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} inverse={!!props.inverse} onDone={props.onDone} onOpen={() => parent.set({ item: item(), row: rowIndex(index()) })} />
               </If>
             }
           >
@@ -50,7 +72,7 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
   )
 }
 
-function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boolean; checkSlot: boolean; inverse: boolean; onDone: () => void }) {
+function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boolean; checkSlot: boolean; inverse: boolean; onDone: () => void; onOpen: () => void }) {
   const destructive = () => props.item.destructive === true
   const disabled = () => menuItemDisabled(props.item)
   return (
@@ -61,6 +83,7 @@ function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boole
       accessibilityState={{ disabled: disabled(), checked: props.item.checked }}
       disabled={disabled()}
       onPress={() => {
+        if (props.item.submenu) return props.onOpen()
         const run = props.item.onSelect
         props.onDone()
         run?.()
@@ -89,6 +112,9 @@ function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boole
             <Icon name="check" size={18} color="selection-indicator" />
           </If>
         </View>
+      </If>
+      <If when={props.item.submenu}>
+        <Icon name="chevron-right" size={14} color={props.inverse ? 'background' : 'muted-foreground'} />
       </If>
     </View>
   )

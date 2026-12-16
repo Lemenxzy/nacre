@@ -44,6 +44,23 @@ test('触控端 DropdownMenu 的 testID：行区是 `${testID}-list`、可选的
   await app.waitUntil(() => app.texts().includes('break'))
 })
 
+test('触控端 DropdownMenu 子菜单：点父行原地换成子项、不收起，返回行回到上一级，选子项写回并收起', async () => {
+  const app = await openIos()
+  await app.press('id:nested-trigger')
+  await app.waitFor('id:nested-list')
+  await app.press('id:nested-item-1')
+  await app.waitFor('id:nested-back')
+  expect(app.shows('id:nested-item-1-sub-item-0 >> text:小休')).toBe(true)
+  expect(app.shows('id:nested-item-1-sub-item-1 >> text:会议')).toBe(true)
+  expect(app.shows('text:在线')).toBe(false)
+  await app.press('id:nested-back')
+  await app.waitFor('id:nested-item-0')
+  await app.press('id:nested-item-1')
+  await app.press('id:nested-item-1-sub-item-1')
+  await app.waitFor('id:nested-list', { state: 'gone' })
+  await app.waitUntil(() => app.shows('id:nested-trigger >> text:meeting'))
+})
+
 test('触控端 DropdownMenu：没有可选项时点按不弹空面板', async () => {
   const app = await openIos()
   await app.press('id:empty-trigger')

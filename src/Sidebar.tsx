@@ -4,6 +4,7 @@ import type { JSX, ViewRef } from 'nsh'
 import { controlHeight } from './controlMetrics'
 import { Icon, filledIcon } from './Icon'
 import { BadgeOverlay } from './Badge'
+import { RAIL_ICON, SidebarRail } from './sidebarRail'
 import { Chevron, SPRING, underlayFade, POINTER } from './motion'
 import { DURATION, EASE } from './motionTokens'
 import { GrowMenu, GrowMenuFooter, GrowMenuTrigger } from './GrowMenu'
@@ -29,14 +30,6 @@ export const SIDEBAR_RAIL_WIDTH = 64
 export const SIDEBAR_COLLAPSED_WIDTH = 48
 /** 图标栏一格：36 见方、图标 20，图标在格里居中，左内缩 (36 − 20) / 2 = 8，与 32 格的 16 图标同一个内缩 */
 const RAIL_CELL = 36
-const RAIL_ICON = 20
-/** 侧栏里的项是否在图标栏里：图标栏的组把项居中排、图标换实心版 */
-const SidebarRail = context(false)
-/**
- * 图标栏用线性图标（Panelo sidebars-1：导航与工具同一套 1.5 线宽 Lucide，不混实心）。2026-12-03 用户：实心图标读着重、和顶栏与页面里的线性图标不是一套；
- * 2026-12-15 用户：图标栏的当前页换实心版（assets/icons/*-filled.svg，Teams、macOS 26 的标签栏都这样），其余仍是线性；
- * 选中仍是中性底 + 前景色，不加品牌色。没有实心版的图标照旧用线性
- */
 
 export type SidebarProps = {
   /**
@@ -367,6 +360,9 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
   }
   const cell = TOUCH ? 'w-11' : railCell ? 'w-9' : 'w-8'
   const collapsedWidth = TOUCH ? 44 : railCell ? RAIL_CELL : 32
+  // 36pt 的可点击区域不变，选中与悬停只画在居中的 32pt 表面上。
+  const tile = () => railCell && props.collapsed === true
+  const hoverable = () => current() !== true && props.expanded !== true
   const hovered = signal(false)
   const nested = () => props.nested === true && props.collapsed !== true
   /** 展开时量到的整行宽：收起后行收成 36，文字层按它保持原宽，原地淡出不重排 */
@@ -398,7 +394,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
     NAV.get(registered)?.delete(entry)
     ORDER.delete(registered)
   })
-  /** 图标栏里按下时图标缩小一点（0.9）；减少动态效果时不缩。当前页不放大（sidebars-1：当前页只靠中性底与前景色，2026-12-03） */
+  /** 图标栏里按下时图标缩小一点（0.9）；减少动态效果时不缩。当前页不放大 */
   const iconMotion = () => rail && !reduceMotion()
   // 选中底：位移与显隐都走 motion。首次进入、减少动态效果时直接落位
   let layer: ViewRef | null = null
@@ -518,8 +514,13 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       <View
         ref={(node) => (layer = node)}
         testID={props.testID ? `${props.testID}-selection` : undefined}
-        class="absolute left-0 top-0 bottom-0 rounded-(--r-detail-lg) bg-chrome-press"
-        classList={{ [cell]: props.collapsed === true, 'right-0': props.collapsed !== true }}
+        class="absolute bg-chrome-press"
+        classList={{
+          'inset-0.5 rounded-(--r-detail-md)': tile(),
+          'left-0 top-0 bottom-0 rounded-(--r-detail-lg)': !tile(),
+          [cell]: !tile() && props.collapsed === true,
+          'right-0': props.collapsed !== true,
+        }}
         style={{ pointerEvents: 'none', ...selection.style }}
       />
       {/* 按下目标用 NSH 官方的 Button（nsh/base）：按下、键盘焦点、读屏角色由它负责，外观照旧由类名给 */}
@@ -544,27 +545,33 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
             : undefined
         }
         // 选中底在下面那层滑动（见 SELECTED），按钮自身只给悬停与按下
-        // 16 图标在 32 见方行里居中：左内缩 (32 − 16) / 2 = 8；图标栏 20 图标在 36 格里同样内缩 8
+        // 桌面图标栏的图形左缩进 = 按钮 2 + 内层 6，与二级导航的 8 相同。
         onMouseEnter={() => hovered.set(true)}
         onMouseLeave={() => hovered.set(false)}
-        class={`group h-full ${TOUCH ? 'pl-3' : 'pl-2'} pr-2 rounded-(--r-detail-lg) flex-row items-center ${current() === true ? '' : TRANSITION.color} focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
+        class={`group h-full ${tile() ? 'px-0.5' : TOUCH ? 'pl-3 pr-2' : 'px-2'} rounded-(--r-detail-lg) flex-row items-center ${current() === true || tile() ? '' : TRANSITION.color} focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-sidebar-ring ${POINTER}`}
         // 行本身不缩放（导航行，motion.tsx PRESS）；图标栏里只有图标缩放，见下
         classList={{
-          // 悬停底只在非当前项上渐变；变成当前项的那一刻直接去掉、不淡出：淡出的悬停 / 按下底和滑过来的选中底（同为半透明）
-          // 在落点先后叠两层、亮暗各变一次，读成闪（2026-12-08 用户反馈「点击切换有闪动」）
-          // 展开着的弹层触发器也不挂：鼠标还停在铃铛上时，悬停底会盖掉下面那条常亮的按下底
-          'hover:bg-chrome-hover': current() !== true && props.expanded !== true,
+          // 图标栏在内层画悬停底，划过后立即清除。其余项只在非当前时渐变，避免与滑动选中底叠色。
+          // 弹层打开时保留按下底，不再响应悬停。
+          'hover:bg-chrome-hover': !tile() && hoverable(),
           // 参与选中的导航项按下不换底色：选中底马上滑过来，按下的底和它同时出现读成抖动（图标栏同理，只缩图标）。
           // 不参与选中的项（弹层触发器这类，没有 active）照旧按下换底
           'active:bg-chrome-press': current() === undefined && !rail,
           // 弹层触发器（通知铃铛）展开时：按下底常亮，和当前页的滑动选中底分开（展开的弹层不是「当前页」）
-          'bg-chrome-press': props.expanded === true && current() !== true,
+          'bg-chrome-press': !tile() && props.expanded === true && current() !== true,
           [cell]: props.collapsed === true,
           'w-full': props.collapsed !== true,
         }}
       >
-        {/* 展开的行图标平时 muted；图标栏里平时是次要文字色（sidebars-1 的图标是深灰，不是浅灰），当前页与悬停提到前景色，当前页再加中性底（2026-12-02 用户定回黑色，不用主题色）。展开的行：当前页靠底色与字重表达；子页不画图标，圆点挂在导轨上 */}
-        <View classList={{ 'opacity-0': nested() }}>
+        {/* 图标栏的当前页用 selection-indicator 和实心版图形，悬停提到前景色。展开行的图标保持 muted，子页用导轨圆点。 */}
+        <View
+          classList={{
+            'opacity-0': nested(),
+            'w-8 h-8 items-center justify-center rounded-(--r-detail-md)': tile(),
+            'group-hover:bg-chrome-hover': tile() && hoverable(),
+            'bg-chrome-press': tile() && props.expanded === true && current() !== true,
+          }}
+        >
           {/* 图标栏的图标只在按下时缩到 0.9，150ms 无过冲；当前页与悬停不放大（sidebars-1）。只缩图标，角标不跟着缩。
               减少动态效果时不缩放。展开的行与图标栏外的收起行不缩 */}
           <View
@@ -574,11 +581,15 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
             }}
             style={rail ? { transitionProperty: 'transform' } : undefined}
           >
-            <Icon name={railCell && props.collapsed && current() === true ? filledIcon(props.icon) : props.icon} size={TOUCH ? 18 : props.collapsed ? (railCell ? RAIL_ICON : 17) : 16} color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'} />
+            <Icon
+              name={tile() && current() === true ? filledIcon(props.icon) : props.icon}
+              size={TOUCH ? 18 : tile() ? RAIL_ICON : props.collapsed ? 17 : 16}
+              color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'}
+            />
           </View>
           <If when={props.collapsed && present(trailing())}>
-            {/* 叠角只亮一个点（BadgeOverlay 让计数画成 8pt 主色点，Panelo 图标栏）：点的右上缘离图标右上角 2pt，压住图标一角，带抠底描边 */}
-            <View class="absolute -top-0.5 -right-0.5 flex-row justify-end" style={{ pointerEvents: 'none' }}>
+            {/* 桌面图标栏的点离 36pt 按钮上、右边各 5pt，避开气泡和信封的轮廓。 */}
+            <View class={`absolute flex-row justify-end ${tile() ? 'top-0.75 right-0.75' : '-top-0.5 -right-0.5'}`} style={{ pointerEvents: 'none' }}>
               {trailing() as JSX.Element}
             </View>
           </If>

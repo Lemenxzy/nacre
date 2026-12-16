@@ -28,7 +28,7 @@ export type GrowMenuMark = { presence?: PresenceKind; icon?: IconName; swatch?: 
  * 手机上原地展开（触控菜单里子菜单占面板的位置，同 NSH 的 Menu）；
  * `destructive` 危险项红字，`shortcut` 行尾快捷键（同 DropdownMenu 的 MenuEntry）
  */
-export type GrowMenuItem = Omit<MenuEntry, 'leading'> & GrowMenuMark & {
+export type GrowMenuItem = Omit<MenuEntry, 'leading' | 'submenu'> & GrowMenuMark & {
   /** 允许在同一菜单里连续勾选多条热线。 */
   keepOpen?: boolean
   submenu?: readonly GrowMenuEntry[]

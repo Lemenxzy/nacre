@@ -57,7 +57,7 @@ export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined |
  * 行的内容：标识、文字、快捷键、行尾（勾 / 子菜单箭头）。
  * `markSlot` 留标识位（菜单里任一项有标识时，没标识的行也留同宽的位，文字起始线对齐）；
  * `checkSlot` 留行尾勾选列（任一项可勾选时，没勾的行也留位，快捷键竖向对齐；不留列时只在勾上时画勾）；
- * `expanded` 给了就是子菜单行：行尾换成展开 / 收起箭头（GrowMenu）
+ * `expanded` 给了就是子菜单行：行尾换成展开 / 收起箭头（GrowMenu），父行 `checked` 时箭头前也画勾
  */
 export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkSlot?: boolean; expanded?: () => boolean }) {
   const destructive = () => props.item.destructive === true
@@ -79,7 +79,13 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
       <If when={!TOUCH && props.item.shortcut}>{(keys) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{keys()}</Text>}</If>
       <If when={props.expanded} else={check}>
-        {(expanded) => <Icon name={expanded()() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />}
+        {(expanded) => (
+          <View class="flex-row items-center gap-2">
+            {/* 子菜单里有当前值时父行也打勾 */}
+            <If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>
+            <Icon name={expanded()() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
+          </View>
+        )}
       </If>
     </>
   )

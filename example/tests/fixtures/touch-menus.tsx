@@ -28,6 +28,22 @@ mount(() => (
         { label: '小休', checked: status() === 'break', onSelect: () => status.set('break') },
       ]}
     />
+    {/* 子菜单：点父行原地换成子项，顶上一行返回 */}
+    <DropdownMenu
+      testID="nested"
+      trigger={<Button testID="nested-trigger">{status()}</Button>}
+      items={() => [
+        { label: '在线', checked: status() === 'online', onSelect: () => status.set('online') },
+        {
+          label: '小休',
+          checked: ['break', 'meeting'].includes(status()),
+          submenu: [
+            { label: '小休', checked: status() === 'break', onSelect: () => status.set('break') },
+            { label: '会议', checked: status() === 'meeting', onSelect: () => status.set('meeting') },
+          ],
+        },
+      ]}
+    />
     <LongPressMenu
       testID="row"
       items={() => [

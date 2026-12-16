@@ -10,6 +10,7 @@ export const doc: ComponentDoc = {
   usage: { fn: 'DropdownMenuUsage', title: '用法', description: '最常见的是表格行尾、卡片角上的「更多」：IconButton 触发，开着时收起它的悬停提示（tooltip={open() ? null : undefined}）。', touch: '最常见的是卡片角上的「更多」：IconButton 触发，点按展开，选完收起。' },
   examples: [
     { fn: 'DropdownMenuEntries', title: '菜单项', description: 'heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、disabled 禁用、separator 分隔线、destructive 危险项（放最后）。', touch: '手机上菜单行 44 高、不显示 shortcut；图标、勾选、禁用、分隔线与危险项同桌面。' },
+    { fn: 'DropdownMenuSubmenu', title: '子菜单', description: 'submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。只嵌一级，再深改用对话框或独立页面。', touch: '手机上点父行在原面板里换成子菜单的项。' },
     { fn: 'DropdownMenuConditional', title: '条件项', description: 'items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。' },
     { fn: 'DropdownMenuLongPress', title: '长按菜单', description: 'LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。', touch: '长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。' },
     { fn: 'ContextMenuUsage', title: '右键菜单', description: 'openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。', touch: '手机没有右键：长按用 LongPressMenu。' },
@@ -22,9 +23,10 @@ export const doc: ComponentDoc = {
   keyboard: [
     { keys: 'Space / Return', action: '在触发器上展开；在菜单项上选中。DropdownMenu 随后收起，MenuContent 可用 closeOnSelect={false} 保持展开' },
     { keys: '↑ ↓', action: '在可选的项之间移动（跳过组标题、分隔线与禁用项）' },
+    { keys: '→ / ←', action: '打开子菜单、焦点进第一项 / 收起子菜单、焦点回父行' },
     { keys: 'Home / End', action: '到第一项 / 最后一项' },
     { keys: '字母键', action: '跳到以该字母开头的项' },
-    { keys: 'Esc', action: '收起，焦点回到触发器' },
+    { keys: 'Esc', action: '子菜单开着时先收子菜单，再按一次收起整个菜单，焦点回到触发器' },
   ],
   a11y: [
     '触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写动作（「行操作」）。',
@@ -41,6 +43,7 @@ export const doc: ComponentDoc = {
     examples: {
       DropdownMenuUsage: { title: 'Usage', description: 'The most common case is the “More” at the end of a table row or the corner of a card: an IconButton triggers it, and its tooltip is hidden while the menu is open (tooltip={open() ? null : undefined}).', touch: 'The common case is “More” in a card corner: an IconButton opens it on tap and it closes after a choice.' },
       DropdownMenuEntries: { title: 'Entries', description: 'heading for group titles, icon, shortcut at the end of the row, checked for a checkmark, disabled, separator for a divider, and destructive for dangerous items (placed last).', touch: 'On phones rows are 44 tall and shortcut is hidden; icons, checks, disabled items, separators and destructive items work as on desktop.' },
+      DropdownMenuSubmenu: { title: 'Submenu', description: 'submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Nest one level only; deeper choices belong in a dialog or a page.', touch: 'On phones a tap on the parent row replaces the panel\'s items with the submenu\'s.' },
       DropdownMenuConditional: { title: 'Conditional items', description: 'items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.' },
       DropdownMenuLongPress: { title: 'Long-press menu', description: 'LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view\'s onLongPress.', touch: 'Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.' },
       ContextMenuUsage: { title: 'Context menu', description: 'openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost). For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033); for “Delete” in a “…” dropdown, confirmNear(the trigger’s ViewRef, …) shows it under the trigger button.', touch: 'Phones have no right-click: use LongPressMenu for long presses.' },
@@ -53,9 +56,10 @@ export const doc: ComponentDoc = {
     keyboard: [
       'Open from the trigger or choose the current item. DropdownMenu then closes. MenuContent can stay open with closeOnSelect={false}.',
       'Move between selectable items (skipping headings, separators and disabled items)',
+      'Open a submenu with focus on its first item / close it with focus back on its row',
       'Go to the first / last item',
       'Jump to the item starting with that letter',
-      'Close and return focus to the trigger',
+      'Close an open submenu first, then the whole menu, returning focus to the trigger',
     ],
     a11y: [
       'The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the action (“Row actions”).',

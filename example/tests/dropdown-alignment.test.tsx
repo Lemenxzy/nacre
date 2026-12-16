@@ -143,15 +143,16 @@ test('SelectMenu 各尺寸与外观（xs / sm / md / lg、filled、ghost）：�
     expect(app.layout(`id:demo-select-${id}-list-option-zh`)!.x).toBe(closed.x + 13)
     const mark = app.layout(`id:demo-select-${id}-list-check-zh`)!
     expect(mark.x + mark.width / 2).toBe(closed.x + closed.width - CHECK_CENTER_FROM_RIGHT)
-    if (id === 'filled') {
+    if (id === 'filled' || id === 'ghost') {
       // 语言切到不同字宽的选项后，重新打开仍贴住触发器，勾与箭头同列。
-      await app.press('id:demo-select-filled-list-option-en')
+      await app.press(`${trigger}-option-en`)
       await app.waitFor(`${trigger} >> text:English`)
       await app.press(trigger)
-      await app.waitFor('id:demo-select-filled-list-option-en')
-      expectTextAligned(app, `${trigger} >> text:English`, 'id:demo-select-filled-list-option-en >> text:English')
+      await app.waitFor(`${trigger}-option-en`)
+      expectTextAligned(app, `${trigger} >> text:English`, `${trigger}-option-en >> text:English`)
       expect(popupBox(app).x).toBe(closed.x)
-      expect(app.layout('id:demo-select-filled-list-check-en')!.x).toBe(mark.x)
+      expect(popupBox(app).width).toBe(closed.width)
+      expect(app.layout(`${trigger}-check-en`)!.x).toBe(mark.x)
     }
     await app.keyboard.press('escape')
     await app.waitFor(`id:demo-select-${id}-list-option-zh`, { state: 'gone' })
@@ -1013,6 +1014,17 @@ async function openValueMenu(app: Awaited<ReturnType<typeof openValueFixture>>, 
 /** DropdownMenu 行的文字离浮层左沿：行首 13（边 1 + 行区内缩 4 + 行内边距 8），有图标列时再加图标位 14 + 间距 8 */
 const menuTextX = (trigger: { x: number }, icons: boolean) => trigger.x + 13 + (icons ? 22 : 0)
 
+test('Tabs rail 更多工具：菜单靠触发器右沿，文字从行首开始', async () => {
+  const app = await open('./fixtures/rail-overflow.tsx', { platform: 'macos', width: 219, height: 320 })
+  await app.waitFor('id:tools-more')
+  await app.press('id:tools-more')
+  await app.waitFor('id:tools-overflow-list')
+  const button = app.layout('id:tools-more')!
+  const list = app.layout('id:tools-overflow-list')!
+  expect(list.x + list.width + 1).toBe(button.x + button.width)
+  expect(app.layout('text:bell')!.x).toBe(menuTextX({ x: list.x - 1 }, false))
+})
+
 /**
  * 菜单行里的选项文字没被截断：行里的文字是 flex-1，排出来的宽不小于同一段文字在触发器里自然排开的宽（触发器按最长的可选项留宽，值不截断）。
  * 截断时文字被压到行里剩下的那点宽，比自然宽窄
@@ -1653,6 +1665,23 @@ test('ComboboxPopover 键盘选中被调用方拒收（onChange 返回 false）�
   await app.waitFor('id:reject-trigger >> text:Chan Ka Yi')
 })
 
+test('知识库栏头切换全部语言，窄栏的菜单与触发器同宽，选中的勾与箭头对齐', async () => {
+  const app = await open('./fixtures/select-edge.tsx', { platform: 'macos', width: 352, height: 420 })
+  const trigger = 'id:languages-list'
+  const option = trigger + '-option-all'
+  const closed = app.layout(trigger)!
+  await app.press(trigger)
+  await app.press(option)
+  await app.waitFor(trigger + ' >> text:All languages')
+  await app.press(trigger)
+  await app.waitFor(option)
+  expect(popupBox(app)).toEqual({ x: closed.x, width: closed.width })
+  expect(app.layout(trigger)!.width).toBe(closed.width)
+  expect(app.layout(option)!.x).toBe(closed.x + 13)
+  const mark = app.layout(trigger + '-check-all')!
+  expect(mark.x + mark.width / 2).toBe(closed.x + closed.width - CHECK_CENTER_FROM_RIGHT)
+})
+
 test('SelectMenu（定宽 96、带图标的触发器贴着窗口右缘）：放不下改成右沿对齐，行首回到 13，选项读得全', async () => {
   const app = await open('./fixtures/select-edge.tsx', { platform: 'macos', colorScheme: 'light', width: 400, height: 400 })
   const trigger = 'id:edge-select-list'
@@ -1876,4 +1905,26 @@ test('FormRow 行尾的 SelectMenu：浮层左缘贴触发器左缘，选项文�
   await app.waitFor('id:form-lang-select-list-option-en')
   expect(popupBox(app).x).toBe(app.layout('id:form-lang')!.x)
   expectTextAligned(app, 'id:form-lang >> text:简体中文', 'id:form-lang-select-list-option-zh-CN >> text:简体中文')
+})
+
+test('DropdownMenu 子菜单：在父菜单旁弹出，第一行比父行低一个行区内缩，选项文字离子菜单左缘 13，勾在行尾', async () => {
+  const app = await openPage('dropdown-menu')
+  await reveal(app, 'id:example-DropdownMenuSubmenu')
+  await app.press('id:example-DropdownMenuSubmenu >> text:视图')
+  await app.waitFor('id:view-menu-list')
+  await app.press('id:view-menu-item-1')
+  await app.waitFor('id:view-menu-item-1-sub-list')
+  const parent = app.layout('id:view-menu-item-1')!
+  const list = app.layout('id:view-menu-item-1-sub-list')!
+  const first = app.layout('id:view-menu-item-1-sub-item-0')!
+  // 行区 = 浮层 + 边 1；选项文字离浮层左缘 13
+  expect(app.layout('id:view-menu-item-1-sub-item-0 >> text:时间')!.x).toBe(list.x - 1 + 13)
+  // NSH 把子菜单内容的顶对齐父行；行区内缩 4 写在内层 View 上（FINDINGS 65），第一行因此比父行低 4
+  expect(first.y - parent.y).toBe(4)
+  // 子菜单在父菜单旁边，不盖住父行的文字
+  expect(list.x).toBeGreaterThanOrEqual(app.layout('id:view-menu-list')!.x + app.layout('id:view-menu-list')!.width)
+  const check = app.layout('id:view-menu-item-1-sub-item-0 >> id:menu-check')!
+  expect(Math.round(list.x - 1 + list.width + 2 - (check.x + check.width / 2))).toBe(CHECK_CENTER_FROM_RIGHT)
+  await app.keyboard.press('escape')
+  await app.keyboard.press('escape')
 })

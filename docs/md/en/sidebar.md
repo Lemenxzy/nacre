@@ -50,7 +50,7 @@ export function SidebarUsage() {
 
 ### Icon rail
 
-rail: a 64-wide column of 36-point cells with 20-point icons and no expanded state; names are in tooltips (on the right). The current page switches to the filled icon when a -filled version exists, on the same neutral fill. Give items and groups collapsed. A count on an icon shows as a single dot, with the number for screen readers. The app's global navigation uses it (ADR 0029).
+For desktop navigation, set rail on Sidebar and collapsed on its groups and items. The 64pt rail gives each item a 36pt target and a 32pt hover or selection background. Common symbols are drawn for a 20pt canvas. The current page uses a filled symbol when available. Tooltips appear on the right. A 6pt dot signals unread activity and screen readers get the full count.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -70,6 +70,7 @@ export function SidebarRail() {
         <SidebarGroup collapsed>
           {pages().map((page) => (
             <SidebarItem
+              testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
               collapsed
