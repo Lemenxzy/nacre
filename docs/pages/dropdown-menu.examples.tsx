@@ -1,5 +1,5 @@
 import { signal, Text, token, View } from 'nsh'
-import { Button, confirmAt, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, PresenceDot, Switch, TEXT_SIZE } from 'nacre'
+import { Button, confirmAt, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, PresenceDot, Switch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { PresenceKind } from 'nacre'
 import { tx } from '../i18n'
 
@@ -14,7 +14,7 @@ export function DropdownMenuUsage() {
           { label: tx('分配', 'Assign', '割り当て', '分配'), onSelect: () => last.set(tx('分配', 'Assign', '割り当て', '分配')) },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -41,7 +41,7 @@ export function DropdownMenuEntries() {
           { label: tx('删除会话', 'Delete chat', 'チャットを削除', '刪除會話'), icon: 'trash', destructive: true, onSelect: () => last.set(tx('删除', 'Delete', '削除', '刪除')) },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('选了：', 'Selected: ', '選択：', '選了：')}${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('选了：', 'Selected: ', '選択：', '選了：')}${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -157,7 +157,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('长按这张卡片', 'Long-press this card', 'このカードを長押し', '長按這張卡片')}</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -191,7 +191,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('在这张卡片上右键', 'Right-click this card', 'このカードを右クリック', '在這張卡片上右鍵')}</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作', 'Last action', '前回の操作', '上次操作')}：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作', 'Last action', '前回の操作', '上次操作')}：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -230,7 +230,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次选择：', 'Last chosen: ', '前回の選択：', '上次選擇：')}${last() || '—'}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次选择：', 'Last chosen: ', '前回の選択：', '上次選擇：')}${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

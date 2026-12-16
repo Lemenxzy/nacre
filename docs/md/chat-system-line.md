@@ -12,7 +12,7 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ## 系统消息与撤回提示
 
-行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。定位到这条消息时传 highlighted="flash"，在文字外画一圈品牌描边；搜索命中传 "current" 或 "hit"，整行铺底，与气泡消息行相同。在系统消息上右键可复制。
+行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。连续的同类事件从第二条起传 continued，缩短间距并保留独立的定位和操作。定位到这条消息时传 highlighted="flash"，在文字外画一圈品牌描边；搜索命中传 "current" 或 "hit"，整行铺底，与气泡消息行相同。在系统消息上右键可复制。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -83,6 +83,7 @@ export function ChatSystemLineUsage() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `continued` | `boolean` | — | 紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。 |
 | `children` * | `JSX.Element` | — | 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键菜单：整行都是锚点（复制、翻译这类菜单项由应用给） |

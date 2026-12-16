@@ -6,6 +6,8 @@ import { LocateRing } from './LocateRing'
 const LINE_MAX = '70%'
 
 export type ChatSystemLineProps = {
+  /** 紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。 */
+  continued?: boolean
   /** 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 */
   children: JSX.Element
   /** 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage */
@@ -26,13 +28,13 @@ export type ChatSystemLineProps = {
 export function ChatSystemLine(props: ChatSystemLineProps) {
   return (
     // 上下各留 12（外层 6 + 铺底带 6；下方另 6 由紧跟的消息补上），和组间距同一档：系统行不偏向上一组或下一组
-    <View class="pt-1.5">
+    <View class={props.continued ? '' : 'pt-1.5'}>
       <View
         testID={props.testID}
         accessibilityLabel={props.accessibilityLabel}
         onContextMenu={props.onContextMenu}
         onLongPress={props.onLongPress}
-        class="px-(--space-section) py-1.5 items-center"
+        class={`px-(--space-section) pb-1.5 items-center ${props.continued ? '' : 'pt-1.5'}`}
         classList={{ 'bg-selected-tint': props.highlighted === 'current', 'bg-hover-tint': props.highlighted === 'hit' }}
       >
         <View class="relative items-center" style={{ maxWidth: LINE_MAX }}>

@@ -12,7 +12,7 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ## System messages and recall notices
 
-The app lays out the time, text and inline actions such as Edit again. The component centers the line, limits it to about 70% of the thread and applies the page inset. Pass highlighted="flash" when locating the message to draw a brand outline around the text, and "current" or "hit" for a search match, which tints the whole row as message rows do. Right-click the system message to copy it.
+Pass continued on subsequent events of the same kind to bring them closer while preserving each action. The app lays out the time, text and inline actions such as Edit again. The component centers the line, limits it to about 70% of the thread and applies the page inset. Pass highlighted="flash" when locating the message to draw a brand outline around the text, and "current" or "hit" for a search match, which tints the whole row as message rows do. Right-click the system message to copy it.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -83,6 +83,7 @@ export function ChatSystemLineUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `continued` | `boolean` | — | 紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。 |
 | `children` * | `JSX.Element` | — | 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键菜单：整行都是锚点（复制、翻译这类菜单项由应用给） |

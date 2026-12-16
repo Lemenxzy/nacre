@@ -2,6 +2,22 @@
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
+test('连续发送与重置时上一条保持原位，减少动态效果也能显示和撤下第二条', async () => {
+  for (const reducedMotion of [false, true]) {
+    const app = await open('./fixtures/chat-message-arrival.tsx', { platform: 'macos', width: 560, height: 320, clock: {}, reducedMotion })
+    const first = app.layout('id:arrival-first')!
+    await app.press('id:arrival-toggle')
+    expect(app.layout('id:arrival-first')).toEqual(first)
+    expect(app.shows('id:arrival-row >> text:请查收确认邮件。')).toBe(true)
+    const next = app.layout('id:arrival-next')!
+    expect(Math.abs(first.x + first.width - next.x - next.width)).toBeLessThan(1)
+    expect(Math.abs(next.y - first.y - first.height - 4)).toBeLessThan(1)
+    await app.press('id:arrival-toggle')
+    expect(app.shows('id:arrival-next')).toBe(false)
+    expect(app.layout('id:arrival-first')).toEqual(first)
+  }
+})
+
 test('ChatMessage：对方气泡在左、我方在右；组首带作者，组间距大于组内间距，发送中向读屏报告忙碌', async () => {
   const app = await openPage('chat-message')
   expect(app.accessibility('id:demo-chat-out-2')?.busy).toBe(true)

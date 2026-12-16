@@ -41,8 +41,9 @@ const ROWS_INSET = 5
 /**
  * `trail`：行右内边距（默认 8）。字段式触发器（上下箭头）时按箭头离按钮右沿的距离改，勾对着箭头
  */
-function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; trail?: number; textRoom?: number; testID?: string }) {
-  const destructive = () => props.item.destructive === true
+type RowProps = { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; trail?: number; textRoom?: number; testID?: string }
+
+function Row(props: RowProps) {
   return (
     <MenuItem
       testID={props.testID}
@@ -52,9 +53,30 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
       disabled={menuItemDisabled(props.item)}
       checked={props.item.checked ?? null}
       onSelect={props.item.onSelect}
-      // 子菜单的父行只负责打开子菜单，点它不算选中，菜单不收
-      closeOnSelect={props.item.submenu ? false : undefined}
     >
+      <RowBody {...props} />
+    </MenuItem>
+  )
+}
+
+// Submenu 自己就是一行：触发器再套 MenuItem 会吃掉悬停，指针移上去不展开，只能点开
+function SubmenuRow(props: RowProps) {
+  return (
+    <View
+      testID={props.testID}
+      accessibilityLabel={menuItemLabel(props.item)}
+      class={ROW}
+      style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
+    >
+      <RowBody {...props} />
+    </View>
+  )
+}
+
+function RowBody(props: RowProps) {
+  const destructive = () => props.item.destructive === true
+  return (
+    <>
       <If when={props.item.leading} else={
         <If when={props.item.icon} else={<If when={props.iconSlot}><View class={TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} /></If>}>
           {(name) => <View class="items-center justify-center"><Icon name={name()} size={14} color={destructive() ? 'destructive-text' : 'muted-foreground'} /></View>}
@@ -83,7 +105,7 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
       <If when={props.item.submenu}>
         <Icon name="chevron-right" size={12} color="muted-foreground" />
       </If>
-    </MenuItem>
+    </>
   )
 }
 
@@ -125,7 +147,8 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
                 >
                   {(sub) => (
                     <Submenu
-                      trigger={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
+                      disabled={menuItemDisabled(item())}
+                      trigger={<SubmenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
                     >
                       <MenuEntries entries={sub()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}-sub` : undefined} />
                     </Submenu>

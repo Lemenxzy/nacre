@@ -87,7 +87,7 @@ onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -110,7 +110,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               Open details
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || '—'}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (

@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   usage: {
     fn: 'DescriptionListUsage',
     title: '用法',
-    description: '纯文字的值给 value（空串显示 emptyText，默认 `EMPTY_VALUE`，即淡色的「—」）；给 copyValue 后点整段值就复制：悬停淡底并露出复制图标，复制后换成对勾 1.5 秒。标签宽与行距在 DescriptionList 上定一次。',
+    description: '纯文字的值给 value（空串显示 emptyText，默认 `EMPTY_VALUE`，即淡色的「--」）；给 copyValue 后点整段值就复制：悬停淡底并露出复制图标，复制后换成对勾 1.5 秒。标签宽与行距在 DescriptionList 上定一次。',
   },
   examples: [
     { fn: 'RevealableContact', title: '查看、收起与复制脱敏字段', description: '传入当前可显示的 value 和 masked。请求中 loading 禁用查看按钮，收起时复制入口随明文撤下。行菜单负责切换时，用 indicator 显示状态。权限、请求与客户切换由应用管理。' },
@@ -60,7 +60,7 @@ export const doc: ComponentDoc = {
       RevealableContact: { title: 'Reveal, hide and copy a masked field', description: 'Pass the permitted display value and masked state. Loading disables the toggle, and masking removes the copy action. Use indicator for a row controlled from its menu. The application owns permissions, requests and customer changes.' },
       DescriptionListUsage: {
         title: 'Usage',
-        description: 'Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “—”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.',
+        description: 'Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “--”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.',
       },
       DescriptionListRich: {
         title: 'Custom values, long text and masking',

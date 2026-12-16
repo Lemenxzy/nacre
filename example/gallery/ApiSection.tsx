@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { Button, Card, SearchField, Tag } from 'nacre'
+import { Button, Card, SearchField, Tag, EMPTY_VALUE } from 'nacre'
 import { API, UNRESOLVED } from './api.generated'
 import { tx } from '../../docs/i18n'
 import { propertyText } from '../../docs/property-text'
@@ -119,7 +119,7 @@ function ApiRow(props: { row: ApiProp; first: boolean }) {
         </If>
       </View>
       <Text class="w-[200px] text-small text-muted-foreground">{props.row.type}</Text>
-      <Text class="w-[80px] text-small text-muted-foreground tabular-nums">{props.row.default ?? '—'}</Text>
+      <Text class="w-[80px] text-small text-muted-foreground tabular-nums">{props.row.default ?? EMPTY_VALUE}</Text>
       <Text class="flex-1 min-w-0 text-small text-foreground">{props.row.doc ?? ''}</Text>
     </View>
   )

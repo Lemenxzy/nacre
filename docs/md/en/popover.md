@@ -18,7 +18,7 @@ Controlled: open + onOpenChange(open, reason). Write the trigger as a function: 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -53,7 +53,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last close reason: ${reason() || '—'}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last close reason: ${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -261,7 +261,7 @@ Phone: Decide by reason whether to close: a half-written note stays open on an o
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -308,7 +308,7 @@ export function PopoverControlled() {
           </View>
         </View>
       </Popover>
-      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || '—'}</Text>
+      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -323,7 +323,7 @@ Phone: onOpen fires after the content renders; move focus to the first item ther
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -357,7 +357,7 @@ export function PopoverFocusInside() {
           </Button>
         </View>
       </Popover>
-      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || '—'}</Text>
+      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || EMPTY_VALUE}</Text>
     </View>
   )
 }

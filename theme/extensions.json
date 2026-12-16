@@ -244,8 +244,8 @@
     },
     "primary-hover": {
       "note": "主按钮悬停底：同色阶小幅压暗（浅）/ 提亮（深）的实色（ADR 0016；不写 hover:bg-primary/80，NSH 的 hover 是替换底色，半透明会透出下面）",
-      "light": "#2b3442",
-      "dark": "#f3f4f6"
+      "light": "#006e6e",
+      "dark": "#28c5c5"
     },
     "fill-subtle": {
       "note": "浅填充（分段轨道、胶囊底、指标卡图标块）：浅色半透明，白底与 plane 上都看得见；深色等于 muted 一档",
@@ -507,16 +507,16 @@
       "dark": "#353946"
     },
     "primary-solid": {
-      "note": "手机上承载白字的实心主色（主按钮、我方气泡、开关开态、勾选）：浅色同 primary；深色按皮肤：紫色皮肤保持饱和色配白字，同 iOS 深色的 tint（白字 ≥ 4.5:1）；青色与中性皮肤按 Pro 规范用近白底配深字（主色本身就是近黑 / 近白）。只在触控端用，桌面仍用 primary",
+      "note": "手机上承载白字的实心主色（主按钮、我方气泡、开关开态、勾选）：浅色同 primary；深色按皮肤：紫色与青色皮肤保持饱和色配白字，同 iOS 深色的 tint（白字 ≥ 4.5:1）；中性皮肤按 Pro 规范用近白底配深字。只在触控端用，桌面仍用 primary",
       "light": {
         "from": "primary"
       },
-      "dark": "#e5e7eb"
+      "dark": "#007a7a"
     },
     "primary-solid-foreground": {
       "note": "primary-solid 上的文字与图标",
       "light": "#ffffff",
-      "dark": "#0a0e19"
+      "dark": "#ffffff"
     },
     "destructive-solid": {
       "note": "手机上承载白字的危险实底（结束会话、挂断这类确认）：深色不用调浅的 destructive（浅红底深字），保持饱和红配白字（白字 4.77:1）。只在触控端用",

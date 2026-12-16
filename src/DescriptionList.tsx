@@ -79,7 +79,7 @@ export type DescriptionItemProps = {
   copyValue?: string
   /** 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 */
   copyLabel?: string
-  /** 空值占位，默认 `EMPTY_VALUE`（「—」，淡色） */
+  /** 空值占位，默认 `EMPTY_VALUE`（「--」，淡色） */
   emptyText?: string
   /** 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 */
   masked?: boolean
@@ -144,8 +144,8 @@ export function DescriptionItem(props: DescriptionItemProps) {
         testID={props.testID}
         accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
         tooltip={props.truncate === true && text() ? textTooltip(text()) : undefined}
-        class={`shrink min-w-0 text-right ${TOUCH ? TEXT_SIZE.body : `${TEXT_SIZE.small} leading-4.5 py-px`} font-medium tabular-nums`}
-        classList={{ truncate: props.truncate === true, 'text-foreground': !!text(), 'text-text-tertiary': !text() }}
+        class={`shrink min-w-0 text-right ${TOUCH ? TEXT_SIZE.body : `${TEXT_SIZE.small} leading-4.5 py-px`} tabular-nums`}
+        classList={{ truncate: props.truncate === true, 'text-foreground font-medium': !!text(), 'text-text-tertiary font-normal': !text() }}
       >
         {text() || (props.emptyText ?? EMPTY_VALUE)}
       </Text>
@@ -191,8 +191,8 @@ export function DescriptionItem(props: DescriptionItemProps) {
         testID={props.testID}
         accessibilityLabel={!text() ? props.emptyText || uiText('ui.common.no_data') : props.masked ? `${text()} ${uiText('ui.description.masked')}` : undefined}
         tooltip={text() ? textTooltip(text()) : undefined}
-        class={`shrink min-w-0 truncate ${TEXT_SIZE.body} font-medium tabular-nums`}
-        classList={{ 'text-foreground': !!text(), 'text-text-tertiary': !text() }}
+        class={`shrink min-w-0 truncate ${TEXT_SIZE.body} tabular-nums`}
+        classList={{ 'text-foreground font-medium': !!text(), 'text-text-tertiary font-normal': !text() }}
       >
         {text() || (props.emptyText ?? EMPTY_VALUE)}
       </Text>

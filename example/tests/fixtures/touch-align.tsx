@@ -6,7 +6,7 @@ import type { JSX } from 'nsh'
 import {
   Alert, Avatar, Button, Card, ColumnChart, DescriptionItem, DescriptionList, Disclosure, DisclosureContent, Field, HelpTip,
   IconButton, InlineAction, LineChart, ListRow, PaneHeader, RadioGroup, RadioRow, RecordDisclosure, RetryRow, SectionHeader, SelectTrigger, Sparkline,
-  StatCard, StatCardGroup, StatStrip, Tag, TextField, Timeline, TouchGroup, TouchRow, TouchSheet, TEXT_SIZE,
+  StatCard, StatCardGroup, StatStrip, Tag, TextField, Timeline, TouchGroup, TouchRow, TouchSheet, TEXT_SIZE, EMPTY_VALUE,
 } from 'nacre'
 import { ComposerFrame } from 'nacre/chat'
 import { CallPanelHeader } from 'nacre/call'
@@ -61,7 +61,7 @@ mount(() => {
           items={[
             { id: 'a', title: '提交申请', marker: 'success', gap: '2 小时', content: <Text class={`${TEXT_SIZE.small} tabular-nums`}>2026-11-05 10:02</Text>, testID: 'tl-a' },
             { id: 'b', title: '审核通过', marker: 'success', content: <Text class={`${TEXT_SIZE.small} tabular-nums`}>2026-11-05 12:15</Text>, testID: 'tl-b' },
-            { id: 'c', title: '开户完成', marker: 'subtle', tag: { label: '待复核', tone: 'warning' }, content: <Text class={TEXT_SIZE.small}>—</Text>, testID: 'tl-c' },
+            { id: 'c', title: '开户完成', marker: 'subtle', tag: { label: '待复核', tone: 'warning' }, content: <Text class={TEXT_SIZE.small}>{EMPTY_VALUE}</Text>, testID: 'tl-c' },
           ]}
         />
         <Timeline

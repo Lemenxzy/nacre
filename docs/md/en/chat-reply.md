@@ -12,7 +12,7 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## A reference inside a bubble
 
-Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. The author and single-line excerpt share the bubble background, 8pt above the reply. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.
+Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. On desktop the author and excerpt share one line, 8pt above the reply. The author takes at most 40% of the available width. On touch devices each has a separate line. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'

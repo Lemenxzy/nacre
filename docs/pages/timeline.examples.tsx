@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import { tx } from '../i18n'
 
 export function TimelineUsage() {
@@ -197,7 +197,7 @@ export function TimelineHorizontal() {
             title: tx('开户完成', 'Opened', '口座開設', '開戶完成'),
             marker: 'subtle',
             tag: { label: tx('待复核', 'Awaiting review', '再審査待ち', '待複核'), tone: 'warning', testID: 'timeline-horizontal-opened-tag' },
-            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>—</Text>,
+            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{EMPTY_VALUE}</Text>,
             testID: 'timeline-horizontal-opened',
           },
         ]}

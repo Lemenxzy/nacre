@@ -2,7 +2,7 @@
 // 「总览」仍铺旧的 *Section（基线测试与评分用），这里的 testID 一律带 `demo-` 前缀，和总览不重名。
 import { Image, Text, View, createMotion, effect, signal, token } from 'nsh'
 import type { JSX, Tokens, ViewRef } from 'nsh'
-import { CONTROL_SIZES, controlTokenNames, SeparatedText } from 'nacre'
+import { CONTROL_SIZES, controlTokenNames, SeparatedText, EMPTY_VALUE } from 'nacre'
 import { ICONS_VARIABLE } from '../../src/icons.generated'
 
 const COMPARE: IconName[] = ['check', 'bell', 'chat', 'search', 'send', 'trash', 'sparkles', 'loader', 'phone', 'arrow-right', 'pencil', 'mail']
@@ -241,7 +241,7 @@ export function SearchFieldDemo() {
       <Row label="状态">
         <SearchField class="w-[220px]" value={k()} onChange={(v) => k.set(v)} onCommit={(v) => done.set(v)} placeholder="搜索会话" />
         <SearchField class="w-[220px]" value="陈智源" onChange={() => {}} />
-        <Text class="text-small text-muted-foreground">{`提交：${done() || '—'}`}</Text>
+        <Text class="text-small text-muted-foreground">{`提交：${done() || EMPTY_VALUE}`}</Text>
       </Row>
       {SIZES.map((size) => (
         <Row label={`${size} ${heightOf(size)}`}>
@@ -523,7 +523,7 @@ export function DropdownMenuDemo() {
           ]}
         />
         <DropdownMenu trigger={(open) => <IconButton icon="more" label="行操作" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />} items={() => [{ label: '查看', onSelect: () => last.set('查看') }, { label: '分配', onSelect: () => last.set('分配') }]} />
-        <Text class="text-small text-muted-foreground">{`选了：${last() || '—'}`}</Text>
+        <Text class="text-small text-muted-foreground">{`选了：${last() || EMPTY_VALUE}`}</Text>
       </Row>
     </Section>
     <TokenSection

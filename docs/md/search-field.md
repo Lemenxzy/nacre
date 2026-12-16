@@ -46,7 +46,7 @@ onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -60,7 +60,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID 或手机号' : '客户 ID 或手机号'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -113,7 +113,7 @@ KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 const fields = (): FilterField[] => [
@@ -127,7 +127,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }

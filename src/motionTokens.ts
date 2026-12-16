@@ -65,7 +65,7 @@ export function staggerDelay(index: number, surface: MotionSurface = 'solid'): n
 /** 位移距离（pt）与缩放起点 */
 /** pane：同一面板里前进 / 返回换层（详情 ↔ 列表、二级页）的横移；只移 16，不整屏推，面板窄时整屏推读成跳页 */
 /** 取 Panelo 的位移刻度：小显现 2–4，浮层 4，换步 8，Toast 12，面板 16–24；位移只是方向提示，不是「飞进来」 */
-export const DISTANCE = { popup: 4, content: 4, message: 4, row: 2, toast: 12, pane: 16 } as const
+export const DISTANCE = { popup: 4, content: 4, message: 4, bubble: 8, row: 2, toast: 12, pane: 16 } as const
 /** toggle：开关类图标（收藏、置顶、静音）换态时从 0.8 弹回，确认「这一下生效了」；hint：提示从 0.95 缩放出现（Panelo tooltip） */
 export const SCALE_FROM = { dialog: 0.96, badge: 0.96, card: 0.97, press: 0.97, toggle: 0.5, hint: 0.95 } as const
 
@@ -116,6 +116,13 @@ export const TRANSITION = {
  * 阴影不过渡：焦点环（ring / focusShadow）立刻出现，不跟着按下的 150ms 淡入。和 `TRANSITION.press` 一起用。
  */
 export const PRESS_TRANSITION_STYLE = { transitionProperty: 'colors, opacity, transform' } as const
+
+/** 同组上一条的下角与下一条气泡一起落定。 */
+export const BUBBLE_JOIN_TRANSITION = {
+  transitionProperty: 'clip-path',
+  transitionDuration: DURATION.base,
+  transitionTimingFunction: easeCss('soft') as `cubic-bezier(${string})`,
+} as const
 
 /** 减少动态效果：换内容最多 80ms 纯淡化，其余直接落位；循环停止 */
 export const REDUCED: Timing = { duration: DURATION.micro, easing: 'state' }

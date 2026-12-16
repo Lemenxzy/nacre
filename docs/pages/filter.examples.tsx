@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { FilterBar, FilterChip, KeywordSearch, TEXT_SIZE, TOUCH } from 'nacre'
+import { FilterBar, FilterChip, KeywordSearch, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 import { tx } from '../i18n'
 
@@ -160,7 +160,7 @@ export function KeywordSearchUsage() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('查询：', 'Query: ', '検索：', '查詢：')}${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(tx('，', ', ', '、', '，')) || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('查询：', 'Query: ', '検索：', '查詢：')}${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(tx('，', ', ', '、', '，')) || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

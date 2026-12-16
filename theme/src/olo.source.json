@@ -14,7 +14,7 @@
       "card-foreground": "#0a0e19",
       "popover": "#ffffff",
       "popover-foreground": "#0a0e19",
-      "primary": "#111827",
+      "primary": "#007a7a",
       "primary-foreground": "#ffffff",
       "secondary": "#f3f4f6",
       "secondary-foreground": "#0a0e19",
@@ -26,7 +26,7 @@
       "destructive-foreground": "#ffffff",
       "border": "#e6e7e8",
       "input": "#e6e7e8",
-      "ring": "#2983db",
+      "ring": "#008f8f",
       "chart-1": "#2f6bd9",
       "chart-2": "#cc6a00",
       "chart-3": "#7e4fd1",
@@ -35,7 +35,7 @@
       "sidebar": "#f3f4f6",
       "sidebar-foreground": "#0a0e19",
       "sidebar-accent": "#f3f4f6",
-      "sidebar-ring": "#2983db"
+      "sidebar-ring": "#008f8f"
     },
     "dark": {
       "background": "#1a1c23",
@@ -44,8 +44,8 @@
       "card-foreground": "#d9dbe3",
       "popover": "#232630",
       "popover-foreground": "#d9dbe3",
-      "primary": "#ffffff",
-      "primary-foreground": "#0a0e19",
+      "primary": "#00b8b8",
+      "primary-foreground": "#062320",
       "secondary": "#2b2f3b",
       "secondary-foreground": "#d9dbe3",
       "muted": "#2b2f3b",
@@ -56,7 +56,7 @@
       "destructive-foreground": "#0b0d14",
       "border": "#292d38",
       "input": "#292d38",
-      "ring": "#37a0ff",
+      "ring": "#28c5c5",
       "chart-1": "#5b9cf5",
       "chart-2": "#f2a03d",
       "chart-3": "#a98af2",
@@ -65,7 +65,7 @@
       "sidebar": "#232630",
       "sidebar-foreground": "#d9dbe3",
       "sidebar-accent": "#2b2f3b",
-      "sidebar-ring": "#37a0ff"
+      "sidebar-ring": "#28c5c5"
     }
   }
 }

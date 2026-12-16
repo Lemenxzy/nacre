@@ -72,13 +72,18 @@ export function ChatReplyReference(props: ChatReplyReferenceProps) {
         >
           <View testID={sub('mark')} class="w-0.5 my-0.5 rounded-full shrink-0 self-stretch" style={{ backgroundColor: token(color()) as string }} />
           {props.leading}
-          <View class="flex-1 min-w-0 gap-0.5">
+          <View class={`flex-1 min-w-0 ${TOUCH ? 'gap-0.5' : 'flex-row items-center gap-1.5'}`}>
             <If when={props.author}>
-              {(name) => <Text testID={sub('author')} class={`${TEXT_SIZE.small} font-medium text-text-secondary truncate`}>{name()}</Text>}
+              {(name) => (
+                <Text testID={sub('author')} class={`${TEXT_SIZE.small} font-medium text-text-secondary truncate`}
+                  style={{ maxWidth: !TOUCH && props.preview ? '40%' : '100%' }}>
+                  {name()}
+                </Text>
+              )}
             </If>
             <If when={props.preview}>
               {(text) => (
-                <Text testID={sub('text')} class={`${TEXT_SIZE.small} text-muted-foreground truncate ${interactive() ? 'group-hover:text-foreground' : ''}`}>
+                <Text testID={sub('text')} class={`${TEXT_SIZE.small} shrink min-w-0 text-muted-foreground truncate ${interactive() ? 'group-hover:text-foreground' : ''}`}>
                   {text()}
                 </Text>
               )}

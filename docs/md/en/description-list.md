@@ -12,7 +12,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ## Usage
 
-Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “—”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
+Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “--”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
 
 ```tsx
 import { View } from 'nsh'
@@ -262,7 +262,7 @@ export function CopyButtonUsage() {
 | `children` | `JSX.Element` | — | 自定义的值（标签、链接、多段），横排可折行；给了 value 时不渲染 |
 | `copyValue` | `string` | — | 值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出 |
 | `copyLabel` | `string` | — | 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 |
-| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「—」，淡色） |
+| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「--」，淡色） |
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |

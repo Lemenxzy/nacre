@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import { tx } from '../i18n'
 
 export function FloatingAnchor() {
@@ -72,7 +72,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次关闭原因：', 'Last close reason: ', '前回閉じた理由：', '上次關閉原因：')}${reason() || '—'}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次关闭原因：', 'Last close reason: ', '前回閉じた理由：', '上次關閉原因：')}${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -191,7 +191,7 @@ export function PopoverControlled() {
           </View>
         </View>
       </Popover>
-      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || '—'}</Text>
+      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -228,7 +228,7 @@ export function PopoverFocusInside() {
           </Button>
         </View>
       </Popover>
-      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || '—'}</Text>
+      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || EMPTY_VALUE}</Text>
     </View>
   )
 }

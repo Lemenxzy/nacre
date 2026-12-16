@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder, joinText } from 'nacre'
+import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder, joinText, EMPTY_VALUE } from 'nacre'
 import type { ColumnSettings, FilterField, FilterValues, QueryColumn, QuerySort, TableDensityValue } from 'nacre'
 import { StateEcho, filtersText } from './StateEcho'
 import { Section } from './Section'
@@ -198,7 +198,7 @@ export function TableSection() {
           {(field) => <SampleChip field={field()} />}
         </Each>
       </View>
-      <StateEcho testID="gallery-table-state" value={joinText([`filters=${filtersText(values())}`, `opened=${opened() || '—'}`])} />
+      <StateEcho testID="gallery-table-state" value={joinText([`filters=${filtersText(values())}`, `opened=${opened() || EMPTY_VALUE}`])} />
     </Section>
   )
 }

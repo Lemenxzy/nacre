@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { joinText } from 'nacre'
+import { joinText, EMPTY_VALUE } from 'nacre'
 
 /**
  * 示例的状态回显：一行弱化的「示例状态 值」。值给测试读（testID 在值上），也让看画廊的人看出操作生效了；
@@ -14,10 +14,10 @@ export function StateEcho(props: { testID: string; value: string }) {
   )
 }
 
-/** 筛选值的可读写法：`状态=已完结，坐席=a,b`；空的写「—」 */
+/** 筛选值的可读写法：`状态=已完结，坐席=a,b`；空的写「--」 */
 export function filtersText(values: Record<string, unknown>): string {
   const parts = Object.entries(values)
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0))
     .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(',') : typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
-  return parts.length ? joinText(parts) : '—'
+  return parts.length ? joinText(parts) : EMPTY_VALUE
 }

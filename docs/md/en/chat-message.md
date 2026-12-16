@@ -85,6 +85,48 @@ export function ChatMessageUsage() {
 
 ## Examples
 
+### Consecutive messages
+
+Set animate only on the newly mounted ChatMessage. Set last to false on the previous bubble to tighten its lower corner on the sender side. The new row rises 8pt and fades in over 240ms. Keep history, duplicate deliveries and receipt updates still.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+
+export function ChatMessageArrival() {
+  const sent = signal(false)
+  const me = () => 'Me'
+  return (
+    <View class="w-full">
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+        <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+            Your address is up to date.
+          </Text>
+        </ChatBubble>
+      </ChatMessage>
+      <View class={TOUCH ? 'min-h-12' : 'min-h-10'}>
+        <If when={sent()}>
+          <ChatMessage side="outgoing" last animate testID="arrival-row">
+            <ChatBubble side="outgoing" last testID="arrival-next">
+              <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+                Check your inbox for confirmation.
+              </Text>
+            </ChatBubble>
+          </ChatMessage>
+        </If>
+      </View>
+      <View class="self-center mt-3">
+        <Button testID="arrival-toggle" onPress={() => sent.update((value) => !value)}>
+          {sent() ? 'Reset' : 'Send next message'}
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### Seekable current line
 
 In a call transcript, use compact and current to identify the playing line. Activate a bubble with a pointer, Return or Space. Switching lines preserves the border width.
@@ -110,9 +152,9 @@ export function ChatCurrentBubble() {
 
 ### Bubble surfaces
 
-The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop corners are 12pt, tightening to 4pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
+The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop bubbles use 14pt horizontal padding and 16pt corners, tightening to 6pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
 
-Phone: On touch devices a single line has a 44pt bubble with a 16pt radius. Adjacent corners use 6pt. Use chatTextClass(side) for the text.
+Phone: On touch devices a single line has a 44pt bubble with an 18pt radius. Adjacent corners use 8pt. Use chatTextClass(side) for the text.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -255,7 +297,7 @@ export function ChatMessageDelivery() {
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
-| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
+| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
 | `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
 | `testID` | `string` | — |  |
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |

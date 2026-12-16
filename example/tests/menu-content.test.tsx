@@ -58,7 +58,7 @@ test('MenuContent：字母按标签前缀跳行，跳过禁用行（英文界面
   await app.press('id:gallery-locale-list')
   await app.press('text:English')
   await app.waitFor('id:example-MenuContentUsage')
-  await app.waitFor('text:Last chosen: —')
+  await app.waitFor('text:Last chosen: --')
   expect(await chooseByKeys(app, ['t'], 'Last chosen: ')).toBe('Transfer')
   // e 开头的 Export history 禁用：落在 End chat
   expect(await chooseByKeys(app, ['e'], 'Last chosen: ')).toBe('End chat')

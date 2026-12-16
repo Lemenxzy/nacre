@@ -16,7 +16,7 @@ The most common case is the “More” at the end of a table row or the corner o
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -29,7 +29,7 @@ export function DropdownMenuUsage() {
           { label: 'Assign', onSelect: () => last.set('Assign') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -45,7 +45,7 @@ Phone: On phones rows are 44 tall and shortcut is hidden; icons, checks, disable
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -69,7 +69,7 @@ export function DropdownMenuEntries() {
           { label: 'Delete chat', icon: 'trash', destructive: true, onSelect: () => last.set('Delete') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -159,7 +159,7 @@ Phone: Long-press the card to open the menu; tap the scrim to close it. Taps sti
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -176,7 +176,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>Long-press this card</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -190,7 +190,7 @@ Phone: Phones have no right-click: use LongPressMenu for long presses.
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -221,7 +221,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>Right-click this card</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -296,7 +296,7 @@ Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Pop
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -326,7 +326,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || '—'}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

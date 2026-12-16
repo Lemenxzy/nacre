@@ -196,7 +196,7 @@ orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function TimelineHorizontal() {
   return (
@@ -225,7 +225,7 @@ export function TimelineHorizontal() {
             title: '开户完成',
             marker: 'subtle',
             tag: { label: '待复核', tone: 'warning', testID: 'timeline-horizontal-opened-tag' },
-            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>—</Text>,
+            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{EMPTY_VALUE}</Text>,
             testID: 'timeline-horizontal-opened',
           },
         ]}

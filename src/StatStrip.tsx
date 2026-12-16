@@ -2,6 +2,7 @@ import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { Skeleton } from './Skeleton'
+import { uiText } from '../text'
 import { themedGap, tileRadius } from './controlMetrics'
 import { TILE_CLASS, tileStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -18,7 +19,7 @@ export type StatFigure = {
   note?: string
   /** 口径说明：悬停标签时显示 */
   help?: string
-  /** 值是空占位（–），文字淡一档 */
+  /** 值是空占位（--），淡色常规字重 */
   muted?: boolean
   /** 和前一项之间画一条竖线：把同一张横条里不同口径的两组数分开 */
   separated?: boolean
@@ -64,7 +65,7 @@ function InlineFigure(props: { item: StatFigure; size: 'body' | 'small' }) {
         {props.item.label}
       </Text>
       <If when={props.item.value !== undefined} else={<Skeleton class="h-3 w-10 self-center" />}>
-        <Text class={`${text()} font-medium tabular-nums`} classList={{ 'text-foreground': props.item.muted !== true, 'text-muted-foreground': props.item.muted === true }}>
+        <Text class={`${text()} tabular-nums`} classList={{ 'text-foreground font-medium': props.item.muted !== true, 'text-text-tertiary font-normal': props.item.muted === true }} accessibilityLabel={props.item.muted === true ? uiText('ui.common.no_data') : undefined}>
           {props.item.value ?? ''}
         </Text>
       </If>
@@ -93,7 +94,7 @@ function Figure(props: { item: StatFigure; fill?: boolean }) {
       </Text>
       <View class="flex-row items-baseline gap-(--control-gap-sm)">
         <If when={props.item.value !== undefined} else={<Skeleton class="h-7 w-14" />}>
-          <Text class={`${TEXT_SIZE.heading} tracking-tight tabular-nums`} classList={{ 'text-foreground font-semibold': props.item.muted !== true, 'text-muted-foreground font-normal': props.item.muted === true }}>
+          <Text class={`${TEXT_SIZE.heading} tracking-tight tabular-nums`} classList={{ 'text-foreground font-semibold': props.item.muted !== true, 'text-text-tertiary font-normal': props.item.muted === true }} accessibilityLabel={props.item.muted === true ? uiText('ui.common.no_data') : undefined}>
             {props.item.value ?? ''}
           </Text>
         </If>

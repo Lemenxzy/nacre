@@ -1,13 +1,24 @@
+import { BUBBLE_JOIN_TRANSITION } from '../motionTokens'
 import { TOUCH } from '../textSize'
 
 /** 气泡的左右内边距（库内部用，不对外导出）；名字、引用块与正文同一条左缘 */
-export const BUBBLE_PX = TOUCH ? 'px-3.5' : 'px-3'
+export const BUBBLE_PX = 'px-3.5'
 
 /** 两端头像与气泡相距 8pt。 */
 export const AVATAR_GAP = 8
 
-export const BUBBLE_RADIUS = TOUCH ? 16 : 12
-const JOIN_RADIUS = TOUCH ? 6 : 4
+export const BUBBLE_RADIUS = TOUCH ? 18 : 16
+const JOIN_RADIUS = TOUCH ? 8 : 6
+
+/** 续接消息时只过渡靠发送人的下角。NSH 原生插值轮廓，气泡和相邻行都不重新排版。 */
+export function bubbleJoin(outgoing: boolean, last: boolean) {
+  const radius = last ? BUBBLE_RADIUS : JOIN_RADIUS
+  const bottom = outgoing ? `${radius}px 0px` : `0px ${radius}px`
+  return {
+    clipPath: `inset(0px round 0px 0px ${bottom})`,
+    ...BUBBLE_JOIN_TRANSITION,
+  }
+}
 
 /** 只收紧同一组相邻的、靠发送人一侧的角。定位圈与气泡共用轮廓。 */
 export function bubbleCorners(outgoing: boolean, first?: boolean, last?: boolean, outset = 0) {

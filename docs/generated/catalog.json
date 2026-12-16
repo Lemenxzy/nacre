@@ -2959,6 +2959,11 @@
           "en": "Grouped messages and actions"
         },
         {
+          "fn": "ChatMessageArrival",
+          "title": "连续发送",
+          "en": "Consecutive messages"
+        },
+        {
           "fn": "ChatCurrentBubble",
           "title": "可跳转的当前句",
           "en": "Seekable current line"

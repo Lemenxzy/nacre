@@ -46,7 +46,7 @@ Phone: onCommit fires when you tap the keyboard’s search key, tap clear or del
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -60,7 +60,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID or phone' : 'Customer ID or phone number'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Submitted: ${committed() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Submitted: ${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -113,7 +113,7 @@ Phone: KeywordSearch merges several text fields into one box with a field switch
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 const fields = (): FilterField[] => [
@@ -127,7 +127,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.keys(values()).length ? JSON.stringify(values()) : '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }

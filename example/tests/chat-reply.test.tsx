@@ -19,6 +19,11 @@ test('ChatReplyReference：浅深色都直接排在气泡底上，悬停不移�
   const app = await open('./fixtures/chat-reply-usage.tsx', { platform: 'macos', width: 640, height: 640, clock: {} })
   const quote = 'id:demo-reply'
   await app.waitFor(quote)
+  const author = app.layout('id:demo-reply-author')!
+  const excerpt = app.layout('id:demo-reply-text')!
+  expect(Math.abs(author.y - excerpt.y)).toBeLessThan(1)
+  expect(author.x + author.width).toBeLessThan(excerpt.x)
+  expect(excerpt.width).toBeGreaterThan(author.width)
   const body = 'id:demo-reply-outgoing >> text:改完之后新成交按港币结算'
   for (const scheme of ['light', 'dark'] as const) {
     await app.setColorScheme(scheme)

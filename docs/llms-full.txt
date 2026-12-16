@@ -2806,7 +2806,7 @@ CommandTrigger 放在标题栏中间，按下打开；CommandPalette 受控（op
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -2831,7 +2831,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || '—'}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -2855,7 +2855,7 @@ export function CommandPaletteUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 export function CommandPaletteLong() {
@@ -2870,7 +2870,7 @@ export function CommandPaletteLong() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label="全部命令" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
@@ -2891,7 +2891,7 @@ export function CommandPaletteLong() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -2918,7 +2918,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label="搜索会话" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}
@@ -3364,7 +3364,7 @@ onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -3378,7 +3378,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID 或手机号' : '客户 ID 或手机号'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -3431,7 +3431,7 @@ KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 const fields = (): FilterField[] => [
@@ -3445,7 +3445,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -7605,7 +7605,7 @@ export function StatCardStates() {
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
-| `muted` | `boolean` | — | 值是空占位（– / – –） |
+| `muted` | `boolean` | — | 值是空占位（--） |
 | `note` | `string` | — |  |
 | `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
@@ -8067,7 +8067,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ## 用法
 
-纯文字的值给 value（空串显示 emptyText，默认 `EMPTY_VALUE`，即淡色的「—」）；给 copyValue 后点整段值就复制：悬停淡底并露出复制图标，复制后换成对勾 1.5 秒。标签宽与行距在 DescriptionList 上定一次。
+纯文字的值给 value（空串显示 emptyText，默认 `EMPTY_VALUE`，即淡色的「--」）；给 copyValue 后点整段值就复制：悬停淡底并露出复制图标，复制后换成对勾 1.5 秒。标签宽与行距在 DescriptionList 上定一次。
 
 ```tsx
 import { View } from 'nsh'
@@ -8317,7 +8317,7 @@ export function CopyButtonUsage() {
 | `children` | `JSX.Element` | — | 自定义的值（标签、链接、多段），横排可折行；给了 value 时不渲染 |
 | `copyValue` | `string` | — | 值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出 |
 | `copyLabel` | `string` | — | 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 |
-| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「—」，淡色） |
+| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「--」，淡色） |
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
@@ -8585,7 +8585,7 @@ orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function TimelineHorizontal() {
   return (
@@ -8614,7 +8614,7 @@ export function TimelineHorizontal() {
             title: '开户完成',
             marker: 'subtle',
             tag: { label: '待复核', tone: 'warning', testID: 'timeline-horizontal-opened-tag' },
-            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>—</Text>,
+            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{EMPTY_VALUE}</Text>,
             testID: 'timeline-horizontal-opened',
           },
         ]}
@@ -11843,7 +11843,7 @@ export function FilterChipCompact() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 export function KeywordSearchUsage() {
@@ -11856,7 +11856,7 @@ export function KeywordSearchUsage() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13028,7 +13028,7 @@ import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -13041,7 +13041,7 @@ export function DropdownMenuUsage() {
           { label: '分配', onSelect: () => last.set('分配') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13057,7 +13057,7 @@ heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、di
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -13081,7 +13081,7 @@ export function DropdownMenuEntries() {
           { label: '删除会话', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13171,7 +13171,7 @@ LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -13188,7 +13188,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>长按这张卡片</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13202,7 +13202,7 @@ openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu �
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -13233,7 +13233,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>在这张卡片上右键</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13307,7 +13307,7 @@ export function DropdownMenuHover() {
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -13337,7 +13337,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || '—'}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13822,7 +13822,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -13857,7 +13857,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次关闭原因：${reason() || '—'}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次关闭原因：${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -14065,7 +14065,7 @@ export function PopoverCard() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -14112,7 +14112,7 @@ export function PopoverControlled() {
           </View>
         </View>
       </Popover>
-      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || '—'}</Text>
+      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -14127,7 +14127,7 @@ onOpen 在内容渲染后回调，在这里 focus 第一项：指针点开时焦
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -14161,7 +14161,7 @@ export function PopoverFocusInside() {
           </Button>
         </View>
       </Popover>
-      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || '—'}</Text>
+      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -14621,7 +14621,7 @@ onDismiss(reason, at)：Esc 报 cancel，在抽屉外按下报 pressOutside 并�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14644,7 +14644,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               打开详情
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次收起：${reason() || '—'}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次收起：${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (
@@ -15732,6 +15732,48 @@ export function ChatMessageUsage() {
 
 ## 示例
 
+### 连续发送
+
+发送下一条时只给新挂载的 ChatMessage 传 animate。前一条的 last 改为 false，靠发送人的下角随新消息收紧。新气泡从下方 8pt 淡入，240ms 落定。历史加载、重复推送和回执更新都保持静止。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+
+export function ChatMessageArrival() {
+  const sent = signal(false)
+  const me = () => '我'
+  return (
+    <View class="w-full">
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+        <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+            地址已经更新。
+          </Text>
+        </ChatBubble>
+      </ChatMessage>
+      <View class={TOUCH ? 'min-h-12' : 'min-h-10'}>
+        <If when={sent()}>
+          <ChatMessage side="outgoing" last animate testID="arrival-row">
+            <ChatBubble side="outgoing" last testID="arrival-next">
+              <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+                请查收确认邮件。
+              </Text>
+            </ChatBubble>
+          </ChatMessage>
+        </If>
+      </View>
+      <View class="self-center mt-3">
+        <Button testID="arrival-toggle" onPress={() => sent.update((value) => !value)}>
+          {sent() ? '重置' : '发送下一条'}
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### 可跳转的当前句
 
 在通话转写中，用 compact 和 current 标示正在播放的一句。气泡可用指针、Return 或 Space 激活，切换句子会保留描边宽度。
@@ -15757,9 +15799,9 @@ export function ChatCurrentBubble() {
 
 ### 气泡表面
 
-filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 12pt，组内靠发送人的相邻角为 4pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。borderClass 可添加不占位的自定义描边。
+filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 16pt，组内靠发送人的相邻角为 6pt。正文左右各留 14pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。borderClass 可添加不占位的自定义描边。
 
-手机：触控端单行高 44pt，圆角 16pt，组内相邻角 6pt。正文颜色用 chatTextClass(side)。
+手机：触控端单行高 44pt，圆角 18pt，组内相邻角 8pt。正文颜色用 chatTextClass(side)。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -15902,7 +15944,7 @@ export function ChatMessageDelivery() {
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
-| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
+| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
 | `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
 | `testID` | `string` | — |  |
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
@@ -15993,7 +16035,7 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## 气泡内的引用
 
-把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。作者和单行摘要使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。
+把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。桌面端把作者和摘要排在同一行，作者最多占四成宽度。两者使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
@@ -16436,7 +16478,7 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ## 系统消息与撤回提示
 
-行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。定位到这条消息时传 highlighted="flash"，在文字外画一圈品牌描边；搜索命中传 "current" 或 "hit"，整行铺底，与气泡消息行相同。在系统消息上右键可复制。
+行里的时间、文字和「重新编辑」这类行内操作由应用排，组件负责居中、最宽约七成和左右版面内边距。连续的同类事件从第二条起传 continued，缩短间距并保留独立的定位和操作。定位到这条消息时传 highlighted="flash"，在文字外画一圈品牌描边；搜索命中传 "current" 或 "hit"，整行铺底，与气泡消息行相同。在系统消息上右键可复制。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -16507,6 +16549,7 @@ export function ChatSystemLineUsage() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `continued` | `boolean` | — | 紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。 |
 | `children` * | `JSX.Element` | — | 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键菜单：整行都是锚点（复制、翻译这类菜单项由应用给） |

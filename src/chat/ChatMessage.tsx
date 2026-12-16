@@ -51,7 +51,7 @@ export type ChatMessageProps = {
   pending?: boolean
   /** 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 */
   highlighted?: 'flash' | 'current' | 'hit' | null
-  /** 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 */
+  /** 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 */
   animate?: boolean
   /** 左右内边距，默认 16（与输入区对齐时由应用给） */
   inset?: number
@@ -82,7 +82,7 @@ export function ChatMessage(props: ChatMessageProps) {
   const inset = () => props.inset ?? 16
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
-  const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.rise }) : undefined
+  const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
   // 组内每条气泡的外缘对齐，头像只在第一条浮进这段边距
   const reserve = () => (avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
   // 工具条外侧放不放得下：挂上后量一次（只在悬停时发生，不在挂载帧量行宽）；null 是还没量，先不显示免得闪一下越界的位置

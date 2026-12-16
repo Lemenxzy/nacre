@@ -12,7 +12,7 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## 气泡内的引用
 
-把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。作者和单行摘要使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。
+把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。桌面端把作者和摘要排在同一行，作者最多占四成宽度。两者使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'

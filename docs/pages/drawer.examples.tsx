@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import { tx } from '../i18n'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
@@ -73,7 +73,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               {tx('打开详情', 'Open details', '詳細を開く', '打開詳情')}
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次收起：', 'Last dismissed by: ', '前回閉じた理由：', '上次收起：')}${reason() || '—'}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次收起：', 'Last dismissed by: ', '前回閉じた理由：', '上次收起：')}${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (

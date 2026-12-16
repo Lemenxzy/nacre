@@ -1007,7 +1007,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "animate",
       "type": "boolean",
       "required": false,
-      "doc": "新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次"
+      "doc": "新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次"
     },
     {
       "name": "inset",
@@ -1159,6 +1159,12 @@ export const API: Record<string, ApiProp[]> = {
     }
   ],
   "ChatSystemLine": [
+    {
+      "name": "continued",
+      "type": "boolean",
+      "required": false,
+      "doc": "紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。"
+    },
     {
       "name": "children",
       "type": "JSX.Element",
@@ -2464,7 +2470,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "emptyText",
       "type": "string",
       "required": false,
-      "doc": "空值占位，默认 `EMPTY_VALUE`（「—」，淡色）"
+      "doc": "空值占位，默认 `EMPTY_VALUE`（「--」，淡色）"
     },
     {
       "name": "masked",
@@ -7445,7 +7451,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "muted",
       "type": "boolean",
       "required": false,
-      "doc": "值是空占位（– / – –）"
+      "doc": "值是空占位（--）"
     },
     {
       "name": "note",

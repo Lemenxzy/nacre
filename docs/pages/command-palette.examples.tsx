@@ -1,6 +1,6 @@
 import { Text, View, computed, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 import { tx } from '../i18n'
 
@@ -26,7 +26,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || '—'}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -58,7 +58,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label={tx('搜索会话', 'Search chats', 'チャットを検索', '搜尋會話')} onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}
@@ -93,7 +93,7 @@ export function CommandPaletteLong() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label={tx('全部命令', 'All commands', 'すべてのコマンド', '全部命令')} onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次执行：', 'Last run: ', '前回の実行：', '上次執行：')}${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}

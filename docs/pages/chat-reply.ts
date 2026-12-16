@@ -7,7 +7,7 @@ export const doc: ComponentDoc = {
   summary: 'ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。',
   status: 'experimental',
   components: ['ChatReplyReference'],
-  usage: { wide: true, layout: 'thread', fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。作者和单行摘要使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。', touch: '引文保留至少 44pt 的点按高度。轻点定位原消息，长按消息可打开操作菜单。' },
+  usage: { wide: true, layout: 'thread', fn: 'ChatReplyUsage', title: '气泡内的引用', description: '把 ChatReplyReference 传给 ChatBubble 的 quote。引文与回复共用气泡底色，2pt 竖线用 color 标识原作者。省略 color 时由 side 选色。桌面端把作者和摘要排在同一行，作者最多占四成宽度。两者使用次级文字色，正文在下方相隔 8pt。按下引文或用键盘激活可定位并短暂高亮原消息。openHint 说明操作，默认读屏名包含作者、摘要和操作。', touch: '作者和摘要各占一行，引文保留至少 44pt 的点按高度。轻点定位原消息，长按消息可打开操作菜单。' },
   examples: [
     { fn: 'ChatReplyKinds', title: '媒体、文件与已撤回引用', description: '通过 leading 放图片、视频缩略图或类型图标，preview 放文件名或摘要。只读引用省略 onPress。原消息撤回后移除缩略图，用撤回说明替换 preview 并设置 disabled。' },
     { fn: 'ChatReplyComposer', title: '输入区的引用条', description: 'variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂高亮原消息，同时保留引用。只有取消按钮才清除引用。', touch: '手机引用条分行显示作者与摘要，可点区域至少 44pt。点摘要定位原消息，点取消清除引用。' },
@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
     title: 'Reply references',
     summary: 'ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.',
     examples: {
-      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. The author and single-line excerpt share the bubble background, 8pt above the reply. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.', touch: 'The reference has a minimum tap height of 44pt. Tap to find the original. Long-press the message for actions.' },
+      ChatReplyUsage: { title: 'A reference inside a bubble', description: 'Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. On desktop the author and excerpt share one line, 8pt above the reply. The author takes at most 40% of the available width. On touch devices each has a separate line. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.', touch: 'The reference has a minimum tap height of 44pt. Tap to find the original. Long-press the message for actions.' },
       ChatReplyKinds: { title: 'Media, files and recalled messages', description: 'Use leading for a thumbnail or type icon and preview for the filename or excerpt. Omit onPress for read-only content. When the original is recalled, remove the thumbnail, replace preview with a recall notice and set disabled.' },
       ChatReplyComposer: { title: 'The composer reference', description: 'variant="composer" shows the author and a single-line excerpt. Pressing the preview locates and briefly highlights the original while keeping the quote. The dismiss button clears it.', touch: 'On touch devices the author and excerpt have their own lines and the press target is at least 44pt tall. Tap the preview to locate the original, or dismiss to clear the quote.' },
     },

@@ -1,4 +1,4 @@
-import { Text, View, token } from 'nsh'
+import { Text, View, reduceMotion, token } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from '../HelpTip'
 import type { ColorToken } from '../Icon'
@@ -7,7 +7,7 @@ import { FOCUS_RING, POINTER } from '../motion'
 import type { ChatSide } from './ChatMessage'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { SeparatedText } from '../SeparatorDot'
-import { BUBBLE_LINE_BOX, BUBBLE_PX, bubbleCorners } from './bubbleMetrics'
+import { BUBBLE_LINE_BOX, BUBBLE_PX, bubbleCorners, bubbleJoin } from './bubbleMetrics'
 import { BubbleLocateContext } from './bubbleLocate'
 import { LocateRing } from './LocateRing'
 
@@ -77,7 +77,7 @@ export function chatTint(side: ChatSide, color: ColorToken): string {
 }
 
 /**
- * 消息气泡：桌面圆角 12、触控圆角 16，连续消息仅在发送人一侧收紧相邻的角。
+ * 消息气泡：桌面圆角 16、触控圆角 18，连续消息仅在发送人一侧收紧相邻的角。
  * 组首（first，或不成组的单独一条）在气泡外上方写一行组头：对方「名字 时间」靠左，我方「时间 名字」靠右；气泡里只有引用和正文。
  * 组内其余气泡不写时间，悬停气泡看完整时间（timeTooltip）；送达状态在气泡内侧（朝消息区中间）、对着气泡最后一行；组头左右缩进同气泡内边距，名字与正文同一条边
  */
@@ -106,14 +106,21 @@ export function ChatBubble(props: ChatBubbleProps) {
     ? { borderRadius: (TOUCH ? 14 : 10) + outset }
     : bubbleCorners(outgoing(), props.first, props.last, outset)
   const mediaCorners = () => props.quote ? { ...corners(), borderTopLeftRadius: 0, borderTopRightRadius: 0 } : corners()
+  const shape = () => {
+    // 焦点环和定位圈都在气泡外，不能被过渡轮廓裁掉。
+    if (props.last === undefined || variant() === 'compact' || props.onPress || props.current !== undefined
+      || locate?.flash() || ring() || reduceMotion()) return corners()
+    return { ...corners(), ...bubbleJoin(outgoing(), props.last) }
+  }
+  const padding = () => variant() === 'compact' && !TOUCH ? 'px-3' : BUBBLE_PX
   const surface = () => {
     if (variant() === 'media') return fill()
-    return `${BUBBLE_PX} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
+    return `${padding()} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
   }
   // 组头：名字（正文色、中等字重）与时间（说明色）一行，名字长先截名字；角色前画分隔圆点，整段保留。
   // 左右缩进同气泡内边距：名字与正文同一条左缘（我方右缘）
   const header = () => (
-    <View testID={props.testID ? `${props.testID}-header` : undefined} class={`flex-row items-center gap-1.5 min-w-0 max-w-full pb-1 ${BUBBLE_PX}`} classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
+    <View testID={props.testID ? `${props.testID}-header` : undefined} class={`flex-row items-center gap-1.5 min-w-0 max-w-full pb-1 ${padding()}`} classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
       <If when={props.author}>
         {(author) => (
           <View class="flex-row items-center gap-1 min-w-0 shrink">
@@ -162,7 +169,7 @@ export function ChatBubble(props: ChatBubbleProps) {
           focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
           accessibilityState={props.current === undefined ? undefined : { selected: props.current }}
           tooltip={textTooltip(tip())} onPress={props.onPress}
-          style={corners()}
+          style={shape()}
           class={`relative shrink min-w-0 max-w-full ${surface()} ${border()} ${props.onPress ? `${FOCUS_RING} ${POINTER}` : ''}`}>
           <If when={variant() === 'media'}>
             {quote(`${BUBBLE_PX} ${TOUCH ? 'mt-2.5' : 'mt-2'}`)}

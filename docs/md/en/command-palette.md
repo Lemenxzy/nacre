@@ -17,7 +17,7 @@ Put CommandTrigger in the middle of the title bar; pressing it opens the palette
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -42,7 +42,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -66,7 +66,7 @@ The list is capped at 360pt and scrolls inside the palette; while it scrolls, ro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 export function CommandPaletteLong() {
@@ -81,7 +81,7 @@ export function CommandPaletteLong() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
@@ -102,7 +102,7 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -129,7 +129,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}

@@ -10,7 +10,7 @@ test('DescriptionList：value 渲染、空值占位；标签列定宽 72、值�
   expect(app.texts()).toContain('接入渠道')
   expect(app.shows('id:desc-usage >> text:排队 45 秒')).toBe(true)
   // 空值显示占位
-  expect(app.shows('text:—')).toBe(true)
+  expect(app.shows('text:--')).toBe(true)
   expect(app.accessibility('id:desc-usage-empty')?.name).toBe('暂无数据')
   const value = app.layout('id:desc-usage-id')!
   const row = app.layout('id:desc-usage')!

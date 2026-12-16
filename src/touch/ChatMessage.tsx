@@ -16,7 +16,7 @@ export function TouchChatMessage(props: ChatMessageProps) {
   const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
-  const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.rise }) : undefined
+  const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
   const reserve = () => (!outgoing() && avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
   return (
     <View

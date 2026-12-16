@@ -18,7 +18,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -53,7 +53,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次关闭原因：${reason() || '—'}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次关闭原因：${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -261,7 +261,7 @@ export function PopoverCard() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -308,7 +308,7 @@ export function PopoverControlled() {
           </View>
         </View>
       </Popover>
-      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || '—'}</Text>
+      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -323,7 +323,7 @@ onOpen 在内容渲染后回调，在这里 focus 第一项：指针点开时焦
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -357,7 +357,7 @@ export function PopoverFocusInside() {
           </Button>
         </View>
       </Popover>
-      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || '—'}</Text>
+      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || EMPTY_VALUE}</Text>
     </View>
   )
 }

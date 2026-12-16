@@ -93,6 +93,8 @@ export const MOTION = {
   get reveal(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [REVEAL_DISTANCE, 0] }, duration: 360, easing: [...EASE.soft] as [number, number, number, number] } },
   /** 新消息进场（Panelo 的消息进场）：上移 4 + 淡入，300ms 减速，不缩放、只做进场 */
   get rise(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.message, 0] }, duration: 300, easing: [...EASE.enter] as [number, number, number, number] } },
+  /** 对话里的新气泡从下方淡入。文字和图片保持原尺寸、原清晰度。 */
+  get bubble(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.bubble, 0] }, duration: DURATION.base, easing: [...EASE.soft] as [number, number, number, number] } },
   /** 新的一行到位（Panelo 的 arrive）：从上 2 落下 + 淡入，200ms 减速，只做进场 */
   get rowIn(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-DISTANCE.row, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 同一面板里前进（进详情、下一级）：新内容从右 16 滑入 + 淡入；临界阻尼不过冲，横移带回摆读成抖 */

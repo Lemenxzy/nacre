@@ -34,10 +34,10 @@ export function RevealableValue(props: RevealableValueProps) {
   const copyOnText = props.copyMode === 'text'
   const text = (
     <Swap value={props.masked} class="shrink min-w-0">
-      <Text testID={props.testID} class={`tabular-nums ${props.textClass ?? `${TEXT_SIZE.small} text-foreground`}`}
-        classList={{ truncate: props.masked || props.truncate === true }}
+      <Text testID={props.testID} class={`tabular-nums ${props.textClass ?? TEXT_SIZE.small}`}
+        classList={{ truncate: props.masked || props.truncate === true, 'text-foreground': !!props.value && props.textClass === undefined, 'text-text-tertiary font-normal': !props.value }}
         tooltip={props.truncate ? textTooltip(props.value) : undefined}
-        accessibilityLabel={props.masked ? `${props.value} ${uiText('ui.description.masked')}` : undefined}>
+        accessibilityLabel={!props.value ? uiText('ui.common.no_data') : props.masked ? `${props.value} ${uiText('ui.description.masked')}` : undefined}>
         {props.value || EMPTY_VALUE}
       </Text>
     </Swap>

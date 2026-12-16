@@ -16,7 +16,7 @@ import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -29,7 +29,7 @@ export function DropdownMenuUsage() {
           { label: '分配', onSelect: () => last.set('分配') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -45,7 +45,7 @@ heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、di
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -69,7 +69,7 @@ export function DropdownMenuEntries() {
           { label: '删除会话', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -159,7 +159,7 @@ LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -176,7 +176,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>长按这张卡片</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -190,7 +190,7 @@ openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu �
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -221,7 +221,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>在这张卡片上右键</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -295,7 +295,7 @@ export function DropdownMenuHover() {
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -325,7 +325,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || '—'}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText } from 'nacre'
+import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText, EMPTY_VALUE } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'
@@ -61,7 +61,7 @@ export function ListSection() {
             <ListActionRow title="选中（lg 36）" size="lg" selected onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" onPress={() => {}} />} />
             <ListActionRow title="禁用" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" disabled onPress={() => {}} />} />
           </View>
-          <StateEcho testID="action-row-state" value={joinText([`applied=${applied() || '—'}`, `rows=${views().length}`])} />
+          <StateEcho testID="action-row-state" value={joinText([`applied=${applied() || EMPTY_VALUE}`, `rows=${views().length}`])} />
         </View>
       </Section>
       <Section title="展开收起 Disclosure / DisclosureRow" testID="gallery-disclosure">

@@ -2806,7 +2806,7 @@ Put CommandTrigger in the middle of the title bar; pressing it opens the palette
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -2831,7 +2831,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -2855,7 +2855,7 @@ The list is capped at 360pt and scrolls inside the palette; while it scrolls, ro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 export function CommandPaletteLong() {
@@ -2870,7 +2870,7 @@ export function CommandPaletteLong() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
@@ -2891,7 +2891,7 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -2918,7 +2918,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}
@@ -3364,7 +3364,7 @@ Phone: onCommit fires when you tap the keyboard’s search key, tap clear or del
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -3378,7 +3378,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID or phone' : 'Customer ID or phone number'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Submitted: ${committed() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Submitted: ${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -3431,7 +3431,7 @@ Phone: KeywordSearch merges several text fields into one box with a field switch
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 const fields = (): FilterField[] => [
@@ -3445,7 +3445,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.keys(values()).length ? JSON.stringify(values()) : '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -7605,7 +7605,7 @@ export function StatCardStates() {
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
-| `muted` | `boolean` | — | 值是空占位（– / – –） |
+| `muted` | `boolean` | — | 值是空占位（--） |
 | `note` | `string` | — |  |
 | `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
@@ -8067,7 +8067,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ## Usage
 
-Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “—”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
+Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “--”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
 
 ```tsx
 import { View } from 'nsh'
@@ -8317,7 +8317,7 @@ export function CopyButtonUsage() {
 | `children` | `JSX.Element` | — | 自定义的值（标签、链接、多段），横排可折行；给了 value 时不渲染 |
 | `copyValue` | `string` | — | 值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出 |
 | `copyLabel` | `string` | — | 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 |
-| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「—」，淡色） |
+| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「--」，淡色） |
 | `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
 | `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
 | `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
@@ -8585,7 +8585,7 @@ orientation="horizontal": progress from left to right (account opening stages, t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function TimelineHorizontal() {
   return (
@@ -8614,7 +8614,7 @@ export function TimelineHorizontal() {
             title: 'Opened',
             marker: 'subtle',
             tag: { label: 'Awaiting review', tone: 'warning', testID: 'timeline-horizontal-opened-tag' },
-            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>—</Text>,
+            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{EMPTY_VALUE}</Text>,
             testID: 'timeline-horizontal-opened',
           },
         ]}
@@ -11843,7 +11843,7 @@ Phone: Several text fields share one search box, with a switcher on the left; it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 
 export function KeywordSearchUsage() {
@@ -11856,7 +11856,7 @@ export function KeywordSearchUsage() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(', ') || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Query: ${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join(', ') || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13028,7 +13028,7 @@ The most common case is the “More” at the end of a table row or the corner o
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -13041,7 +13041,7 @@ export function DropdownMenuUsage() {
           { label: 'Assign', onSelect: () => last.set('Assign') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13057,7 +13057,7 @@ Phone: On phones rows are 44 tall and shortcut is hidden; icons, checks, disable
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -13081,7 +13081,7 @@ export function DropdownMenuEntries() {
           { label: 'Delete chat', icon: 'trash', destructive: true, onSelect: () => last.set('Delete') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13171,7 +13171,7 @@ Phone: Long-press the card to open the menu; tap the scrim to close it. Taps sti
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -13188,7 +13188,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>Long-press this card</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13202,7 +13202,7 @@ Phone: Phones have no right-click: use LongPressMenu for long presses.
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -13233,7 +13233,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>Right-click this card</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13308,7 +13308,7 @@ Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Pop
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -13338,7 +13338,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || '—'}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -13823,7 +13823,7 @@ Controlled: open + onOpenChange(open, reason). Write the trigger as a function: 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -13858,7 +13858,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last close reason: ${reason() || '—'}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last close reason: ${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -14066,7 +14066,7 @@ Phone: Decide by reason whether to close: a half-written note stays open on an o
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -14113,7 +14113,7 @@ export function PopoverControlled() {
           </View>
         </View>
       </Popover>
-      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || '—'}</Text>
+      <Text testID="demo-popover-note-saved" class={`${TEXT_SIZE.small} text-muted-foreground`}>{saved() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -14128,7 +14128,7 @@ Phone: onOpen fires after the content renders; move focus to the first item ther
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -14162,7 +14162,7 @@ export function PopoverFocusInside() {
           </Button>
         </View>
       </Popover>
-      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || '—'}</Text>
+      <Text testID="demo-popover-focus-picked" class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() || EMPTY_VALUE}</Text>
     </View>
   )
 }
@@ -14622,7 +14622,7 @@ onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14645,7 +14645,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               Open details
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || '—'}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (
@@ -15733,6 +15733,48 @@ export function ChatMessageUsage() {
 
 ## Examples
 
+### Consecutive messages
+
+Set animate only on the newly mounted ChatMessage. Set last to false on the previous bubble to tighten its lower corner on the sender side. The new row rises 8pt and fades in over 240ms. Keep history, duplicate deliveries and receipt updates still.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+
+export function ChatMessageArrival() {
+  const sent = signal(false)
+  const me = () => 'Me'
+  return (
+    <View class="w-full">
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+        <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+            Your address is up to date.
+          </Text>
+        </ChatBubble>
+      </ChatMessage>
+      <View class={TOUCH ? 'min-h-12' : 'min-h-10'}>
+        <If when={sent()}>
+          <ChatMessage side="outgoing" last animate testID="arrival-row">
+            <ChatBubble side="outgoing" last testID="arrival-next">
+              <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+                Check your inbox for confirmation.
+              </Text>
+            </ChatBubble>
+          </ChatMessage>
+        </If>
+      </View>
+      <View class="self-center mt-3">
+        <Button testID="arrival-toggle" onPress={() => sent.update((value) => !value)}>
+          {sent() ? 'Reset' : 'Send next message'}
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### Seekable current line
 
 In a call transcript, use compact and current to identify the playing line. Activate a bubble with a pointer, Return or Space. Switching lines preserves the border width.
@@ -15758,9 +15800,9 @@ export function ChatCurrentBubble() {
 
 ### Bubble surfaces
 
-The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop corners are 12pt, tightening to 4pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
+The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop bubbles use 14pt horizontal padding and 16pt corners, tightening to 6pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
 
-Phone: On touch devices a single line has a 44pt bubble with a 16pt radius. Adjacent corners use 6pt. Use chatTextClass(side) for the text.
+Phone: On touch devices a single line has a 44pt bubble with an 18pt radius. Adjacent corners use 8pt. Use chatTextClass(side) for the text.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -15903,7 +15945,7 @@ export function ChatMessageDelivery() {
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
-| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
+| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
 | `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
 | `testID` | `string` | — |  |
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
@@ -15994,7 +16036,7 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ## A reference inside a bubble
 
-Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. The author and single-line excerpt share the bubble background, 8pt above the reply. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.
+Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the original author. Set color explicitly or let side choose the default. On desktop the author and excerpt share one line, 8pt above the reply. The author takes at most 40% of the available width. On touch devices each has a separate line. Click or use the keyboard to locate the original. The default accessible name includes the author, excerpt and openHint.
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
@@ -16437,7 +16479,7 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ## System messages and recall notices
 
-The app lays out the time, text and inline actions such as Edit again. The component centers the line, limits it to about 70% of the thread and applies the page inset. Pass highlighted="flash" when locating the message to draw a brand outline around the text, and "current" or "hit" for a search match, which tints the whole row as message rows do. Right-click the system message to copy it.
+Pass continued on subsequent events of the same kind to bring them closer while preserving each action. The app lays out the time, text and inline actions such as Edit again. The component centers the line, limits it to about 70% of the thread and applies the page inset. Pass highlighted="flash" when locating the message to draw a brand outline around the text, and "current" or "hit" for a search match, which tints the whole row as message rows do. Right-click the system message to copy it.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -16508,6 +16550,7 @@ export function ChatSystemLineUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `continued` | `boolean` | — | 紧跟同类系统记录，收紧两行之间的留白。各行仍能独立搜索与定位。 |
 | `children` * | `JSX.Element` | — | 行里的内容（时间、文字、译文、「重新编辑」这类行内操作），由应用排 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：文字外画一圈品牌描边；搜索命中（current、hit）：整行底色，同 ChatMessage |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键菜单：整行都是锚点（复制、翻译这类菜单项由应用给） |

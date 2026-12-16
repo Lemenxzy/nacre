@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, Cascader, DropdownMenu, GrowMenu, GrowMenuFooter, Highlight, IconButton, Segmented, SelectMenu, SelectTrigger } from 'nacre'
+import { Avatar, Button, Cascader, DropdownMenu, GrowMenu, GrowMenuFooter, Highlight, IconButton, Segmented, SelectMenu, SelectTrigger, EMPTY_VALUE } from 'nacre'
 import type { CascaderNode } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { Section } from './Section'
@@ -52,7 +52,7 @@ export function MenuSection() {
               { label: '删除会话', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
             ]}
           />
-          <Text testID="menu-last" class="text-small text-muted-foreground">{`选了：${last() || '—'}`}</Text>
+          <Text testID="menu-last" class="text-small text-muted-foreground">{`选了：${last() || EMPTY_VALUE}`}</Text>
           <Text class="text-caption text-muted-foreground">选择框（打开期间保持打开外观）</Text>
           <SelectMenu
             testID="menu-lang"

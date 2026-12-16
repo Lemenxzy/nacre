@@ -85,6 +85,48 @@ export function ChatMessageUsage() {
 
 ## 示例
 
+### 连续发送
+
+发送下一条时只给新挂载的 ChatMessage 传 animate。前一条的 last 改为 false，靠发送人的下角随新消息收紧。新气泡从下方 8pt 淡入，240ms 落定。历史加载、重复推送和回执更新都保持静止。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+
+export function ChatMessageArrival() {
+  const sent = signal(false)
+  const me = () => '我'
+  return (
+    <View class="w-full">
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+        <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+            地址已经更新。
+          </Text>
+        </ChatBubble>
+      </ChatMessage>
+      <View class={TOUCH ? 'min-h-12' : 'min-h-10'}>
+        <If when={sent()}>
+          <ChatMessage side="outgoing" last animate testID="arrival-row">
+            <ChatBubble side="outgoing" last testID="arrival-next">
+              <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+                请查收确认邮件。
+              </Text>
+            </ChatBubble>
+          </ChatMessage>
+        </If>
+      </View>
+      <View class="self-center mt-3">
+        <Button testID="arrival-toggle" onPress={() => sent.update((value) => !value)}>
+          {sent() ? '重置' : '发送下一条'}
+        </Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### 可跳转的当前句
 
 在通话转写中，用 compact 和 current 标示正在播放的一句。气泡可用指针、Return 或 Space 激活，切换句子会保留描边宽度。
@@ -110,9 +152,9 @@ export function ChatCurrentBubble() {
 
 ### 气泡表面
 
-filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 12pt，组内靠发送人的相邻角为 4pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。borderClass 可添加不占位的自定义描边。
+filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 16pt，组内靠发送人的相邻角为 6pt。正文左右各留 14pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。borderClass 可添加不占位的自定义描边。
 
-手机：触控端单行高 44pt，圆角 16pt，组内相邻角 6pt。正文颜色用 chatTextClass(side)。
+手机：触控端单行高 44pt，圆角 18pt，组内相邻角 8pt。正文颜色用 chatTextClass(side)。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -255,7 +297,7 @@ export function ChatMessageDelivery() {
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
 | `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
-| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.rise）；历史、补页、格子复用都传 false。只在挂载时读一次 |
+| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
 | `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
 | `testID` | `string` | — |  |
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |

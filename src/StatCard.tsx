@@ -6,6 +6,8 @@ import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import type { JSX } from 'nsh'
 import { Skeleton } from './Skeleton'
+import { uiText } from '../text'
+import { EMPTY_VALUE } from './format'
 import { FOCUS_RING, POINTER } from './motion'
 import { densityStep, themedGap, themedRadius, tileRadius } from './controlMetrics'
 import { TILE_CLASS, TILE_SURFACE, tileStyle } from './surface'
@@ -67,7 +69,7 @@ export type StatCardProps = {
   help?: string
   delta?: StatDelta
   extra?: StatExtra[]
-  /** 值是空占位（– / – –） */
+  /** 值是空占位（--） */
   muted?: boolean
   note?: string
   /** 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） */
@@ -102,9 +104,9 @@ function StatLabel(props: { label: string; help?: string; testID?: string }) {
 function ExtraValue(props: { item: StatExtra; class: string }) {
   return (
     <Text
-      class={`${props.class} font-medium tabular-nums`}
-      classList={{ 'text-foreground': !props.item.note, 'text-muted-foreground': !!props.item.note }}
-      accessibilityLabel={props.item.note ? `${props.item.value} ${props.item.note}` : undefined}
+      class={`${props.class} tabular-nums`}
+      classList={{ 'text-foreground font-medium': !props.item.note && props.item.value !== EMPTY_VALUE, 'text-muted-foreground font-medium': !!props.item.note, 'text-text-tertiary font-normal': !props.item.note && props.item.value === EMPTY_VALUE }}
+      accessibilityLabel={props.item.note ? `${props.item.value} ${props.item.note}` : props.item.value === EMPTY_VALUE ? uiText('ui.common.no_data') : undefined}
       tooltip={textTooltip(props.item.note)}
     >
       {props.item.value}
@@ -269,8 +271,9 @@ function TrayHead(props: { card: StatCardProps; onValueWidth?: (width: number) =
         <If when={p.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
           <Text
             class="text-metric tracking-tight tabular-nums"
-            // 空占位（—）用常规字重：半粗的「—」在大字号下是一根粗横杠，比数字还抢眼
-            classList={{ 'text-foreground font-semibold': p.muted !== true, 'text-muted-foreground font-normal': p.muted === true }}
+            // 空占位（--）用常规字重：半粗的占位在大字号下是一根粗横杠，比数字还抢眼
+            classList={{ 'text-foreground font-semibold': p.muted !== true, 'text-text-tertiary font-normal': p.muted === true }}
+            accessibilityLabel={p.muted === true ? uiText('ui.common.no_data') : undefined}
             onLayout={(e) => props.onValueWidth?.(e.bounds.size.width)}
           >
             {p.value ?? ''}
@@ -450,7 +453,7 @@ export function StatCard(props: StatCardProps) {
       </View>
       <View class="flex-row flex-wrap items-center gap-y-0.5 mt-1" style={{ columnGap: themedGap(8) }}>
         <If when={props.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
-          <Text style={props.muted ? undefined : touchTextStyle('metric')} class={`${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-muted-foreground font-normal': props.muted === true, [TOUCH ? 'font-medium' : 'font-semibold']: props.muted !== true }}>
+          <Text style={props.muted ? undefined : touchTextStyle('metric')} class={`${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`} classList={{ 'text-foreground': props.muted !== true, 'text-text-tertiary font-normal': props.muted === true, [TOUCH ? 'font-medium' : 'font-semibold']: props.muted !== true }}>
             {props.value ?? ''}
           </Text>
         </If>

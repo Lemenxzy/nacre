@@ -255,7 +255,7 @@ test('QueryTable: checkboxes follow the filtered rows; an empty filtered result 
   await app.waitFor('id:demo-empty-clear')
   expect(app.texts()).toContain('当前筛选无结果')
   await app.press('id:demo-empty-clear')
-  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=—')))
+  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=--')))
   await app.waitUntil(() => app.texts().includes('T001'))
 })
 
@@ -294,7 +294,7 @@ test('FilterBar: a hidden chip that gets a value moves into the row; clearing it
   const more = app.texts().find((t) => /^更多 \d+$/.test(t))
   await app.hover('id:filter-chip-score')
   await app.press('id:filter-clear-score')
-  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=—')))
+  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=--')))
   expect(app.shows('id:filter-chip-score')).toBe(true)
   expect(app.texts()).toContain(more)
 })
@@ -307,13 +307,13 @@ test('FilterChip: the clear button shows on hover inside the chip, Backspace cle
   await app.waitUntil(() => app.texts().some((t) => t.includes('channel=App')))
   await app.hover('id:filter-chip-channel')
   await app.press('id:filter-clear-channel')
-  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=—')))
+  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=--')))
 
   await app.press('id:filter-chip-channel')
   await app.press('text:网页')
   await app.waitUntil(() => app.texts().some((t) => t.includes('channel=网页')))
   await app.keyboard.press('backspace')
-  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=—')))
+  await app.waitUntil(() => app.texts().some((t) => t.includes('filters=--')))
 })
 
 test('Sidebar: items switch the current page; Kbd renders', async () => {

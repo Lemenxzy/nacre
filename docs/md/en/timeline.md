@@ -196,7 +196,7 @@ orientation="horizontal": progress from left to right (account opening stages, t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
 
 export function TimelineHorizontal() {
   return (
@@ -225,7 +225,7 @@ export function TimelineHorizontal() {
             title: 'Opened',
             marker: 'subtle',
             tag: { label: 'Awaiting review', tone: 'warning', testID: 'timeline-horizontal-opened-tag' },
-            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>—</Text>,
+            content: <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{EMPTY_VALUE}</Text>,
             testID: 'timeline-horizontal-opened',
           },
         ]}

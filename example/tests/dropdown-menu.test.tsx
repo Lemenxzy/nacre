@@ -66,4 +66,9 @@ test('DropdownMenu 子菜单：父行不可选、点了弹出子菜单；键盘�
   await app.press('id:view-menu-item-1-sub-item-1')
   await app.waitFor('id:view-menu-list', { state: 'gone' })
   expect(app.texts().some((text) => text.endsWith('名称'))).toBe(true)
+  // 指针移到父行上就展开，不用点
+  await app.press('id:example-DropdownMenuSubmenu >> text:视图')
+  await app.waitFor('id:view-menu-list')
+  await app.hover('id:view-menu-item-1')
+  await app.waitFor('id:view-menu-item-1-sub-list')
 })

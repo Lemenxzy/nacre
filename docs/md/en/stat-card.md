@@ -297,7 +297,7 @@ export function StatCardStates() {
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
-| `muted` | `boolean` | — | 值是空占位（– / – –） |
+| `muted` | `boolean` | — | 值是空占位（--） |
 | `note` | `string` | — |  |
 | `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |

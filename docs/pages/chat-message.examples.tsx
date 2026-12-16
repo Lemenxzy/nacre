@@ -67,6 +67,38 @@ export function ChatMessageUsage() {
   )
 }
 
+export function ChatMessageArrival() {
+  const sent = signal(false)
+  const me = () => tx('我', 'Me', '自分', '我')
+  return (
+    <View class="w-full">
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+        <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+            {tx('地址已经更新。', 'Your address is up to date.', '住所を更新しました。', '地址已經更新。')}
+          </Text>
+        </ChatBubble>
+      </ChatMessage>
+      <View class={TOUCH ? 'min-h-12' : 'min-h-10'}>
+        <If when={sent()}>
+          <ChatMessage side="outgoing" last animate testID="arrival-row">
+            <ChatBubble side="outgoing" last testID="arrival-next">
+              <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
+                {tx('请查收确认邮件。', 'Check your inbox for confirmation.', '確認メールをご覧ください。', '請查收確認電郵。')}
+              </Text>
+            </ChatBubble>
+          </ChatMessage>
+        </If>
+      </View>
+      <View class="self-center mt-3">
+        <Button testID="arrival-toggle" onPress={() => sent.update((value) => !value)}>
+          {sent() ? tx('重置', 'Reset', 'リセット', '重設') : tx('发送下一条', 'Send next message', '次のメッセージを送信', '傳送下一則')}
+        </Button>
+      </View>
+    </View>
+  )
+}
+
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (

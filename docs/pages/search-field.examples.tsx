@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { KeywordSearch, SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
 import type { FilterField, FilterValues } from 'nacre'
 import { tx } from '../i18n'
 
@@ -34,7 +34,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? tx('ID 或手机号', 'ID or phone', 'ID または電話', 'ID 或手機號') : tx('客户 ID 或手机号', 'Customer ID or phone number', '顧客 ID または電話番号', '客戶 ID 或手機號')}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已提交：', 'Submitted: ', '送信済み：', '已提交：')}${committed() || '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已提交：', 'Submitted: ', '送信済み：', '已提交：')}${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -60,7 +60,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('查询：', 'Query: ', '検索条件：', '查詢：')}${Object.keys(values()).length ? JSON.stringify(values()) : '—'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('查询：', 'Query: ', '検索条件：', '查詢：')}${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }

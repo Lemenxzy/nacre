@@ -1,5 +1,5 @@
-/** 空值占位：缺值一律显示一条长横「—」，配淡色（text-tertiary）；不写 -- 或 –（ADR 0036 第 7 条） */
-export const EMPTY_VALUE = '—'
+/** 空值占位：缺值一律显示两个连字符「--」，配淡色（text-tertiary）、常规字重，读屏读「暂无数据」（ADR 0068，对齐 whale-console） */
+export const EMPTY_VALUE = '--'
 
 /** 千分位，不带单位 */
 export function formatCount(n: number): string {
