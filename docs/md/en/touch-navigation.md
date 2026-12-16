@@ -2,7 +2,7 @@
 
 > Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.
 
-Status: experimental · Components: TouchNavigationBar, TouchTabBar
+Status: experimental, Components: TouchNavigationBar, TouchTabBar
 
 ## Import
 

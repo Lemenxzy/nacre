@@ -11,11 +11,13 @@ import type { PresenceKind } from './Pill'
 import { MENU_NOTE, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
 import { bindMenuKeys, createMenuStops, focusOnPointer, markMenuStop } from './menuKeys'
 import type { MenuStop, MenuStops } from './menuKeys'
-import { menuItemDisabled } from './menu'
+import { menuItemDisabled, menuItemLabel } from './menu'
 import type { MenuEntry } from './menu'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
+import { SeparatedText } from './SeparatorDot'
+import { textParts, type PartedText } from '../text'
 
 export { MenuMark } from './menuRow'
 
@@ -117,7 +119,7 @@ function FooterFeedback(props: { testID?: string; account?: boolean; inMenu: boo
   )
 }
 
-function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops; shown: () => boolean; accordion: Accordion; cascade?: Cascade; nested?: boolean }) {
+function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops; shown: () => boolean; accordion: Accordion; cascade?: Cascade; nested?: boolean; checkSlot?: boolean }) {
   const cascading = () => !TOUCH && props.cascade !== undefined && props.item.submenu !== undefined
   const expanded = () => (cascading() ? props.cascade?.open()?.item === props.item : props.accordion.open() === props.item)
   let content: ViewRef | undefined
@@ -152,7 +154,7 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
         focusOnPointer(props.stops, stop)
         props.cascade?.hoverOver(cascading() ? props.item : null, ref)
       }}
-      accessibilityLabel={props.item.label ?? ''}
+      accessibilityLabel={menuItemLabel(props.item)}
       accessibilityState={submenu() ? { expanded: expanded(), disabled: off() } : props.item.checked !== undefined ? { checked: props.item.checked, disabled: off() } : { disabled: off() }}
       disabled={off()}
       onPress={(event: PressEvent) => {
@@ -174,7 +176,7 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
       }}
       class={`${ROW} ${props.nested ? 'pl-6' : ''} ${POINTER}`}
     >
-      <MenuRowBody item={props.item} markSlot={hasMenuMark(props.item)} expanded={submenu() ? (cascading() ? () => false : expanded) : undefined} />
+      <MenuRowBody item={props.item} markSlot={hasMenuMark(props.item)} checkSlot={props.checkSlot} expanded={submenu() ? (cascading() ? () => false : expanded) : undefined} />
     </View>
   )
   return (
@@ -190,7 +192,10 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
 }
 
 function rows(items: readonly GrowMenuEntry[], onClose: () => void, stops: MenuStops, shown: () => boolean, accordion: Accordion, nested = false, cascade?: Cascade): JSX.Element {
-  return items.filter((item): item is GrowMenuItem => Boolean(item)).map((item) => (item.type === 'separator' ? <View class="h-px my-1 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} cascade={cascade} nested={nested} />))
+  const kept = items.filter((item): item is GrowMenuItem => Boolean(item))
+  // 同一组里有可勾的项时，没勾的行也留勾列：行尾的 detail、快捷键竖向对齐（同 DropdownMenu）
+  const checkSlot = kept.some((item) => item.type !== 'separator' && !item.submenu && item.checked !== undefined)
+  return kept.map((item) => (item.type === 'separator' ? <View class="h-px my-1 bg-border" /> : <Row item={item} onClose={onClose} stops={stops} shown={shown} accordion={accordion} cascade={cascade} nested={nested} checkSlot={checkSlot} />))
 }
 
 /** 在调用处的上下文里（收起行要的 FooterStops）把插槽缓存成一份，交给 children 同时用于判断与渲染 */
@@ -355,7 +360,8 @@ export type GrowMenuFooterProps = {
   /** 行首：和触发行同一个头像 / 图标（28） */
   leading: JSX.Element
   title: string
-  subtitle?: string
+  /** 副行（状态与时长）；几段时传数组，段间画分隔圆点 */
+  subtitle?: PartedText
   /** 副行的语气：warning 是连接中断这类要注意的状态 */
   subtitleTone?: 'muted' | 'warning'
   /** 按下收起菜单 */
@@ -385,12 +391,12 @@ export function GrowMenuFooter(props: GrowMenuFooterProps) {
       {props.leading}
       <View class="flex-1 min-w-0 justify-center" style={{ pointerEvents: 'none' }}>
         <Text class={`truncate ${TEXT_SIZE.body} font-medium text-sidebar-foreground`}>{props.title}</Text>
-        <If when={props.subtitle}>
-          {(text) => (
-            <Text class={`truncate ${TEXT_SIZE.small} tabular-nums`} classList={{ 'text-warning-text': props.subtitleTone === 'warning', 'text-muted-foreground': props.subtitleTone !== 'warning' }}>
-              {text()}
-            </Text>
-          )}
+        <If when={textParts(props.subtitle ?? '').length > 0}>
+          <SeparatedText
+            class={`truncate ${TEXT_SIZE.small} tabular-nums`}
+            classList={{ 'text-warning-text': props.subtitleTone === 'warning', 'text-muted-foreground': props.subtitleTone !== 'warning' }}
+            parts={props.subtitle ?? ''}
+          />
         </If>
       </View>
     </View>

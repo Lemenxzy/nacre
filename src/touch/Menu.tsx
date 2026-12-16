@@ -2,7 +2,7 @@ import { Overlay, Text, View, createMotion, effect, pixelRatio, safeArea, signal
 import type { JSX, ViewRef } from 'nsh'
 import type { DropdownEntry, DropdownMenuProps } from '../DropdownMenu'
 import { Icon } from '../Icon'
-import { menuItemDisabled } from '../menu'
+import { menuItemDisabled, menuItemLabel } from '../menu'
 import type { MenuEntry } from '../menu'
 import { Popover } from '../Popover'
 import { MOTION, Presence } from '../motion'
@@ -57,7 +57,7 @@ function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boole
     <View
       testID={props.testID}
       role={props.item.checked !== undefined ? 'menuitemradio' : 'menuitem'}
-      accessibilityLabel={props.item.label}
+      accessibilityLabel={menuItemLabel(props.item)}
       accessibilityState={{ disabled: disabled(), checked: props.item.checked }}
       disabled={disabled()}
       onPress={() => {
@@ -82,6 +82,7 @@ function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boole
       <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive() && !props.inverse, 'text-background': !destructive() && props.inverse, 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
+      <If when={props.item.detail}>{(text) => <Text class={`shrink-0 ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': props.inverse }}>{text()}</Text>}</If>
       <If when={props.checkSlot}>
         <View class="w-5 h-5 items-center justify-center">
           <If when={props.item.checked === true}>

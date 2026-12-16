@@ -2,7 +2,7 @@
 
 > 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 
-状态：stable · 组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
+状态：stable，组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
 
 ## 引入
 

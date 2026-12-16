@@ -1,7 +1,7 @@
 import { Clipboard, Scroll, Text, View, cleanup, keymap, signal, windowSize } from 'nsh'
 import type { JSX, ScrollRef, ViewRef } from 'nsh'
 import { TextView } from 'nsh/base'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast, SeparatorDot, joinText } from 'nacre'
 import manifest from '../../exports.json'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n'
@@ -165,7 +165,7 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
       <View class="min-h-8 flex-row items-end justify-between" style={{ paddingLeft: touchContentInset(), paddingRight: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
         <Text role="header" class="flex-1 min-w-0 pb-1 text-muted-foreground" style={touchTextStyle('group')}>{props.example.title}</Text>
         <Button testID={`example-${props.example.fn}-tab`} variant={showingCode() ? 'ghost' : 'subtle'} size="xs" round pressed={showingCode()}
-          accessibilityLabel={`${props.example.title} · ${showingCode() ? c().preview : c().code}`}
+          accessibilityLabel={joinText([props.example.title, showingCode() ? c().preview : c().code])}
           onPress={() => tab.set(showingCode() ? 'preview' : 'code')}>{showingCode() ? c().preview : c().code}</Button>
       </View>
       <View testID={`phone-preview-${props.example.fn}`} style={{
@@ -298,7 +298,7 @@ function PrevNext(props: { prev: DocNav; next: DocNav; onNavigate: (key: string)
   function link(page: NonNullable<DocNav>, next: boolean) {
     const direction = next ? c().next : c().prev
     return (
-      <View testID={next ? 'doc-next' : 'doc-prev'} role="button" accessibilityLabel={direction + ' · ' + page.label}
+      <View testID={next ? 'doc-next' : 'doc-prev'} role="button" accessibilityLabel={joinText([direction, page.label])}
         onPress={() => props.onNavigate(page.key)}
         class={`flex-1 min-w-0 flex-row items-center p-3 gap-2 rounded-xl border border-border hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`}>
         <If when={!next}><Icon name="arrow-left" color="muted-foreground" size={15} /></If>
@@ -354,7 +354,7 @@ function Toc(props: { anchors: Anchor[]; active: string; onJump: (id: string) =>
             onFocus={() => bindFor(a().id)}
             onBlur={release}
             role="button"
-            accessibilityLabel={a().nested ? `${c().examples} · ${a().title}` : a().title}
+            accessibilityLabel={a().nested ? joinText([c().examples, a().title]) : a().title}
             // 当前章节用 aria-current=location（role=button 不支持 aria-selected）
             accessibilityState={{ current: props.active === a().id ? 'location' : undefined }}
             onPress={() => props.onJump(a().id)}
@@ -510,7 +510,7 @@ export function ComponentDocPage(props: {
               </Card>
             </If>
             <Each of={doc.a11y ?? []} key={(line) => line}>
-              {(line) => <Text class="text-small text-foreground">{`· ${line()}`}</Text>}
+              {(line) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{line()}</Text></View>}
             </Each>
           </If>
           <If when={!slim()}>
@@ -519,13 +519,13 @@ export function ComponentDocPage(props: {
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="success" label={c().dos} />
               <Each of={doc.dos} key={(d) => d}>
-                {(d) => <Text class="text-small text-foreground">{`· ${d()}`}</Text>}
+                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
             </View>
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="destructive" label={c().donts} />
               <Each of={doc.donts} key={(d) => d}>
-                {(d) => <Text class="text-small text-foreground">{`· ${d()}`}</Text>}
+                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
             </View>
           </View>

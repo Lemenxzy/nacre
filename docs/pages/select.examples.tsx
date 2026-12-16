@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 const LANGS = [
@@ -164,7 +164,7 @@ export function InviteCard() {
   const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
   const invite = () => {
     const duration = expires() ? expiry : tx('长期有效', 'No expiry', '期限なし', '長期有效')
-    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    summary.set(joinText([email().trim(), group(), role().label, labelOf(lang()), duration]))
     email.set('')
   }
   return (

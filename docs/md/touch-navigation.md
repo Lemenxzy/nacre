@@ -2,7 +2,7 @@
 
 > 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。
 
-状态：experimental · 组件：TouchNavigationBar、TouchTabBar
+状态：experimental，组件：TouchNavigationBar、TouchTabBar
 
 ## 引入
 

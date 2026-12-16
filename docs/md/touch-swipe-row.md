@@ -2,7 +2,7 @@
 
 > 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
 
-状态：experimental · 组件：SwipeRow、closeSwipeRows
+状态：experimental，组件：SwipeRow、closeSwipeRows
 
 ## 引入
 
@@ -16,7 +16,7 @@ import { SwipeRow, closeSwipeRows } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
 
 export function SwipeRowUsage() {
   const people = signal([
@@ -41,7 +41,7 @@ export function SwipeRowUsage() {
             <Avatar name={person.name} />
             <View class="flex-1 min-w-0">
               <Text class={`${TEXT_SIZE.body} text-foreground`}>{person.name}</Text>
-              <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{flagged().includes(person.id) ? '已标记 · ' + person.note : person.note}</Text>
+              <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground`} parts={[flagged().includes(person.id) ? '已标记' : null, person.note]} />
             </View>
           </View>
         </SwipeRow>

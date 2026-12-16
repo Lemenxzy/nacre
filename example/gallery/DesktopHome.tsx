@@ -1,5 +1,5 @@
 import { Image, Text, View, colorScheme, signal } from 'nsh'
-import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer } from 'nacre'
+import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer, joinText } from 'nacre'
 import { createDashboard, hours, pearlLight, series } from './homeData'
 import { tx } from '../../docs/i18n'
 import { brandShell } from './brandArt'
@@ -78,7 +78,7 @@ function Dashboard(props: { onNavigate: HomeProps['onNavigate']; width: number }
             onActiveChange={hover.set} accessibilityLabel={title} describe={i => hours[i] + ' ' + series[i]} />
         </Card>
         <View class="gap-3" classList={{ 'w-56': wide(), 'flex-row flex-wrap': !wide() }}>
-          <View role="button" testID="home-team" accessibilityLabel={team + ' · Avatar'} onPress={() => props.onNavigate('avatar')} class={panelLink}>
+          <View role="button" testID="home-team" accessibilityLabel={joinText([team, 'Avatar'])} onPress={() => props.onNavigate('avatar')} class={panelLink}>
             <Card variant="tile" size="sm" class="flex-row items-center">
               <View class="flex-row">
                 <Avatar name="M" size={26} /><Avatar name="Y" size={26} /><Avatar name="A" size={26} />
@@ -89,7 +89,7 @@ function Dashboard(props: { onNavigate: HomeProps['onNavigate']; width: number }
               </View>
             </Card>
           </View>
-          <View role="button" testID="home-resolution" accessibilityLabel={resolution + ' · ProgressRing'} onPress={() => props.onNavigate('charts#ProgressRingUsage')} class={panelLink}>
+          <View role="button" testID="home-resolution" accessibilityLabel={joinText([resolution, 'ProgressRing'])} onPress={() => props.onNavigate('charts#ProgressRingUsage')} class={panelLink}>
             <Card variant="tile" size="sm" class="flex-row items-center">
               <ProgressRing size={46} tone="success" value={rate() / 100} accessibilityLabel={resolution + ' ' + rate() + '%'}>
                 <Text class="text-small font-semibold text-foreground tabular-nums">{rate() + '%'}</Text>
@@ -100,7 +100,7 @@ function Dashboard(props: { onNavigate: HomeProps['onNavigate']; width: number }
               </View>
             </Card>
           </View>
-          <View role="button" testID="home-insight" accessibilityLabel={pending + ' · Shimmer'} onPress={() => props.onNavigate('motion#MotionShimmer')}
+          <View role="button" testID="home-insight" accessibilityLabel={joinText([pending, 'Shimmer'])} onPress={() => props.onNavigate('motion#MotionShimmer')}
             class={panelLink + ' min-w-[176px]'} classList={{ 'flex-1': !wide() }}>
             <Card variant="tile" size="sm">
               <View class="flex-row items-center gap-1.5">

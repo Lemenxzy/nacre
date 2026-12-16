@@ -2,7 +2,7 @@
 
 > Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.
 
-Status: stable · Components: Highlight
+Status: stable, Components: Highlight
 
 ## Import
 

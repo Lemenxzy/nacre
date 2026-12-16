@@ -2,7 +2,7 @@
 
 > 代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。
 
-状态：stable · 组件：Avatar、AvatarCropper
+状态：stable，组件：Avatar、AvatarCropper
 
 ## 引入
 
@@ -178,7 +178,7 @@ export function AvatarWithPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -206,7 +206,7 @@ export function AvatarCropperExample() {
         cancelLabel="取消"
         zoomLabel="缩放"
         areaLabel="拖动调整位置"
-        hint="PNG/JPG · ≤ 2MB · 推荐 600×600"
+        hint={joinText(['PNG/JPG', '≤ 2MB', '推荐 600×600'])}
         busy={busy()}
         onCancel={() => src.set(null)}
         onConfirm={async (crop) => {

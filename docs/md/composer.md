@@ -2,7 +2,7 @@
 
 > ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（stacked 竖排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。
 
-状态：experimental · 组件：ComposerFrame
+状态：experimental，组件：ComposerFrame
 
 ## 引入
 

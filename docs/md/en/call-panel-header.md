@@ -1,8 +1,8 @@
-# Softphone call panel header
+# CallPanelHeader
 
 > The header of the incoming-call and dialer panels: a title, the hotline or caller ID, and optional actions such as close. It shares the panel surface and is separated from the content by a divider.
 
-Status: experimental · Components: CallPanelHeader
+Status: experimental, Components: CallPanelHeader
 
 ## Import
 

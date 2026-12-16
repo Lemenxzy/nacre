@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function SwipeRowUsage() {
@@ -25,7 +25,7 @@ export function SwipeRowUsage() {
             <Avatar name={person.name} />
             <View class="flex-1 min-w-0">
               <Text class={`${TEXT_SIZE.body} text-foreground`}>{person.name}</Text>
-              <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{flagged().includes(person.id) ? tx('已标记 · ', 'Flagged · ', 'フラグ付き · ', '已標記 · ') + person.note : person.note}</Text>
+              <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground`} parts={[flagged().includes(person.id) ? tx('已标记', 'Flagged', 'フラグ付き', '已標記') : null, person.note]} />
             </View>
           </View>
         </SwipeRow>

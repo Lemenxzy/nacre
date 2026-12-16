@@ -84,7 +84,7 @@ export function createFieldMenuFit(opts: {
   anchorWidth: () => number
   /**
    * 选项量不到的菜单类自定义编辑器（没带 options、也没给 menuWidth：呼入号码这类异步拉选项的）按它起：给触发器外宽，回编辑器宽。
-   * 选项回来前不知道多宽，按触发器定宽会把「名称 · +852 2300 1234」这类长选项截断；按选项定宽的菜单不用它
+   * 选项回来前不知道多宽，按触发器定宽会把「名称 +852 2300 1234」这类长选项截断；按选项定宽的菜单不用它
    */
   base: (anchor: number) => number
 }) {

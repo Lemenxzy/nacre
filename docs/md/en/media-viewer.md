@@ -2,7 +2,7 @@
 
 > A full-window viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it follows macOS Quick Look: a top bar with the title and zoom, side buttons and a filmstrip. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.
 
-Status: experimental · Components: MediaViewer
+Status: experimental, Components: MediaViewer
 
 ## Import
 
@@ -25,9 +25,9 @@ function photo(width: number, height: number, from: string, to: string): string 
 }
 
 const ITEMS: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: '陈智源 · 10:24' },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: '陈智源 · 10:25' },
-  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: '林嘉怡 · 10:31' },
+  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
+  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
+  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
 ]
 
 export function MediaViewerUsage() {

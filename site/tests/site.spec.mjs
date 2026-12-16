@@ -143,7 +143,7 @@ test('a component page runs only its own examples, wide components stretch, and 
   await expect(frame.getByTestId('site-table-doc-sample')).toBeVisible()
   await expect(frame.getByTestId('ui-gallery')).toHaveCount(0)
   const title = await page.locator('h1').innerText()
-  await expect(page.locator('nacre-preview .preview-status')).toHaveText(title + ' · 桌面')
+  await expect(page.locator('nacre-preview .preview-status')).toHaveText(title + '，桌面')
   // 表格撑满预览区宽度，不被居中压窄
   const stage = await page.locator('nacre-preview .preview-stage').boundingBox()
   const table = await frame.getByTestId('site-table-tile-TableUsage').getByText('工单号', { exact: true }).boundingBox()

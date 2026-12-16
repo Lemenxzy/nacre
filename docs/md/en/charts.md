@@ -2,7 +2,7 @@
 
 > Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.
 
-Status: experimental · Components: ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing
+Status: experimental, Components: ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing
 
 ## Import
 
@@ -15,9 +15,9 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { ColumnDatum } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
 
@@ -33,11 +33,11 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? `$Busiest ${d.label} · ${d.value}${unit()}` : `${d.label} · ${d.value}${unit()}`
+    return i === null ? [`$Busiest ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-usage"
         class="h-40"
@@ -92,8 +92,8 @@ export function ColumnChartDaily() {
 For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.
 
 ```tsx
-import { LineChart, TEXT_SIZE } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
 
@@ -104,11 +104,11 @@ export function LineChartUsage() {
   const unit = () => ' chats'
   const readout = () => {
     const i = active()
-    return i === null ? `$Today ${CHATS.reduce((a, b) => a + b, 0)}${unit()}` : `${HOUR_LABELS[i]} · ${CHATS[i]}${unit()}`
+    return i === null ? [`$Today ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"

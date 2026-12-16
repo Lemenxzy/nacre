@@ -3,6 +3,7 @@ import { expect, test } from 'nsh/test'
 import { axisTop, monotoneControls, niceMax, segments } from '../../src/chartKit'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
+import { separatedTextContent } from 'nacre/testing'
 
 test('纵轴上限取 1 / 2 / 2.5 / 5 × 10ⁿ；全 0 时给 1，不除以 0', () => {
   expect(niceMax(31)).toBe(50)
@@ -47,7 +48,7 @@ test('折线图：整张图读出每一格；指向中间那一格时读数换�
   expect(app.texts()).toContain('14:00')
   // 13 格的正中是第 7 格（14:00）
   await app.hover('id:line-usage-plot')
-  await app.waitFor('text:14:00 · 31个会话')
+  await app.waitFor(`text:${separatedTextContent(['14:00', '31个会话'])}`)
   await app.hover('id:line-readout')
   await app.waitFor('text:今日 208个会话')
 })

@@ -5,6 +5,7 @@ import type { Leave } from './motion'
 import type { PopoverPlacement } from './Popover'
 import { FloatSurface } from './FloatSurface'
 import { OVERLAY_CLASS, overlayStyle } from './surface'
+import { SurfaceToneContext } from './cardSurface'
 
 export type FloatingPosition =
   | { anchor: Bounds | Point | ViewRef; placement?: PopoverPlacement; align?: Align; offset?: number; margin?: number }
@@ -71,7 +72,7 @@ export function FloatingLayer(props: FloatingLayerProps) {
           pointerEvents: props.leave.leaving() ? 'none' : undefined,
         }}
       >
-        {props.children}
+        <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
       </FloatSurface>
     </Overlay>
   )

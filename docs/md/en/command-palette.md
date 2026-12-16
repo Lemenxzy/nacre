@@ -2,7 +2,7 @@
 
 > A modal search field over grouped commands, opened with ⌘K: it filters by label and keywords, shows each command’s shortcut at the end of its row and says so when nothing matches; CommandTrigger is the entry point that looks like a search field. Where the commands come from and what they do stay in the app.
 
-Status: experimental · Components: CommandPalette, CommandTrigger
+Status: experimental, Components: CommandPalette, CommandTrigger
 
 ## Import
 
@@ -102,7 +102,7 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -141,7 +141,7 @@ export function CommandPaletteQuery() {
         onQueryChange={(q) => query.set(q)}
         items={items()}
         shouldFilter={false}
-        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
+        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <SeparatedText class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`} parts={[item.label, item.id]} /> : null}
         placeholder="Type a name or ID"
         accessibilityLabel="Search chats"
         emptyText="No chats with this customer"

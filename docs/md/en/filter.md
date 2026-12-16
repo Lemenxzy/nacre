@@ -2,7 +2,7 @@
 
 > Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.
 
-Status: stable · Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
+Status: stable, Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
 
 ## Import
 

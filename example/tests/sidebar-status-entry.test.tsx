@@ -1,7 +1,7 @@
 // covers: SidebarStatusEntry
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre/testing'
 
 const MENU = 'id:sidebar-status-menu'
 
@@ -9,7 +9,7 @@ test('SidebarStatusEntry：行尾状态与常驻操作；按下原地长出菜�
   const app = await openPage('sidebar-status-entry')
   await app.waitFor('id:sidebar-status')
   expect(app.accessibility('id:sidebar-status')?.role).toBe('button')
-  expect(app.accessibility('id:sidebar-status')?.label).toBe('电话 · 离线')
+  expect(app.accessibility('id:sidebar-status')?.label).toBe('电话，离线')
   expect(app.shows('id:sidebar-status-action')).toBe(true)
   expect(app.shows('id:sidebar-status-dot')).toBe(false)
 
@@ -22,14 +22,14 @@ test('SidebarStatusEntry：行尾状态与常驻操作；按下原地长出菜�
   expect([footer.x, footer.y, footer.height]).toEqual([entry.x, entry.y, entry.height])
 
   await app.press(`${MENU} >> label:香港热线`)
-  await app.waitFor('id:sidebar-status-close >> text:香港热线 · 在线')
+  await app.waitFor(`id:sidebar-status-close >> text:${separatedTextContent(['香港热线', '在线'])}`)
   expect(app.shows(MENU)).toBe(true)
   expect(app.shows(`${MENU} >> label:香港热线 >> id:menu-check`)).toBe(true)
-  expect(app.accessibility('id:sidebar-status-close')?.label).toBe('电话 · 香港热线 · 在线')
+  expect(app.accessibility('id:sidebar-status-close')?.label).toBe('电话，香港热线，在线')
 
   await app.keyboard.press('escape')
   await app.waitFor(MENU, { state: 'gone' })
-  expect(app.accessibility('id:sidebar-status')?.label).toBe('电话 · 香港热线 · 在线')
+  expect(app.accessibility('id:sidebar-status')?.label).toBe('电话，香港热线，在线')
   await app.waitFor('id:sidebar-status-dot')
   // 焦点回到入口：回车再开
   await app.keyboard.press('enter')
@@ -87,7 +87,7 @@ test('电话菜单的最后一个 Tab 停点也能用方向键和 End 收起', a
     await app.keyboard.press(key)
     await app.keyboard.press('enter')
     await app.waitFor(MENU, { state: 'gone' })
-    expect(app.accessibility('id:sidebar-status')?.label).toBe('电话 · 离线')
+    expect(app.accessibility('id:sidebar-status')?.label).toBe('电话，离线')
     await app.keyboard.press('space')
     await app.waitFor(MENU)
     await app.keyboard.press('escape')

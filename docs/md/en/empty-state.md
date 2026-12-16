@@ -4,7 +4,7 @@
 
 > Phone: Explains why it’s empty and what to do next: one secondary-colored icon, a title, a line of guidance and an optional action, with no icon tile. md fills the area, sitting slightly above center; sm goes in sections, sheets and lists.
 
-Status: stable · Components: EmptyState, PanelLoading, RetryRow, LoadMore
+Status: stable, Components: EmptyState, PanelLoading, RetryRow, LoadMore
 
 ## Import
 

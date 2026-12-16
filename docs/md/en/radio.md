@@ -2,7 +2,7 @@
 
 > Picks one of a few mutually exclusive options, all visible at a glance. RadioRow goes in the library’s RadioGroup; use variant="inline" for “Yes / No”, and full rows when options need a description.
 
-Status: stable · Components: RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker
+Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker
 
 ## Import
 

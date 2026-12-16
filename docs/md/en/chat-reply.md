@@ -2,7 +2,7 @@
 
 > ChatReplyReference shows the quoted excerpt inside a sent reply or the active quote above the composer. The app handles viewing context or locating the original through onPress and clears the pending quote through onDismiss.
 
-Status: experimental · Components: ChatReplyReference
+Status: experimental, Components: ChatReplyReference
 
 ## Import
 

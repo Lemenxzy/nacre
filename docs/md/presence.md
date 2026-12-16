@@ -2,7 +2,7 @@
 
 > 坐席的在线 / 小休 / 离线：PresenceDot 是 8pt 圆点（可叠在头像上），Pill 是圆点 + 文字的胶囊；不带状态的 Pill 是纯文字的分组、技能标签。
 
-状态：stable · 组件：PresenceDot、Pill
+状态：stable，组件：PresenceDot、Pill
 
 ## 引入
 

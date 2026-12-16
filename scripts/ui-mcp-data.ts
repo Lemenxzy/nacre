@@ -22,7 +22,7 @@ export const pageOf = (name: string) => pages.find((p) => p.key === name)
 
 export function listing(locale: Locale, filter = '') {
   const en = locale === 'en'
-  const lines = [en ? '# Nacre components' : '# Nacre 组件', '', '`nacre` · `nacre/chat` · `nacre/call`', '']
+  const lines = [en ? '# Nacre components' : '# Nacre 组件', '', en ? '`nacre`, `nacre/chat`, `nacre/call`' : '`nacre`，`nacre/chat`，`nacre/call`', '']
   let group = ''
   for (const p of pages) {
     if (filter && ![p.group, p.groupEn].some((g) => g.toLowerCase() === filter.toLowerCase())) continue
@@ -31,7 +31,7 @@ export function listing(locale: Locale, filter = '') {
       lines.push(`## ${en ? p.groupEn : group}`, '')
     }
     const labels = [`key \`${p.key}\``, ...p.components.map((c) => `\`${c}\``), p.status ?? 'guide']
-    lines.push(`- **${en ? p.en : p.title}** (${labels.join(' · ')}) ${en ? p.summaryEn : p.summary}`)
+    lines.push(`- **${en ? p.en : p.title}** (${labels.join(en ? ', ' : '，')}) ${en ? p.summaryEn : p.summary}`)
   }
   if (!group) throw new Error(`Unknown group: ${filter}. Try list_components without a filter.`)
   if (!filter && catalog.api.length) lines.push('', '## API', '', catalog.api.join(', '))

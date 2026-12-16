@@ -104,13 +104,14 @@ export function KeywordSearch(props: KeywordSearchProps) {
                 style={{ marginLeft: TOUCH ? -fieldPadding('sm', 8) : -fieldInset(), paddingLeft: fieldPx() }}
                 class={`${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-(--r-detail-sm) border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
               >
-                {TOUCH ? (
-                  <View class="max-w-20">
-                    <Text class={`truncate ${TEXT_SIZE.small} text-text-secondary`}>{field()?.label ?? ''}</Text>
-                  </View>
-                ) : (
-                  <Text class={`max-w-24 truncate ${TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
-                )}
+                {/* 宽度按最长的字段名占住（macOS 弹出按钮的做法）：切换字段时这一段不变宽变窄，右边的输入框不跟着动。
+                    其余字段名排在同一列里、高 0 不可见，只撑宽度 */}
+                <View class={TOUCH ? 'max-w-20' : 'max-w-24'}>
+                  <Text class={`truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                  {props.fields.map((f) => (
+                    <Text accessibilityElementsHidden class={`h-0 opacity-0 overflow-hidden truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body}`}>{f.label}</Text>
+                  ))}
+                </View>
                 <Icon name="chevron-down" size={12} color="muted-foreground" />
               </View>
             }

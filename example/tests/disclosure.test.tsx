@@ -2,16 +2,16 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { CONTROL_SIZES, structureTokens } from 'nacre'
-import { realPlatform, shot } from 'nacre/testing'
+import { realPlatform, separatedTextContent, shot } from 'nacre/testing'
 
 test('Disclosure：点标题切换展开态与内容；禁用不可点', async () => {
   const app = await openPage('disclosure')
   await app.waitFor('id:example-DisclosureUsage')
   expect(app.accessibility('label:质检结果')?.expanded).toBe(true)
-  expect(app.texts()).toContain('服务态度 5 分 · 问题已解决 · 无违规用语')
+  expect(app.texts()).toContain(separatedTextContent(['服务态度 5 分', '问题已解决', '无违规用语']))
   await app.press('label:质检结果')
   expect(app.accessibility('label:质检结果')?.expanded).toBe(false)
-  expect(app.texts()).not.toContain('服务态度 5 分 · 问题已解决 · 无违规用语')
+  expect(app.texts()).not.toContain(separatedTextContent(['服务态度 5 分', '问题已解决', '无违规用语']))
   expect(app.enabled('label:禁用的分组')).toBe(false)
 })
 
@@ -36,7 +36,7 @@ test('Disclosure 插槽：前置图标、行尾附加、条数都在展开按钮
   expect(app.accessibility('id:section-remark')?.expanded).toBe(true)
   expect(app.accessibility('id:section-remark')?.name).toBe('服务小记 3')
   expect(app.accessibility('id:section-remark-count')?.name).toBe('3')
-  expect(app.texts()).toContain('林嘉怡 · 11-24 14:05')
+  expect(app.texts()).toContain(separatedTextContent(['林嘉怡', '11-24 14:05']))
   await app.press('id:section-remark')
   expect(app.accessibility('id:section-remark')?.expanded).toBe(false)
   expect(app.texts()).not.toContain('客户已补交地址证明，待审核后回电。')
@@ -46,11 +46,11 @@ test('Disclosure actions：在展开按钮之外，点它不切换展开', async
   const app = await openPage('disclosure')
   await app.waitFor('id:example-DisclosureActions')
   expect(app.accessibility('id:group-ended')?.expanded).toBe(true)
-  expect(app.texts()).toContain('· 12')
+  expect(app.texts()).toContain(separatedTextContent(['12'], true))
   expect(app.accessibility('id:group-ended')?.name).toBe('已结束 12')
   await app.press('id:group-ended-clear')
-  expect(app.texts()).not.toContain('· 12')
-  expect(app.texts()).toContain('· 0')
+  expect(app.texts()).not.toContain(separatedTextContent(['12'], true))
+  expect(app.texts()).toContain(separatedTextContent(['0'], true))
   expect(app.accessibility('id:group-ended')?.expanded).toBe(true)
   expect(app.shows('id:group-ended-clear')).toBe(false)
   await app.press('id:group-ended')
@@ -90,7 +90,7 @@ test('Disclosure 标题截断了才悬停出全文，没截断的不弹和标题
   await app.hover('id:subtle-reasoning')
   await app.wait(800)
   expect(count('思考 4 秒')).toBe(1)
-  const long = '港股开户 · 未解决 · 近 30 天 · 二线支持'
+  const long = '港股开户，未解决，近 30 天，二线支持'
   await app.hover(`label:${long}`)
   await app.waitUntil(() => count(long) === 2)
 })

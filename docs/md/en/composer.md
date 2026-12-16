@@ -2,7 +2,7 @@
 
 > ComposerFrame is the frame of a conversation composer. With your own editor, pass it as children, quotes and attachments in header, and tools and Send in footer (stacked). Without children it provides a controlled multiline input with reference chips, Send and Stop.
 
-Status: experimental · Components: ComposerFrame
+Status: experimental, Components: ComposerFrame
 
 ## Import
 

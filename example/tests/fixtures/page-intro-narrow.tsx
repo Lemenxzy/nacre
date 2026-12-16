@@ -6,7 +6,7 @@ const intro = (id: string) => (
   <PageIntro
     testID={id}
     title="Good afternoon, 林嘉怡"
-    detail="Thu, November 5 · VIP 客服组 · 港股组"
+    detail={['Thu, November 5', 'VIP 客服组', '港股组']}
     aside={
       <View class="flex-row items-center gap-4">
         <Text>Updates every 15 s</Text>

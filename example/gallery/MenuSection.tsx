@@ -15,7 +15,7 @@ export const AGENTS = [
   { value: 'f', label: '王雨桐', group: '三线' },
   { value: 'g', label: '黄子轩', group: '三线' },
   { value: 'h', label: 'Christina Lau', group: '三线' },
-  { value: 'i', label: '欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', group: '三线' },
+  { value: 'i', label: '欧阳晓晴（香港机构客户服务部，高净值专属通道）', group: '三线' },
   { value: 'j', label: '刘思远', group: '三线' },
   { value: 'k', label: '郑嘉豪', group: '三线' },
 ]
@@ -86,7 +86,7 @@ export function MenuSection() {
               { label: '退出登录', icon: 'logout', destructive: true, onSelect: () => grow.set(false) },
             ]}
             footer={
-              <GrowMenuFooter testID="gallery-grow-footer" leading={<Avatar name="智源" self size={28} />} title="智源" subtitle="在线 · 00:12:40" onPress={() => grow.set(false)} />
+              <GrowMenuFooter testID="gallery-grow-footer" leading={<Avatar name="智源" self size={28} />} title="智源" subtitle={['在线', '00:12:40']} onPress={() => grow.set(false)} />
             }
           />
         </View>
@@ -100,7 +100,7 @@ export function MenuSection() {
         </View>
         <View class="gap-2">
           {/* 组合框只在浮层里出现：常驻摆出来会自动聚焦、绑键，抢走页面上别的控件的 Esc / Tab */}
-          <Text class="text-caption text-muted-foreground">组合框：可搜索 · 分组 · 禁用项（多选见下方表格筛选）</Text>
+          <Text class="text-caption text-muted-foreground">组合框：可搜索、分组、禁用项（多选见下方表格筛选）</Text>
           <SelectMenu
             testID="combo-one"
             accessibilityLabel="坐席"

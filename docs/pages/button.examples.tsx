@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
+import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre'
 import { ChatBubble, chatTextClass } from 'nacre/chat'
 import { tx } from '../i18n'
 
@@ -117,7 +117,7 @@ export function ButtonCustomIcon() {
         {tx('话后处理 01:29', 'After-call work 01:29', '後処理 01:29', '話後處理 01:29')}
       </Button>
       <Button tone="warning" align="start" class="min-w-0" icon={(state) => <Icon name="pencil" size={state.size} color={state.color} />}>
-        {tx('话后处理 01:29 · 回到这通电话写服务小记', 'After-call work 01:29 · back to this call to write the note', '後処理 01:29 · この通話に戻ってメモを書く', '話後處理 01:29 · 回到這通電話寫服務小記')}
+        {joinText([tx('话后处理 01:29', 'After-call work 01:29', '後処理 01:29', '話後處理 01:29'), tx('回到这通电话写服务小记', 'back to this call to write the note', 'この通話に戻ってメモを書く', '回到這通電話寫服務小記')])}
       </Button>
     </View>
   )

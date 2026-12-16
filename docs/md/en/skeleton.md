@@ -2,7 +2,7 @@
 
 > A placeholder block for first-load content (muted fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.
 
-Status: stable · Components: Skeleton, SkeletonRows
+Status: stable, Components: Skeleton, SkeletonRows
 
 ## Import
 
@@ -146,7 +146,7 @@ The first load shows a skeleton, replaced by real content when data arrives; pla
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function SkeletonLoading() {
   const loading = signal(true)
@@ -168,7 +168,7 @@ export function SkeletonLoading() {
           <Avatar name="Lin Jiayi" size={22} />
           <View class="flex-1 gap-0.5">
             <Text class={`${TEXT_SIZE.body} text-foreground`}>Lin Jiayi</Text>
-            <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>HK stock account opening · Tier 1</Text>
+            <SeparatedText parts={['HK stock account opening', 'Tier 1']} class={`${TEXT_SIZE.caption} text-muted-foreground`} />
           </View>
         </If>
       </View>

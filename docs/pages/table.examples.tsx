@@ -1,5 +1,5 @@
 import { Text, View, computed, signal, token } from 'nsh'
-import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState } from 'nacre'
+import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState, SeparatedText } from 'nacre'
 import type { ColumnSettings, FilterField, FilterValues, QueryColumn, TableDensityValue } from 'nacre'
 import { tx } from '../i18n'
 
@@ -78,7 +78,7 @@ export function TablePaged() {
         columns={[
           ...columns(),
           // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
-          { key: 'summary', title: tx('摘要', 'Summary', '概要', '摘要'), width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+          { key: 'summary', title: tx('摘要', 'Summary', '概要', '摘要'), width: 200, render: (row) => <SeparatedText class={`${TEXT_SIZE.body} text-text-secondary`} parts={[row.id, row.status]} /> },
         ]}
         rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
@@ -142,7 +142,7 @@ export function TableExpanded() {
         expanded={expanded()}
         renderExpanded={(row) => (
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
-            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('09:12 创建 → 09:20 分配 → 09:47 首次回复', '09:12 created → 09:20 assigned → 09:47 first reply', '09:12 作成 → 09:20 割り当て → 09:47 初回返信', '09:12 建立 → 09:20 分配 → 09:47 首次回覆')}</Text>
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('处理时长', 'Handling time', '対応時間', '處理時長')} ${row.minutes}m`}</Text>
           </View>

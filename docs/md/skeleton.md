@@ -2,7 +2,7 @@
 
 > 首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。
 
-状态：stable · 组件：Skeleton、SkeletonRows
+状态：stable，组件：Skeleton、SkeletonRows
 
 ## 引入
 
@@ -146,7 +146,7 @@ export function SkeletonRowsLines() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function SkeletonLoading() {
   const loading = signal(true)
@@ -168,7 +168,7 @@ export function SkeletonLoading() {
           <Avatar name="林嘉怡" size={22} />
           <View class="flex-1 gap-0.5">
             <Text class={`${TEXT_SIZE.body} text-foreground`}>林嘉怡</Text>
-            <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>港股开户 · 一线</Text>
+            <SeparatedText parts={['港股开户', '一线']} class={`${TEXT_SIZE.caption} text-muted-foreground`} />
           </View>
         </If>
       </View>

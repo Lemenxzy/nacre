@@ -15,7 +15,7 @@ export const doc: ComponentDoc = {
   donts: ['用底部面板代替桌面的确认对话框', '为普通选值重写 SelectMenu 或 ComboboxPopover 已有的交互'],
   related: ['dialog', 'select', 'combobox'],
   en: {
-    title: 'Bottom sheet · TouchSheet',
+    title: 'Bottom sheet TouchSheet',
     summary: 'Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.',
     examples: { TouchSheetSearch: { title: 'Search and select', description: 'Tap the language field and type to filter the list. Choosing a result dismisses the sheet and updates the field.' } },
     a11y: ['Give TouchTrigger a label with the field name and current value, and keep expanded in sync with the sheet.', 'TouchSheet uses its title as the accessible name.'],

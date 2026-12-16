@@ -2,7 +2,7 @@
 
 > Triggers an action. One or two primary buttons per screen, for the view’s main submission; everything else is secondary, outline or ghost.
 
-Status: stable · Components: Button
+Status: stable, Components: Button
 
 ## Import
 
@@ -124,7 +124,7 @@ icon can also be a render function: the button hands it the size and color to us
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
 
 export function ButtonCustomIcon() {
   return (
@@ -145,7 +145,7 @@ export function ButtonCustomIcon() {
         After-call work 01:29
       </Button>
       <Button tone="warning" align="start" class="min-w-0" icon={(state) => <Icon name="pencil" size={state.size} color={state.color} />}>
-        After-call work 01:29 · back to this call to write the note
+        {joinText(['After-call work 01:29', 'back to this call to write the note'])}
       </Button>
     </View>
   )

@@ -2,7 +2,7 @@
 
 > Picks one option from a set. SelectMenu owns the popup and the options (nsh/base Select; the list opens below the trigger, not over it), SelectTrigger is the trigger in a form; more than 10 options get a search row that filters by title.
 
-Status: stable · Components: SelectTrigger, SelectMenu
+Status: stable, Components: SelectTrigger, SelectMenu
 
 ## Import
 
@@ -206,7 +206,7 @@ Search for a team, choose a role and enter an address. Review the recipient, tea
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -255,7 +255,7 @@ export function InviteCard() {
   const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
   const invite = () => {
     const duration = expires() ? expiry : 'No expiry'
-    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    summary.set(joinText([email().trim(), group(), role().label, labelOf(lang()), duration]))
     email.set('')
   }
   return (

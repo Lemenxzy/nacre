@@ -9,8 +9,8 @@ const FIELDS: FilterField[] = [
     label: '呼入号码',
     type: 'multi',
     options: [
-      { value: 'a', label: '香港客服热线 · +852 2300 1234' },
-      { value: 'b', label: '新加坡客服热线 · +65 6123 4567' },
+      { value: 'a', label: '香港客服热线（+852 2300 1234）' },
+      { value: 'b', label: '新加坡客服热线（+65 6123 4567）' },
     ],
   },
   { key: 'created', label: '创建时间', type: 'dateRange' },

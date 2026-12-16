@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Tag, Timeline, TEXT_SIZE } from 'nacre'
+import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function TimelineUsage() {
@@ -31,7 +31,7 @@ export function TimelineCurrent() {
         size="md"
         items={[
           { id: 'ivr', marker: 'default', content: tx('进入 IVR', 'Entered IVR', 'IVR に入りました', '進入 IVR') },
-          { id: 'queue', marker: 'muted', content: tx('排队 · 32 秒', 'Queued · 32s', '待機 · 32 秒', '排隊 · 32 秒') },
+          { id: 'queue', marker: 'muted', content: tx('排队，32 秒', 'Queued, 32s', '待機、32 秒', '排隊，32 秒') },
           {
             id: 'talk',
             marker: 'success',
@@ -159,10 +159,10 @@ export function TimelineSteps() {
               id: 'review',
               marker: 'failed',
               testID: 'timeline-steps-failed',
-              title: <Text class={`${TEXT_SIZE.small} text-destructive-text`}>{tx('一级审批 · 已驳回', 'First review · Rejected', '一次承認 · 却下', '一級審批 · 已駁回')}</Text>,
+              title: <SeparatedText parts={[tx('一级审批', 'First review', '一次承認', '一級審批'), tx('已驳回', 'Rejected', '却下', '已駁回')]} class={`${TEXT_SIZE.small} text-destructive-text`} />,
               content: time('2026-11-05 11:02'),
             },
-            { id: 'end', marker: 'failed', title: tx('流程结束 · 已驳回', 'End of flow · Rejected', 'フロー終了 · 却下', '流程結束 · 已駁回') },
+            { id: 'end', marker: 'failed', title: tx('流程结束，已驳回', 'End of flow, Rejected', 'フロー終了、却下', '流程結束，已駁回') },
           ]}
         />
       </View>

@@ -2,7 +2,7 @@
 
 > 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
 
-状态：stable · 组件：Cascader、TouchCascader、TouchCascaderSheet
+状态：stable，组件：Cascader、TouchCascader、TouchCascaderSheet
 
 ## 引入
 

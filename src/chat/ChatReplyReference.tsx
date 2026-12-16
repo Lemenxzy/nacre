@@ -7,7 +7,7 @@ import { textTooltip } from '../HelpTip'
 import { FOCUS_RING, POINTER } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { TOUCH, TEXT_SIZE } from '../textSize'
-import { uiText } from '../../text'
+import { joinText, uiText } from '../../text'
 import { chatAccent } from './ChatBubble'
 import type { ChatSide } from './ChatMessage'
 
@@ -53,7 +53,7 @@ export function ChatReplyReference(props: ChatReplyReferenceProps) {
   const messageLabel = () => {
     if (props.accessibilityLabel != null || !props.onPress) return props.accessibilityLabel
     const description = hint()
-    return [props.author, props.preview, description === props.preview ? undefined : description].filter(Boolean).join(' · ')
+    return joinText([props.author, props.preview, description === props.preview ? undefined : description].filter((part): part is string => !!part))
   }
   return (
     <If

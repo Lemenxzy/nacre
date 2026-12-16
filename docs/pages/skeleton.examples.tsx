@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Card, Skeleton, SkeletonRows, TOUCH, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, Card, Skeleton, SkeletonRows, TOUCH, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function SkeletonUsage() {
@@ -97,7 +97,7 @@ export function SkeletonLoading() {
           <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={22} />
           <View class="flex-1 gap-0.5">
             <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')}</Text>
-            <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('港股开户 · 一线', 'HK stock account opening · Tier 1', '香港株口座開設 · 一次対応', '港股開戶 · 一線')}</Text>
+            <SeparatedText parts={[tx('港股开户', 'HK stock account opening', '香港株口座開設', '港股開戶'), tx('一线', 'Tier 1', '一次対応', '一線')]} class={`${TEXT_SIZE.caption} text-muted-foreground`} />
           </View>
         </If>
       </View>

@@ -4,7 +4,7 @@
 
 > 手机：有触发按钮的表单或日历用 Popover；手机上悬停预览改为点按打开。
 
-状态：experimental · 组件：Popover、ConfirmPopover、HoverPreview、FloatingLayer
+状态：experimental，组件：Popover、ConfirmPopover、HoverPreview、FloatingLayer
 
 ## 引入
 
@@ -222,7 +222,7 @@ export function PopoverMenu() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -246,7 +246,7 @@ export function PopoverCard() {
       </View>
       <View class="p-3 gap-1">
         <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>会话记录_1125.xlsx</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>已完成 · 128 KB</Text>
+        <SeparatedText parts={['已完成', '128 KB']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
     </Popover>
   )

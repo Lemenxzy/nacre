@@ -38,7 +38,7 @@ export type InlineActionProps = {
   /** 读屏名；内容可以有分段字重与外部字阶 */
   label: string
   tooltip?: string
-  /** 默认水平内缩 6pt；贴齐外部文字时关闭 */
+  /** 默认左右各 6pt 底色内边距、向外挂出（文字与上下文字对齐）；整块自己排版时关闭 */
   padded?: boolean
   disabled?: boolean
   onPress?: () => void
@@ -62,8 +62,9 @@ export function InlineAction(props: InlineActionProps) {
       onPress={() => {
         if (!props.disabled) props.onPress?.()
       }}
-      // 手机：默认的 6pt 左右内边距用负外边距挂出去，文字留在原位、和外部文字或内容边对齐，按下底色与点击区不变
-      class={`${TOUCH ? 'min-h-11 min-w-11 justify-center' : ''} rounded-sm ${props.padded === false ? '' : TOUCH ? 'px-1.5 -mx-1.5' : 'px-1.5'} ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${props.class ?? ''} ${POINTER}`}
+      // 默认的 6pt 左右内边距用负外边距挂出去，文字留在原位、和上下的文字与内容边对齐，悬停与按下的底色、点击区不变。
+      // 桌面原来不挂，文字比同一列的其他文字缩进 6（2026-12-16 用户：文档里「已创建工单」「不可用」比上下多缩一截）
+      class={`${TOUCH ? 'min-h-11 min-w-11 justify-center' : ''} rounded-sm ${props.padded === false ? '' : 'px-1.5 -mx-1.5'} ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${props.class ?? ''} ${POINTER}`}
     >
       {props.children}
     </View>

@@ -2,7 +2,7 @@
 
 > 未读与待处理的计数：0 不显示，超过 99 显示 99+；dot 支持 8pt 提醒点和 6pt 录音或通话状态点。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。
 
-状态：stable · 组件：Badge
+状态：stable，组件：Badge
 
 ## 引入
 

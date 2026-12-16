@@ -4,7 +4,7 @@
 
 > Phone: Icon-and-text buttons in a toolbar (composer toolbar, call controls): can be icon-only and toggle; phones show no shortcut.
 
-Status: experimental · Components: ToolbarButton
+Status: experimental, Components: ToolbarButton
 
 ## Import
 

@@ -2,7 +2,7 @@
 
 > 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
-状态：experimental · 组件：PaneHeader、PageIntro、PaneStack
+状态：experimental，组件：PaneHeader、PageIntro、PaneStack
 
 ## 引入
 
@@ -202,7 +202,7 @@ export function PageIntroUsage() {
       <PageIntro
         testID="intro-usage"
         title="下午好，林嘉怡"
-        detail="11月5日周四 · VIP 客服组 · 港股组"
+        detail={['11月5日周四', 'VIP 客服组', '港股组']}
         aside={
           <View class="flex-row items-center gap-1.5">
             <View class="w-1.5 h-1.5 rounded-full bg-success" />
@@ -291,9 +291,9 @@ export function PaneHeaderCustom() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
-| `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
+| `title` | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
 | `size` | `PaneHeaderSize` | — |  |
-| `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
+| `detail` | `PartedText \| number \| JSX.Element` | — | 标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
@@ -311,7 +311,7 @@ export function PaneHeaderCustom() {
 |---|---|---|---|
 | `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
 | `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
-| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detail` | `PartedText` | — | 标题后淡一档的一句（日期、分组）；几段时传数组，段间画分隔圆点。放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
 | `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
 | `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起 |
 | `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |

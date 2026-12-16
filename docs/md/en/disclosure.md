@@ -2,7 +2,7 @@
 
 > Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.
 
-Status: stable · Components: Disclosure, DisclosureContent, DisclosureRow
+Status: stable, Components: Disclosure, DisclosureContent, DisclosureRow
 
 ## Import
 
@@ -15,8 +15,8 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 Controlled expanded + onPress; put the expanded content in DisclosureContent to line up with the heading text: with the default variant and a leading chevron it indents 18 on desktop and 21 on phones; for another variant, a trailing chevron or a leading node, pass it the same variant / chevron and the leading width.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { View, signal } from 'nsh'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -24,7 +24,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Service attitude 5 · Issue resolved · No prohibited language</Text></DisclosureContent>
+        <DisclosureContent><SeparatedText parts={['Service attitude 5', 'Issue resolved', 'No prohibited language']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
       </If>
     </View>
   )
@@ -120,7 +120,7 @@ Phone: variant="section" + chevron="end": icon, title, count (count) and trailin
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -133,7 +133,7 @@ export function DisclosureSection() {
         leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
         title="Service notes"
         count={3}
-        trailing={<Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>Lin Jiayi · 11-24 14:05</Text>}
+        trailing={<SeparatedText parts={['Lin Jiayi', '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
@@ -147,7 +147,7 @@ export function DisclosureSection() {
 
 ### Group heading with an action
 
-variant="group" + size="sm": a list’s group heading (size sets the fixed height and horizontal padding, so you don’t write heights yourself), with the count in count (shown as “· N” and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
+variant="group" + size="sm": a list’s group heading (size sets the fixed height and horizontal padding, so you don’t write heights yourself), with the count in count (shown as a separator dot followed by N, and included in the screen reader name); an action such as Clear goes in actions, outside the toggle button, so pressing it doesn’t expand or collapse.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -225,11 +225,11 @@ DisclosureRow sits in a card as the head of a call record: the caller lays out t
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 const calls = () => [
-  { id: 'c1', time: 'Today 14:05', direction: 'Inbound', status: 'Connected', summary: '3 min 12 s · Lin Jiayi · Account opening / Additional documents' },
-  { id: 'c2', time: 'Yesterday 09:40', direction: 'Outbound', status: 'Not connected', summary: 'Follow-up · Chen Zhiyuan · Withdrawal not received' },
+  { id: 'c1', time: 'Today 14:05', direction: 'Inbound', status: 'Connected', summary: ['3 min 12 s', 'Lin Jiayi', 'Account opening / Additional documents'] },
+  { id: 'c2', time: 'Yesterday 09:40', direction: 'Outbound', status: 'Not connected', summary: ['Follow-up', 'Chen Zhiyuan', 'Withdrawal not received'] },
 ]
 
 export function DisclosureRows() {
@@ -240,7 +240,7 @@ export function DisclosureRows() {
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
-            accessibilityLabel={`${call.time} · ${call.direction} · ${call.status}`}
+            accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
           >
@@ -251,7 +251,7 @@ export function DisclosureRows() {
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
               <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
             </View>
-            <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.summary}</Text>
+            <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
             <View class="px-2.5 pb-2.5">
@@ -273,13 +273,13 @@ Phone: The title truncates to one line and shows in full once expanded; it never
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
     <View class="w-50 max-w-full gap-2">
-      <Disclosure title="HK stock account opening · Unresolved · Last 30 days · Tier 2 support" expanded={open()} onPress={() => open.update((v) => !v)} />
+      <Disclosure title={joinText(['HK stock account opening', 'Unresolved', 'Last 30 days', 'Tier 2 support'])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text></DisclosureContent>
       </If>
@@ -334,7 +334,7 @@ export function DisclosureLongTitle() {
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
+| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |

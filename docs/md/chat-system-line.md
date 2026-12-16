@@ -2,7 +2,7 @@
 
 > ChatSystemLine 在消息流里居中放一行不属于对话任何一方的内容，例如系统发的文字消息和撤回提示。它不画气泡，但仍是消息流里的一项：可被定位闪烁、搜索命中时整行铺底，右键或长按打开应用给的菜单。
 
-状态：experimental · 组件：ChatSystemLine
+状态：experimental，组件：ChatSystemLine
 
 ## 引入
 

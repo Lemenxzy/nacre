@@ -2,7 +2,7 @@
 
 > 桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。
 
-状态：experimental · 组件：FormGroup、FormRow
+状态：experimental，组件：FormGroup、FormRow
 
 ## 引入
 

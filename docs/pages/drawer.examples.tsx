@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
@@ -15,8 +15,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (

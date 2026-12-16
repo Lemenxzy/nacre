@@ -1,14 +1,15 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { splitActions } from 'nacre'
+import { separatedTextContent } from 'nacre/testing'
 
 test('自带 render 的格子读本行其他字段：翻页后换成新一页的行（FINDINGS 136）', async () => {
   const app = await openPage('table')
   await app.waitFor('id:doc-table-paged-data-table')
-  expect(app.texts()).toContain('T001 · 已完结')
+  expect(app.texts()).toContain(separatedTextContent(['T001', '已完结']))
   await app.press('id:doc-table-paged-next')
-  await app.waitUntil(() => app.texts().includes('T011 · 处理中'))
-  expect(app.texts()).not.toContain('T001 · 已完结')
+  await app.waitUntil(() => app.texts().includes(separatedTextContent(['T011', '处理中'])))
+  expect(app.texts()).not.toContain(separatedTextContent(['T001', '已完结']))
 })
 
 /** 页面上几张示例表有相同的文字：取落在指定表格里的那一个 */
@@ -55,7 +56,7 @@ test('行内展开：内容在该行正下方、铺满表格宽，后面的行�
   expect(body.y).toBeGreaterThan(row.y)
   expect(body.y - row.y).toBeLessThan(32)
   expect(Math.round(after.y - before.y)).toBe(Math.round(body.height))
-  expect(app.texts()).toContain('T002 · 客户 2')
+  expect(app.texts()).toContain(separatedTextContent(['T002', '客户 2']))
   await app.press('id:doc-table-expanded-action-1-detail')
   await app.waitFor('id:doc-table-expanded-body', { state: 'gone' })
   expect(Math.round(within(app, name, 'T003').y)).toBe(Math.round(before.y))
@@ -116,7 +117,7 @@ test('单击一行就打开（onOpen），不用双击；再单击同一行收�
   await app.wait(100)
   await app.press(`${name} >> text:T003`)
   await app.waitFor('id:doc-table-expanded-body')
-  expect(app.texts()).toContain('T003 · 客户 3')
+  expect(app.texts()).toContain(separatedTextContent(['T003', '客户 3']))
   await app.press(`${name} >> text:T003`)
   await app.waitFor('id:doc-table-expanded-body', { state: 'gone' })
 })

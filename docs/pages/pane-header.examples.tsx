@@ -116,7 +116,7 @@ export function PageIntroUsage() {
       <PageIntro
         testID="intro-usage"
         title={tx('下午好，林嘉怡', 'Good afternoon, Lin', 'こんにちは、林さん', '午安，林嘉怡')}
-        detail={tx('11月5日周四 · VIP 客服组 · 港股组', 'Thu, Nov 5 · VIP · HK stocks', '11月5日(木) · VIP · 香港株', '11月5日週四 · VIP 客服組 · 港股組')}
+        detail={[tx('11月5日周四', 'Thu, Nov 5', '11月5日(木)', '11月5日週四'), tx('VIP 客服组', 'VIP', 'VIP', 'VIP 客服組'), tx('港股组', 'HK stocks', '香港株', '港股組')]}
         aside={
           <View class="flex-row items-center gap-1.5">
             <View class="w-1.5 h-1.5 rounded-full bg-success" />

@@ -2,7 +2,7 @@
 
 > 标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。
 
-状态：stable · 组件：Field、FormActions
+状态：stable，组件：Field、FormActions
 
 ## 引入
 

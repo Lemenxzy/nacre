@@ -2,7 +2,7 @@
 
 > Multiple selection and confirm-style toggles, with a mixed state. Use CheckBox for the box alone, and CheckRow for a fully clickable row with text; both call back with onChange(checked).
 
-Status: stable · Components: CheckBox, CheckRow, CheckMark
+Status: stable, Components: CheckBox, CheckRow, CheckMark
 
 ## Import
 

@@ -2,7 +2,7 @@
 
 > An agent’s Online / Break / Offline status: PresenceDot is an 8pt dot (it can sit on an avatar), and Pill is a capsule with a dot and text; a Pill without a status is a plain-text group or skill tag.
 
-Status: stable · Components: PresenceDot, Pill
+Status: stable, Components: PresenceDot, Pill
 
 ## Import
 

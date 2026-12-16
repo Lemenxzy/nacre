@@ -1,7 +1,7 @@
 // covers: GrowMenu, GrowMenuFooter, MenuMark
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre/testing'
 
 test('账号与通话的菜单末项和收起行，Tab 和方向键都能到达并执行', async () => {
   const app = await open('./fixtures/grow-menu-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 440, height: 340 })
@@ -53,7 +53,7 @@ test('GrowMenu：入口原地弹出；组标题、状态点（MenuMark）、子�
   await app.waitFor('id:example-GrowMenuUsage')
   await app.press('text:打开账号菜单')
   await app.waitFor('text:退出登录')
-  for (const text of ['在线 · 4 个会话', '在线', '小休', '外观']) expect(app.texts()).toContain(text)
+  for (const text of ['在线，4 个会话', '在线', '小休', '外观']) expect(app.texts()).toContain(text)
   await app.press('text:外观')
   await app.waitFor('text:跟随系统')
   await app.press('text:小休')
@@ -64,8 +64,9 @@ test('GrowMenuFooter：菜单底部的账号行可点，点了收起菜单', asy
   const app = await openPage('grow-menu')
   await app.waitFor('id:example-GrowMenuUsage')
   await app.press('text:打开账号菜单')
-  await app.waitFor('text:在线 · 00:12:40')
-  await app.press('text:在线 · 00:12:40')
+  const footer = `text:${separatedTextContent(['在线', '00:12:40'])}`
+  await app.waitFor(footer)
+  await app.press(footer)
   await app.waitFor('text:退出登录', { state: 'gone' })
 })
 

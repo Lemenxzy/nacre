@@ -102,6 +102,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 - 字重 400 / 500 / 600；按钮、分段、表头、Tag 用 500，标题 600；**悬停与选中不改字重**（选中的非颜色指示用勾、描边、实底或图标换强调色，§3；2026-11-20 评分系列 B 发现两处说法矛盾后定）。
 - `tabular-nums`：计数、时间、页码、表格数字列、下拉值。
 - 截断的是用户数据时必须能悬停看全文。
+- 几段内容排在一行时，段间是分隔圆点（`SeparatedText`、`SeparatorDot`），不写中点字符：字符的高低、粗细和两侧留白随字体与语言变，空格还会让它折到行首。圆点直径随字号（12–14 号 3、16–17 号 4、20 号 5），两侧各 4，默认 `text-tertiary`，不进读屏树。组件里接收「几段内容」的文字属性用 `PartedText`（字符串或分段数组）。画不了圆点的纯文字（读屏名、悬停提示、原生菜单、通知、复制的文字）用 `joinText`，按当前语言用逗号类标点连接。日文的并列标点「・」不是分隔，照常写（§15 D11）。
 
 ## 7. 动效
 
@@ -154,7 +155,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 ## 11. 库组件一览
 
-按钮 `Button` / `IconButton`；标签 `Tag`（状态、标记；可点、可选 `selected`、可删 `onRemove`，`outline` 描边小操作、`dashed` 添加钮）/ `Pill`（人与分组）/ `Badge`（计数）；展开 `Disclosure`（分组标题）/ `DisclosureRow`（整行点开的记录行）；输入 `TextField` / `SearchField`、表单字段 `Field`；选择 `SelectMenu` + `SelectTrigger`、`Combobox`、`Cascader`；勾选 `CheckBox` / `CheckRow`、单选 `RadioRow`、开关 `Switch`、滑条 `Slider`、分段 `Segmented`；菜单 `DropdownMenu` / `GrowMenu`（底行 `GrowMenuFooter`）；列表 `ListRow`、带行尾操作的行 `ListActionRow`、表格 `QueryTable`；侧栏 `Sidebar` / `SidebarItem` / `SidebarAccount`（底部账号入口 + 账号菜单）；占位 `Skeleton`；空态 `EmptyState`；分隔 `Divider`；头像 `Avatar`；键帽 `Kbd`；提示 `textTooltip` / `HelpTip`；通知 `toast`。页面里不手写这些。
+按钮 `Button` / `IconButton`；标签 `Tag`（状态、标记；可点、可选 `selected`、可删 `onRemove`，`outline` 描边小操作、`dashed` 添加钮）/ `Pill`（人与分组）/ `Badge`（计数）；展开 `Disclosure`（分组标题）/ `DisclosureRow`（整行点开的记录行）；输入 `TextField` / `SearchField`、表单字段 `Field`；选择 `SelectMenu` + `SelectTrigger`、`Combobox`、`Cascader`；勾选 `CheckBox` / `CheckRow`、单选 `RadioRow`、开关 `Switch`、滑条 `Slider`、分段 `Segmented`；菜单 `DropdownMenu` / `GrowMenu`（底行 `GrowMenuFooter`）；列表 `ListRow`、带行尾操作的行 `ListActionRow`、表格 `QueryTable`；侧栏 `Sidebar` / `SidebarItem` / `SidebarAccount`（底部账号入口 + 账号菜单）；占位 `Skeleton`；空态 `EmptyState`；分隔 `Divider`、几段文字之间的分隔圆点 `SeparatedText` / `SeparatorDot`；头像 `Avatar`；键帽 `Kbd`；提示 `textTooltip` / `HelpTip`；通知 `toast`。页面里不手写这些。
 
 ## 12. 测试
 
@@ -194,6 +195,8 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 | D8 | **会改几何或层级的变化必须有过渡。** 面板开合 → `animateLayout('spatial')`（改宽度的组件自己配）；层级导航 → `Swap forward / back` 或 `drawerSlide`；换内容 → `Swap` / `ContentSwap`；开关图标 → 实心图标 + `toggle`。减少动态效果由原语处理，组件不判断 | 瞬切让人找不到东西去哪了、从哪来（#4 #7）。会被裁掉的内容先于几何变化消失、晚于它出现：侧栏收起时标签 80ms 先淡出，展开时等宽度让出来再淡入（`underlayFade`），否则文字会被收窄的边缘裁成半个字；时长曲线只从配方取（§7、`ui-motion`） | 真窗口录屏 / 逐帧；`ui-motion` |
 | D9 | **开关类图标开态换形，不只换色。** 收藏、置顶、静音：关态线框、开态实心 + 品牌色（IconButton `pressedIcon`） | 只换颜色在中性主题、色弱下分不出开关（WCAG 1.4.1）；实心是 macOS / iOS 的通用写法（#5） | 评审：灰度截图里开关两态可分 |
 | D10 | **可操作即手形，其余按语义分工。** 手形：按钮、图标钮、菜单与下拉的行及触发器、页签、分段、勾选 / 单选 / 开关 / 滑条、可点的卡片与标签、可点开的行、分页、日历格子、链接，统一经 `POINTER`（`cursor-pointer disabled:cursor-not-allowed`），只在可点时才给的写成条件；箭头：遮罩、只读内容；I 形：输入与可选文字（自带）；禁止符号：禁用的控件与输入框（同 Ant Design，悬停就知道点不了）；`col-resize` / `row-resize`：改尺寸的拖动条；`grab` / `grabbing`：挪位置的浮动面板；不用 `wait` / `progress` | 坐席同时用网页版（Ant Design），可操作的东西两边都是手形才一致；手形只经一个常量给，禁用自动换禁止符号、不可点的不会误给（ADR 0023，取代 11-24 的「控件一律箭头」）。能拖却没给光标，用户发现不了（抽屉宽度拖动条曾漏） | `ui-detail` 的 `pressable-pointer`（带 onPress 的元素没 POINTER）、`raw-pointer`、`busy-cursor`、`drag-cursor`；真窗口 `cliclick` 移鼠标 + `screencapture -C` 截光标 |
+
+| D11 | **分隔画圆点，不写字符。** 一行里的几段内容用 `SeparatedText`（行内圆点，整段仍是一个 Text），属性收 `PartedText`；纯文字用 `joinText`；组件库源码连注释都不写中点字符 | 中点的位置和宽度跟着字体与语言变，混排时忽高忽低，空格还让它折到行首；读屏会念出符号或连成一串没有停顿。注释里的写法会被复制回代码 | `ui-detail` 的 `middle-dot`；真窗口截 12 / 13 / 16 号字 |
 
 新增审查发现时：能归到上面某条就补「为什么」里的例子；归不进去的新开一条（D10…），同时判断能不能进 `ui-detail.ts`。
 

@@ -2,7 +2,7 @@
 
 > A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.
 
-Status: experimental · Components: Drawer, DrawerHeader
+Status: experimental, Components: Drawer, DrawerHeader
 
 ## Import
 
@@ -17,7 +17,7 @@ Put Drawer inside the area it covers; it is absolutely positioned on the right a
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -31,8 +31,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -156,7 +156,7 @@ Level 2 covers level 1 at the same width; Back returns to the previous level, Cl
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -170,8 +170,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -221,9 +221,9 @@ export function DrawerStack() {
 When it doesn’t fit, the drawer narrows first, down to 480; narrower still, it covers more of the page.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -237,8 +237,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -274,9 +274,9 @@ export function DrawerNarrow() {
 Dragging the left edge shows a guide line under the pointer; on release the width is set and handed to onWidthChange for the caller to remember.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -290,8 +290,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -373,8 +373,8 @@ export function DrawerWidth() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — |  |
-| `detail` | `string` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 |
+| `title` * | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。返回上一层的标签、窗口标题这类纯文字处用 joinText 连 |
+| `detail` | `PartedText` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它；几段时传数组 |
 | `copy` | `PaneHeaderCopy` | — | 标题可复制（同 PaneHeader copy）：悬停露出复制图标，点标题复制编号 |
 | `back` | `{ label: string; onPress: () => void }` | — | 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 |
 | `actions` | `JSX.Element` | — |  |

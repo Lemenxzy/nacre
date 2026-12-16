@@ -2,7 +2,7 @@
 
 > 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
 
-状态：stable · 组件：Highlight
+状态：stable，组件：Highlight
 
 ## 引入
 

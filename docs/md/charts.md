@@ -2,7 +2,7 @@
 
 > 看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
 
-状态：experimental · 组件：ColumnChart、BarList、LineChart、Sparkline、DonutChart、ChartLegend、ProgressRing
+状态：experimental，组件：ColumnChart、BarList、LineChart、Sparkline、DonutChart、ChartLegend、ProgressRing
 
 ## 引入
 
@@ -15,9 +15,9 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { ColumnDatum } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
 
@@ -33,11 +33,11 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? `$最忙 ${d.label} · ${d.value}${unit()}` : `${d.label} · ${d.value}${unit()}`
+    return i === null ? [`$最忙 ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-usage"
         class="h-40"
@@ -92,8 +92,8 @@ export function ColumnChartDaily() {
 看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
 
 ```tsx
-import { LineChart, TEXT_SIZE } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
 
@@ -104,11 +104,11 @@ export function LineChartUsage() {
   const unit = () => '个会话'
   const readout = () => {
     const i = active()
-    return i === null ? `$今日 ${CHATS.reduce((a, b) => a + b, 0)}${unit()}` : `${HOUR_LABELS[i]} · ${CHATS[i]}${unit()}`
+    return i === null ? [`$今日 ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"

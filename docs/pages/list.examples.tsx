@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function ListUsage() {
@@ -59,10 +59,10 @@ export function ListTwoLine() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
-        <ListRow title={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} subtitle={tx('港股开户 · 一线', 'HK account opening · Tier 1', '香港株口座開設 · 一次対応', '港股開戶 · 一線')} leading={<Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={22} />} onPress={() => {}} />
+        <ListRow title={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} subtitle={joinText([tx('港股开户', 'HK account opening', '香港株口座開設', '港股開戶'), tx('一线', 'Tier 1', '一次対応', '一線')])} leading={<Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={22} />} onPress={() => {}} />
         <ListRow
           title={tx('Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）', 'Michael Wong (support lead, Tier 2 support for HK and US account opening and funding issues)', 'Michael Wong（サポート主任、香港・米国株の口座開設と資金関連の二次対応を担当）', 'Michael Wong（客服主管，負責港美股開戶與資金問題的二線支援）')}
-          subtitle={tx('二线支持 · 资金与出入金 · 港股美股 · 夜班', 'Tier 2 support · Funding and transfers · HK and US stocks · Night shift', '二次対応 · 資金と入出金 · 香港株・米国株 · 夜勤', '二線支援 · 資金與出入金 · 港股美股 · 夜班')}
+          subtitle={joinText([tx('二线支持', 'Tier 2 support', '二次対応', '二線支援'), tx('资金与出入金', 'Funding and transfers', '資金と入出金', '資金與出入金'), tx('港股美股', 'HK and US stocks', '香港株・米国株', '港股美股'), tx('夜班', 'Night shift', '夜勤', '夜班')])}
           leading={<Avatar name="Michael Wong" size={22} />}
           onPress={() => {}}
         />
@@ -76,7 +76,7 @@ export function ListActionRows() {
   const views = signal([
     tx('有效会话', 'Valid chats', '有効な会話', '有效會話'),
     tx('本周差评', 'Negative reviews this week', '今週の低評価', '本週差評'),
-    tx('港股开户 · 未解决 · 近 30 天 · 二线', 'HK account opening · Unresolved · Last 30 days · Tier 2', '香港株口座開設 · 未解決 · 直近 30 日 · 二次対応', '港股開戶 · 未解決 · 近 30 天 · 二線'),
+    joinText([tx('港股开户', 'HK account opening', '香港株口座開設', '港股開戶'), tx('未解决', 'Unresolved', '未解決', '未解決'), tx('近 30 天', 'Last 30 days', '直近 30 日', '近 30 天'), tx('二线', 'Tier 2', '二次対応', '二線')]),
   ])
   const applied = signal('')
   // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
@@ -134,7 +134,7 @@ export function ListCompound() {
           {NOTICES.map((notice) => (
             <ListRow
               testID={`compound-${notice.id}`}
-              accessibilityLabel={[notice.title, notice.at, notice.tag, notice.body].filter(Boolean).join(' · ')}
+              accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
               onContextMenu={() => last.set(`${tx('右键：', 'Right-click: ', '右クリック：', '右鍵：')}${notice.title}`)}
@@ -247,7 +247,7 @@ export function ListFixedHeight() {
         {rows.map((row) => (
           <ListRow
             testID={`fixed-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -287,7 +287,7 @@ export function ListFlush() {
           <ListRow
             flush
             testID={`flush-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}

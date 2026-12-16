@@ -1,8 +1,8 @@
-# 软电话 · 来电与拨号表头 CallPanelHeader
+# 通话表头 CallPanelHeader
 
 > 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
 
-状态：experimental · 组件：CallPanelHeader
+状态：experimental，组件：CallPanelHeader
 
 ## 引入
 

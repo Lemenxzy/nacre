@@ -2,7 +2,7 @@
 
 > 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
 
-状态：stable · 组件：ListRow、ListBox、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
+状态：stable，组件：ListRow、ListBox、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
 
 ## 引入
 
@@ -182,13 +182,13 @@ ListActionRow：点行套用，行尾 IconButton 删除，两者互不触发；s
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
 
 export function ListActionRows() {
   const views = signal([
     '有效会话',
     '本周差评',
-    '港股开户 · 未解决 · 近 30 天 · 二线',
+    joinText(['港股开户', '未解决', '近 30 天', '二线']),
   ])
   const applied = signal('')
   // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
@@ -228,16 +228,16 @@ export function ListActionRows() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
 
 export function ListTwoLine() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
-        <ListRow title="林嘉怡" subtitle="港股开户 · 一线" leading={<Avatar name="林嘉怡" size={22} />} onPress={() => {}} />
+        <ListRow title="林嘉怡" subtitle={joinText(['港股开户', '一线'])} leading={<Avatar name="林嘉怡" size={22} />} onPress={() => {}} />
         <ListRow
           title="Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）"
-          subtitle="二线支持 · 资金与出入金 · 港股美股 · 夜班"
+          subtitle={joinText(['二线支持', '资金与出入金', '港股美股', '夜班'])}
           leading={<Avatar name="Michael Wong" size={22} />}
           onPress={() => {}}
         />
@@ -256,7 +256,7 @@ content 显示标题和摘要，leading 贴顶。自适应高度的行可把标�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 const notices = () => [
   {
@@ -285,7 +285,7 @@ export function ListCompound() {
           {NOTICES.map((notice) => (
             <ListRow
               testID={`compound-${notice.id}`}
-              accessibilityLabel={[notice.title, notice.at, notice.tag, notice.body].filter(Boolean).join(' · ')}
+              accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
               onContextMenu={() => last.set(`$右键：${notice.title}`)}
@@ -423,7 +423,7 @@ export function ListDisabledCompound() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFlush() {
   const rows = [
@@ -439,7 +439,7 @@ export function ListFlush() {
           <ListRow
             flush
             testID={`flush-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -470,7 +470,7 @@ export function ListFlush() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFixedHeight() {
   const rows = [
@@ -485,7 +485,7 @@ export function ListFixedHeight() {
         {rows.map((row) => (
           <ListRow
             testID={`fixed-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -558,7 +558,7 @@ export function ListFixedHeight() {
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
-| `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
+| `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -648,7 +648,7 @@ export function ListFixedHeight() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `testID` | `string` | — |  |
-| `title` | `string` | — |  |
+| `title` | `PartedText` | — |  |
 | `hint` | `string` | — |  |
 | `plain` | `boolean` | — |  |
 | `children` | `JSX.Element` | — |  |

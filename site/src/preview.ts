@@ -95,7 +95,7 @@ class NacrePreview extends HTMLElement {
     const caption = () => {
       if (sample) return ready ? t('运行中', 'Running', '実行中', '執行中') : ''
       const device = mode === 'touch' ? t('触控', 'Touch', 'タッチ', '觸控') : t('桌面', 'Desktop', 'デスクトップ', '桌面')
-      return name.textContent + ' · ' + device
+      return name.textContent + t('，', ', ', '、', '，') + device
     }
     const update = () => {
       this.dataset.device = mode

@@ -40,6 +40,7 @@ import * as kbdExamples from '../../docs/pages/kbd.examples'
 import * as cardExamples from '../../docs/pages/card.examples'
 import * as formGroupExamples from '../../docs/pages/form-group.examples'
 import * as dividerExamples from '../../docs/pages/divider.examples'
+import * as separatorDotExamples from '../../docs/pages/separator-dot.examples'
 import * as scrollAreaExamples from '../../docs/pages/scroll-area.examples'
 import * as disclosureExamples from '../../docs/pages/disclosure.examples'
 import * as recordDisclosureExamples from '../../docs/pages/record-disclosure.examples'
@@ -107,7 +108,7 @@ export type GalleryPage = {
 
 /**
  * 分类（2026-11-23，与 codex 评审对齐）：分类是查找入口，不反过来决定源码怎么拆。
- * 基础 · 操作 · 输入与选择 · 展示 · 布局与容器 · 列表与查询 · 导航 · 菜单 · 浮层 · 反馈。
+ * 基础、操作、输入与选择、展示、布局与容器、列表与查询、导航、菜单、浮层、反馈。
  * 「总览」把旧的整页 section 全铺开，是库测试、截图与 UI 评分的基线，保留。
  */
 export { GROUPS } from '../../docs/groups'
@@ -160,6 +161,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'tag', group: '展示', icon: 'clipboard-check', label: '标签 Tag', summary: '状态与标记：dot / text / soft 三种长相、七种色调；可点、可选、可删。', components: ['Tag'], dos: ['状态用 dot，标记用 text，强调用 soft', '可选标签选中时打勾'], donts: ['用颜色作为唯一区分'], sections: [], doc: DOCS['tag'], examples: tagExamples }),
   page({ key: 'badge', group: '展示', icon: 'bell', label: '徽标 Badge', summary: '未读计数。', components: ['Badge', 'formatBadge'], dos: ['0 不显示，超过 99 显示 99+'], donts: ['放非数字内容'], sections: [], doc: DOCS['badge'], examples: badgeExamples }),
   page({ key: 'presence', group: '展示', icon: 'circle-dot', label: '在线状态', summary: '坐席状态：圆点与胶囊。', components: ['PresenceDot', 'Pill'], dos: ['颜色之外圆点形状也区分（离线是空心）'], donts: ['用来表示业务状态（用 Tag）'], sections: [], doc: DOCS['presence'], examples: presenceExamples }),
+  page({ key: 'separator-dot', group: '展示', icon: 'minus', label: '分隔圆点 SeparatedText', summary: '几段文字连成一行，段间画分隔圆点；纯文字用 joinText。', components: ['SeparatedText', 'SeparatorDot'], dos: ['元信息行用 SeparatedText'], donts: ['用中点字符拼分隔'], sections: [], doc: DOCS['separator-dot'], examples: separatorDotExamples }),
   page({ key: 'avatar', group: '展示', icon: 'user', label: '头像 Avatar', summary: '人：按名字取色的字头像，人形兜底，右下角叠状态。', components: ['Avatar'], dos: ['自己用 self 区分'], donts: ['放 logo 或图标'], sections: [], doc: DOCS['avatar'], examples: avatarExamples }),
   page({ key: 'inline-action', group: '展示', icon: 'external-link', label: '行内动作 InlineAction', summary: DOCS['inline-action']!.summary, components: ['InlineAction', 'InlineLink'], dos: ['一句话里的一段可点（工单号、可回拨号码）', '文字样式交给调用处'], donts: ['当普通按钮用（用 Button）', '整行可点（用 ListRow）'], sections: [], doc: DOCS['inline-action'], examples: InlineActionExamples }),
   page({ key: 'media-button', group: '展示', icon: 'image', label: '媒体按钮 MediaButton', summary: '图片与视频的可点表面：按下 80% 不缩放，焦点环画在图里，选中有描边。', components: ['MediaButton'], dos: ['label 写文件名', '缩略图条给 selected'], donts: ['在 overlay 里放可点控件', '给媒体加按下缩放'], sections: [], doc: DOCS['media-button'], examples: mediaButtonExamples }),
@@ -187,7 +189,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 导航
   page({ key: 'sidebar', group: '导航', icon: 'sidebar-left', label: '侧栏 Sidebar', summary: '应用主导航：分组、当前项、收起成图标栏、底部账号入口。', components: ['Sidebar', 'SidebarGroup', 'SidebarItem', 'SidebarAccount'], dos: ['当前项用实底 + 品牌字色', '收起后每项有提示'], donts: ['当前项加粗'], sections: [], doc: DOCS['sidebar'], examples: sidebarExamples }),
-  page({ key: 'call-panel-header', group: '展示', icon: 'phone', label: '软电话 · 来电与拨号表头 CallPanelHeader', summary: DOCS['call-panel-header']!.summary, components: ['CallPanelHeader'], dos: [], donts: [], sections: [], doc: DOCS['call-panel-header'], examples: callPanelHeaderExamples }),
+  page({ key: 'call-panel-header', group: '展示', icon: 'phone', label: '软电话来电与拨号表头 CallPanelHeader', summary: DOCS['call-panel-header']!.summary, components: ['CallPanelHeader'], dos: [], donts: [], sections: [], doc: DOCS['call-panel-header'], examples: callPanelHeaderExamples }),
   page({ key: 'tabs', group: '导航', icon: 'columns', label: '页签 Tabs', summary: DOCS['tabs']!.summary, components: ['Tabs', 'TabPanel'], dos: ['一个区域只有一排', '二级视图放进内容区首行'], donts: ['两排页签叠在一起', '横向滚动'], sections: [], doc: DOCS['tabs'], examples: tabsExamples }),
   page({ key: 'touch-navigation', group: '导航', icon: 'columns', label: '标题栏与底部导航', summary: DOCS['touch-navigation']!.summary, components: ['TouchNavigationBar', 'TouchTabBar'], dos: [], donts: [], sections: [], doc: DOCS['touch-navigation'], examples: touchNavigationExamples }),
   page({ key: 'touch-swipe-row', group: '列表与查询', icon: 'columns', label: '左滑行 SwipeRow', summary: DOCS['touch-swipe-row']!.summary, components: ['SwipeRow', 'closeSwipeRows'], dos: [], donts: [], sections: [], doc: DOCS['touch-swipe-row'], examples: touchSwipeRowExamples }),

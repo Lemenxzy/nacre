@@ -26,8 +26,9 @@ function table(folder: string, variable: string): string {
   return 'export const ' + variable + ' = {\n' + entries.join('\n') + '\n}\n'
 }
 
-function illustrations(): string {
-  const directory = join(root, 'assets/illustrations')
+// 插画与库内绘制用的形状（分隔圆点）：按文件名登记，不进图标目录
+function folder(dir: string, variable: string): string {
+  const directory = join(root, 'assets', dir)
   const entries = readdirSync(directory).filter((name) => name.endsWith('.svg')).sort().map((file) => {
     const svg = readFileSync(join(directory, file))
     const tag = /<svg\b[^>]*>/.exec(svg.toString('utf8'))?.[0] ?? ''
@@ -36,7 +37,7 @@ function illustrations(): string {
     assert.ok(width > 0 && height > 0, file + ' 缺少有效的 width / height')
     return `  '${file.slice(0, -4)}': asset('${svg.toString('base64')}', ${width}, ${height}),`
   })
-  return 'export const ILLUSTRATIONS = {\n' + entries.join('\n') + '\n}\n'
+  return 'export const ' + variable + ' = {\n' + entries.join('\n') + '\n}\n'
 }
 
 const output = [
@@ -46,7 +47,8 @@ const output = [
   '}\n',
   table('icons', 'UNIFORM_ICONS'),
   table('icons-vw', 'ICONS_VARIABLE'),
-  illustrations(),
+  folder('illustrations', 'ILLUSTRATIONS'),
+  folder('shapes', 'SHAPES'),
 ].join('\n')
 const target = join(root, 'src/icons.generated.ts')
 if (process.argv.includes('--check')) {

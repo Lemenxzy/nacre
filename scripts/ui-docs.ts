@@ -217,7 +217,7 @@ function componentMarkdown(source: ComponentDoc, locale: DocLocale): string {
   const sep = zh ? '、' : ', '
   const colon = zh ? '：' : ': '
   const out: string[] = []
-  out.push(`# ${doc.title}`, '', `> ${doc.summary}`, '', ...(doc.touchSummary ? [`> ${zh ? '手机' : 'Phone'}${colon}${doc.touchSummary}`, ''] : []), `${c.status}${colon}${doc.status} · ${c.components}${colon}${doc.components.join(sep)}`)
+  out.push(`# ${doc.title}`, '', `> ${doc.summary}`, '', ...(doc.touchSummary ? [`> ${zh ? '手机' : 'Phone'}${colon}${doc.touchSummary}`, ''] : []), `${c.status}${colon}${doc.status}${zh ? '，' : ', '}${c.components}${colon}${doc.components.join(sep)}`)
   out.push('', `## ${c.import}`, '', fence(pageImports[doc.key]!))
   out.push('', `## ${doc.usage.title}`, '')
   if (doc.usage.description) out.push(doc.usage.description, '')

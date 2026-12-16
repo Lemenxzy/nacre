@@ -12,7 +12,7 @@ import type { PresenceKind } from 'nacre'
  * - wide：W 这类宽字形（拉丁估宽偏窄）：按保守估宽判断放不下，改右沿对齐
  * - fresh：标题里有不是响应式的计数（同摘要里读 Date.now() 的时长），每次打开要重新取
  * - trunc：离右缘 280、有一项特别长（按钮按它留宽，菜单还要加快捷键、勾两列）：右边放不下整宽，改右沿对齐、选项读全；trunc-roomy：同一份菜单放在左边宽敞处
- * - heading-natural：默认摘要「小休 · 0 个会话 · 00:00:00」按内容排开（与菜单组标题同字阶），测试拿它的宽当摘要的自然宽
+ * - heading-natural：默认摘要「小休，0 个会话，00:00:00」按内容排开（与菜单组标题同字阶），测试拿它的宽当摘要的自然宽
  * - squeeze：摘要特别长，配 240 宽的窗口两边都放不下：先截摘要（悬停看全文），选项标签不截
  * - busy / busy-dots：loading={false}、没有图标的按钮（走留加载槽的那条排版），菜单项分别不带、带状态点
  * - inline：inline 按钮不支持，退回 align（默认 end）
@@ -58,7 +58,7 @@ function StatusMenu(props: { testID: string; states?: State[]; heading?: string 
       selectLike
       items={() => {
         return [
-          { type: 'heading', label: typeof props.heading === 'function' ? props.heading() : props.heading ?? `${current().label} · 0 个会话 · 00:00:00` },
+          { type: 'heading', label: typeof props.heading === 'function' ? props.heading() : props.heading ?? `${current().label}，0 个会话，00:00:00` },
           { type: 'separator' },
           ...states.map((s) => ({
             label: s.label,
@@ -134,7 +134,7 @@ mount(() => (
       <StatusMenu testID="trunc-roomy" states={LONG} heading="状态" />
     </View>
     <View class="absolute" style={{ left: 16, top: 340 }}>
-      <StatusMenu testID="squeeze" heading="在线状态 · 今天已接待 12 个会话 · 平均响应 00:01:30" />
+      <StatusMenu testID="squeeze" heading="在线状态，今天已接待 12 个会话，平均响应 00:01:30" />
     </View>
     <View class="absolute" style={{ left: 16, top: 380 }}>
       <StatusMenu testID="busy" states={ENGLISH} heading="Status" busy plain noDots />
@@ -146,7 +146,7 @@ mount(() => (
       <StatusMenu testID="inline" heading="状态" plain size="inline" />
     </View>
     <View class="absolute" style={{ left: 280, bottom: 24 }}>
-      <Text testID="heading-natural" class={TEXT_SIZE.small}>小休 · 0 个会话 · 00:00:00</Text>
+      <Text testID="heading-natural" class={TEXT_SIZE.small}>小休，0 个会话，00:00:00</Text>
     </View>
     <View class="absolute flex-row items-center gap-2" style={{ left: 16, bottom: 16 }}>
       <Button testID="bump" onPress={() => { tick += 1 }}>bump</Button>

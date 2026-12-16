@@ -117,7 +117,7 @@ test('ChatBubble：自定义描边沿气泡边画、不占位，正文与不描�
   const framed = app.layout('id:demo-bubble-border')!
   const framedText = app.layout('id:demo-bubble-border >> text:自定义描边')!
   const plain = app.layout('id:demo-bubble-out')!
-  const plainText = app.layout('id:demo-bubble-out >> text:我方 · 主题色、靠右')!
+  const plainText = app.layout('id:demo-bubble-out >> text:我方，主题色、靠右')!
   expect([framedText.x - framed.x, framedText.y - framed.y]).toEqual([plainText.x - plain.x, plainText.y - plain.y])
   expect(app.layout('id:demo-bubble-border-ring')).toEqual(framed)
 })

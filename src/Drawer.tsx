@@ -7,6 +7,8 @@ import { popupOpen } from './menu'
 import { springMotion } from './motion'
 import type { Leave } from './motion'
 import { overlayStyle } from './surface'
+import type { PartedText } from '../text'
+import { SurfaceToneContext } from './cardSurface'
 
 export const DRAWER_MIN = 480
 const PAGE_MIN = 360
@@ -83,7 +85,7 @@ export function Drawer(props: DrawerProps) {
           props.surfaceRef?.(node)
         }}
         class="flex-1 overflow-hidden bg-popover border-l border-foreground/10" style={overlayStyle()}>
-        {props.children}
+        <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
       </View>
       <If when={dragging()}>
         <View class="absolute top-0 bottom-0 left-0 w-0.5 bg-brand" style={{ transform: [{ translateX: dx }] }} />
@@ -113,9 +115,10 @@ export function Drawer(props: DrawerProps) {
 export type DrawerStepper = { prevLabel: string; nextLabel: string; onPrev?: () => void; onNext?: () => void }
 
 export type DrawerHeaderProps = {
-  title: string
-  /** 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 */
-  detail?: string
+  /** 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。返回上一层的标签、窗口标题这类纯文字处用 joinText 连 */
+  title: PartedText
+  /** 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它；几段时传数组 */
+  detail?: PartedText
   /** 标题可复制（同 PaneHeader copy）：悬停露出复制图标，点标题复制编号 */
   copy?: PaneHeaderCopy
   /** 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 */

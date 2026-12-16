@@ -2,7 +2,7 @@
 
 > A magnifier, an input, and a clear button once there’s text. With only onChange it filters instantly; with onCommit it submits (on Return and on clear, for server-side search). For a search across a choice of fields, see KeywordSearch in the FilterBar family.
 
-Status: stable · Components: SearchField
+Status: stable, Components: SearchField
 
 ## Import
 

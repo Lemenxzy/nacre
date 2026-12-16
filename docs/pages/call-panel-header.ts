@@ -1,7 +1,7 @@
 import type { ComponentDoc } from '../types'
 
 export const doc: ComponentDoc = {
-  kind: 'component', key: 'call-panel-header', title: '软电话 · 来电与拨号表头 CallPanelHeader',
+  kind: 'component', key: 'call-panel-header', title: '通话表头 CallPanelHeader',
   summary: '来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。',
   status: 'experimental', components: ['CallPanelHeader'],
   usage: { fn: 'CallPanelHeaderExample', title: '来电与拨号表头', description: '来电显示标题和热线，拨号面板可显示外显号码与关闭按钮。标题沿用弹框表面。' },
@@ -11,7 +11,7 @@ export const doc: ComponentDoc = {
   dos: ['业务负责拨号、接听、挂断和计时', '有操作时放进 actions，表头自动加高到 48'], donts: ['给弹框表头铺整块品牌色'],
   related: ['sidebar-status-entry', 'toolbar-button', 'popover'],
   en: {
-    title: 'Softphone call panel header', summary: 'The header of the incoming-call and dialer panels: a title, the hotline or caller ID, and optional actions such as close. It shares the panel surface and is separated from the content by a divider.',
+    title: 'CallPanelHeader', summary: 'The header of the incoming-call and dialer panels: a title, the hotline or caller ID, and optional actions such as close. It shares the panel surface and is separated from the content by a divider.',
     examples: {
       CallPanelHeaderExample: { title: 'Incoming and dialing headers', description: 'Show a title and hotline for incoming calls, or a caller ID and close action on the dialer. The header shares the panel surface.' },
     },

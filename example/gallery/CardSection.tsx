@@ -11,7 +11,7 @@ export function CardSection() {
   return (
     <Section title="卡片 Card / 区块标题 SectionHeader" testID="gallery-card">
       <View class="gap-3 p-[21px] rounded-xl bg-plane">
-        <Text class="text-caption text-muted-foreground">tile · 放在 plane 上</Text>
+        <Text class="text-caption text-muted-foreground">tile：放在 plane 上</Text>
         <View class="flex-row flex-wrap gap-[21px]">
           <View class="flex-1">
             <Card variant="tile" testID="card-tile-md">
@@ -27,7 +27,7 @@ export function CardSection() {
           </View>
         </View>
       </View>
-      <Text class="text-caption text-muted-foreground">outline / muted · 放在白底上</Text>
+      <Text class="text-caption text-muted-foreground">outline / muted：放在白底上</Text>
       <View class="flex-row flex-wrap gap-[21px]">
         <View class="flex-1">
           <Card testID="card-outline-md">

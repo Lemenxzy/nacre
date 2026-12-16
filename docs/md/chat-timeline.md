@@ -2,7 +2,7 @@
 
 > 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
-状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
+状态：experimental，组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
 ## 引入
 

@@ -2,7 +2,7 @@
 
 > Use InlineAction for commands and InlineLink for destinations in prose.
 
-Status: experimental · Components: InlineAction, InlineLink
+Status: experimental, Components: InlineAction, InlineLink
 
 ## Import
 
@@ -50,7 +50,7 @@ export function InlineLinkUsage() {
   return (
     <View class="gap-2">
       <Text testID="demo-link-paragraph" class={`${TEXT_SIZE.body} text-foreground`}>
-        See:
+        See: 
         <InlineLink testID="demo-inline-link" label="example.com/help" href={href} onOpen={(url) => target.set(url)} />
       </Text>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{target()}</Text>
@@ -89,7 +89,7 @@ export function InlineLinkUsage() {
 |---|---|---|---|
 | `label` * | `string` | — | 读屏名；内容可以有分段字重与外部字阶 |
 | `tooltip` | `string` | — |  |
-| `padded` | `boolean` | — | 默认水平内缩 6pt；贴齐外部文字时关闭 |
+| `padded` | `boolean` | — | By default the hover fill has 6 pt of padding on each side, hung outside the box so the text lines up with the text above and below. Turn it off when the caller lays out the whole block itself. |
 | `disabled` | `boolean` | — |  |
 | `onPress` | `() => void` | — |  |
 | `class` | `string` | — |  |

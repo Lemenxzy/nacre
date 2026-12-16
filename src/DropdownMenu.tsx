@@ -6,7 +6,7 @@ import { MENU_CURRENT_ROW } from './menuRow'
 import { popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
-import { menuItemDisabled } from './menu'
+import { menuItemDisabled, menuItemLabel } from './menu'
 import type { MenuEntry } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { TouchDropdownMenu } from './touch/Menu'
@@ -46,8 +46,7 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
   return (
     <MenuItem
       testID={props.testID}
-      // 读屏名只读项名，快捷键不拼进去（和系统菜单一样）
-      accessibilityLabel={props.item.label}
+      accessibilityLabel={menuItemLabel(props.item)}
       class={ROW}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
       disabled={menuItemDisabled(props.item)}
@@ -68,6 +67,7 @@ function Row(props: { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; tr
         classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
+      <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
       {/* 快捷键只在桌面画：手机没有键盘快捷键 */}
       <If when={!TOUCH && props.item.shortcut}>{(keys) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{keys()}</Text>}</If>
       {/* 勾在行尾的固定列（四种菜单统一放右）：菜单里任一项给了 checked 才留这一列，没勾的行也留位，快捷键竖向对齐 */}
@@ -97,7 +97,7 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
   const textRoom = () => {
     const width = props.width
     if (width === undefined) return undefined
-    const keys = Math.max(0, ...props.entries.map((item) => (item.shortcut ? estimateTextWidth(item.shortcut, 12) : 0)))
+    const keys = Math.max(0, ...props.entries.map((item) => (item.shortcut ? estimateTextWidth(item.shortcut, 12) : 0) + (item.detail ? estimateTextWidth(item.detail, 12) + 16 : 0)))
     return width - ROWS_INSET * 2 - LEAD.pad - (props.trail ?? 8) - (iconSlot() ? LEAD.slot + LEAD.gap : 0) - (keys ? 24 + keys : 0) - (checkSlot() ? 24 : 0)
   }
   /** 可选的行（不含组标题、分隔线）按顺序编号：`${testID}-item-${n}` */
@@ -176,7 +176,7 @@ function estimateMenuWidth(entries: readonly MenuEntry[]): number {
   const lead = LEAD
   const icons = entries.some((item) => !!item.icon || !!item.leading)
   const checks = entries.some((item) => item.checked !== undefined)
-  const keys = Math.max(0, ...entries.map((item) => (item.shortcut ? wideTextWidth(item.shortcut, 16) : 0)))
+  const keys = Math.max(0, ...entries.map((item) => (item.shortcut ? wideTextWidth(item.shortcut, 16) : 0) + (item.detail ? wideTextWidth(item.detail, 16) + 16 : 0)))
   let content = 0
   let heading = 0
   for (const item of entries) {

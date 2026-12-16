@@ -15,7 +15,7 @@ export function doc(style: Pick<typeof Style, 'CONTROL_SIZES' | 'touchStructureT
     ['m-content-gap', '相关内容之间', 'Content gap'],
     ['m-label-gap', '标题与说明之间', 'Label gap'],
   ] as const
-  const list = (column: 1 | 2) => spacing.map(row => '- ' + row[column] + ' · `' + row[0] + '` · ' + page[row[0]]).join('\n')
+  const list = (column: 1 | 2) => spacing.map(row => '- ' + row[column] + (column === 1 ? '：`' : ': `') + row[0] + '`' + (column === 1 ? '，' : ', ') + page[row[0]]).join('\n')
   const presets = '`touchStructureTokens(seed)`'
   const rules = '`get_rules`'
   const tokens = '`get_tokens`'

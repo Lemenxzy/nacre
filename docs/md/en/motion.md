@@ -2,7 +2,7 @@
 
 > Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.
 
-Status: experimental · Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer
+Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer
 
 ## Import
 

@@ -2,7 +2,7 @@
 
 > 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 
-状态：stable · 组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SwatchPicker
+状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SwatchPicker
 
 ## 引入
 

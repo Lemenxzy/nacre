@@ -2,7 +2,7 @@
 
 > A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with an icon and text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.
 
-Status: experimental · Components: Alert
+Status: experimental, Components: Alert
 
 ## Import
 
@@ -145,7 +145,7 @@ export function AlertTitled() {
 
 ### One-line banner
 
-variant="inline" keeps it on one line on phones too: short text on the left, one short button on the right — for a status note pinned in a sticky header (Suspended · Go online). Desktop already lays it out this way; inline doesn’t change desktop.
+variant="inline" keeps it on one line on phones too: short text on the left, one short button on the right — for a status note pinned in a sticky header (such as “Suspended” with a “Go online” button). Desktop already lays it out this way; inline doesn’t change desktop.
 
 Phone: On phones the button stays to the right of the text, vertically centered, on one line; long text wraps on the left.
 

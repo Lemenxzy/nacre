@@ -2,7 +2,7 @@
 
 > Edit hours and minutes in 24-hour time. Used for quiet hours and date filters.
 
-Status: experimental · Components: TimeField
+Status: experimental, Components: TimeField
 
 ## Import
 

@@ -1,6 +1,6 @@
 import type { InputRef, ViewRef } from 'nsh'
 import { signal, Text, View } from 'nsh'
-import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem } from 'nacre'
+import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem, SeparatedText } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { g, pageLabel } from './lang'
 import { TileArt } from './TileArt'
@@ -118,7 +118,7 @@ export function Catalog(props: { state: CatalogState; compact: boolean; onNaviga
                   <TileArt page={page} />
                   <View class="px-3 py-3 gap-1">
                     <Text class="text-body-lg text-foreground font-semibold truncate">{pageLabel(page.key, page.label)}</Text>
-                    <Text class="text-small text-muted-foreground">{g(page.group) + '  ·  ' + tx(`${total} 个示例`, `${total} examples`, `使用例 ${total} 件`, `${total} 個範例`)}</Text>
+                    <SeparatedText class="text-small text-muted-foreground" parts={[g(page.group), tx(`${total} 个示例`, `${total} examples`, `使用例 ${total} 件`, `${total} 個範例`)]} />
                   </View>
                 </View>
                 <View class="absolute right-2 top-2">

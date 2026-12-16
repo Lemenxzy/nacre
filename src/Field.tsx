@@ -1,4 +1,4 @@
-import { Text, View, context, signal } from 'nsh'
+import { Text, View, context, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from './Icon'
 import { touchPageValue, touchTextStyle } from './touch/page'
@@ -50,7 +50,13 @@ export function Field(props: FieldProps) {
   const columnWidth = () => typeof props.labelWidth === 'number' ? props.labelWidth : 96
   const columnGap = () => themedGap(16)
   const labelGap = () => touchPageValue('m-label-gap', themedGap(TOUCH ? 8 : 6, 2))
-  const horizontal = () => props.orientation === 'horizontal' && (!TOUCH || width() >= columnWidth() + columnGap() + 160)
+  /** flex（设置行）横排时量到的控件宽：控件不收缩，标签只拿剩下的宽。只在横排时更新，竖排时控件铺满、量到的不是它本来的宽 */
+  const controlWidth = signal(0)
+  // 手机横排的条件：定宽标签列放得下 160 的控件；flex 设置行要控件本来的宽 + 至少一个标签列（96），
+  // 否则标签和错误被挤成一两个字一行（2026-12-16 用户：昵称、「请输入昵称」竖着断行），这时改成标签在上、控件在下
+  const horizontal = () => props.orientation === 'horizontal' && (!TOUCH || (props.labelWidth === 'flex'
+    ? width() > 0 && width() >= controlWidth() + columnGap() + columnWidth()
+    : width() >= columnWidth() + columnGap() + 160))
   const flexible = () => horizontal() && props.labelWidth === 'flex'
   const labelRow = () => (
     <If when={props.label}>
@@ -129,7 +135,14 @@ export function Field(props: FieldProps) {
               <View class="pt-0.5">{help()}</View>
             </If>
           </View>
-          <View classList={{ 'min-w-0': !flexible(), 'flex-1': horizontal() && !flexible(), 'shrink-0': flexible() }}><FieldDetails.Provider value={props}>{props.children}</FieldDetails.Provider></View>
+          <View classList={{ 'min-w-0': !flexible(), 'flex-1': horizontal() && !flexible(), 'shrink-0': flexible() }}
+            onLayout={TOUCH && props.labelWidth === 'flex' ? (e) => {
+              // 刚从竖排切过来的那一次回报的还是铺满整行的旧宽，不算
+              const w = e.bounds.size.width
+              if (flexible() && w < untracked(width) - columnGap()) controlWidth.set(w)
+            } : undefined}>
+            <FieldDetails.Provider value={props}>{props.children}</FieldDetails.Provider>
+          </View>
         </View>
         <If when={!flexible() && (props.error || props.description)}>
           <View class="flex-row" style={{ gap: columnGap() }}>

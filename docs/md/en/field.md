@@ -2,7 +2,7 @@
 
 > One container for the label, required asterisk, description and error text; every form in the app is laid out with it. Vertical in dialogs and the right panel, horizontal on settings pages.
 
-Status: stable · Components: Field, FormActions
+Status: stable, Components: Field, FormActions
 
 ## Import
 

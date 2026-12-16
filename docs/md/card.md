@@ -2,7 +2,7 @@
 
 > 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
 
-状态：stable · 组件：Card、SectionHeader
+状态：stable，组件：Card、SectionHeader
 
 ## 引入
 
@@ -60,7 +60,7 @@ export function CardSurfaces() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardTile() {
   return (
@@ -68,7 +68,7 @@ export function CardTile() {
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title="通知方式" hint="新消息到达时如何提醒" action={<Button size="sm" variant="ghost">编辑</Button>} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>声音提醒 · Dock 角标 · 系统通知</Text>
+          <SeparatedText parts={['声音提醒', 'Dock 角标', '系统通知']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -90,7 +90,7 @@ md 内边 21，sm 内边 13（右栏、窄栏）；muted 是浅灰底的说明�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardSizes() {
   return (
@@ -98,13 +98,13 @@ export function CardSizes() {
       <View class="grow basis-[240px]">
         <Card>
           <SectionHeader title="客户资料" hint={TOUCH ? 'md：内边 16' : 'md：内边 21'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>林嘉怡 · 港股账户 · 已开户</Text>
+          <SeparatedText parts={['林嘉怡', '港股账户', '已开户']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
         <Card size="sm" testID="card-outline-sm">
           <SectionHeader title="最近工单" hint={TOUCH ? 'sm：内边 12' : 'sm：右栏、记录详情'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>T023 · 出金未到账 · 处理中</Text>
+          <SeparatedText parts={['T023', '出金未到账', '处理中']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -123,7 +123,7 @@ export function CardSizes() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function CardFlush() {
   const open = signal(false)
@@ -132,7 +132,7 @@ export function CardFlush() {
       <DisclosureRow testID="card-flush-row" expanded={open()} onPress={() => open.set(!open())}>
         <View class="flex-row items-center gap-1.5">
           <Icon name={open() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
-          <Text class={`flex-1 ${TEXT_SIZE.small} text-foreground`}>11-17 12:02 · 呼入 · 已接通</Text>
+          <SeparatedText parts={['11-17 12:02', '呼入', '已接通']} class={`flex-1 ${TEXT_SIZE.small} text-foreground`} />
         </View>
       </DisclosureRow>
       <If when={open()}>

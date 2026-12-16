@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function CardUsage() {
@@ -17,7 +17,7 @@ export function CardTile() {
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title={tx('通知方式', 'Notifications', '通知方法', '通知方式')} hint={tx('新消息到达时如何提醒', 'How you’re alerted to new messages', '新着メッセージの通知方法', '新訊息到達時如何提醒')} action={<Button size="sm" variant="ghost">{tx('编辑', 'Edit', '編集', '編輯')}</Button>} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('声音提醒 · Dock 角标 · 系统通知', 'Sound · Dock badge · System notifications', 'サウンド · Dock バッジ · システム通知', '聲音提醒 · Dock 角標 · 系統通知')}</Text>
+          <SeparatedText parts={[tx('声音提醒', 'Sound', 'サウンド', '聲音提醒'), tx('Dock 角标', 'Dock badge', 'Dock バッジ', 'Dock 角標'), tx('系统通知', 'System notifications', 'システム通知', '系統通知')]} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -36,13 +36,13 @@ export function CardSizes() {
       <View class="grow basis-[240px]">
         <Card>
           <SectionHeader title={tx('客户资料', 'Customer info', '顧客情報', '客戶資料')} hint={TOUCH ? tx('md：内边 16', 'md: 16 padding', 'md：内側余白 16', 'md：內邊 16') : tx('md：内边 21', 'md: 21 padding', 'md：内側余白 21', 'md：內邊 21')} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('林嘉怡 · 港股账户 · 已开户', 'Lin Jiayi · HK stock account · Opened', 'Lin Jiayi · 香港株口座 · 開設済み', '林嘉怡 · 港股帳戶 · 已開戶')}</Text>
+          <SeparatedText parts={[tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), tx('港股账户', 'HK stock account', '香港株口座', '港股帳戶'), tx('已开户', 'Opened', '開設済み', '已開戶')]} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
         <Card size="sm" testID="card-outline-sm">
           <SectionHeader title={tx('最近工单', 'Recent tickets', '最近のチケット', '最近工單')} hint={TOUCH ? tx('sm：内边 12', 'sm: 12 padding', 'sm：内側余白 12', 'sm：內邊 12') : tx('sm：右栏、记录详情', 'sm: right panel, record details', 'sm：右パネル、履歴詳細', 'sm：右欄、記錄詳情')} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('T023 · 出金未到账 · 处理中', 'T023 · Withdrawal not received · In progress', 'T023 · 出金未着 · 対応中', 'T023 · 出金未到帳 · 處理中')}</Text>
+          <SeparatedText parts={['T023', tx('出金未到账', 'Withdrawal not received', '出金未着', '出金未到帳'), tx('处理中', 'In progress', '対応中', '處理中')]} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -90,7 +90,7 @@ export function CardFlush() {
       <DisclosureRow testID="card-flush-row" expanded={open()} onPress={() => open.set(!open())}>
         <View class="flex-row items-center gap-1.5">
           <Icon name={open() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
-          <Text class={`flex-1 ${TEXT_SIZE.small} text-foreground`}>{tx('11-17 12:02 · 呼入 · 已接通', '11-17 12:02 · Inbound · Answered', '11-17 12:02 · 着信 · 通話済み', '11-17 12:02 · 呼入 · 已接通')}</Text>
+          <SeparatedText parts={['11-17 12:02', tx('呼入', 'Inbound', '着信', '呼入'), tx('已接通', 'Answered', '通話済み', '已接通')]} class={`flex-1 ${TEXT_SIZE.small} text-foreground`} />
         </View>
       </DisclosureRow>
       <If when={open()}>

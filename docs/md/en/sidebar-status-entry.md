@@ -2,7 +2,7 @@
 
 > A sidebar entry that carries a status (phone): expanded it is a 36pt row shaped like a nav item, ending in status text and one persistent action; collapsed it is a 36pt icon with a status dot. Pressing it grows a GrowMenu in place.
 
-Status: experimental · Components: SidebarStatusEntry
+Status: experimental, Components: SidebarStatusEntry
 
 ## Import
 
@@ -12,27 +12,27 @@ import { SidebarStatusEntry } from 'nacre'
 
 ## Usage
 
-trailing shows the status (offline / HK line · Online / an error), action holds one persistent IconButton xs outside the button (never nested); with menu it grows a menu in place like the account row, and checkable toggles set keepOpen so the menu stays.
+trailing shows the status (offline / HK line, Online / an error), action holds one persistent IconButton xs outside the button (never nested); with menu it grows a menu in place like the account row, and checkable toggles set keepOpen so the menu stays.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE } from 'nacre'
+import { View, signal } from 'nsh'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
   const online = signal(false)
   const title = () => 'Phone'
-  const status = () => (online() ? 'HK line · Online' : 'Offline')
+  const statusParts = () => (online() ? ['HK line', 'Online'] : ['Offline'])
   return (
     <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}
-        label={`${title()} · ${status()}`}
+        label={joinText([title(), ...statusParts()])}
         icon="headset"
         collapsed={false}
-        trailing={() => <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{status()}</Text>}
-        overlay={(inMenu) => <If when={online()}><PresenceDot ring kind="online" label={status()} testID={inMenu ? undefined : 'sidebar-status-dot'} /></If>}
+        trailing={() => <SeparatedText class={`truncate ${TEXT_SIZE.small} text-muted-foreground`} parts={statusParts()} />}
+        overlay={(inMenu) => <If when={online()}><PresenceDot ring kind="online" label={joinText(statusParts())} testID={inMenu ? undefined : 'sidebar-status-dot'} /></If>}
         action={<IconButton testID="sidebar-status-action" size="xs" surface="chrome" icon="phone" label="Dial" onPress={() => {}} />}
         onPress={() => open.set(true)}
         menu={{
@@ -60,7 +60,7 @@ Only the icon remains, with the overlay status dot at its bottom-right (like the
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)
@@ -71,7 +71,7 @@ export function SidebarStatusEntryCollapsed() {
       <SidebarStatusEntry
         testID="sidebar-status-collapsed"
         title={title()}
-        label={`${title()} · ${status()}`}
+        label={joinText([title(), status()])}
         icon="headset"
         collapsed
         trailing={() => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{status()}</Text>}
@@ -81,7 +81,7 @@ export function SidebarStatusEntryCollapsed() {
       />
       <SidebarStatusEntry
         title={title()}
-        label="Phone · In call 02:31"
+        label={joinText(['Phone', 'In call 02:31'])}
         icon="headset"
         collapsed
         leading={<Text class={`${TEXT_SIZE.caption} tabular-nums text-sidebar-foreground`}>02:31</Text>}

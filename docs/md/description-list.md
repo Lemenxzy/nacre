@@ -2,7 +2,7 @@
 
 > 只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。
 
-状态：experimental · 组件：DescriptionList、DescriptionItem、CopyButton、RevealableValue、CopyText
+状态：experimental，组件：DescriptionList、DescriptionItem、CopyButton、RevealableValue、CopyText
 
 ## 引入
 

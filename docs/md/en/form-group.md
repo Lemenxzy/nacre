@@ -2,7 +2,7 @@
 
 > Grouped cards for desktop settings pages: a group of settings sits in one flat card, with an optional title above and a hint below; one setting per row, with a hairline between rows. Use TouchGroup / TouchRow on touch.
 
-Status: experimental · Components: FormGroup, FormRow
+Status: experimental, Components: FormGroup, FormRow
 
 ## Import
 

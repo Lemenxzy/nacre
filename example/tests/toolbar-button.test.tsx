@@ -104,7 +104,7 @@ test('Button / IconButton 自带图标：渲染函数的图标照常显示，仍
   await button.waitFor('id:example-ButtonCustomIcon')
   expect(button.texts().some((text) => text.includes('00:12'))).toBe(true)
   const box = button.layout('id:example-ButtonCustomIcon')!
-  const warn = button.layout('id:example-ButtonCustomIcon >> text:话后处理 01:29 · 回到这通电话写服务小记')!
+  const warn = button.layout('id:example-ButtonCustomIcon >> text:话后处理 01:29，回到这通电话写服务小记')!
   expect(warn.x + warn.width).toBeLessThanOrEqual(box.x + box.width)
 
   const icon = await openPage('icon-button')

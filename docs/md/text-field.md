@@ -2,7 +2,7 @@
 
 > 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
 
-状态：stable · 组件：TextField、TouchComposer
+状态：stable，组件：TextField、TouchComposer
 
 ## 引入
 

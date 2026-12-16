@@ -2,7 +2,7 @@
 
 > A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.
 
-Status: stable · Components: Divider
+Status: stable, Components: Divider
 
 ## Import
 
@@ -73,20 +73,29 @@ export function DividerFixed() {
 
 ### Metadata row
 
-Vertical lines separate the time, channel and agent in one row, splitting it into segments more clearly than “·”.
+Vertical lines separate independent groups of metadata in one row (each with its own icon or action); segments of one line of text (person, time, status) use SeparatedText’s separator dots.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre'
 
 export function DividerMeta() {
   return (
     <View class="h-4 flex-row items-center gap-2">
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="history" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Web</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="globe" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Web</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Chen Zhiyuan</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="user" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Chen Zhiyuan</Text>
+      </View>
     </View>
   )
 }
@@ -98,7 +107,7 @@ A single line separates two groups of fields in one card; don’t draw lines bet
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DividerInCard() {
   return (
@@ -106,7 +115,7 @@ export function DividerInCard() {
       <SectionHeader title="Customer info" action={<Button size="sm" variant="ghost">Edit</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Name: Lin Jiayi</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Accounts: HK stocks · US stocks</Text>
+        <SeparatedText parts={['Accounts: HK stocks', 'US stocks']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
       <Divider />
       <View class="gap-1">

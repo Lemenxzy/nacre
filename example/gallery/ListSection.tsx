@@ -1,17 +1,17 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag } from 'nacre'
+import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'
 
 const PEOPLE = [
-  { id: 'a', name: '林嘉怡', group: '港股开户 · 一线' },
+  { id: 'a', name: '林嘉怡', group: '港股开户，一线' },
   { id: 'b', name: '陈智源', group: '' },
-  { id: 'c', name: 'Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）', group: '二线支持 · 资金与出入金 · 港股美股 · 夜班' },
+  { id: 'c', name: 'Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）', group: '二线支持，资金与出入金，港股美股，夜班' },
   { id: 'd', name: '周可欣', group: '一线' },
 ]
 
-const VIEWS = ['有效会话', '本周差评', '港股开户 · 未解决 · 近 30 天 · 二线']
+const VIEWS = ['有效会话', '本周差评', '港股开户，未解决，近 30 天，二线']
 
 export function ListSection() {
   const picked = signal<string[]>(['a'])
@@ -61,7 +61,7 @@ export function ListSection() {
             <ListActionRow title="选中（lg 36）" size="lg" selected onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" onPress={() => {}} />} />
             <ListActionRow title="禁用" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" disabled onPress={() => {}} />} />
           </View>
-          <StateEcho testID="action-row-state" value={`applied=${applied() || '—'} · rows=${views().length}`} />
+          <StateEcho testID="action-row-state" value={joinText([`applied=${applied() || '—'}`, `rows=${views().length}`])} />
         </View>
       </Section>
       <Section title="展开收起 Disclosure / DisclosureRow" testID="gallery-disclosure">
@@ -85,7 +85,7 @@ export function ListSection() {
                     <Text class="shrink-0 text-caption text-muted-foreground">已接通</Text>
                     <Icon name={call() === id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
                   </View>
-                  <Text class="truncate text-caption text-muted-foreground">3 分 12 秒 · 林嘉怡 · 开户 / 资料补充</Text>
+                  <SeparatedText class="truncate text-caption text-muted-foreground" parts={['3 分 12 秒', '林嘉怡', '开户 / 资料补充']} />
                 </DisclosureRow>
                 <If when={call() === id}>
                   <View class="px-2.5 pb-2.5">

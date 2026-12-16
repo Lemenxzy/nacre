@@ -2,7 +2,7 @@
 
 > A set of short options where several can be picked, drawn as rounded chips: feedback reasons, interest tags. Reads as a checkbox and toggles with Space; the checked chip shows a checkmark on a subtle tint, and pressing only changes the fill, without scaling.
 
-Status: experimental · Components: ChoiceChip
+Status: experimental, Components: ChoiceChip
 
 ## Import
 

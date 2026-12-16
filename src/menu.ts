@@ -1,6 +1,7 @@
 import { effect, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import type { IconName } from './Icon'
+import { joinText } from '../text'
 
 /**
  * 菜单项的种类，显式写，不靠字段推断（组件库产品化 P0）：
@@ -10,7 +11,7 @@ import type { IconName } from './Icon'
 export type MenuEntryType = 'item' | 'heading' | 'separator'
 
 /**
- * 一条菜单项。`icon` 行首 14 图标；`shortcut` 行尾快捷键（muted、tabular）；`destructive` 危险项红字；`checked` 行尾勾选列打勾（component-standard.md §9）
+ * 一条菜单项。`icon` 行首 14 图标；`detail` 行尾补充说明（状态、提示，次要色，手机上也画）；`shortcut` 行尾快捷键（muted、tabular，只在桌面画）；`destructive` 危险项红字；`checked` 行尾勾选列打勾（component-standard.md §9）
  */
 export type MenuEntry = {
   type?: MenuEntryType
@@ -18,6 +19,8 @@ export type MenuEntry = {
   disabled?: boolean
   checked?: boolean
   destructive?: boolean
+  /** 行尾的补充说明：项的状态或提示，不是快捷键；和项名一起进读屏名 */
+  detail?: string
   shortcut?: string
   icon?: IconName
   /** 行首自定义内容（在线点、头像），给了就不画 icon；宽度由调用方给 */
@@ -32,6 +35,11 @@ export type MenuEntry = {
 export function menuItemDisabled(item: { disabled?: boolean; onSelect?: () => void; submenu?: unknown }): boolean {
   return item.disabled === true || (!item.onSelect && item.submenu === undefined)
 }
+/** 菜单行的读屏名：项名与 detail 用当前语言的逗号连起来；快捷键不拼进去（和系统菜单一样） */
+export function menuItemLabel(item: { label?: string; detail?: string }): string {
+  return joinText([item.label, item.detail])
+}
+
 export type MenuPoint = { x: number; y: number }
 
 /**

@@ -2,14 +2,16 @@ import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
 import { TEXT_SIZE } from './textSize'
+import { SeparatedText } from './SeparatorDot'
+import { textParts, type PartedText } from '../text'
 
 export type PageIntroProps = {
   /** 页面大标题（「下午好，林嘉怡」） */
   title: string
   /** 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 */
   leading?: JSX.Element
-  /** 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 */
-  detail?: string
+  /** 标题后淡一档的一句（日期、分组）；几段时传数组，段间画分隔圆点。放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 */
+  detail?: PartedText
   /** detail 截断后悬停看全文（分组标签很多时） */
   detailTooltip?: string
   /** 标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起 */
@@ -54,13 +56,14 @@ export function PageIntro(props: PageIntroProps) {
             >
               {props.title}
             </Text>
-            {/* detail 直接是行里的 Text：基线对齐只看得到直接的文字子项，包一层 View 就按顶对齐，21 号标题旁的小字会浮高（2026-12-03 用户截图） */}
-            <If when={props.detail}>
-              {(detail) => (
-                <Text testID={props.testID ? `${props.testID}-detail` : undefined} class={`min-w-0 shrink truncate ${TEXT_SIZE.small} text-muted-foreground`} tooltip={textTooltip(props.detailTooltip)}>
-                  {detail()}
-                </Text>
-              )}
+            {/* detail 直接是行里的 Text（SeparatedText 就是一个 Text，圆点在行内）：基线对齐只看得到直接的文字子项，包一层 View 就按顶对齐，21 号标题旁的小字会浮高（2026-12-03 用户截图） */}
+            <If when={props.detail !== undefined && textParts(props.detail).length > 0}>
+              <SeparatedText
+                testID={props.testID ? `${props.testID}-detail` : undefined}
+                class={`min-w-0 shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}
+                tooltip={textTooltip(props.detailTooltip)}
+                parts={props.detail ?? ''}
+              />
             </If>
           </View>
         </View>

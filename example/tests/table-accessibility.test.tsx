@@ -60,20 +60,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(name()).toBe('数据表，本页 5 条记录，4 个数据列')
     // Tab 进表格：第一行成为当前行（淡品牌底就是焦点指示，不叠整块焦点框，component-standard §15 D1 D2）
     await app.keyboard.press('tab')
-    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列 · 当前第 1 行，共 5 行')
+    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列，当前第 1 行，共 5 行')
     await shotOf(app, `.nsh/shots/table-focus-${colorScheme}.png`)
     await app.keyboard.press('down')
-    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列 · 当前第 2 行，共 5 行')
+    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列，当前第 2 行，共 5 行')
     await shotOf(app, `.nsh/shots/table-row-2-${colorScheme}.png`)
     // Tab 离开：方向键不再归表格
     await app.keyboard.press('tab')
     await app.keyboard.press('down')
     await app.wait(50)
-    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列 · 当前第 2 行，共 5 行')
+    expect(name()).toBe('数据表，本页 5 条记录，4 个数据列，当前第 2 行，共 5 行')
     // Shift+Tab 回来：停在原来那一行，不跳回第一行
     await app.keyboard.press('shift+tab')
     await app.keyboard.press('down')
-    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列 · 当前第 3 行，共 5 行')
+    await app.waitUntil(() => name() === '数据表，本页 5 条记录，4 个数据列，当前第 3 行，共 5 行')
   })
 }
 
@@ -81,7 +81,7 @@ test('记录页键盘模式下，方向键选中的行由回车打开一次', as
   const app = await open('./fixtures/table-focus.tsx', { platform: 'macos', width: 1100, height: 600 })
   await app.keyboard.press('down')
   await app.keyboard.press('down')
-  expect(app.accessibility('id:sample-data-table')?.name).toBe('数据表，本页 2 条记录，1 个数据列 · 当前第 2 行，共 2 行')
+  expect(app.accessibility('id:sample-data-table')?.name).toBe('数据表，本页 2 条记录，1 个数据列，当前第 2 行，共 2 行')
   await app.keyboard.press('enter')
   await app.waitUntil(() => app.accessibility('id:opened')?.name === '陈子安')
 })
@@ -111,7 +111,7 @@ test('排序后保留键盘焦点，分页可连续翻至末页并返回', async
     await app.keyboard.press(key)
     expect(app.accessibility(sort)?.name).toBe('客户排序，' + name)
   }
-  // 页脚是「上一页 · N / M · 下一页」（Panelo tables-1），当前页读作「第 N 页」
+  // 页脚是「上一页、N / M、下一页」（Panelo tables-1），当前页读作「第 N 页」
   const current = () => app.accessibility('id:sample-page')?.name
   await app.press('id:after-table')
   await app.keyboard.press('shift+tab')

@@ -2,7 +2,7 @@
 
 > An icon-only button for toolbars, rows and the composer. The required label provides the accessible name and the desktop tooltip. Use Button for actions with visible text.
 
-Status: stable · Components: IconButton
+Status: stable, Components: IconButton
 
 ## Import
 

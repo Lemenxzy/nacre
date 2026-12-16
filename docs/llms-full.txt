@@ -1,8 +1,8 @@
-# 软电话 · 来电与拨号表头 CallPanelHeader
+# 通话表头 CallPanelHeader
 
 > 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
 
-状态：experimental · 组件：CallPanelHeader
+状态：experimental，组件：CallPanelHeader
 
 ## 引入
 
@@ -90,7 +90,7 @@ export function CallPanelHeaderExample() {
 
 > 侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。
 
-状态：experimental · 组件：SidebarStatusEntry
+状态：experimental，组件：SidebarStatusEntry
 
 ## 引入
 
@@ -100,27 +100,27 @@ import { SidebarStatusEntry } from 'nacre'
 
 ## 用法
 
-trailing 写状态（离线 / 香港热线 · 在线 / 出错原因），action 放一个 IconButton xs 的常驻操作（在按钮之外，不嵌套）；menu 给了就像账号行一样原地长出菜单，勾选项写 keepOpen 选了不收。
+trailing 写状态（离线 / 香港热线，在线 / 出错原因），action 放一个 IconButton xs 的常驻操作（在按钮之外，不嵌套）；menu 给了就像账号行一样原地长出菜单，勾选项写 keepOpen 选了不收。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE } from 'nacre'
+import { View, signal } from 'nsh'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
   const online = signal(false)
   const title = () => '电话'
-  const status = () => (online() ? '香港热线 · 在线' : '离线')
+  const statusParts = () => (online() ? ['香港热线', '在线'] : ['离线'])
   return (
     <View class="w-60 p-2 rounded-xl border border-border">
       <SidebarStatusEntry
         testID="sidebar-status"
         title={title()}
-        label={`${title()} · ${status()}`}
+        label={joinText([title(), ...statusParts()])}
         icon="headset"
         collapsed={false}
-        trailing={() => <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{status()}</Text>}
-        overlay={(inMenu) => <If when={online()}><PresenceDot ring kind="online" label={status()} testID={inMenu ? undefined : 'sidebar-status-dot'} /></If>}
+        trailing={() => <SeparatedText class={`truncate ${TEXT_SIZE.small} text-muted-foreground`} parts={statusParts()} />}
+        overlay={(inMenu) => <If when={online()}><PresenceDot ring kind="online" label={joinText(statusParts())} testID={inMenu ? undefined : 'sidebar-status-dot'} /></If>}
         action={<IconButton testID="sidebar-status-action" size="xs" surface="chrome" icon="phone" label="拨号" onPress={() => {}} />}
         onPress={() => open.set(true)}
         menu={{
@@ -148,7 +148,7 @@ export function SidebarStatusEntryUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)
@@ -159,7 +159,7 @@ export function SidebarStatusEntryCollapsed() {
       <SidebarStatusEntry
         testID="sidebar-status-collapsed"
         title={title()}
-        label={`${title()} · ${status()}`}
+        label={joinText([title(), status()])}
         icon="headset"
         collapsed
         trailing={() => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{status()}</Text>}
@@ -169,7 +169,7 @@ export function SidebarStatusEntryCollapsed() {
       />
       <SidebarStatusEntry
         title={title()}
-        label="电话 · 通话中 02:31"
+        label={joinText(['电话', '通话中 02:31'])}
         icon="headset"
         collapsed
         leading={<Text class={`${TEXT_SIZE.caption} tabular-nums text-sidebar-foreground`}>02:31</Text>}
@@ -242,7 +242,7 @@ export function SidebarStatusEntryCollapsed() {
 
 > 行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。
 
-状态：experimental · 组件：InlineAction、InlineLink
+状态：experimental，组件：InlineAction、InlineLink
 
 ## 引入
 
@@ -329,7 +329,7 @@ export function InlineLinkUsage() {
 |---|---|---|---|
 | `label` * | `string` | — | 读屏名；内容可以有分段字重与外部字阶 |
 | `tooltip` | `string` | — |  |
-| `padded` | `boolean` | — | 默认水平内缩 6pt；贴齐外部文字时关闭 |
+| `padded` | `boolean` | — | 默认左右各 6pt 底色内边距、向外挂出（文字与上下文字对齐）；整块自己排版时关闭 |
 | `disabled` | `boolean` | — |  |
 | `onPress` | `() => void` | — |  |
 | `class` | `string` | — |  |
@@ -625,12 +625,12 @@ import { proseClasses } from 'nacre'
 
 布局用 `touchPageValue(key)` 取值。组名用 `touchContentInset()` 与卡内首行文字对齐。标准数据页采用以下间距。
 
-- 页面左右边距 · `m-page-inset` · 16px
-- 卡片内边距 · `m-card-inset` · 16px
-- 分组之间 · `m-section-gap` · 20px
-- 行内上下各留 · `m-row-inset-y` · 12px
-- 相关内容之间 · `m-content-gap` · 8px
-- 标题与说明之间 · `m-label-gap` · 4px
+- 页面左右边距：`m-page-inset`，16px
+- 卡片内边距：`m-card-inset`，16px
+- 分组之间：`m-section-gap`，20px
+- 行内上下各留：`m-row-inset-y`，12px
+- 相关内容之间：`m-content-gap`，8px
+- 标题与说明之间：`m-label-gap`，4px
 
 ## 表面与投影
 
@@ -650,7 +650,7 @@ import { proseClasses } from 'nacre'
 
 > 触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。
 
-状态：stable · 组件：Button
+状态：stable，组件：Button
 
 ## 引入
 
@@ -772,7 +772,7 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
 
 export function ButtonCustomIcon() {
   return (
@@ -793,7 +793,7 @@ export function ButtonCustomIcon() {
         话后处理 01:29
       </Button>
       <Button tone="warning" align="start" class="min-w-0" icon={(state) => <Icon name="pencil" size={state.size} color={state.color} />}>
-        话后处理 01:29 · 回到这通电话写服务小记
+        {joinText(['话后处理 01:29', '回到这通电话写服务小记'])}
       </Button>
     </View>
   )
@@ -986,7 +986,7 @@ export function ReplyEditor() {
 
 > 多选与开关式确认，支持半选。框用 CheckBox，带说明文字、整行可点的用 CheckRow；回调统一 onChange(checked)。
 
-状态：stable · 组件：CheckBox、CheckRow、CheckMark
+状态：stable，组件：CheckBox、CheckRow、CheckMark
 
 ## 引入
 
@@ -1155,7 +1155,7 @@ export function CheckboxRows() {
 
 > 一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。
 
-状态：experimental · 组件：ChoiceChip
+状态：experimental，组件：ChoiceChip
 
 ## 引入
 
@@ -1289,7 +1289,7 @@ export function ChoiceChipStates() {
 
 > 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
 
-状态：stable · 组件：SelectTrigger、SelectMenu
+状态：stable，组件：SelectTrigger、SelectMenu
 
 ## 引入
 
@@ -1493,7 +1493,7 @@ export function SelectSizes() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1542,7 +1542,7 @@ export function InviteCard() {
   const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
   const invite = () => {
     const duration = expires() ? expiry : '长期有效'
-    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    summary.set(joinText([email().trim(), group(), role().label, labelOf(lang()), duration]))
     email.set('')
   }
   return (
@@ -1674,7 +1674,7 @@ export function InviteCard() {
 
 > 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
 
-状态：stable · 组件：Icon、IconBadge
+状态：stable，组件：Icon、IconBadge
 
 ## 引入
 
@@ -1864,7 +1864,7 @@ export function IconCatalog() {
 
 > 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。
 
-状态：experimental · 组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer
+状态：experimental，组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer
 
 ## 引入
 
@@ -2279,7 +2279,7 @@ export function MotionChevron() {
 
 > 工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。
 
-状态：stable · 组件：IconButton
+状态：stable，组件：IconButton
 
 ## 引入
 
@@ -2520,7 +2520,7 @@ export function IconButtonShortcut() {
 
 > 手机：工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态；手机上不显示快捷键。
 
-状态：experimental · 组件：ToolbarButton
+状态：experimental，组件：ToolbarButton
 
 ## 引入
 
@@ -2791,7 +2791,7 @@ export function ToolbarButtonKeypad() {
 
 > ⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。
 
-状态：experimental · 组件：CommandPalette、CommandTrigger
+状态：experimental，组件：CommandPalette、CommandTrigger
 
 ## 引入
 
@@ -2891,7 +2891,7 @@ export function CommandPaletteLong() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -2930,7 +2930,7 @@ export function CommandPaletteQuery() {
         onQueryChange={(q) => query.set(q)}
         items={items()}
         shouldFilter={false}
-        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
+        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <SeparatedText class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`} parts={[item.label, item.id]} /> : null}
         placeholder="输入姓名或编号"
         accessibilityLabel="搜索会话"
         emptyText="没有这个客户的会话"
@@ -3024,7 +3024,7 @@ export function CommandPaletteQuery() {
 
 > 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
 
-状态：stable · 组件：TextField、TouchComposer
+状态：stable，组件：TextField、TouchComposer
 
 ## 引入
 
@@ -3320,7 +3320,7 @@ export function TextFieldAffixes() {
 
 > 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 
-状态：stable · 组件：SearchField
+状态：stable，组件：SearchField
 
 ## 引入
 
@@ -3533,7 +3533,7 @@ export function SearchFieldArrow() {
 
 > 标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。
 
-状态：stable · 组件：Field、FormActions
+状态：stable，组件：Field、FormActions
 
 ## 引入
 
@@ -3783,7 +3783,7 @@ export function FieldHorizontal() {
 
 > 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
 
-状态：stable · 组件：Segmented
+状态：stable，组件：Segmented
 
 ## 引入
 
@@ -3923,7 +3923,7 @@ export function SegmentedDisabled() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 const volume = {
   today: {
@@ -3981,12 +3981,10 @@ export function TrafficReport() {
         ]} />
       <View class="flex-row items-center justify-between">
         <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-          {active() === null ? '峰值 ' : ''}{point().label} · {point().value}
-        </Text>
+        <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[`${active() === null ? '峰值 ' : ''}${point().label}`, point().value]} />
       </View>
       <ColumnChart testID="report-chart" class="h-40" data={data()} onActiveChange={active.set}
-        describe={d => `${d.label} · ${d.value}`}
+        describe={d => joinText([d.label, d.value])}
         accessibilityLabel="会话趋势" />
     </Card>
   )
@@ -4052,7 +4050,7 @@ export function TrafficReport() {
 
 > 手机：切一块区域里几个大分区的一级导航：栏高 44，当前项前景色 + 底部 3pt 品牌色指示条，其余次要色；放不下时整条横向滚动、右缘渐隐。受控 value + onChange。
 
-状态：experimental · 组件：Tabs、TabPanel
+状态：experimental，组件：Tabs、TabPanel
 
 ## 引入
 
@@ -4442,7 +4440,7 @@ export function TabsRailLayouts() {
 
 > 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。
 
-状态：experimental · 组件：TouchNavigationBar、TouchTabBar
+状态：experimental，组件：TouchNavigationBar、TouchTabBar
 
 ## 引入
 
@@ -4520,7 +4518,7 @@ export function TouchNavigationUsage() {
 
 > 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
 
-状态：experimental · 组件：SwipeRow、closeSwipeRows
+状态：experimental，组件：SwipeRow、closeSwipeRows
 
 ## 引入
 
@@ -4534,7 +4532,7 @@ import { SwipeRow, closeSwipeRows } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
 
 export function SwipeRowUsage() {
   const people = signal([
@@ -4559,7 +4557,7 @@ export function SwipeRowUsage() {
             <Avatar name={person.name} />
             <View class="flex-1 min-w-0">
               <Text class={`${TEXT_SIZE.body} text-foreground`}>{person.name}</Text>
-              <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{flagged().includes(person.id) ? '已标记 · ' + person.note : person.note}</Text>
+              <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground`} parts={[flagged().includes(person.id) ? '已标记' : null, person.note]} />
             </View>
           </View>
         </SwipeRow>
@@ -4617,7 +4615,7 @@ export function SwipeRowUsage() {
 
 > 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
 
-状态：experimental · 组件：MediaButton
+状态：experimental，组件：MediaButton
 
 ## 引入
 
@@ -4817,7 +4815,7 @@ export function MediaButtonStates() {
 
 > 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
 
-状态：experimental · 组件：MediaViewer
+状态：experimental，组件：MediaViewer
 
 ## 引入
 
@@ -4840,9 +4838,9 @@ function photo(width: number, height: number, from: string, to: string): string 
 }
 
 const ITEMS: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: '陈智源 · 10:24' },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: '陈智源 · 10:25' },
-  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: '林嘉怡 · 10:31' },
+  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
+  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
+  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
 ]
 
 export function MediaViewerUsage() {
@@ -4928,7 +4926,7 @@ export function MediaViewerUsage() {
 
 > 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 
-状态：experimental · 组件：Combobox、SelectMenu、ComboboxPopover、TouchComboboxSheet、TouchValueRow
+状态：experimental，组件：Combobox、SelectMenu、ComboboxPopover、TouchComboboxSheet、TouchValueRow
 
 ## 引入
 
@@ -4955,7 +4953,7 @@ const agents = () => {
     { value: 'f', label: '王雨桐', group: tier3 },
     { value: 'g', label: '黄子轩', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: '欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', group: tier3 },
+    { value: 'i', label: '欧阳晓晴（香港机构客户服务部，高净值专属通道）', group: tier3 },
     { value: 'j', label: '刘思远', group: tier3 },
     { value: 'k', label: '郑嘉豪', group: tier3 },
   ]
@@ -5174,7 +5172,7 @@ const agents = () => {
     { value: 'f', label: '王雨桐', group: tier3 },
     { value: 'g', label: '黄子轩', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: '欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', group: tier3 },
+    { value: 'i', label: '欧阳晓晴（香港机构客户服务部，高净值专属通道）', group: tier3 },
     { value: 'j', label: '刘思远', group: tier3 },
     { value: 'k', label: '郑嘉豪', group: tier3 },
   ]
@@ -5469,7 +5467,7 @@ export function ComboboxAsync() {
 
 > 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
 
-状态：stable · 组件：Cascader、TouchCascader、TouchCascaderSheet
+状态：stable，组件：Cascader、TouchCascader、TouchCascaderSheet
 
 ## 引入
 
@@ -5715,7 +5713,7 @@ export function CascaderSearchText() {
 
 > 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 
-状态：stable · 组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SwatchPicker
+状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SwatchPicker
 
 ## 引入
 
@@ -5965,7 +5963,7 @@ export function SwatchPickerExample() {
 
 > 立即生效的二选一设置；要点保存才生效的用勾选。默认轨道在桌面为 32 × 18，手机为 64 × 28。轨道与滑块跟随 sm 档的高度和圆角，手机按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。
 
-状态：stable · 组件：Switch
+状态：stable，组件：Switch
 
 ## 引入
 
@@ -6115,7 +6113,7 @@ export function SwitchInverse() {
 
 > 在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。
 
-状态：stable · 组件：Slider
+状态：stable，组件：Slider
 
 ## 引入
 
@@ -6275,7 +6273,7 @@ export function SliderDisabled() {
 
 > 以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。
 
-状态：experimental · 组件：TimeField
+状态：experimental，组件：TimeField
 
 ## 引入
 
@@ -6357,7 +6355,7 @@ export function TimeFieldDisabled() {
 
 > 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 
-状态：stable · 组件：Tag、ToneDot
+状态：stable，组件：Tag、ToneDot
 
 ## 引入
 
@@ -6469,7 +6467,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI 差错 · 未致歉" onPress={() => located.update((n) => n + 1)} />
+      <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$已定位 ${located()}$ 次`}</Text>
@@ -6483,9 +6481,9 @@ export function TagPressable() {
 备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，键盘可以连删。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TagSelectable() {
   const words = signal(['需回电', '已转二线', '资料待补', 'VIP', '投诉倾向'])
@@ -6523,7 +6521,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} />
       </View>
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{`$已选：${picked().join('、') || '无'} · $共 ${words().length}$ 个`}</Text>
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$已选：${picked().join('、') || '无'}`, `$共 ${words().length}$ 个`]} />
     </View>
   )
 }
@@ -6604,7 +6602,7 @@ export function TagSelectable() {
 
 > 未读与待处理的计数：0 不显示，超过 99 显示 99+；dot 支持 8pt 提醒点和 6pt 录音或通话状态点。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。
 
-状态：stable · 组件：Badge
+状态：stable，组件：Badge
 
 ## 引入
 
@@ -6788,7 +6786,7 @@ export function BadgeDot() {
 
 > 坐席的在线 / 小休 / 离线：PresenceDot 是 8pt 圆点（可叠在头像上），Pill 是圆点 + 文字的胶囊；不带状态的 Pill 是纯文字的分组、技能标签。
 
-状态：stable · 组件：PresenceDot、Pill
+状态：stable，组件：PresenceDot、Pill
 
 ## 引入
 
@@ -6973,7 +6971,7 @@ export function PresenceOnAvatar() {
 
 > 代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。
 
-状态：stable · 组件：Avatar、AvatarCropper
+状态：stable，组件：Avatar、AvatarCropper
 
 ## 引入
 
@@ -7149,7 +7147,7 @@ export function AvatarWithPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -7177,7 +7175,7 @@ export function AvatarCropperExample() {
         cancelLabel="取消"
         zoomLabel="缩放"
         areaLabel="拖动调整位置"
-        hint="PNG/JPG · ≤ 2MB · 推荐 600×600"
+        hint={joinText(['PNG/JPG', '≤ 2MB', '推荐 600×600'])}
         busy={busy()}
         onCancel={() => src.set(null)}
         onConfirm={async (crop) => {
@@ -7307,7 +7305,7 @@ export function AvatarPressable() {
 
 > 看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。
 
-状态：stable · 组件：StatCard、StatCardGroup、StatStrip
+状态：stable，组件：StatCard、StatCardGroup、StatStrip
 
 ## 引入
 
@@ -7649,7 +7647,7 @@ export function StatCardStates() {
 
 > 看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
 
-状态：experimental · 组件：ColumnChart、BarList、LineChart、Sparkline、DonutChart、ChartLegend、ProgressRing
+状态：experimental，组件：ColumnChart、BarList、LineChart、Sparkline、DonutChart、ChartLegend、ProgressRing
 
 ## 引入
 
@@ -7662,9 +7660,9 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { ColumnDatum } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
 
@@ -7680,11 +7678,11 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? `$最忙 ${d.label} · ${d.value}${unit()}` : `${d.label} · ${d.value}${unit()}`
+    return i === null ? [`$最忙 ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-usage"
         class="h-40"
@@ -7739,8 +7737,8 @@ export function ColumnChartDaily() {
 看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
 
 ```tsx
-import { LineChart, TEXT_SIZE } from 'nacre'
-import { Text, View, signal } from 'nsh'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
 
@@ -7751,11 +7749,11 @@ export function LineChartUsage() {
   const unit = () => '个会话'
   const readout = () => {
     const i = active()
-    return i === null ? `$今日 ${CHATS.reduce((a, b) => a + b, 0)}${unit()}` : `${HOUR_LABELS[i]} · ${CHATS[i]}${unit()}`
+    return i === null ? [`$今日 ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"
@@ -8054,7 +8052,7 @@ export function BarListUsage() {
 
 > 只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。
 
-状态：experimental · 组件：DescriptionList、DescriptionItem、CopyButton、RevealableValue、CopyText
+状态：experimental，组件：DescriptionList、DescriptionItem、CopyButton、RevealableValue、CopyText
 
 ## 引入
 
@@ -8388,7 +8386,7 @@ export function CopyButtonUsage() {
 
 > 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
 
-状态：experimental · 组件：Timeline
+状态：experimental，组件：Timeline
 
 ## 引入
 
@@ -8444,7 +8442,7 @@ export function TimelineCurrent() {
         size="md"
         items={[
           { id: 'ivr', marker: 'default', content: '进入 IVR' },
-          { id: 'queue', marker: 'muted', content: '排队 · 32 秒' },
+          { id: 'queue', marker: 'muted', content: '排队，32 秒' },
           {
             id: 'talk',
             marker: 'success',
@@ -8530,7 +8528,7 @@ export function TimelineCollapse() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -8564,10 +8562,10 @@ export function TimelineSteps() {
               id: 'review',
               marker: 'failed',
               testID: 'timeline-steps-failed',
-              title: <Text class={`${TEXT_SIZE.small} text-destructive-text`}>一级审批 · 已驳回</Text>,
+              title: <SeparatedText parts={['一级审批', '已驳回']} class={`${TEXT_SIZE.small} text-destructive-text`} />,
               content: time('2026-11-05 11:02'),
             },
-            { id: 'end', marker: 'failed', title: '流程结束 · 已驳回' },
+            { id: 'end', marker: 'failed', title: '流程结束，已驳回' },
           ]}
         />
       </View>
@@ -8743,7 +8741,7 @@ export function TimelineRich() {
 
 > 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
 
-状态：stable · 组件：Highlight
+状态：stable，组件：Highlight
 
 ## 引入
 
@@ -8872,7 +8870,7 @@ export function HighlightMatches() {
 
 > 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
 
-状态：stable · 组件：Kbd
+状态：stable，组件：Kbd
 
 ## 引入
 
@@ -9000,7 +8998,7 @@ export function KbdBare() {
 
 > 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
 
-状态：stable · 组件：Card、SectionHeader
+状态：stable，组件：Card、SectionHeader
 
 ## 引入
 
@@ -9058,7 +9056,7 @@ export function CardSurfaces() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardTile() {
   return (
@@ -9066,7 +9064,7 @@ export function CardTile() {
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title="通知方式" hint="新消息到达时如何提醒" action={<Button size="sm" variant="ghost">编辑</Button>} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>声音提醒 · Dock 角标 · 系统通知</Text>
+          <SeparatedText parts={['声音提醒', 'Dock 角标', '系统通知']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -9088,7 +9086,7 @@ md 内边 21，sm 内边 13（右栏、窄栏）；muted 是浅灰底的说明�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardSizes() {
   return (
@@ -9096,13 +9094,13 @@ export function CardSizes() {
       <View class="grow basis-[240px]">
         <Card>
           <SectionHeader title="客户资料" hint={TOUCH ? 'md：内边 16' : 'md：内边 21'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>林嘉怡 · 港股账户 · 已开户</Text>
+          <SeparatedText parts={['林嘉怡', '港股账户', '已开户']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
         <Card size="sm" testID="card-outline-sm">
           <SectionHeader title="最近工单" hint={TOUCH ? 'sm：内边 12' : 'sm：右栏、记录详情'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>T023 · 出金未到账 · 处理中</Text>
+          <SeparatedText parts={['T023', '出金未到账', '处理中']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -9121,7 +9119,7 @@ export function CardSizes() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function CardFlush() {
   const open = signal(false)
@@ -9130,7 +9128,7 @@ export function CardFlush() {
       <DisclosureRow testID="card-flush-row" expanded={open()} onPress={() => open.set(!open())}>
         <View class="flex-row items-center gap-1.5">
           <Icon name={open() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
-          <Text class={`flex-1 ${TEXT_SIZE.small} text-foreground`}>11-17 12:02 · 呼入 · 已接通</Text>
+          <SeparatedText parts={['11-17 12:02', '呼入', '已接通']} class={`flex-1 ${TEXT_SIZE.small} text-foreground`} />
         </View>
       </DisclosureRow>
       <If when={open()}>
@@ -9251,7 +9249,7 @@ export function CardSectionHeader() {
 
 > 桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。
 
-状态：experimental · 组件：FormGroup、FormRow
+状态：experimental，组件：FormGroup、FormRow
 
 ## 引入
 
@@ -9417,7 +9415,7 @@ export function FormGroupContent() {
 
 > 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
 
-状态：stable · 组件：Divider
+状态：stable，组件：Divider
 
 ## 引入
 
@@ -9488,20 +9486,29 @@ export function DividerFixed() {
 
 ### 元信息行
 
-一行里的时间、渠道、坐席用竖线隔开，比「·」更清楚地分成几段。
+一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre'
 
 export function DividerMeta() {
   return (
     <View class="h-4 flex-row items-center gap-2">
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="history" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>网页</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="globe" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>网页</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>陈智源</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="user" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>陈智源</Text>
+      </View>
     </View>
   )
 }
@@ -9513,7 +9520,7 @@ export function DividerMeta() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DividerInCard() {
   return (
@@ -9521,7 +9528,7 @@ export function DividerInCard() {
       <SectionHeader title="客户资料" action={<Button size="sm" variant="ghost">编辑</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>姓名：林嘉怡</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>账户：港股 · 美股</Text>
+        <SeparatedText parts={['账户：港股', '美股']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
       <Divider />
       <View class="gap-1">
@@ -9571,11 +9578,224 @@ export function DividerInCard() {
 
 ---
 
+# 分隔圆点 SeparatedText
+
+> 把几段文字（人、时间、状态）连成一行，段与段之间画一个实心小圆点。圆点是组件库绘制的矢量图形，不用中点字符：字符的高低、粗细、两侧留白随字体和语言变，圆点在每种语言里都一样。
+
+状态：experimental，组件：SeparatedText、SeparatorDot
+
+## 引入
+
+```tsx
+import { SeparatedText, SeparatorDot } from 'nacre'
+```
+
+## 用法
+
+parts 传各段，空串、null、undefined、false 自动跳过。class 照抄原来那个 Text 的类（字号、颜色、截断），整段仍是一个 Text：放在原来的位置，基线、截断都不变。圆点用装饰色 text-tertiary，直径按字号推出（12–14 号字 3pt，16 号 4pt，20 号 5pt），两侧各留 4。
+
+```tsx
+import { View } from 'nsh'
+import { SeparatedText, TEXT_SIZE } from 'nacre'
+
+export function SeparatedTextUsage() {
+  const agent = '林嘉怡'
+  const status = '已处理'
+  return (
+    <View class="gap-2">
+      <SeparatedText testID="demo-separated-usage" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[agent, '11-24 14:05', status]} />
+      {/* 空段（没有客服时）自动跳过，不会留下两个相邻的圆点 */}
+      <SeparatedText testID="demo-separated-skip" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={['', '11-24 14:05', status]} />
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 跟随字号
+
+圆点放在 Text 里是行内元素，中心落在数字、汉字的中线；直径从 class 里的字阶类推出，也可以用 size 指定。
+
+```tsx
+import { View } from 'nsh'
+import { SeparatedText, TEXT_SIZE } from 'nacre'
+
+export function SeparatedTextSizes() {
+  const parts = ['会话详情', '#9002', '陈智源']
+  return (
+    <View testID="demo-separated-sizes" class="gap-3">
+      <SeparatedText testID="demo-separated-12" class={`${TEXT_SIZE.small} text-foreground`} parts={parts} />
+      <SeparatedText testID="demo-separated-13" class={`${TEXT_SIZE.body} text-foreground`} parts={parts} />
+      <SeparatedText testID="demo-separated-16" class={`${TEXT_SIZE.title} font-medium text-foreground`} parts={parts} />
+    </View>
+  )
+}
+```
+
+### 截断与折行
+
+truncate 时整串从末尾截断，和原来一个 Text 一样；截断的是用户数据时用 tooltip 给全文（纯文字处用 joinText 连）。会折行时圆点留在上一行末尾，不落到下一行行首。
+
+```tsx
+import { View } from 'nsh'
+import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+
+export function SeparatedTextTruncate() {
+  const parts = ['陈智源', '2026-12-16 10:23:45', '港股开户']
+  return (
+    <View class="w-56 max-w-full gap-2">
+      <SeparatedText
+        testID="demo-separated-truncate"
+        class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}
+        tooltip={textTooltip(joinText(parts))}
+        parts={parts}
+      />
+      <View class="w-40">
+        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground`} parts={[...parts, '二线支持']} />
+      </View>
+    </View>
+  )
+}
+```
+
+### 接在元素后面
+
+leading 在第一段前也画一个圆点，用于这行字接在徽记、可点的号码后面；圆点左侧不留白，由所在行的 gap 给（gap-1 时两侧都是 4）。
+
+```tsx
+import { Text, View } from 'nsh'
+import { Pill, SeparatedText, TEXT_SIZE } from 'nacre'
+
+export function SeparatedTextLeading() {
+  return (
+    <View class="flex-row items-center gap-1 min-w-0">
+      <Pill label="呼入" />
+      <Text class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>+852 9123 4567</Text>
+      <SeparatedText testID="demo-separated-leading" leading class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={['香港', 'UID 10086']} />
+    </View>
+  )
+}
+```
+
+### 段里放元素
+
+段可以是嵌套的 Text 片段（换颜色）或行内元素，这时读屏名由调用方给。直接在自己的 Text 里放 SeparatorDot 也行，color="inherit" 让圆点跟随文字颜色。
+
+```tsx
+import { Text, View } from 'nsh'
+import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre'
+
+export function SeparatedTextParts() {
+  const group = '港股'
+  const item = '融资交易'
+  return (
+    <View class="gap-2">
+      <SeparatedText
+        testID="demo-separated-spans"
+        class={`${TEXT_SIZE.body} text-foreground`}
+        accessibilityLabel={joinText([group, item])}
+        parts={[<Text class="text-muted-foreground">{group}</Text>, item]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-foreground`}>
+        已选 3 项
+        <SeparatorDot size="small" color="inherit" />
+        全部清除
+      </Text>
+    </View>
+  )
+}
+```
+
+### 组件属性收分段
+
+PaneHeader、DrawerHeader 的 title / detail，PageIntro 的 detail，MediaViewer 的 subtitle，SidebarAccount 的 status，GrowMenuFooter 的 subtitle，RecordDisclosure 的 meta，TouchGroup 的 title 收字符串或分段数组（PartedText），数组按分隔圆点画。
+
+```tsx
+import { View } from 'nsh'
+import { PaneHeader } from 'nacre'
+
+export function SeparatedTextProps() {
+  return (
+    <View class="w-96 max-w-full rounded-lg border border-border">
+      <PaneHeader
+        testID="demo-separated-header"
+        size="panel"
+        title={['会话详情', '#9002', '陈智源']}
+        detail={['网页', '已结束']}
+      />
+    </View>
+  )
+}
+```
+
+## 无障碍
+
+- 圆点是装饰，不进读屏树。
+- 各段都是文字时，读屏名是各段用当前语言的逗号类标点连起来（中文「，」、英文「, 」、日文「、」）；段里有元素时传 accessibilityLabel。
+- 画不了圆点的地方（系统通知、原生菜单、窗口标题、悬停提示、读屏名、复制与导出的文字）用 joinText 连，不写中点字符。
+
+## 该用 / 不该用
+
+**该用**
+
+- 元信息行、标题后的补充信息用 SeparatedText
+- 组件属性收 PartedText 时直接传数组
+- 纯文字场景用 joinText
+- 测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串
+
+**不该用**
+
+- 用中点字符（U+00B7）或其他点状字符拼分隔
+- 在 flex 行里把 SeparatorDot 直接当子项摆、自己包 Text 或写负边距；放进 Text 里，确实要横排时给 rowGap
+- 为了分隔把一句话拆成多个并排的 Text（截断与基线会各管各的）
+
+## API
+
+### SeparatedText
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `parts` * | `string \| readonly SeparatedPart[]` | — | 各段，按顺序用圆点连起来；空串、null、undefined、false 跳过，不会留下相邻的两个圆点。传字符串就是只有一段（库组件收 PartedText 的属性直接交过来） |
+| `class` | `string` | — | 原来那个 Text 的类：字号、颜色、`truncate`、`flex-1 min-w-0` 等原样给；圆点大小按其中的字阶类推出 |
+| `classList` | `Record<string, boolean \| null \| undefined>` | — |  |
+| `leading` | `boolean` | — | 第一段前面也画一个圆点：这行字接在另一个元素（徽记、可点的号码）后面时用，圆点左侧的留白由所在行的 gap 给 |
+| `size` | `TextSizeName` | — | 字阶；不给时从 class 里的字阶类推出 |
+| `dotColor` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 圆点颜色，同 SeparatorDot 的 color |
+| `tooltip` | `JSX.Element` | — | 悬停提示（截断时看全文），同 Text 的 tooltip |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时各段都是文字就用 joinText 连起来（「a，b」），有元素段时由调用方给 |
+| `role` | `'header'` | — | 读屏角色：标题位置（栏头、抽屉标题）给 `header` |
+| `accessibilityLevel` | `number` | — | 读屏标题层级，配 role="header" |
+| `testID` | `string` | — | 圆点是 `<testID>-dot-<i>`（第 i 段前的那个，从 1 起；leading 的是 `-dot-lead`） |
+
+\* 必填
+
+### SeparatorDot
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `size` | `TextSizeName` | `'body'` | 所在文字的字阶，决定直径 |
+| `fontSize` | `number` | — | 直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 size |
+| `color` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 颜色：语义 token，或 `'inherit'` 跟随所在文字的颜色（圆点要和文字同样醒目时） |
+| `inset` | `'both' \| 'end'` | `'both'` | 左右留白：`both` 两侧各 4；`end` 只留右侧，左侧由所在行的 gap 给（接在另一个元素后面的第一个圆点） |
+| `rowGap` | `number` | `0` | 不在 `<Text>` 里、直接放在 flex 行里时给：这一行 `gap-N` 的 N（没有 gap 给 0）。 圆点自带同字阶的 Text 外壳，并抵掉两侧的 gap，左右留白仍是各 4，不随行的 gap 变 |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+## 相关
+
+- 分隔线 Divider（divider）
+- 栏头 PaneHeader（pane-header）
+- 记录条 RecordDisclosure（record-disclosure）
+
+---
+
 # 滚动区 ScrollArea
 
 > 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 
-状态：stable · 组件：ScrollArea
+状态：stable，组件：ScrollArea
 
 ## 引入
 
@@ -9772,7 +9992,7 @@ export function ScrollAreaOnScroll() {
 
 > 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 
-状态：stable · 组件：Disclosure、DisclosureContent、DisclosureRow
+状态：stable，组件：Disclosure、DisclosureContent、DisclosureRow
 
 ## 引入
 
@@ -9785,8 +10005,8 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 21；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { View, signal } from 'nsh'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -9794,7 +10014,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text></DisclosureContent>
+        <DisclosureContent><SeparatedText parts={['服务态度 5 分', '问题已解决', '无违规用语']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
       </If>
     </View>
   )
@@ -9890,7 +10110,7 @@ variant="section" + chevron="end"：图标、标题、紧跟标题的条数（co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -9903,7 +10123,7 @@ export function DisclosureSection() {
         leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
         title="服务小记"
         count={3}
-        trailing={<Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>林嘉怡 · 11-24 14:05</Text>}
+        trailing={<SeparatedText parts={['林嘉怡', '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
@@ -9917,7 +10137,7 @@ export function DisclosureSection() {
 
 ### 分组头与独立操作
 
-variant="group" + size="sm"：列表的分组头（size 给定高与左右内边距，不用自己写高度），条数用 count（写成「· N」，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
+variant="group" + size="sm"：列表的分组头（size 给定高与左右内边距，不用自己写高度），条数用 count（写成分隔圆点加 N，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -9995,11 +10215,11 @@ DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 const calls = () => [
-  { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: '3 分 12 秒 · 林嘉怡 · 开户 / 资料补充' },
-  { id: 'c2', time: '昨天 09:40', direction: '呼出', status: '未接通', summary: '回访 · 陈智源 · 出金未到账' },
+  { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
+  { id: 'c2', time: '昨天 09:40', direction: '呼出', status: '未接通', summary: ['回访', '陈智源', '出金未到账'] },
 ]
 
 export function DisclosureRows() {
@@ -10010,7 +10230,7 @@ export function DisclosureRows() {
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
-            accessibilityLabel={`${call.time} · ${call.direction} · ${call.status}`}
+            accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
           >
@@ -10021,7 +10241,7 @@ export function DisclosureRows() {
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
               <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
             </View>
-            <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.summary}</Text>
+            <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
             <View class="px-2.5 pb-2.5">
@@ -10043,13 +10263,13 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
     <View class="w-50 max-w-full gap-2">
-      <Disclosure title="港股开户 · 未解决 · 近 30 天 · 二线支持" expanded={open()} onPress={() => open.update((v) => !v)} />
+      <Disclosure title={joinText(['港股开户', '未解决', '近 30 天', '二线支持'])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
       </If>
@@ -10104,7 +10324,7 @@ export function DisclosureLongTitle() {
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
+| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |
@@ -10153,7 +10373,7 @@ export function DisclosureLongTitle() {
 
 > 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
 
-状态：experimental · 组件：RecordDisclosure、joinRecordParts
+状态：experimental，组件：RecordDisclosure、joinRecordParts
 
 ## 引入
 
@@ -10163,7 +10383,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre'
 
 ## 用法
 
-主行传片段数组，组件用「 · 」隔开；元信息用 joinRecordParts 连成一行；状态放 status（Tag dot），一次只展开一条。
+主行传片段数组，组件用分隔圆点隔开；元信息用 joinRecordParts 连成一行（片段之间用当前语言的逗号隔开）；状态放 status（Tag dot），一次只展开一条。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -10173,7 +10393,7 @@ const calls = () => [
   {
     id: 'c1',
     title: ['12-09 18:05', '呼入', '香港热线'],
-    meta: joinRecordParts(['3 分 12 秒', '林嘉怡']),
+    meta: ['3 分 12 秒', '林嘉怡'],
     summary: '客户已补交地址证明，待审核后回电。',
     status: '已接通',
     talked: true,
@@ -10181,7 +10401,7 @@ const calls = () => [
   {
     id: 'c2',
     title: ['12-08 09:40', '呼出'],
-    meta: joinRecordParts(['等待 41 秒', '陈智源']),
+    meta: ['等待 41 秒', '陈智源'],
     summary: '',
     status: '未接通',
     talked: false,
@@ -10259,14 +10479,14 @@ export function RecordDisclosurePending() {
 ## 无障碍
 
 - 头部 role 是 button，展开态读作 expanded / collapsed。
-- 行内内容多时给 accessibilityLabel 一个简短的读屏名（时间 · 类型 · 状态）。
+- 行内内容多时给 accessibilityLabel 一个简短的读屏名（时间、类型、状态）。
 
 ## 该用 / 不该用
 
 **该用**
 
 - 同一列表里的记录都用它，一次只展开一条
-- 主行写时间 · 类型 · 渠道，元信息写时长 · 客服
+- 主行写时间、类型、渠道，元信息写时长、客服
 - 展开内容要取数时传 pending
 
 **不该用**
@@ -10283,9 +10503,9 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
-| `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
+| `meta` | `PartedText \| JSX.Element` | — | 主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放 |
 | `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
@@ -10314,7 +10534,7 @@ export function RecordDisclosurePending() {
 
 > 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
-状态：experimental · 组件：PaneHeader、PageIntro、PaneStack
+状态：experimental，组件：PaneHeader、PageIntro、PaneStack
 
 ## 引入
 
@@ -10514,7 +10734,7 @@ export function PageIntroUsage() {
       <PageIntro
         testID="intro-usage"
         title="下午好，林嘉怡"
-        detail="11月5日周四 · VIP 客服组 · 港股组"
+        detail={['11月5日周四', 'VIP 客服组', '港股组']}
         aside={
           <View class="flex-row items-center gap-1.5">
             <View class="w-1.5 h-1.5 rounded-full bg-success" />
@@ -10603,9 +10823,9 @@ export function PaneHeaderCustom() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
-| `title` | `string` | — | 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
+| `title` | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
 | `size` | `PaneHeaderSize` | — |  |
-| `detail` | `string \| number \| JSX.Element` | — | 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
+| `detail` | `PartedText \| number \| JSX.Element` | — | 标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
@@ -10623,7 +10843,7 @@ export function PaneHeaderCustom() {
 |---|---|---|---|
 | `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
 | `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
-| `detail` | `string` | — | 标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
+| `detail` | `PartedText` | — | 标题后淡一档的一句（日期、分组）；几段时传数组，段间画分隔圆点。放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
 | `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
 | `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起 |
 | `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
@@ -10656,7 +10876,7 @@ export function PaneHeaderCustom() {
 
 > 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
 
-状态：stable · 组件：ListRow、ListBox、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
+状态：stable，组件：ListRow、ListBox、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
 
 ## 引入
 
@@ -10836,13 +11056,13 @@ ListActionRow：点行套用，行尾 IconButton 删除，两者互不触发；s
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
 
 export function ListActionRows() {
   const views = signal([
     '有效会话',
     '本周差评',
-    '港股开户 · 未解决 · 近 30 天 · 二线',
+    joinText(['港股开户', '未解决', '近 30 天', '二线']),
   ])
   const applied = signal('')
   // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
@@ -10882,16 +11102,16 @@ export function ListActionRows() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
 
 export function ListTwoLine() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
-        <ListRow title="林嘉怡" subtitle="港股开户 · 一线" leading={<Avatar name="林嘉怡" size={22} />} onPress={() => {}} />
+        <ListRow title="林嘉怡" subtitle={joinText(['港股开户', '一线'])} leading={<Avatar name="林嘉怡" size={22} />} onPress={() => {}} />
         <ListRow
           title="Michael Wong（客服主管，负责港美股开户与资金问题的二线支持）"
-          subtitle="二线支持 · 资金与出入金 · 港股美股 · 夜班"
+          subtitle={joinText(['二线支持', '资金与出入金', '港股美股', '夜班'])}
           leading={<Avatar name="Michael Wong" size={22} />}
           onPress={() => {}}
         />
@@ -10910,7 +11130,7 @@ content 显示标题和摘要，leading 贴顶。自适应高度的行可把标�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 const notices = () => [
   {
@@ -10939,7 +11159,7 @@ export function ListCompound() {
           {NOTICES.map((notice) => (
             <ListRow
               testID={`compound-${notice.id}`}
-              accessibilityLabel={[notice.title, notice.at, notice.tag, notice.body].filter(Boolean).join(' · ')}
+              accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
               onContextMenu={() => last.set(`$右键：${notice.title}`)}
@@ -11077,7 +11297,7 @@ export function ListDisabledCompound() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFlush() {
   const rows = [
@@ -11093,7 +11313,7 @@ export function ListFlush() {
           <ListRow
             flush
             testID={`flush-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -11124,7 +11344,7 @@ export function ListFlush() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFixedHeight() {
   const rows = [
@@ -11139,7 +11359,7 @@ export function ListFixedHeight() {
         {rows.map((row) => (
           <ListRow
             testID={`fixed-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -11212,7 +11432,7 @@ export function ListFixedHeight() {
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
-| `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
+| `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -11302,7 +11522,7 @@ export function ListFixedHeight() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `testID` | `string` | — |  |
-| `title` | `string` | — |  |
+| `title` | `PartedText` | — |  |
 | `hint` | `string` | — |  |
 | `plain` | `boolean` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -11347,7 +11567,7 @@ export function ListFixedHeight() {
 
 > 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 
-状态：stable · 组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
+状态：stable，组件：FilterBar、FilterChip、KeywordSearch、MultiEditor、TreeEditor、RangeEditor、DateRangeEditor、TextEditor、SkinnedCalendar
 
 ## 引入
 
@@ -11890,7 +12110,7 @@ export function FilterBarOverflow() {
 
 > 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 
-状态：stable · 组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar、SortMenu
+状态：stable，组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar、SortMenu
 
 ## 引入
 
@@ -11993,8 +12213,8 @@ export function TableRowActions() {
 先翻到第 2 页，再从「筛选」选状态。选「已完结」回到第 1 页，选「已撤回」会得到零条结果。只有清空条件能恢复数据时才传 onClearFilters；点「清空筛选」回到全部 23 条。自带 render 的格子按行读数据，翻页后跟着换。
 
 ```tsx
-import { Text, View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE } from 'nacre'
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { FilterField, FilterValues, QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -12040,7 +12260,7 @@ export function TablePaged() {
         columns={[
           ...columns(),
           // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
-          { key: 'summary', title: '摘要', width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+          { key: 'summary', title: '摘要', width: 200, render: (row) => <SeparatedText class={`${TEXT_SIZE.body} text-text-secondary`} parts={[row.id, row.status]} /> },
         ]}
         rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
@@ -12150,7 +12370,7 @@ expanded 指定展开的行，renderExpanded 给它下方的内容（明细、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -12188,7 +12408,7 @@ export function TableExpanded() {
         expanded={expanded()}
         renderExpanded={(row) => (
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
-            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 创建 → 09:20 分配 → 09:47 首次回复</Text>
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$处理时长 ${row.minutes}m`}</Text>
           </View>
@@ -12421,7 +12641,7 @@ export function TableAutoFit() {
 
 > 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
 
-状态：stable · 组件：Sidebar、SidebarGroup、SidebarItem、SidebarAccount、FocusRegion
+状态：stable，组件：Sidebar、SidebarGroup、SidebarItem、SidebarAccount、FocusRegion
 
 ## 引入
 
@@ -12609,7 +12829,7 @@ export function SidebarAccountMenu() {
           tooltip="林嘉怡"
           avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? '挂起' : '在线'} />} />}
           name="林嘉怡"
-          status={away() ? '挂起 · 不接新会话' : '在线 · 01:24:08'}
+          status={away() ? ['挂起', '不接新会话'] : ['在线', '01:24:08']}
           collapsed={false}
           width={SIDEBAR_WIDTH}
           open={open()}
@@ -12745,7 +12965,7 @@ export function SidebarResultLabel() {
 |---|---|---|---|
 | `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
-| `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
+| `status` * | `PartedText` | — | 名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |
 | `collapsed` * | `boolean` | — |  |
 | `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
@@ -12788,7 +13008,7 @@ export function SidebarResultLabel() {
 
 > DropdownMenu 提供从按钮打开、选完收起的动作菜单。长按或右键可使用同一组动作。需要把菜单行嵌入已有 Popover，或在多次勾选后才关闭时，使用实验性 MenuContent。
 
-状态：stable · 组件：DropdownMenu、MenuContent、LongPressMenu、ContextMenuHost
+状态：stable，组件：DropdownMenu、MenuContent、LongPressMenu、ContextMenuHost
 
 ## 引入
 
@@ -13256,7 +13476,7 @@ export function MenuContentValue() {
 
 > 侧栏底部的账号或状态菜单。GrowMenu 放置菜单项与子菜单，GrowMenuFooter 是收起行。带状态、计时的入口用 GrowMenuTrigger，并与底行共用内容。
 
-状态：experimental · 组件：GrowMenu、GrowMenuFooter、GrowMenuTrigger、MenuMark
+状态：experimental，组件：GrowMenu、GrowMenuFooter、GrowMenuTrigger、MenuMark
 
 ## 引入
 
@@ -13296,7 +13516,7 @@ export function GrowMenuUsage() {
         bottom={24}
         width={240}
         items={[
-          { type: 'heading', label: '在线 · 4 个会话' },
+          { type: 'heading', label: '在线，4 个会话' },
           { label: '在线', presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: '小休', presence: 'break', onSelect: () => open.set(false) },
           { type: 'separator' },
@@ -13315,7 +13535,7 @@ export function GrowMenuUsage() {
           <GrowMenuFooter
             leading={<Avatar name="智源" self size={28} />}
             title="智源"
-            subtitle="在线 · 00:12:40"
+            subtitle={['在线', '00:12:40']}
             onPress={() => open.set(false)}
           />
         }
@@ -13334,7 +13554,7 @@ GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮�
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -13346,7 +13566,7 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => `$切换状态 · ${currentLabel()}`
+  const label = () => joinText(['切换状态', currentLabel()])
   const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
     <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
@@ -13492,7 +13712,7 @@ export function GrowMenuCollapsed() {
 |---|---|---|---|
 | `leading` * | `JSX.Element` | — | 行首：和触发行同一个头像 / 图标（28） |
 | `title` * | `string` | — |  |
-| `subtitle` | `string` | — |  |
+| `subtitle` | `PartedText` | — | 副行（状态与时长）；几段时传数组，段间画分隔圆点 |
 | `subtitleTone` | `'muted' \| 'warning'` | — | 副行的语气：warning 是连接中断这类要注意的状态 |
 | `onPress` * | `() => void` | — | 按下收起菜单 |
 | `accessibilityLabel` | `string` | — |  |
@@ -13538,7 +13758,7 @@ export function GrowMenuCollapsed() {
 
 > 手机：有触发按钮的表单或日历用 Popover；手机上悬停预览改为点按打开。
 
-状态：experimental · 组件：Popover、ConfirmPopover、HoverPreview、FloatingLayer
+状态：experimental，组件：Popover、ConfirmPopover、HoverPreview、FloatingLayer
 
 ## 引入
 
@@ -13756,7 +13976,7 @@ export function PopoverMenu() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -13780,7 +14000,7 @@ export function PopoverCard() {
       </View>
       <View class="p-3 gap-1">
         <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>会话记录_1125.xlsx</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>已完成 · 128 KB</Text>
+        <SeparatedText parts={['已完成', '128 KB']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
     </Popover>
   )
@@ -14019,7 +14239,7 @@ export function PopoverFocusInside() {
 
 > 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 
-状态：stable · 组件：Dialog、DialogPanel
+状态：stable，组件：Dialog、DialogPanel
 
 ## 引入
 
@@ -14266,7 +14486,7 @@ export function DialogWithPresence() {
 
 > 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
 
-状态：experimental · 组件：Drawer、DrawerHeader
+状态：experimental，组件：Drawer、DrawerHeader
 
 ## 引入
 
@@ -14281,7 +14501,7 @@ Drawer 放在要被覆盖的区域里，靠右绝对定位，只占自己那一�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14295,8 +14515,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -14420,7 +14640,7 @@ export function DrawerDismiss() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14434,8 +14654,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -14485,9 +14705,9 @@ export function DrawerStack() {
 放不下时先压 drawer，最小 480，再窄就盖住更多页面。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14501,8 +14721,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -14538,9 +14758,9 @@ export function DrawerNarrow() {
 拖左缘时一条参考线跟手，松手后定宽，onWidthChange 交给调用方记忆。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14554,8 +14774,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -14637,8 +14857,8 @@ export function DrawerWidth() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `title` * | `string` | — |  |
-| `detail` | `string` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 |
+| `title` * | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。返回上一层的标签、窗口标题这类纯文字处用 joinText 连 |
+| `detail` | `PartedText` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它；几段时传数组 |
 | `copy` | `PaneHeaderCopy` | — | 标题可复制（同 PaneHeader copy）：悬停露出复制图标，点标题复制编号 |
 | `back` | `{ label: string; onPress: () => void }` | — | 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 |
 | `actions` | `JSX.Element` | — |  |
@@ -14660,7 +14880,7 @@ export function DrawerWidth() {
 
 > 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
-状态：experimental · 组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
+状态：experimental，组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
 
 ## 引入
 
@@ -14791,7 +15011,7 @@ export function TouchSheetSearch() {
 
 > 手机：操作结果与错误的轻提示：手机上成功提示默认不弹（看不出结果的传 essential），警告和错误是导航栏下方的横幅。
 
-状态：stable · 组件：ToastHost
+状态：stable，组件：ToastHost
 
 ## 引入
 
@@ -14930,7 +15150,7 @@ export function ToastKeyed() {
 
 > 放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，可带操作按钮、可关闭；不浮起、不自动消失。
 
-状态：experimental · 组件：Alert
+状态：experimental，组件：Alert
 
 ## 引入
 
@@ -15073,7 +15293,7 @@ export function AlertTitled() {
 
 ### 一行横幅
 
-variant="inline" 让手机上也保持一行：短文案在左、一个短按钮在右，适合吸顶区里常驻的状态说明（已挂起 · 上线）。桌面本来就是这样排，inline 不改变桌面。
+variant="inline" 让手机上也保持一行：短文案在左、一个短按钮在右，适合吸顶区里常驻的状态说明（如「已挂起」配一个「上线」按钮）。桌面本来就是这样排，inline 不改变桌面。
 
 手机：手机上按钮留在正文右侧、垂直居中，整条一行；文案长了在左侧换行。
 
@@ -15191,7 +15411,7 @@ export function AlertCompact() {
 
 > 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
 
-状态：stable · 组件：HelpTip、TooltipLabel
+状态：stable，组件：HelpTip、TooltipLabel
 
 ## 引入
 
@@ -15379,7 +15599,7 @@ export function TooltipPlacement() {
 
 > 用 ChatMessage 排列双方的消息行（对方在左、我方在右的气泡，两端一致），用 ChatBubble 包裹正文。ChatDeliveryIndicator 显示我方消息的送达或重试状态，ChatCollapsibleMessage 按排版后的高度折叠长正文。
 
-状态：experimental · 组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
+状态：experimental，组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
 
 ## 引入
 
@@ -15500,10 +15720,10 @@ export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="陈智源">{text('incoming', '对方 · 中性灰、靠左')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="已读" />}>{text('outgoing', '我方 · 主题色、靠右')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="陈智源">{text('incoming', '对方，中性灰、靠左')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="已读" />}>{text('outgoing', '我方，主题色、靠右')}</ChatBubble>
       <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', '自定义描边')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment · 嵌在气泡里的附件卡', 'attachment')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment，嵌在气泡里的附件卡', 'attachment')}</ChatBubble>
     </View>
   )
 }
@@ -15656,7 +15876,7 @@ export function ChatMessageDelivery() {
 | `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
 | `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
 | `authorTestID` | `string` | — |  |
-| `authorTag` | `string` | — | 名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
+| `authorTag` | `string` | — | 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
 | `authorTagTestID` | `string` | — |  |
 | `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距） |
 | `current` | `boolean` | — | 当前句。传入后切换时保留相同的描边宽度 |
@@ -15713,7 +15933,7 @@ export function ChatMessageDelivery() {
 
 > ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。
 
-状态：experimental · 组件：ChatReplyReference
+状态：experimental，组件：ChatReplyReference
 
 ## 引入
 
@@ -15930,7 +16150,7 @@ export function ChatReplyComposer() {
 
 > 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 
-状态：experimental · 组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
+状态：experimental，组件：ChatDatePill、ChatSystemPill、ChatUnreadDivider、ChatJumpToLatestButton、ChatTimelineSkeleton
 
 ## 引入
 
@@ -16156,7 +16376,7 @@ export function ChatTimelineJump() {
 
 > ChatSystemLine 在消息流里居中放一行不属于对话任何一方的内容，例如系统发的文字消息和撤回提示。它不画气泡，但仍是消息流里的一项：可被定位闪烁、搜索命中时整行铺底，右键或长按打开应用给的菜单。
 
-状态：experimental · 组件：ChatSystemLine
+状态：experimental，组件：ChatSystemLine
 
 ## 引入
 
@@ -16257,7 +16477,7 @@ export function ChatSystemLineUsage() {
 
 > ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（stacked 竖排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。
 
-状态：experimental · 组件：ComposerFrame
+状态：experimental，组件：ComposerFrame
 
 ## 引入
 
@@ -16529,7 +16749,7 @@ export function ComposerDisabled() {
 
 > 首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。
 
-状态：stable · 组件：Skeleton、SkeletonRows
+状态：stable，组件：Skeleton、SkeletonRows
 
 ## 引入
 
@@ -16673,7 +16893,7 @@ export function SkeletonRowsLines() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function SkeletonLoading() {
   const loading = signal(true)
@@ -16695,7 +16915,7 @@ export function SkeletonLoading() {
           <Avatar name="林嘉怡" size={22} />
           <View class="flex-1 gap-0.5">
             <Text class={`${TEXT_SIZE.body} text-foreground`}>林嘉怡</Text>
-            <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>港股开户 · 一线</Text>
+            <SeparatedText parts={['港股开户', '一线']} class={`${TEXT_SIZE.caption} text-muted-foreground`} />
           </View>
         </If>
       </View>
@@ -16773,7 +16993,7 @@ export function SkeletonLoading() {
 
 > Progress 表示任务进度。额度、评分分布等只读占比用 RatioBar。
 
-状态：experimental · 组件：Progress、RatioBar、SegmentBar
+状态：experimental，组件：Progress、RatioBar、SegmentBar
 
 ## 引入
 
@@ -16979,7 +17199,7 @@ export function ProgressIndeterminate() {
 
 > 手机：说明为什么空、接下来能做什么：一个次要色图标 + 标题 + 一句引导 + 可选动作，不套图标块。md 撑满整块、略高于正中；sm 用在分区、面板、列表里。
 
-状态：stable · 组件：EmptyState、PanelLoading、RetryRow、LoadMore
+状态：stable，组件：EmptyState、PanelLoading、RetryRow、LoadMore
 
 ## 引入
 

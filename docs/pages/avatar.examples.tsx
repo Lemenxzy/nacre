@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, authorColor, renderCrop, toneIndex } from 'nacre'
+import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, authorColor, renderCrop, toneIndex, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function AvatarUsage() {
@@ -146,7 +146,7 @@ export function AvatarCropperExample() {
         cancelLabel={tx('取消', 'Cancel', 'キャンセル', '取消')}
         zoomLabel={tx('缩放', 'Zoom', 'ズーム', '縮放')}
         areaLabel={tx('拖动调整位置', 'Drag to reposition', 'ドラッグして位置を調整', '拖動調整位置')}
-        hint={tx('PNG/JPG · ≤ 2MB · 推荐 600×600', 'PNG/JPG · ≤ 2 MB · 600×600 recommended', 'PNG/JPG · 2MB 以下 · 推奨 600×600', 'PNG/JPG · ≤ 2MB · 推薦 600×600')}
+        hint={joinText(['PNG/JPG', tx('≤ 2MB', '≤ 2 MB', '2MB 以下', '≤ 2MB'), tx('推荐 600×600', '600×600 recommended', '推奨 600×600', '推薦 600×600')])}
         busy={busy()}
         onCancel={() => src.set(null)}
         onConfirm={async (crop) => {

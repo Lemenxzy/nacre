@@ -13,7 +13,7 @@ export function NavSection() {
   const account = signal(false)
   const offline = signal(false)
   return (
-    <Section title="侧栏 Sidebar · 键帽 Kbd · 按钮变体" testID="gallery-nav">
+    <Section title="侧栏 Sidebar、键帽 Kbd、按钮变体" testID="gallery-nav">
       <View class="flex-row flex-wrap gap-6">
         <View class="h-[400px] rounded-xl border border-border overflow-hidden">
           <Sidebar testID="demo-sidebar">
@@ -46,7 +46,7 @@ export function NavSection() {
               tooltip="林嘉怡"
               avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={offline() ? 'offline' : 'online'} label={offline() ? '离线' : '在线'} />} />}
               name="林嘉怡"
-              status={offline() ? '连接已断开，正在重连…' : '在线 · 01:24:08'}
+              status={offline() ? '连接已断开，正在重连…' : ['在线', '01:24:08']}
               statusTone={offline() ? 'warning' : 'muted'}
               collapsed={false}
              

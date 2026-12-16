@@ -2,7 +2,7 @@
 
 > 在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。
 
-状态：stable · 组件：Slider
+状态：stable，组件：Slider
 
 ## 引入
 

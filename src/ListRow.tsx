@@ -1,4 +1,5 @@
-import { Text, View, signal } from 'nsh'
+import { Text, View, colorScheme, signal, token } from 'nsh'
+import { SurfaceToneContext } from './cardSurface'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, LINK_POINTER, POINTER } from './motion'
 import { estimateTextWidth, textTooltip } from './HelpTip'
@@ -23,7 +24,8 @@ export type ListRowProps = {
   trailingWidth?: number
   /**
    * 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress，
-   * 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下
+   * 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排；
+   * 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下
    */
   actions?: JSX.Element
   /** 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 */
@@ -87,6 +89,9 @@ export function ListBox(props: { class?: string; testID?: string; children?: JSX
   )
 }
 
+/** 浮起操作左侧渐隐的宽 */
+const FADE = 16
+
 /**
  * 列表行（选人、下拉、弹层列表、通知、搜索结果、管理列表）：标题模式上下 8，单行 36，两行 52（行间 2）；标题与副文案各自单行省略，标题悬停看全文。
  * 复合模式（content）放任意内容，leading 贴顶。actions 是行尾独立操作，压在行右端、不在主点击区里。
@@ -120,7 +125,20 @@ export function ListRow(props: ListRowProps) {
   const hideActions = () => !TOUCH && props.revealActions !== 'always' && !focusWithin() && !hovered()
   // 只在操作显现时让位：藏着的操作不占宽，平时行尾的时间、角标贴着行的右内边距，和没有操作的行同一条竖线（2026-12-03 用户：不悬停时没对齐）。
   // 有行尾内容（图标、时间、角标）时它原地不动（2026-12-03 用户：悬停不该挪原来的图标）：操作浮在它左边，只有中间的文字往左收
-  const shown = () => !hasFooter() && present(actions()) && !hideActions()
+  // 悬停才显现时（桌面默认）不让位：一让位内容就往左收、正文重新折行，悬停一下整行在抖（2026-12-16 用户）。
+  // 改成浮在内容上，垫一块与行当前底色相同的底、左侧短渐隐，盖住下面的时间和正文末尾（邮件、Slack 的做法）。
+  // 常显（always、手机）一直在，照旧让位，不会抖
+  const floating = () => !TOUCH && props.revealActions !== 'always'
+  const shown = () => !hasFooter() && present(actions()) && !hideActions() && !floating()
+  const surface = SurfaceToneContext()
+  /** 浮起操作下面的底：行当前的状态色叠在行下面的面上（SurfaceToneContext），左侧 FADE 内从透明渐到实色 */
+  const backdrop = () => {
+    colorScheme()
+    const state = strong() ? 'menu-current' : props.selected === true ? (flush() ? 'row-selected' : 'selected-tint') : props.current === true ? 'highlight' : hovered() ? 'hover-tint' : null
+    const fade = (name: string) => `linear-gradient(90deg, transparent 0px, ${token(name as 'card') as string} ${FADE}px, ${token(name as 'card') as string} 100%)`
+    // 由上往下叠：行的状态色、行下面的面、窗口底（面是半透明的 fill-subtle 时靠它垫实）
+    return [state, surface, surface === 'background' ? null : 'background'].filter((x): x is string => x !== null).map(fade).join(', ')
+  }
   const hasTrailing = () => present(trailing())
   /** 行本体宽与行尾槽左缘：操作的右沿钉在行尾槽左边一个间距处 */
   const bodyWidth = signal(0)
@@ -266,6 +284,9 @@ export function ListRow(props: ListRowProps) {
             if (hasFooter()) actionsHeight.set(e.bounds.size.height)
           }}
         >
+          <If when={floating() && !hasFooter()}>
+            <View accessibilityElementsHidden class="absolute top-0 bottom-0 right-0" style={{ left: -FADE, pointerEvents: 'none', backgroundImage: backdrop() }} />
+          </If>
           {actions() as JSX.Element}
         </View>
       </If>

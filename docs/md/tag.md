@@ -2,7 +2,7 @@
 
 > 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 
-状态：stable · 组件：Tag、ToneDot
+状态：stable，组件：Tag、ToneDot
 
 ## 引入
 
@@ -114,7 +114,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI 差错 · 未致歉" onPress={() => located.update((n) => n + 1)} />
+      <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$已定位 ${located()}$ 次`}</Text>
@@ -128,9 +128,9 @@ export function TagPressable() {
 备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，键盘可以连删。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TagSelectable() {
   const words = signal(['需回电', '已转二线', '资料待补', 'VIP', '投诉倾向'])
@@ -168,7 +168,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} />
       </View>
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{`$已选：${picked().join('、') || '无'} · $共 ${words().length}$ 个`}</Text>
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$已选：${picked().join('、') || '无'}`, `$共 ${words().length}$ 个`]} />
     </View>
   )
 }

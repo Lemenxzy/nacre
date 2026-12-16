@@ -1,8 +1,8 @@
-# Swipe row · SwipeRow
+# Swipe row SwipeRow
 
 > A phone list row that reveals trailing actions on a left swipe: the buttons slide in over the right edge and the row body only moves out of the way of its leading avatar. It binds horizontal drags only, so vertical gestures still scroll the list, and only one row is open at a time.
 
-Status: experimental · Components: SwipeRow, closeSwipeRows
+Status: experimental, Components: SwipeRow, closeSwipeRows
 
 ## Import
 
@@ -16,7 +16,7 @@ Release past half of the total button width to open; otherwise the row springs b
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
 
 export function SwipeRowUsage() {
   const people = signal([
@@ -41,7 +41,7 @@ export function SwipeRowUsage() {
             <Avatar name={person.name} />
             <View class="flex-1 min-w-0">
               <Text class={`${TEXT_SIZE.body} text-foreground`}>{person.name}</Text>
-              <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{flagged().includes(person.id) ? 'Flagged · ' + person.note : person.note}</Text>
+              <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground`} parts={[flagged().includes(person.id) ? 'Flagged' : null, person.note]} />
             </View>
           </View>
         </SwipeRow>

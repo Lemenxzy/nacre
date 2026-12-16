@@ -4,7 +4,7 @@
 
 > 手机：操作结果与错误的轻提示：手机上成功提示默认不弹（看不出结果的传 essential），警告和错误是导航栏下方的横幅。
 
-状态：stable · 组件：ToastHost
+状态：stable，组件：ToastHost
 
 ## 引入
 

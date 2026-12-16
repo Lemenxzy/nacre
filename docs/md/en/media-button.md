@@ -2,7 +2,7 @@
 
 > The pressable surface for images and videos: images in messages, album thumbnails, video covers and the viewer’s filmstrip. Pressing drops it to 80% opacity without scaling, the focus ring is drawn inside the image (two-tone, visible on any picture), and the selected item is outlined and read as selected.
 
-Status: experimental · Components: MediaButton
+Status: experimental, Components: MediaButton
 
 ## Import
 

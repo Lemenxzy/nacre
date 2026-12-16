@@ -2,7 +2,7 @@
 
 > ⌘K 打开的模态搜索框 + 分组命令列表：按标签与关键词过滤、行尾显示快捷键、没有命中时说一句话；配一个长得像搜索框的入口按钮 CommandTrigger。命令从哪来、执行什么留在应用。
 
-状态：experimental · 组件：CommandPalette、CommandTrigger
+状态：experimental，组件：CommandPalette、CommandTrigger
 
 ## 引入
 
@@ -102,7 +102,7 @@ export function CommandPaletteLong() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 
 const COMMANDS = (): CommandPaletteItem[] => [
@@ -141,7 +141,7 @@ export function CommandPaletteQuery() {
         onQueryChange={(q) => query.set(q)}
         items={items()}
         shouldFilter={false}
-        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
+        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <SeparatedText class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`} parts={[item.label, item.id]} /> : null}
         placeholder="输入姓名或编号"
         accessibilityLabel="搜索会话"
         emptyText="没有这个客户的会话"

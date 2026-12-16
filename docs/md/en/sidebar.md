@@ -2,7 +2,7 @@
 
 > The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
 
-Status: stable · Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
+Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
 ## Import
 
@@ -190,7 +190,7 @@ export function SidebarAccountMenu() {
           tooltip="Lin Jiayi"
           avatar={() => <Avatar name="Lin Jiayi" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
           name="Lin Jiayi"
-          status={away() ? 'Suspended · Not taking new chats' : 'Online · 01:24:08'}
+          status={away() ? ['Suspended', 'Not taking new chats'] : ['Online', '01:24:08']}
           collapsed={false}
           width={SIDEBAR_WIDTH}
           open={open()}
@@ -326,7 +326,7 @@ export function SidebarResultLabel() {
 |---|---|---|---|
 | `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
 | `name` * | `string` | — |  |
-| `status` * | `string` | — | 名字下一行：状态 · 时长，或连接中断的提示 |
+| `status` * | `PartedText` | — | 名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示 |
 | `statusTone` | `'muted' \| 'warning'` | — |  |
 | `collapsed` * | `boolean` | — |  |
 | `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |

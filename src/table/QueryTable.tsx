@@ -16,7 +16,7 @@ import { popupOpen } from '../menu'
 import type { MenuPoint } from '../menu'
 import { Skeleton, delayed } from '../Skeleton'
 import { useActive, useWindowKeymap } from '../Activity'
-import { uiText } from '../../text'
+import { joinText, uiText } from '../../text'
 import { Pager } from './Pager'
 import type { PagerProps } from './Pager'
 import { LoadMoreBar } from './LoadMoreBar'
@@ -364,7 +364,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const dimensions = uiText('ui.table.result_count', [count, props.columns.length])
     const current = state.active()
     return current !== null && current >= 0 && current < count
-      ? `${dimensions} · ${uiText('ui.table.current_row', [current + 1, count])}`
+      ? joinText([dimensions, uiText('ui.table.current_row', [current + 1, count])])
       : dimensions
   }
   /** compact 行；'dense' 是它的弃用旧名 */

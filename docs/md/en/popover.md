@@ -4,7 +4,7 @@
 
 > Phone: Use Popover for a form or calendar opened by a trigger; on phones the hover preview opens on tap.
 
-Status: experimental · Components: Popover, ConfirmPopover, HoverPreview, FloatingLayer
+Status: experimental, Components: Popover, ConfirmPopover, HoverPreview, FloatingLayer
 
 ## Import
 
@@ -222,7 +222,7 @@ A panel with a header and full-width dividers: flush lets the content lay out it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -246,7 +246,7 @@ export function PopoverCard() {
       </View>
       <View class="p-3 gap-1">
         <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>chats_1125.xlsx</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Done · 128 KB</Text>
+        <SeparatedText parts={['Done', '128 KB']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
     </Popover>
   )

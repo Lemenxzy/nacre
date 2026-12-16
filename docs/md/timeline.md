@@ -2,7 +2,7 @@
 
 > 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
 
-状态：experimental · 组件：Timeline
+状态：experimental，组件：Timeline
 
 ## 引入
 
@@ -58,7 +58,7 @@ export function TimelineCurrent() {
         size="md"
         items={[
           { id: 'ivr', marker: 'default', content: '进入 IVR' },
-          { id: 'queue', marker: 'muted', content: '排队 · 32 秒' },
+          { id: 'queue', marker: 'muted', content: '排队，32 秒' },
           {
             id: 'talk',
             marker: 'success',
@@ -144,7 +144,7 @@ export function TimelineCollapse() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -178,10 +178,10 @@ export function TimelineSteps() {
               id: 'review',
               marker: 'failed',
               testID: 'timeline-steps-failed',
-              title: <Text class={`${TEXT_SIZE.small} text-destructive-text`}>一级审批 · 已驳回</Text>,
+              title: <SeparatedText parts={['一级审批', '已驳回']} class={`${TEXT_SIZE.small} text-destructive-text`} />,
               content: time('2026-11-05 11:02'),
             },
-            { id: 'end', marker: 'failed', title: '流程结束 · 已驳回' },
+            { id: 'end', marker: 'failed', title: '流程结束，已驳回' },
           ]}
         />
       </View>

@@ -2,7 +2,7 @@
 
 > A one-sentence explanation on hover or keyboard focus. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.
 
-Status: stable · Components: HelpTip, TooltipLabel
+Status: stable, Components: HelpTip, TooltipLabel
 
 ## Import
 

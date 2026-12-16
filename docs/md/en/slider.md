@@ -2,7 +2,7 @@
 
 > Drags out a continuous value within a range: volume, recording playback position. Use onChange while dragging; actions like seek that should happen only on release go in onChangeEnd.
 
-Status: stable · Components: Slider
+Status: stable, Components: Slider
 
 ## Import
 

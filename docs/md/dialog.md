@@ -2,7 +2,7 @@
 
 > 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 
-状态：stable · 组件：Dialog、DialogPanel
+状态：stable，组件：Dialog、DialogPanel
 
 ## 引入
 

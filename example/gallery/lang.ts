@@ -29,7 +29,7 @@ const WORDS: Record<string, [string, string, string]> = {
   '↑↓ 选组件　→ 看正文': ['↑↓ Browse　→ Read', '↑↓ 選択　→ 本文へ', '↑↓ 選元件　→ 看正文'],
   '← 回侧栏　→ 进示例': ['← Sidebar　→ Example', '← サイドバー　→ 使用例', '← 回側欄　→ 進範例'],
   '← 回侧栏　Tab 走控件': ['← Sidebar　Tab Controls', '← サイドバー　Tab 操作へ', '← 回側欄　Tab 選控件'],
-  'NSH 组件库 · 画廊与基线': ['NSH components · gallery and baseline', 'NSH コンポーネント · ギャラリー', 'NSH 元件庫 · 畫廊與基線'],
+  'NSH 组件库：画廊与基线': ['NSH components: gallery and baseline', 'NSH コンポーネント：ギャラリー', 'NSH 元件庫：畫廊與基線'],
   风格种子: ['Style seeds', 'スタイル', '風格種子'],
   品牌: ['Brand', 'ブランド', '品牌'],
   风格: ['Style', 'スタイル', '風格'],

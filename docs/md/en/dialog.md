@@ -2,7 +2,7 @@
 
 > Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.
 
-Status: stable · Components: Dialog, DialogPanel
+Status: stable, Components: Dialog, DialogPanel
 
 ## Import
 
@@ -238,7 +238,7 @@ export function DialogWithPresence() {
 
 ## Related
 
-- Bottom sheet · TouchSheet (touch-sheet)
+- Bottom sheet TouchSheet (touch-sheet)
 - Button (button)
 - Field (field)
 - Toast (toast)

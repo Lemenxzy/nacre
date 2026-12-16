@@ -2,7 +2,7 @@
 
 > 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 
-状态：stable · 组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar、SortMenu
+状态：stable，组件：QueryTable、Pager、ColumnSettingsButton、RowActionsCell、SelectionBar、SortMenu
 
 ## 引入
 
@@ -105,8 +105,8 @@ export function TableRowActions() {
 先翻到第 2 页，再从「筛选」选状态。选「已完结」回到第 1 页，选「已撤回」会得到零条结果。只有清空条件能恢复数据时才传 onClearFilters；点「清空筛选」回到全部 23 条。自带 render 的格子按行读数据，翻页后跟着换。
 
 ```tsx
-import { Text, View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE } from 'nacre'
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { FilterField, FilterValues, QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -152,7 +152,7 @@ export function TablePaged() {
         columns={[
           ...columns(),
           // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
-          { key: 'summary', title: '摘要', width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+          { key: 'summary', title: '摘要', width: 200, render: (row) => <SeparatedText class={`${TEXT_SIZE.body} text-text-secondary`} parts={[row.id, row.status]} /> },
         ]}
         rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
@@ -262,7 +262,7 @@ expanded 指定展开的行，renderExpanded 给它下方的内容（明细、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -300,7 +300,7 @@ export function TableExpanded() {
         expanded={expanded()}
         renderExpanded={(row) => (
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
-            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 创建 → 09:20 分配 → 09:47 首次回复</Text>
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$处理时长 ${row.minutes}m`}</Text>
           </View>

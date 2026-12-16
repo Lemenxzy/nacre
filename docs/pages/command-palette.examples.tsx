@@ -1,6 +1,6 @@
 import { Text, View, computed, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { CommandPaletteItem } from 'nacre'
 import { tx } from '../i18n'
 
@@ -70,7 +70,7 @@ export function CommandPaletteQuery() {
         onQueryChange={(q) => query.set(q)}
         items={items()}
         shouldFilter={false}
-        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <Text class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`}>{`${item.label} · ${item.id}`}</Text> : null}
+        renderPreview={(item) => chats.some((chat) => chat.id === item.id) ? <SeparatedText class={`p-3 ${TEXT_SIZE.body} text-popover-foreground`} parts={[item.label, item.id]} /> : null}
         placeholder={tx('输入姓名或编号', 'Type a name or ID', '名前または番号を入力', '輸入姓名或編號')}
         accessibilityLabel={tx('搜索会话', 'Search chats', 'チャットを検索', '搜尋會話')}
         emptyText={tx('没有这个客户的会话', 'No chats with this customer', 'この顧客のチャットはありません', '沒有這個客戶的會話')}

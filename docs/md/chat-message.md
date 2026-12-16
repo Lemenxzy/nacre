@@ -2,7 +2,7 @@
 
 > 用 ChatMessage 排列双方的消息行（对方在左、我方在右的气泡，两端一致），用 ChatBubble 包裹正文。ChatDeliveryIndicator 显示我方消息的送达或重试状态，ChatCollapsibleMessage 按排版后的高度折叠长正文。
 
-状态：experimental · 组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
+状态：experimental，组件：ChatMessage、ChatBubble、ChatDeliveryIndicator、ChatCollapsibleMessage
 
 ## 引入
 
@@ -123,10 +123,10 @@ export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="陈智源">{text('incoming', '对方 · 中性灰、靠左')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="已读" />}>{text('outgoing', '我方 · 主题色、靠右')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="陈智源">{text('incoming', '对方，中性灰、靠左')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="已读" />}>{text('outgoing', '我方，主题色、靠右')}</ChatBubble>
       <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', '自定义描边')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment · 嵌在气泡里的附件卡', 'attachment')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment，嵌在气泡里的附件卡', 'attachment')}</ChatBubble>
     </View>
   )
 }
@@ -279,7 +279,7 @@ export function ChatMessageDelivery() {
 | `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
 | `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
 | `authorTestID` | `string` | — |  |
-| `authorTag` | `string` | — | 名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
+| `authorTag` | `string` | — | 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
 | `authorTagTestID` | `string` | — |  |
 | `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距） |
 | `current` | `boolean` | — | 当前句。传入后切换时保留相同的描边宽度 |

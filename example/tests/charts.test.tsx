@@ -3,6 +3,7 @@ import { expect, test } from 'nsh/test'
 import { columnLabelStep } from 'nacre'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
+import { separatedTextContent } from 'nacre/testing'
 
 test('标签隔格：放得下全标，放不下按 2 / 3 / 4 / 6 / 8 / 12 隔格', () => {
   expect(columnLabelStep(10, 440)).toBe(1)
@@ -18,12 +19,12 @@ test('柱图：整张图读出每一格；当前格的标签总显示；指向�
   expect(node.role).toBe('text')
   expect(node.label).toContain('会话趋势：09:00 6个会话；10:00 14个会话')
   expect(node.label).toContain('14:00 27个会话')
-  expect(app.texts()).toContain('最忙 14:00 · 27个会话')
+  expect(app.texts()).toContain(separatedTextContent(['最忙 14:00', '27个会话']))
   // 当前格（16:00）的标签总显示
   expect(app.texts()).toContain('16:00')
   await app.hover('id:column-usage-column-2')
-  await app.waitFor('text:11:00 · 22个会话')
-  expect(app.texts()).not.toContain('最忙 14:00 · 27个会话')
+  await app.waitFor(`text:${separatedTextContent(['11:00', '22个会话'])}`)
+  expect(app.texts()).not.toContain(separatedTextContent(['最忙 14:00', '27个会话']))
 })
 
 test('柱图换数据：同一格不重建，柱子换高度', async () => {

@@ -1,5 +1,6 @@
-import { Text, View, computed, effect, signal, untracked } from 'nsh'
+import { Image, Text, View, computed, effect, signal, token, untracked } from 'nsh'
 import type { CascaderProps } from '../Cascader'
+import { SHAPES } from '../icons.generated'
 import { labelsAt, leavesOf, levelAt } from '../cascaderTree'
 import { SelectTrigger } from '../SelectTrigger'
 import { uiText } from '../../text'
@@ -118,8 +119,7 @@ export function TouchCascaderSheet(props: TouchCascaderSheetProps) {
                   description={row().description}
                   chevron={row().parent}
                   checked={row().parent ? undefined : row().checked}
-                  detail={row().parent && row().checked ? '•' : undefined}
-                  detailClass="text-brand-text"
+                  trailing={row().parent && row().checked ? <Image src={SHAPES.dot} accessible={false} style={{ width: 6, height: 6, tintColor: token('brand-text') }} /> : undefined}
                   onPress={() => press(row().id)}
                 />
               )}

@@ -43,7 +43,7 @@ export type FilterField = {
   leadingWidth?: (value: string) => number
   /** chip 上的值怎么写，默认按类型 */
   summary?: (value: string) => string
-  /** 悬停 chip 值时的说明（「名字 · 客户号」）；不给时只在值被截断时给全文 */
+  /** 悬停 chip 值时的说明（名字和客户号）；不给时只在值被截断时给全文 */
   hint?: (value: string) => string | undefined
 }
 

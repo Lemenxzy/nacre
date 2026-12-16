@@ -2,7 +2,7 @@
 
 > A count of unread and pending items: 0 shows nothing, and anything over 99 shows 99+; dot supports 8pt attention indicators and 6pt recording and live-call indicators. When you only need the formatted text (window title, Dock badge), use formatBadge(count).
 
-Status: stable · Components: Badge
+Status: stable, Components: Badge
 
 ## Import
 

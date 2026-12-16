@@ -41,7 +41,7 @@
 
 ## 展示
 
-- [软电话 · 来电与拨号表头 CallPanelHeader](md/call-panel-header.md): 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
+- [通话表头 CallPanelHeader](md/call-panel-header.md): 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
 - [行内动作 InlineAction (InlineLink)](md/inline-action.md): 行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。
 - [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
 - [媒体查看器 MediaViewer](md/media-viewer.md): 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
@@ -55,6 +55,7 @@
 - [时间轴 Timeline](md/timeline.md): 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
 - [高亮 Highlight](md/highlight.md): 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
 - [键帽 Kbd](md/kbd.md): 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
+- [分隔圆点 SeparatedText (SeparatorDot)](md/separator-dot.md): 把几段文字（人、时间、状态）连成一行，段与段之间画一个实心小圆点。圆点是组件库绘制的矢量图形，不用中点字符：字符的高低、粗细、两侧留白随字体和语言变，圆点在每种语言里都一样。
 
 ## 布局与容器
 

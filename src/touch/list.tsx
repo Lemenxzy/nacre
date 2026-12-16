@@ -7,6 +7,8 @@ import { TRANSITION } from '../motionTokens'
 import { present, slot } from '../slot'
 import { touchContentInset, touchPageValue, touchPressOverlay, touchTextStyle } from './page'
 import { TouchSheetSurface } from './sheetSurface'
+import { SeparatedText } from '../SeparatorDot'
+import { joinText, textParts, type PartedText } from '../../text'
 
 /** 发丝线粗细：一个物理像素（3x 屏 0.33pt），随屏幕密度变 */
 export const hairline = (): number => 1 / pixelRatio()
@@ -32,13 +34,16 @@ export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-s
  * 在 TouchSheet 里，默认平铺在面板材质上；其他容器可传 plain 使用通栏布局。
  * 「我的」、转接弹层、触控选择面板共用；只在手机路径上出现，桌面不用。
  */
-export function TouchGroup(props: { testID?: string; title?: string; hint?: string; plain?: boolean; children?: JSX.Element }) {
+/** title：组标题；几段时传数组（「小记」「3 条」），段间画分隔圆点 */
+export function TouchGroup(props: { testID?: string; title?: PartedText; hint?: string; plain?: boolean; children?: JSX.Element }) {
   const sheet = TouchSheetSurface()
   const plain = () => props.plain ?? sheet
   return (
     <View testID={props.testID} class="gap-1.5">
-      <If when={props.title}>
-        <Text role="header" class="text-m-small font-medium text-muted-foreground" style={{ ...touchTextStyle('group'), marginHorizontal: touchContentInset(plain()) }}>{props.title}</Text>
+      <If when={textParts(props.title ?? '').length > 0}>
+        <Text role="header" accessibilityLabel={joinText(props.title ?? '')} class="text-m-small font-medium text-muted-foreground" style={{ ...touchTextStyle('group'), marginHorizontal: touchContentInset(plain()) }}>
+          <SeparatedText size="small" parts={props.title ?? ''} />
+        </Text>
       </If>
       {/* iOS 26 的分组列表圆角约 24（Konsta UI v5 同值），连续曲率 */}
       {/* 行的分隔线画在每行下沿、末行靠 last: 去掉；末行后面跟着不渲染的兄弟（关着的 TouchSheet）时 last: 落空，

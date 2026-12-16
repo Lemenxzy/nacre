@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
   donts: ['把唯一的操作入口放在左滑里（同一动作在详情或长按菜单里也要能到）', '给 SwipeRow 的 children 再套横向滚动'],
   related: ['list', 'dropdown-menu'],
   en: {
-    title: 'Swipe row · SwipeRow',
+    title: 'Swipe row SwipeRow',
     summary: 'A phone list row that reveals trailing actions on a left swipe: the buttons slide in over the right edge and the row body only moves out of the way of its leading avatar. It binds horizontal drags only, so vertical gestures still scroll the list, and only one row is open at a time.',
     examples: { SwipeRowUsage: { title: 'Swipe to reveal actions', description: 'Release past half of the total button width to open; otherwise the row springs back. Pressing a button closes the row and then runs the action. Swiping another row, scrolling the list, or tapping an open row’s content closes it.' } },
     a11y: [

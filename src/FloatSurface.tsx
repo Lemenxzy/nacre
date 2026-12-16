@@ -1,6 +1,7 @@
 import { View } from 'nsh'
 import type { AccessibilityRole, JSX } from 'nsh'
 import { FLOAT_CLASS, FLOAT_CONTROL_CLASS, floatShadow, floatStyle } from './surface'
+import { SurfaceToneContext } from './cardSurface'
 
 /**
  * 面的结构（component-standard §1 的 variant）：
@@ -53,7 +54,7 @@ export function FloatSurface(props: FloatSurfaceProps) {
       class={`${variant() === 'mark' ? `rounded-full ${FLOAT_CONTROL_CLASS}` : variant() === 'shadow' ? '' : FLOAT_CLASS} ${props.class ?? ''}`}
       style={{ ...(variant() === 'shadow' || variant() === 'mark' ? { boxShadow: floatShadow() } : floatStyle(variant() === 'solid')), ...props.style }}
     >
-      {props.children}
+      <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
     </View>
   )
 }

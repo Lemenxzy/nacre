@@ -2,7 +2,7 @@
 
 > A column of nodes in time order: ticket activity, the stages of a call. It only draws the dots and connectors (none after the last item, a ring around the current node); the caller supplies the content and the order (newest first or last). orientation="horizontal" lays it out as steps from left to right (account opening, transfer progress).
 
-Status: experimental · Components: Timeline
+Status: experimental, Components: Timeline
 
 ## Import
 
@@ -58,7 +58,7 @@ export function TimelineCurrent() {
         size="md"
         items={[
           { id: 'ivr', marker: 'default', content: 'Entered IVR' },
-          { id: 'queue', marker: 'muted', content: 'Queued · 32s' },
+          { id: 'queue', marker: 'muted', content: 'Queued, 32s' },
           {
             id: 'talk',
             marker: 'success',
@@ -144,7 +144,7 @@ For ordered steps such as an approval flow: nodes already passed use marker="don
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -178,10 +178,10 @@ export function TimelineSteps() {
               id: 'review',
               marker: 'failed',
               testID: 'timeline-steps-failed',
-              title: <Text class={`${TEXT_SIZE.small} text-destructive-text`}>First review · Rejected</Text>,
+              title: <SeparatedText parts={['First review', 'Rejected']} class={`${TEXT_SIZE.small} text-destructive-text`} />,
               content: time('2026-11-05 11:02'),
             },
-            { id: 'end', marker: 'failed', title: 'End of flow · Rejected' },
+            { id: 'end', marker: 'failed', title: 'End of flow, Rejected' },
           ]}
         />
       </View>

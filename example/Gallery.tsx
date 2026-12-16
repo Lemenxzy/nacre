@@ -2,7 +2,7 @@ import { canonicalPageKey } from '../docs/page-aliases'
 // 组件库画廊：库测试与截图都开它，不开主应用。
 import { Scroll, Text, View, cleanup, computed, keymap, signal, windowSize } from 'nsh'
 import type { InputRef, ViewRef } from 'nsh'
-import { Button, Card, FocusRegion, IconButton, Kbd, ScrollArea, SearchField, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, animateLayout, scrollbarTheme } from 'nacre'
+import { Button, Card, FocusRegion, IconButton, Kbd, ScrollArea, SearchField, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, animateLayout, scrollbarTheme, SeparatorDot } from 'nacre'
 import { g, galleryLocale, pageLabel } from './gallery/lang'
 import { matchingPages } from './gallery/search'
 import type { DesktopShell } from './gallery/DesktopGallery'
@@ -47,7 +47,7 @@ function Rules(props: { title: string; tone: 'success' | 'destructive'; items: s
         <Tag tone={props.tone} label={props.title} />
       </View>
       <Each of={props.items} key={(item) => item}>
-        {(item) => <Text class="text-small text-foreground">{`· ${item()}`}</Text>}
+        {(item) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{item()}</Text></View>}
       </Each>
     </Card>
   )

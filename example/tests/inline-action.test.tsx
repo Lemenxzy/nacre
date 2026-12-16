@@ -27,3 +27,12 @@ test('InlineAction 保留分段内容、按钮语义、禁用与键盘激活', a
   await app.keyboard.press('space')
   expect(app.texts()).toContain('count=2')
 })
+
+test('InlineAction 默认内边距向外挂：文字与同一列的其他文字左缘对齐', async () => {
+  const app = await openPage('inline-action')
+  await app.waitFor('id:inline-action')
+  const count = app.layout('id:inline-count')!
+  expect(app.layout('id:inline-action >> text:已创建工单 C20261125')!.x).toBe(count.x)
+  expect(app.layout('id:inline-disabled >> text:不可用')!.x).toBe(count.x)
+})
+

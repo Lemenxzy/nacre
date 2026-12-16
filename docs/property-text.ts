@@ -13,6 +13,12 @@ const railProps = {
 }
 
 const english: Record<string, Record<string, string>> = {
+  ListRow: {
+    actions: 'Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons.',
+  },
+  InlineAction: {
+    padded: 'By default the hover fill has 6 pt of padding on each side, hung outside the box so the text lines up with the text above and below. Turn it off when the caller lays out the whole block itself.',
+  },
   PresenceDot: {
     size: 'Dot size when it sits on an avatar (with ring), scaled to the avatar at about a third of its diameter, like macOS and Slack. md (the default) is a 12 pt dot with a 2 pt ring for avatars of 32 and up; sm is an 8 pt dot with a 1.5 pt ring for avatars of 24 and below, such as your own avatar in the rail. Without ring the dot is always 8 pt.',
   },

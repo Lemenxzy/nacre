@@ -6,7 +6,7 @@ import { TEXT_SIZE, TOUCH } from './textSize'
 import { POINTER } from './motion'
 
 /** 行首标识与勾选、危险态：GrowMenu 与 MenuContent 的项都满足 */
-type MarkedItem = GrowMenuMark & { label?: string; checked?: boolean; destructive?: boolean; shortcut?: string }
+type MarkedItem = GrowMenuMark & { label?: string; checked?: boolean; destructive?: boolean; detail?: string; shortcut?: string }
 
 /**
  * 指针与方向键共用一行淡品牌底（menu-current），只有底色、不加描边或内环：复合控件（菜单、列表框、命令面板、级联）里
@@ -54,7 +54,7 @@ export function MenuMark(props: { item: MarkedItem }) {
 export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined || item.icon !== undefined || item.swatch !== undefined || item.mark !== undefined
 
 /**
- * 行的内容：标识 · 文字 · 快捷键 · 行尾（勾 / 子菜单箭头）。
+ * 行的内容：标识、文字、快捷键、行尾（勾 / 子菜单箭头）。
  * `markSlot` 留标识位（菜单里任一项有标识时，没标识的行也留同宽的位，文字起始线对齐）；
  * `checkSlot` 留行尾勾选列（任一项可勾选时，没勾的行也留位，快捷键竖向对齐；不留列时只在勾上时画勾）；
  * `expanded` 给了就是子菜单行：行尾换成展开 / 收起箭头（GrowMenu）
@@ -76,6 +76,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
+      <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
       <If when={!TOUCH && props.item.shortcut}>{(keys) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{keys()}</Text>}</If>
       <If when={props.expanded} else={check}>
         {(expanded) => <Icon name={expanded()() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />}

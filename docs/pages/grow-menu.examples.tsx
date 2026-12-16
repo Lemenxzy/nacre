@@ -1,6 +1,6 @@
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function GrowMenuUsage() {
@@ -26,7 +26,7 @@ export function GrowMenuUsage() {
         bottom={24}
         width={240}
         items={[
-          { type: 'heading', label: tx('在线 · 4 个会话', 'Online · 4 chats', 'オンライン · 4 件のチャット', '在線 · 4 個會話') },
+          { type: 'heading', label: tx('在线，4 个会话', 'Online, 4 chats', 'オンライン、4 件のチャット', '在線，4 個會話') },
           { label: tx('在线', 'Online', 'オンライン', '在線'), presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: tx('小休', 'Break', '休憩', '小休'), presence: 'break', onSelect: () => open.set(false) },
           { type: 'separator' },
@@ -45,7 +45,7 @@ export function GrowMenuUsage() {
           <GrowMenuFooter
             leading={<Avatar name={tx('智源', 'Zhiyuan', 'Zhiyuan', '智源')} self size={28} />}
             title={tx('智源', 'Zhiyuan', 'Zhiyuan', '智源')}
-            subtitle={tx('在线 · 00:12:40', 'Online · 00:12:40', 'オンライン · 00:12:40', '在線 · 00:12:40')}
+            subtitle={[tx('在线', 'Online', 'オンライン', '在線'), '00:12:40']}
             onPress={() => open.set(false)}
           />
         }
@@ -117,7 +117,7 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => `${tx('切换状态', 'Change status', '状態を変更', '切換狀態')} · ${currentLabel()}`
+  const label = () => joinText([tx('切换状态', 'Change status', '状態を変更', '切換狀態'), currentLabel()])
   const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
     <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {

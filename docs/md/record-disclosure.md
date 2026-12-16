@@ -2,7 +2,7 @@
 
 > 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
 
-状态：experimental · 组件：RecordDisclosure、joinRecordParts
+状态：experimental，组件：RecordDisclosure、joinRecordParts
 
 ## 引入
 
@@ -12,7 +12,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre'
 
 ## 用法
 
-主行传片段数组，组件用「 · 」隔开；元信息用 joinRecordParts 连成一行；状态放 status（Tag dot），一次只展开一条。
+主行传片段数组，组件用分隔圆点隔开；元信息用 joinRecordParts 连成一行（片段之间用当前语言的逗号隔开）；状态放 status（Tag dot），一次只展开一条。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -22,7 +22,7 @@ const calls = () => [
   {
     id: 'c1',
     title: ['12-09 18:05', '呼入', '香港热线'],
-    meta: joinRecordParts(['3 分 12 秒', '林嘉怡']),
+    meta: ['3 分 12 秒', '林嘉怡'],
     summary: '客户已补交地址证明，待审核后回电。',
     status: '已接通',
     talked: true,
@@ -30,7 +30,7 @@ const calls = () => [
   {
     id: 'c2',
     title: ['12-08 09:40', '呼出'],
-    meta: joinRecordParts(['等待 41 秒', '陈智源']),
+    meta: ['等待 41 秒', '陈智源'],
     summary: '',
     status: '未接通',
     talked: false,
@@ -108,14 +108,14 @@ export function RecordDisclosurePending() {
 ## 无障碍
 
 - 头部 role 是 button，展开态读作 expanded / collapsed。
-- 行内内容多时给 accessibilityLabel 一个简短的读屏名（时间 · 类型 · 状态）。
+- 行内内容多时给 accessibilityLabel 一个简短的读屏名（时间、类型、状态）。
 
 ## 该用 / 不该用
 
 **该用**
 
 - 同一列表里的记录都用它，一次只展开一条
-- 主行写时间 · 类型 · 渠道，元信息写时长 · 客服
+- 主行写时间、类型、渠道，元信息写时长、客服
 - 展开内容要取数时传 pending
 
 **不该用**
@@ -132,9 +132,9 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
-| `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
+| `meta` | `PartedText \| JSX.Element` | — | 主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放 |
 | `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |

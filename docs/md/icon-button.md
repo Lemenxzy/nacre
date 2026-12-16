@@ -2,7 +2,7 @@
 
 > 工具栏、行内与输入区里的纯图标按钮。label 提供读屏名称和桌面悬停提示。有文字的操作用 Button。
 
-状态：stable · 组件：IconButton
+状态：stable，组件：IconButton
 
 ## 引入
 

@@ -2,7 +2,7 @@
 
 > 侧栏底部的账号或状态菜单。GrowMenu 放置菜单项与子菜单，GrowMenuFooter 是收起行。带状态、计时的入口用 GrowMenuTrigger，并与底行共用内容。
 
-状态：experimental · 组件：GrowMenu、GrowMenuFooter、GrowMenuTrigger、MenuMark
+状态：experimental，组件：GrowMenu、GrowMenuFooter、GrowMenuTrigger、MenuMark
 
 ## 引入
 
@@ -42,7 +42,7 @@ export function GrowMenuUsage() {
         bottom={24}
         width={240}
         items={[
-          { type: 'heading', label: '在线 · 4 个会话' },
+          { type: 'heading', label: '在线，4 个会话' },
           { label: '在线', presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: '小休', presence: 'break', onSelect: () => open.set(false) },
           { type: 'separator' },
@@ -61,7 +61,7 @@ export function GrowMenuUsage() {
           <GrowMenuFooter
             leading={<Avatar name="智源" self size={28} />}
             title="智源"
-            subtitle="在线 · 00:12:40"
+            subtitle={['在线', '00:12:40']}
             onPress={() => open.set(false)}
           />
         }
@@ -80,7 +80,7 @@ GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮�
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -92,7 +92,7 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => `$切换状态 · ${currentLabel()}`
+  const label = () => joinText(['切换状态', currentLabel()])
   const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
     <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
@@ -238,7 +238,7 @@ export function GrowMenuCollapsed() {
 |---|---|---|---|
 | `leading` * | `JSX.Element` | — | 行首：和触发行同一个头像 / 图标（28） |
 | `title` * | `string` | — |  |
-| `subtitle` | `string` | — |  |
+| `subtitle` | `PartedText` | — | 副行（状态与时长）；几段时传数组，段间画分隔圆点 |
 | `subtitleTone` | `'muted' \| 'warning'` | — | 副行的语气：warning 是连接中断这类要注意的状态 |
 | `onPress` * | `() => void` | — | 按下收起菜单 |
 | `accessibilityLabel` | `string` | — |  |

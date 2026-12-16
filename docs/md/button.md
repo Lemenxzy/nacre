@@ -2,7 +2,7 @@
 
 > 触发一个动作。主按钮一屏一两个，给当前视图的主要提交；其余用次按钮、描边或幽灵。
 
-状态：stable · 组件：Button
+状态：stable，组件：Button
 
 ## 引入
 
@@ -124,7 +124,7 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
 
 export function ButtonCustomIcon() {
   return (
@@ -145,7 +145,7 @@ export function ButtonCustomIcon() {
         话后处理 01:29
       </Button>
       <Button tone="warning" align="start" class="min-w-0" icon={(state) => <Icon name="pencil" size={state.size} color={state.color} />}>
-        话后处理 01:29 · 回到这通电话写服务小记
+        {joinText(['话后处理 01:29', '回到这通电话写服务小记'])}
       </Button>
     </View>
   )

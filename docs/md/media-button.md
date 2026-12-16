@@ -2,7 +2,7 @@
 
 > 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
 
-状态：experimental · 组件：MediaButton
+状态：experimental，组件：MediaButton
 
 ## 引入
 

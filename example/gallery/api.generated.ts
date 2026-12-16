@@ -686,7 +686,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "authorTag",
       "type": "string",
       "required": false,
-      "doc": "名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断"
+      "doc": "名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断"
     },
     {
       "name": "authorTagTestID",
@@ -2800,7 +2800,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "count",
       "type": "number",
       "required": false,
-      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
+      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
     },
     {
       "name": "suffix",
@@ -3053,14 +3053,15 @@ export const API: Record<string, ApiProp[]> = {
   "DrawerHeader": [
     {
       "name": "title",
-      "type": "string",
-      "required": true
+      "type": "PartedText",
+      "required": true,
+      "doc": "标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。返回上一层的标签、窗口标题这类纯文字处用 joinText 连"
     },
     {
       "name": "detail",
-      "type": "string",
+      "type": "PartedText",
       "required": false,
-      "doc": "标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它"
+      "doc": "标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它；几段时传数组"
     },
     {
       "name": "copy",
@@ -3805,8 +3806,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "subtitle",
-      "type": "string",
-      "required": false
+      "type": "PartedText",
+      "required": false,
+      "doc": "副行（状态与时长）；几段时传数组，段间画分隔圆点"
     },
     {
       "name": "subtitleTone",
@@ -4174,7 +4176,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "padded",
       "type": "boolean",
       "required": false,
-      "doc": "默认水平内缩 6pt；贴齐外部文字时关闭"
+      "doc": "默认左右各 6pt 底色内边距、向外挂出（文字与上下文字对齐）；整块自己排版时关闭"
     },
     {
       "name": "disabled",
@@ -4498,7 +4500,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "actions",
       "type": "JSX.Element",
       "required": false,
-      "doc": "独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下"
+      "doc": "独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下"
     },
     {
       "name": "revealActions",
@@ -4929,9 +4931,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "detail",
-      "type": "string",
+      "type": "PartedText",
       "required": false,
-      "doc": "标题后淡一档的一句（日期、分组）；放不下先截断它，标题不截。和标题按基线对齐，所以只收文字"
+      "doc": "标题后淡一档的一句（日期、分组）；几段时传数组，段间画分隔圆点。放不下先截断它，标题不截。和标题按基线对齐，所以只收文字"
     },
     {
       "name": "detailTooltip",
@@ -5043,9 +5045,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "title",
-      "type": "string",
+      "type": "PartedText",
       "required": false,
-      "doc": "标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框）"
+      "doc": "标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框）"
     },
     {
       "name": "size",
@@ -5054,9 +5056,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "detail",
-      "type": "string | number | JSX.Element",
+      "type": "PartedText | number | JSX.Element",
       "required": false,
-      "doc": "标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩）"
+      "doc": "标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩）"
     },
     {
       "name": "copy",
@@ -5850,7 +5852,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "title",
       "type": "readonly RecordPart[] | JSX.Element",
       "required": true,
-      "doc": "主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点"
+      "doc": "主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点"
     },
     {
       "name": "status",
@@ -5860,9 +5862,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "meta",
-      "type": "string | JSX.Element",
+      "type": "PartedText | JSX.Element",
       "required": false,
-      "doc": "主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放"
+      "doc": "主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放"
     },
     {
       "name": "summary",
@@ -6618,6 +6620,115 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "根节点（浮层关闭后交还焦点用）"
     }
   ],
+  "SeparatedText": [
+    {
+      "name": "parts",
+      "type": "string | readonly SeparatedPart[]",
+      "required": true,
+      "doc": "各段，按顺序用圆点连起来；空串、null、undefined、false 跳过，不会留下相邻的两个圆点。传字符串就是只有一段（库组件收 PartedText 的属性直接交过来）"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "原来那个 Text 的类：字号、颜色、`truncate`、`flex-1 min-w-0` 等原样给；圆点大小按其中的字阶类推出"
+    },
+    {
+      "name": "classList",
+      "type": "Record<string, boolean | null | undefined>",
+      "required": false
+    },
+    {
+      "name": "leading",
+      "type": "boolean",
+      "required": false,
+      "doc": "第一段前面也画一个圆点：这行字接在另一个元素（徽记、可点的号码）后面时用，圆点左侧的留白由所在行的 gap 给"
+    },
+    {
+      "name": "size",
+      "type": "TextSizeName",
+      "required": false,
+      "doc": "字阶；不给时从 class 里的字阶类推出"
+    },
+    {
+      "name": "dotColor",
+      "type": "ColorToken | 'inherit'",
+      "required": false,
+      "default": "'text-tertiary'",
+      "doc": "圆点颜色，同 SeparatorDot 的 color"
+    },
+    {
+      "name": "tooltip",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "悬停提示（截断时看全文），同 Text 的 tooltip"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名；不给时各段都是文字就用 joinText 连起来（「a，b」），有元素段时由调用方给"
+    },
+    {
+      "name": "role",
+      "type": "'header'",
+      "required": false,
+      "doc": "读屏角色：标题位置（栏头、抽屉标题）给 `header`"
+    },
+    {
+      "name": "accessibilityLevel",
+      "type": "number",
+      "required": false,
+      "doc": "读屏标题层级，配 role=\"header\""
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "圆点是 `<testID>-dot-<i>`（第 i 段前的那个，从 1 起；leading 的是 `-dot-lead`）"
+    }
+  ],
+  "SeparatorDot": [
+    {
+      "name": "size",
+      "type": "TextSizeName",
+      "required": false,
+      "default": "'body'",
+      "doc": "所在文字的字阶，决定直径"
+    },
+    {
+      "name": "fontSize",
+      "type": "number",
+      "required": false,
+      "doc": "直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 size"
+    },
+    {
+      "name": "color",
+      "type": "ColorToken | 'inherit'",
+      "required": false,
+      "default": "'text-tertiary'",
+      "doc": "颜色：语义 token，或 `'inherit'` 跟随所在文字的颜色（圆点要和文字同样醒目时）"
+    },
+    {
+      "name": "inset",
+      "type": "'both' | 'end'",
+      "required": false,
+      "default": "'both'",
+      "doc": "左右留白：`both` 两侧各 4；`end` 只留右侧，左侧由所在行的 gap 给（接在另一个元素后面的第一个圆点）"
+    },
+    {
+      "name": "rowGap",
+      "type": "number",
+      "required": false,
+      "doc": "不在 `<Text>` 里、直接放在 flex 行里时给：这一行 `gap-N` 的 N（没有 gap 给 0）。 圆点自带同字阶的 Text 外壳，并抵掉两侧的 gap，左右留白仍是各 4，不随行的 gap 变",
+      "default": "0"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
   "Shimmer": [
     {
       "name": "active",
@@ -6697,9 +6808,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "status",
-      "type": "string",
+      "type": "PartedText",
       "required": true,
-      "doc": "名字下一行：状态 · 时长，或连接中断的提示"
+      "doc": "名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示"
     },
     {
       "name": "statusTone",
@@ -8710,7 +8821,7 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "title",
-      "type": "string",
+      "type": "PartedText",
       "required": false
     },
     {

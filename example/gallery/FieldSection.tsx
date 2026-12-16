@@ -98,7 +98,7 @@ export function FieldSection() {
           <TextField testID="field-live" accessibilityLabel={tx('客户姓名', 'Customer name', '顧客名', '客戶姓名')} class="w-[200px]" size="md" value={text()} onChange={(value) => text.set(value)} placeholder="点进来看聚焦" />
           <TextField class="w-[200px]" size="md" value="出错的值" accessibilityLabel={tx('客户编号', 'Customer ID', '顧客番号', '客戶編號')} invalid />
           <TextField class="w-[200px]" size="md" value="禁用" accessibilityLabel={tx('只读编号', 'Read-only ID', '読み取り専用の番号', '唯讀編號')} disabled />
-          <TextField class="w-[200px]" size="md" value="超长值：港股美股开户与资金问题二线支持组 · 夜班 · Michael Wong" accessibilityLabel="超长值" />
+          <TextField class="w-[200px]" size="md" value="超长值：港股美股开户与资金问题二线支持组，夜班，Michael Wong" accessibilityLabel="超长值" />
         </Row>
         <Row label="多行" align="start">
           <TextField class="w-[260px]" multiline rows={2} maxLength={200} counter value="底部带计数" accessibilityLabel={tx('处理备注', 'Case note', '対応メモ', '處理備註')} />

@@ -92,7 +92,7 @@ test('邀请卡可搜索团队、核对权限和邀请摘要，重置后恢复�
   await expect(card.getByText('Enter a valid email address.')).toBeVisible()
   await email.fill('lee@example.com')
   await card.getByRole('button', { name: 'Create invitation' }).click()
-  const summary = card.getByText('lee@example.com · Research · Admin · English · No expiry')
+  const summary = card.getByText('lee@example.com, Research, Admin, English, No expiry')
   await expect(summary).toBeVisible()
   await card.getByRole('button', { name: 'Reset' }).click()
   await expect(summary).toBeHidden()
@@ -188,7 +188,7 @@ for (const mode of ['desktop', 'touch']) {
     await expect(bar.locator('..')).toHaveCSS('border-top-left-radius', mode === 'desktop' ? '18px' : '15px')
     if (mode === 'desktop') {
       await next.hover()
-      await expect(card.getByText('23日 · 278')).toBeVisible()
+      await expect(card.getByLabel('23日，278', { exact: true })).toBeVisible()
     }
     await lab.getByRole('button', { name: '还原默认值' }).click()
     await expect.poll(gap).toBe(6)

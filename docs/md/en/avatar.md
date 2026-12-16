@@ -2,7 +2,7 @@
 
 > Represents a person as a circle by default (a rounded square is available): shows the image when there is one, otherwise the initials of the name (two letters for Latin names, the first character for CJK), and a person glyph when the name has no letter or digit; the top-right and bottom-right corners can display status and badges (on a circle, centered on the edge at 45°).
 
-Status: stable · Components: Avatar, AvatarCropper
+Status: stable, Components: Avatar, AvatarCropper
 
 ## Import
 
@@ -178,7 +178,7 @@ A picked image opens in the cropper first: it fills a 280-point square by its sh
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -206,7 +206,7 @@ export function AvatarCropperExample() {
         cancelLabel="Cancel"
         zoomLabel="Zoom"
         areaLabel="Drag to reposition"
-        hint="PNG/JPG · ≤ 2 MB · 600×600 recommended"
+        hint={joinText(['PNG/JPG', '≤ 2 MB', '600×600 recommended'])}
         busy={busy()}
         onCancel={() => src.set(null)}
         onConfirm={async (crop) => {

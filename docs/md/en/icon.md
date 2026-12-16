@@ -2,7 +2,7 @@
 
 > Line icons in five sizes (12 / 14 / 16 / 18 / 20, 16 by default); pass a token name for the color. Valid names are the keys of ICONS (IconName). Use IconBadge for leading type indicators. For icon buttons use IconButton, which requires a name.
 
-Status: stable · Components: Icon, IconBadge
+Status: stable, Components: Icon, IconBadge
 
 ## Import
 

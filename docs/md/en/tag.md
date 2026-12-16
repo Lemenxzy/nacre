@@ -2,7 +2,7 @@
 
 > A small square-cornered label for status and markers. Each tag uses one channel only (fill, text color, dot or icon): dot for status, text for levels and warnings, soft for a fully tinted tag (neutral is a gray fill for categories), and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.
 
-Status: stable · Components: Tag, ToneDot
+Status: stable, Components: Tag, ToneDot
 
 ## Import
 
@@ -114,7 +114,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI error · No apology" onPress={() => located.update((n) => n + 1)} />
+      <Tag testID="tag-press" tone="destructive" label="AI error, No apology" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="Live hits 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? 'Show less' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$Located ${located()}$ times`}</Text>
@@ -128,9 +128,9 @@ export function TagPressable() {
 Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button, so the keyboard can keep removing.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function TagSelectable() {
   const words = signal(['Call back', 'Escalated to tier 2', 'Docs pending', 'VIP', 'Complaint risk'])
@@ -168,7 +168,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} />
       </View>
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{`$Selected: ${picked().join(', ') || 'None'} · $${words().length}$ total`}</Text>
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$Selected: ${picked().join(', ') || 'None'}`, `$${words().length}$ total`]} />
     </View>
   )
 }

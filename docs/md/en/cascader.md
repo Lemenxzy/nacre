@@ -2,7 +2,7 @@
 
 > Drills down a category tree level by level and only selects leaves; the popover has a search field at the top, and the result is the full path. Use it for fixed-depth data such as case and Notes categories.
 
-Status: stable · Components: Cascader, TouchCascader, TouchCascaderSheet
+Status: stable, Components: Cascader, TouchCascader, TouchCascaderSheet
 
 ## Import
 

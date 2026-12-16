@@ -19,3 +19,20 @@ test('KeywordSearch 字段切换：字段名与选项文字左缘对齐，弹层
   await app.wait(200)
   await shot(app, '.nsh/shots/keyword-field-dark.png')
 })
+
+test('KeywordSearch 字段切换：这一段按最长的字段名占宽，换字段时不变宽变窄，输入框不动', async () => {
+  const app = await openPage('filter', { colorScheme: 'light' })
+  const box = 'id:example-KeywordSearchUsage'
+  await app.waitFor(box)
+  await app.scroll('id:gallery-scroll', app.layout(box)!.y - 200)
+  const trigger = `${box} >> id:filter-search-field`
+  const before = app.layout(trigger)!
+  await app.press(trigger)
+  const input = app.layout(`${box} >> id:filter-search-frame`)
+  await app.waitFor('id:filter-search-field-select-list-option-accountNo')
+  await app.press('id:filter-search-field-select-list-option-accountNo')
+  await app.wait(200)
+  expect(app.layout(trigger)!.width).toBe(before.width)
+  if (input) expect(app.layout(`${box} >> id:filter-search-frame`)!.x).toBe(input.x)
+})
+

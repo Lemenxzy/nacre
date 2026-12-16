@@ -6,12 +6,13 @@ import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { touchSlopForHeight } from './style'
 import { present, slot } from './slot'
+import { SeparatedText } from './SeparatorDot'
 
 /**
  * 标题行的外观：
  * - `default`：12pt medium 前景色，内容里的小分组（质检结果、备注）
  * - `group`：12pt（caption）medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，淡一档，整行不铺悬停底（Panelo sidebars-1 的 WORKSPACE 行同样）；
- *   配 `chevron="end"` 时展开态的箭头只在悬停 / 聚焦时出现，行首放分组图标（Panelo 收件箱的「图标 ALL THREADS · 6」）
+ *   配 `chevron="end"` 时展开态的箭头只在悬停 / 聚焦时出现，行首放分组图标（Panelo 收件箱的「图标、ALL THREADS、圆点、6」）
  * - `subtle`：12pt 常规次要色，正文旁的次要说明行（智能回答的推理、来源、工具、引用）
  * - `section`：13pt semibold 前景色，箭头带 20pt 悬停底，面板分区头（右栏分区、快捷语分类）
  */
@@ -37,7 +38,7 @@ export type DisclosureProps = {
   /** 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） */
   leading?: JSX.Element
   /**
-   * 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6），
+   * 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数），
    * 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`
    */
   count?: number
@@ -92,7 +93,7 @@ export function Disclosure(props: DisclosureProps) {
   const suffix = slot(() => props.suffix)
   const trailing = slot(() => props.trailing)
   const actions = slot(() => props.actions)
-  // 列表分组头箭头在行尾时（Panelo 收件箱的 ALL THREADS · 6）：展开着只在悬停或聚焦时露出，收起时常显，提示下面还有内容
+  // 列表分组头箭头在行尾时（Panelo 收件箱的 ALL THREADS 分组头）：展开着只在悬停或聚焦时露出，收起时常显，提示下面还有内容
   const quietChevron = () => variant() === 'group' && props.chevron === 'end'
   /** 排出来的文字（截断时只到省略号前）与标题相同就是没截断，悬停不弹和自己一样的提示（component-standard §6）；拿不到排版结果时照旧给提示 */
   const laidOut = signal<string | null>(null)
@@ -144,12 +145,17 @@ export function Disclosure(props: DisclosureProps) {
           {props.title}
         </Text>
         <If when={props.count !== undefined}>
-          <Text
-            testID={props.testID ? `${props.testID}-count` : undefined}
-            class={`shrink-0 tabular-nums ${variant() === 'group' ? TITLE.group : `${TEXT_SIZE.small} text-muted-foreground`}`}
+          {/* group 的条数前是分隔圆点：-ml-0.5 把行的 6 收成 4，圆点两侧一样宽 */}
+          <If
+            when={variant() === 'group'}
+            else={
+              <Text testID={props.testID ? `${props.testID}-count` : undefined} class={`shrink-0 tabular-nums ${TEXT_SIZE.small} text-muted-foreground`}>
+                {String(props.count)}
+              </Text>
+            }
           >
-            {variant() === 'group' ? `· ${props.count}` : String(props.count)}
-          </Text>
+            <SeparatedText testID={props.testID ? `${props.testID}-count` : undefined} leading class={`shrink-0 -ml-0.5 tabular-nums ${TITLE.group}`} parts={[props.count]} />
+          </If>
         </If>
         <If when={present(suffix())}>
           <View class="shrink-0 flex-row items-center">{suffix() as JSX.Element}</View>

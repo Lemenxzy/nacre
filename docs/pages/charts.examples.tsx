@@ -1,4 +1,4 @@
-import { Button, BarList, ChartLegend, ColumnChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE } from 'nacre'
+import { Button, BarList, ChartLegend, ColumnChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { BarListItem, ColumnDatum } from 'nacre'
 import { Text, View, signal } from 'nsh'
 import { tx } from '../i18n'
@@ -17,11 +17,11 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? `${tx('最忙', 'Busiest', '最多', '最忙')} ${d.label} · ${d.value}${unit()}` : `${d.label} · ${d.value}${unit()}`
+    return i === null ? [`${tx('最忙', 'Busiest', '最多', '最忙')} ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-usage"
         class="h-40"
@@ -84,11 +84,11 @@ export function LineChartUsage() {
   const unit = () => tx('个会话', ' chats', '件', '個會話')
   const readout = () => {
     const i = active()
-    return i === null ? `${tx('今日', 'Today', '今日', '今日')} ${CHATS.reduce((a, b) => a + b, 0)}${unit()}` : `${HOUR_LABELS[i]} · ${CHATS[i]}${unit()}`
+    return i === null ? [`${tx('今日', 'Today', '今日', '今日')} ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <Text testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{readout()}</Text>
+      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"

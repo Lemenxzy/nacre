@@ -2,7 +2,7 @@
 
 > 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
-状态：experimental · 组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
+状态：experimental，组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
 
 ## 引入
 

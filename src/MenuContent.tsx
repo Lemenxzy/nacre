@@ -1,6 +1,7 @@
 import { Text, View, cleanup, untracked } from 'nsh'
 import type { ViewRef } from 'nsh'
 import type { GrowMenuMark } from './GrowMenu'
+import { menuItemLabel } from './menu'
 import type { MenuEntryType } from './menu'
 import { MENU_HEADING, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
 import { PopoverClose, PopoverInitialFocus } from './Popover'
@@ -116,7 +117,7 @@ export function MenuContent(props: MenuContentProps) {
         }}
         onFocus={() => markMenuStop(stops, stop)}
         onMouseMove={() => focusOnPointer(stops, stop)}
-        accessibilityLabel={p.item.label ?? ''}
+        accessibilityLabel={menuItemLabel(p.item)}
         accessibilityState={{ checked: checked() === true, disabled: disabled() }}
         disabled={disabled()}
         onPress={() => select(p.item)}

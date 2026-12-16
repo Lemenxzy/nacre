@@ -1,7 +1,7 @@
 // covers: MediaViewer
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre/testing'
 
 async function openViewer(index = 0) {
   const app = await openPage('media-viewer')
@@ -15,7 +15,7 @@ test('MediaViewer：打开显示标题、副标题与页码，缩略图条当前
   const app = await openViewer(1)
   expect(app.accessibility('id:media-viewer')?.label).toBe('图片与视频')
   expect(app.texts()).toContain('receipt.png')
-  expect(app.texts()).toContain('陈智源 · 10:25')
+  expect(app.texts()).toContain(separatedTextContent(['陈智源', '10:25']))
   expect(app.texts()).toContain('2/3')
   expect(app.accessibility('id:viewer-thumb-1')?.selected).toBe(true)
   expect(app.accessibility('id:viewer-thumb-0')?.selected).toBe(false)

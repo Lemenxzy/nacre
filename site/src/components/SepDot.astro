@@ -1,0 +1,5 @@
+---
+import { language } from '../language'
+const { t } = language(Astro.locals.starlightRoute.lang)
+---
+<span class="sep-dot"><span class="sep-text">{t('，', ', ', '、', '，')}</span></span>

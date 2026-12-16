@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE } from 'nacre'
+import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function FloatingAnchor() {
@@ -140,7 +140,7 @@ export function PopoverCard() {
       </View>
       <View class="p-3 gap-1">
         <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>{tx('会话记录_1125.xlsx', 'chats_1125.xlsx', 'チャット記録_1125.xlsx', '會話記錄_1125.xlsx')}</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('已完成 · 128 KB', 'Done · 128 KB', '完了 · 128 KB', '已完成 · 128 KB')}</Text>
+        <SeparatedText parts={[tx('已完成', 'Done', '完了', '已完成'), '128 KB']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
     </Popover>
   )

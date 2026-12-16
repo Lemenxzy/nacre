@@ -2,7 +2,7 @@
 
 > Progress shows task completion. Use RatioBar for read-only shares such as remaining credit or the distribution of ratings.
 
-Status: experimental · Components: Progress, RatioBar, SegmentBar
+Status: experimental, Components: Progress, RatioBar, SegmentBar
 
 ## Import
 

@@ -15,7 +15,7 @@ const agents = () => {
     { value: 'f', label: tx('王雨桐', 'Wang Yutong', 'Wang Yutong', '王雨桐'), group: tier3 },
     { value: 'g', label: tx('黄子轩', 'Huang Zixuan', 'Huang Zixuan', '黄子轩'), group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: tx('欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', 'Ouyang Xiaoqing (HK Institutional Client Services · High-net-worth priority line)', 'Ouyang Xiaoqing（香港法人顧客サービス部 · 富裕層専用窓口）', '欧阳晓晴（香港機構客戶服務部 · 高淨值專屬通道）'), group: tier3 },
+    { value: 'i', label: tx('欧阳晓晴（香港机构客户服务部，高净值专属通道）', 'Ouyang Xiaoqing (HK Institutional Client Services, High-net-worth priority line)', 'Ouyang Xiaoqing（香港法人顧客サービス部、富裕層専用窓口）', '欧阳晓晴（香港機構客戶服務部，高淨值專屬通道）'), group: tier3 },
     { value: 'j', label: tx('刘思远', 'Liu Siyuan', 'Liu Siyuan', '刘思远'), group: tier3 },
     { value: 'k', label: tx('郑嘉豪', 'Zheng Jiahao', 'Zheng Jiahao', '郑嘉豪'), group: tier3 },
   ]

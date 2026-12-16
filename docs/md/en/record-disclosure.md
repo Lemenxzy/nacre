@@ -2,7 +2,7 @@
 
 > One expandable item in a record list (calls, voicemails, chats, tickets): no card, a hairline between items; the head is a main line + a trailing status + a chevron, with an optional meta line and summary line, and the content mounts on first expand.
 
-Status: experimental · Components: RecordDisclosure, joinRecordParts
+Status: experimental, Components: RecordDisclosure, joinRecordParts
 
 ## Import
 
@@ -12,7 +12,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre'
 
 ## Usage
 
-Pass the main line as an array of parts, which the component separates with “ · ”; join the meta with joinRecordParts; put the status in status (Tag dot) and expand one item at a time.
+Pass the main line as an array of parts, which the component separates with separator dots; join the meta with joinRecordParts (parts are joined with the locale’s comma); put the status in status (Tag dot) and expand one item at a time.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -22,7 +22,7 @@ const calls = () => [
   {
     id: 'c1',
     title: ['12-09 18:05', 'Inbound', 'Hong Kong hotline'],
-    meta: joinRecordParts(['3 min 12 s', 'Lin Jiayi']),
+    meta: ['3 min 12 s', 'Lin Jiayi'],
     summary: 'The customer sent proof of address; call back after review.',
     status: 'Connected',
     talked: true,
@@ -30,7 +30,7 @@ const calls = () => [
   {
     id: 'c2',
     title: ['12-08 09:40', 'Outbound'],
-    meta: joinRecordParts(['Waited 41 s', 'Chen Zhiyuan']),
+    meta: ['Waited 41 s', 'Chen Zhiyuan'],
     summary: '',
     status: 'Not connected',
     talked: false,
@@ -108,14 +108,14 @@ export function RecordDisclosurePending() {
 ## Accessibility
 
 - The head’s role is button, and the state reads as expanded / collapsed.
-- When the row holds a lot, give accessibilityLabel a short name (time · type · status).
+- When the row holds a lot, give accessibilityLabel a short name (time, type, status).
 
 ## Do / Don’t
 
 **Do**
 
 - Use it for every record in one list, expanding one at a time
-- Write time · type · channel on the main line and duration · agent on the meta line
+- Write time, type and channel on the main line and duration and agent on the meta line
 - Pass pending when the content has to load
 
 **Don’t**
@@ -132,9 +132,9 @@ export function RecordDisclosurePending() {
 |---|---|---|---|
 | `expanded` * | `boolean` | — |  |
 | `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用说明色「 · 」隔开（时间 · 类型 · 渠道），空片段滤掉；要可复制的单号这类自定义内容时传节点 |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
-| `meta` | `string \| JSX.Element` | — | 主行下的元信息（时长 · 客服）：字符串按 caption 说明色单行截断，节点原样放 |
+| `meta` | `PartedText \| JSX.Element` | — | 主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放 |
 | `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
 | `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |

@@ -2,7 +2,7 @@
 
 > One metric on a dashboard: title, value, change, and secondary metrics below a divider. It can be pressable and selected (press a card to switch the trend chart’s metric). Place it on plane.
 
-Status: stable · Components: StatCard, StatCardGroup, StatStrip
+Status: stable, Components: StatCard, StatCardGroup, StatStrip
 
 ## Import
 

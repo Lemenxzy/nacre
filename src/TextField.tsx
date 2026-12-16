@@ -5,7 +5,7 @@ import { noteFieldBlur, noteFieldFocus } from './focusMemory'
 import { charLength } from './format'
 import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
 import { FieldDetails } from './Field'
-import { uiText } from '../text'
+import { joinText, uiText } from '../text'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { CONTROL_RADIUS, controlGap, controlHeight, controlHitSlop, fieldPadding, themedRadius } from './controlMetrics'
 import { slot } from './slot'
@@ -69,7 +69,7 @@ export function TextField(props: TextFieldProps) {
   let inputNode: InputRef | undefined
   const field = FieldDetails()
   const label = () => props.accessibilityLabel ?? field?.label ?? props.placeholder
-  const hint = () => [field?.required ? uiText('ui.field.required') : '', field?.error || field?.description].filter(Boolean).join(' · ')
+  const hint = () => joinText([field?.required ? uiText('ui.field.required') : '', field?.error || field?.description])
   const size = () => props.size ?? 'sm'
   const big = () => size() === 'md' || size() === 'lg'
   const dial = () => props.variant === 'dial' && !multiline()
@@ -117,7 +117,7 @@ export function TextField(props: TextFieldProps) {
         props.inputRef?.(node)
       }}
       accessibilityLabel={label()}
-      accessibilityHint={[hint(), drawnPlaceholder() && count() === 0 && props.placeholder !== label() ? props.placeholder : ''].filter(Boolean).join(' · ') || undefined}
+      accessibilityHint={joinText([hint(), drawnPlaceholder() && count() === 0 && props.placeholder !== label() ? props.placeholder : '']) || undefined}
       accessibilityState={{ invalid: !!props.invalid, disabled: !!props.disabled }}
       value={props.value}
       defaultValue={props.defaultValue}
@@ -138,7 +138,7 @@ export function TextField(props: TextFieldProps) {
       onFocus={() => {
         noteFieldFocus(inputNode)
         if (multiline() && platform.os === 'macos' && screenReaderEnabled()) {
-          const message = [label(), hint()].filter(Boolean).join(' · ')
+          const message = joinText([label(), hint()])
           if (message) announce(message)
         }
         props.onFocus?.()

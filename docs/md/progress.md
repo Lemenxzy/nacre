@@ -2,7 +2,7 @@
 
 > Progress 表示任务进度。额度、评分分布等只读占比用 RatioBar。
 
-状态：experimental · 组件：Progress、RatioBar、SegmentBar
+状态：experimental，组件：Progress、RatioBar、SegmentBar
 
 ## 引入
 

@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed, signal } from 'nsh'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet, joinText } from 'nacre'
 import { tx } from '../../docs/i18n'
 import { chromeOf, localizeDoc } from '../../docs/locale'
 import { examplesForDevice, type ComponentDoc } from '../../docs/types'
@@ -65,9 +65,9 @@ function ApiList(props: { components: string[] }) {
             <Each of={table().rows} key={row => row.name}>
               {row => <TouchRow testID={`prop-${table().name}-${row().name}`} content={
                 <View style={{ gap: touchPageValue('m-label-gap') }}>
-                  <Text class="text-foreground" style={touchTextStyle('row')}>{row().name + (row().required ? ' · ' + c().required : '')}</Text>
+                  <Text class="text-foreground" style={touchTextStyle('row')}>{joinText([row().name, row().required ? c().required : null])}</Text>
                   <Text class="text-m-small font-mono text-text-secondary">{row().type}</Text>
-                  <If when={row().default}><Text class="text-m-small text-muted-foreground">{c().default + ' · ' + row().default}</Text></If>
+                  <If when={row().default}><Text class="text-m-small text-muted-foreground">{joinText([c().default, row().default])}</Text></If>
                   <If when={row().doc}><Text class="text-m-small text-text-secondary">{row().doc}</Text></If>
                 </View>
               } />}
@@ -91,7 +91,7 @@ function Guidance(props: { doc: ComponentDoc; onOpen: (key: string) => void }) {
     { title: c().dos, lines: doc.dos },
     { title: c().donts, lines: doc.donts },
     { title: c().accessibility, lines: doc.a11y ?? [] },
-    { title: c().keyboard, lines: doc.keyboard?.map(item => item.keys + ' · ' + item.action) ?? [] },
+    { title: c().keyboard, lines: doc.keyboard?.map(item => joinText([item.keys, item.action])) ?? [] },
   ].filter(section => section.lines.length)
   const related = doc.related?.map(pageAt).filter((page): page is GalleryPage => !!page) ?? []
   return <Scroll class="flex-1" testID="touch-guidance">
@@ -143,7 +143,7 @@ export function TouchDocs(props: { page: GalleryPage; anchor?: string; state: Ca
       <Scroll testID={'touch-detail-' + page.key} class="flex-1" keyboardShouldPersistTaps="handled">
         <View class="pb-8" style={{ gap: touchPageValue('m-section-gap') }}>
           <View style={{ paddingHorizontal: touchContentInset(), gap: touchPageValue('m-label-gap') }}>
-            <Text class="text-m-caption text-text-secondary">{page.components.join(' · ')}</Text>
+            <Text class="text-m-caption text-text-secondary">{joinText(page.components)}</Text>
             <Text class="text-m-small text-muted-foreground">{doc.touchSummary ?? phoneText(doc.summary)}</Text>
           </View>
           <Each of={examples} key={ex => ex.fn}>

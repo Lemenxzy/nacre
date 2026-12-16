@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, IconButton, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, Divider, Icon, IconButton, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function DividerUsage() {
@@ -37,11 +37,20 @@ export function DividerFixed() {
 export function DividerMeta() {
   return (
     <View class="h-4 flex-row items-center gap-2">
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="history" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('网页', 'Web', 'Web', '網頁')}</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="globe" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('网页', 'Web', 'Web', '網頁')}</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')}</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="user" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')}</Text>
+      </View>
     </View>
   )
 }
@@ -52,7 +61,7 @@ export function DividerInCard() {
       <SectionHeader title={tx('客户资料', 'Customer info', '顧客情報', '客戶資料')} action={<Button size="sm" variant="ghost">{tx('编辑', 'Edit', '編集', '編輯')}</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('姓名：林嘉怡', 'Name: Lin Jiayi', '氏名：Lin Jiayi', '姓名：林嘉怡')}</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('账户：港股 · 美股', 'Accounts: HK stocks · US stocks', '口座：香港株 · 米国株', '帳戶：港股 · 美股')}</Text>
+        <SeparatedText parts={[tx('账户：港股', 'Accounts: HK stocks', '口座：香港株', '帳戶：港股'), tx('美股', 'US stocks', '米国株', '美股')]} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
       <Divider />
       <View class="gap-1">

@@ -2,7 +2,7 @@
 
 > A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track defaults to 32 × 18 on desktop and 64 × 28 on touch. The track and thumb follow the sm height and radius tokens. The thumb grows while held on touch. The on state uses the brand color and the thumb slides on a spring in one continuous move.
 
-Status: stable · Components: Switch
+Status: stable, Components: Switch
 
 ## Import
 

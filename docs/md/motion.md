@@ -2,7 +2,7 @@
 
 > 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。
 
-状态：experimental · 组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer
+状态：experimental，组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer
 
 ## 引入
 

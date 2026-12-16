@@ -2,7 +2,7 @@
 
 > 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
 
-状态：stable · 组件：Divider
+状态：stable，组件：Divider
 
 ## 引入
 
@@ -73,20 +73,29 @@ export function DividerFixed() {
 
 ### 元信息行
 
-一行里的时间、渠道、坐席用竖线隔开，比「·」更清楚地分成几段。
+一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre'
 
 export function DividerMeta() {
   return (
     <View class="h-4 flex-row items-center gap-2">
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="history" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>网页</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="globe" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>网页</Text>
+      </View>
       <Divider vertical />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>陈智源</Text>
+      <View class="flex-row items-center gap-1">
+        <Icon name="user" size={12} color="muted-foreground" />
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>陈智源</Text>
+      </View>
     </View>
   )
 }
@@ -98,7 +107,7 @@ export function DividerMeta() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DividerInCard() {
   return (
@@ -106,7 +115,7 @@ export function DividerInCard() {
       <SectionHeader title="客户资料" action={<Button size="sm" variant="ghost">编辑</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>姓名：林嘉怡</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>账户：港股 · 美股</Text>
+        <SeparatedText parts={['账户：港股', '美股']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
       <Divider />
       <View class="gap-1">

@@ -2,7 +2,7 @@
 
 > 多选与开关式确认，支持半选。框用 CheckBox，带说明文字、整行可点的用 CheckRow；回调统一 onChange(checked)。
 
-状态：stable · 组件：CheckBox、CheckRow、CheckMark
+状态：stable，组件：CheckBox、CheckRow、CheckMark
 
 ## 引入
 

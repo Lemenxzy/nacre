@@ -6,7 +6,7 @@ const calls = () => [
   {
     id: 'c1',
     title: ['12-09 18:05', tx('呼入', 'Inbound', '着信', '呼入'), tx('香港热线', 'Hong Kong hotline', '香港ホットライン', '香港熱線')],
-    meta: joinRecordParts([tx('3 分 12 秒', '3 min 12 s', '3 分 12 秒', '3 分 12 秒'), tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')]),
+    meta: [tx('3 分 12 秒', '3 min 12 s', '3 分 12 秒', '3 分 12 秒'), tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')],
     summary: tx('客户已补交地址证明，待审核后回电。', 'The customer sent proof of address; call back after review.', 'お客様が住所証明を提出済み。審査後に折り返し。', '客戶已補交地址證明，待審核後回電。'),
     status: tx('已接通', 'Connected', '通話済み', '已接通'),
     talked: true,
@@ -14,7 +14,7 @@ const calls = () => [
   {
     id: 'c2',
     title: ['12-08 09:40', tx('呼出', 'Outbound', '発信', '呼出')],
-    meta: joinRecordParts([tx('等待 41 秒', 'Waited 41 s', '待機 41 秒', '等待 41 秒'), tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源')]),
+    meta: [tx('等待 41 秒', 'Waited 41 s', '待機 41 秒', '等待 41 秒'), tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源')],
     summary: '',
     status: tx('未接通', 'Not connected', '未応答', '未接通'),
     talked: false,

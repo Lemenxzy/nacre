@@ -2,7 +2,7 @@
 
 > 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
 
-状态：stable · 组件：Icon、IconBadge
+状态：stable，组件：Icon、IconBadge
 
 ## 引入
 

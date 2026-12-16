@@ -2,6 +2,7 @@
 import galleryData from '../../../docs/gallery.json'
 import { palettes, swatches } from '../../scripts/site-tokens.mjs'
 import { language } from '../language'
+import SepDot from './SepDot.astro'
 import '../styles/featured.css'
 const { en, url, t } = language(Astro.locals.starlightRoute.lang)
 const icons = import.meta.glob<string>('../../../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
@@ -63,7 +64,7 @@ const pending = t('待跟进', 'Needs follow-up', '要フォロー', '待跟進'
           <strong>{t('会话量', 'Conversations', '会話数', '對話量')}</strong>
           <a href={example('charts', '折线--面积图', 'line--area-chart')}>LineChart <span aria-hidden="true" set:html={glyph('external-link')} /></a>
         </div>
-        <div class="chart-total"><b data-volume>{selected.value}</b><span>{t('今日', 'Today', '本日', '今日')} · <span data-hour>{selected.hour}</span></span></div>
+        <div class="chart-total"><b data-volume>{selected.value}</b><span>{t('今日', 'Today', '本日', '今日')}<SepDot /><span data-hour>{selected.hour}</span></span></div>
         <svg class="volume-plot" viewBox="0 0 440 170" tabindex="0" role="slider" aria-label={instructions} aria-valuemin="0" aria-valuemax="23"
           aria-valuenow={active} aria-valuetext={selected.hour + ', ' + selected.value} data-points={JSON.stringify(points)}>
           <defs>
@@ -95,7 +96,7 @@ const pending = t('待跟进', 'Needs follow-up', '要フォロー', '待跟進'
         <span><strong>{t('接待小组', 'Support team', 'サポート', '客服小組')}</strong>
           <span class="feature-detail">{t('3 人在线', '3 online', '3 人オンライン', '3 人在線')}</span></span>
       </a>
-      <a class="feature-panel feature-rate" title="ProgressRing" href={example('charts', '进度环', 'progress-ring')} aria-label={rate + ' · ProgressRing'}>
+      <a class="feature-panel feature-rate" title="ProgressRing" href={example('charts', '进度环', 'progress-ring')} aria-label={rate + t('，', ', ', '、', '，') + 'ProgressRing'}>
         <svg viewBox="0 0 68 68" aria-hidden="true">
           <g transform="rotate(-90 34 34)" stroke-width="6" fill="none">
             <circle cx="34" cy="34" r="30" stroke="var(--n-fill-strong)" />
@@ -105,7 +106,7 @@ const pending = t('待跟进', 'Needs follow-up', '要フォロー', '待跟進'
         </svg>
         <span><strong>{rate}</strong><span class="feature-detail" data-ratio>{selected.solved} / {selected.value}</span></span>
       </a>
-      <a class="feature-panel feature-insight" title="Shimmer" href={example('motion', '流光-shimmer', 'shimmer')} aria-label={pending + ' · Shimmer'}>
+      <a class="feature-panel feature-insight" title="Shimmer" href={example('motion', '流光-shimmer', 'shimmer')} aria-label={pending + t('，', ', ', '、', '，') + 'Shimmer'}>
         <strong><span aria-hidden="true" set:html={glyph('sparkles')} /><span class="insight-text">{t('AI 会话摘要', 'AI summary', 'AI による要約', 'AI 對話摘要')}</span></strong>
         <span class="insight-bars" aria-hidden="true">
           {points.map(({ value, solved }, i) => <i data-active={i === active || undefined} style={`height:${(value - solved) / .7}%`} />)}

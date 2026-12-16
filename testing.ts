@@ -29,6 +29,9 @@ export async function realPlatform(app: App): Promise<boolean> {
 
 export const onRealTarget = realPlatform
 
+/** SeparatedText 渲染出的整串（`app.texts()`、`text:` 选择器读到的样子）：按文字断言用它拼，不手写占位符 */
+export { separatedTextContent } from './src/SeparatorDot'
+
 // 测试入口读取与 ToastHost 相同的队列，便于在业务 harness 中断言通知。
 export { toastItems } from './src/toastStore'
 

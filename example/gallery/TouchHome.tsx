@@ -1,5 +1,5 @@
 import { Image, Scroll, Text, View, reduceMotion, safeArea, windowSize } from 'nsh'
-import { FOCUS_RING_INSET, touchContentInset, touchPageValue, touchTextStyle, Avatar, Button, Icon, IconButton, LineChart, ProgressRing, TouchAction, TouchGroup, TouchRow, touchTabBarInset } from 'nacre'
+import { FOCUS_RING_INSET, touchContentInset, touchPageValue, touchTextStyle, Avatar, Button, Icon, IconButton, LineChart, ProgressRing, TouchAction, TouchGroup, TouchRow, touchTabBarInset, joinText } from 'nacre'
 import { tx } from '../../docs/i18n'
 import gallery from '../../docs/gallery.json'
 import { brandShell } from './brandArt'
@@ -24,7 +24,7 @@ function Dashboard(props: Pick<HomeProps, 'active' | 'onOpen'> & { compact: bool
     <View class="py-2" style={{ paddingHorizontal: touchPageValue('m-card-inset') }}>
       <View class="flex-row items-center gap-1">
         <View class="flex-1">
-          <Text class="text-muted-foreground" style={touchTextStyle('supporting')}>{title() + ' · ' + hours[index()]}</Text>
+          <Text class="text-muted-foreground" style={touchTextStyle('supporting')}>{joinText([title(), hours[index()]])}</Text>
           <Text testID="home-count" class="tabular-nums text-foreground" style={touchTextStyle('metric')}>{String(total())}</Text>
         </View>
         <Button size="xs" variant="subtle" testID="home-line" trailingIcon="chevron-right" onPress={() => props.onOpen('charts#LineChartUsage')}>LineChart</Button>
@@ -36,7 +36,7 @@ function Dashboard(props: Pick<HomeProps, 'active' | 'onOpen'> & { compact: bool
       <LineChart area yAxis={false} class={props.compact ? 'h-24' : 'h-32'} current={index()} labels={ticks} series={[{ key: 'chats', label: title(), values: series }]} max={350}
         onActiveChange={hover.set} accessibilityLabel={title()} describe={i => hours[i] + ' ' + series[i]} />
       <View class={props.compact ? 'flex-row py-1' : 'flex-row py-2'}>
-        <TouchAction class="flex-1 min-w-0" testID="home-team" label={team() + ' · Avatar'} onPress={() => props.onOpen('avatar')}>
+        <TouchAction class="flex-1 min-w-0" testID="home-team" label={joinText([team(), 'Avatar'])} onPress={() => props.onOpen('avatar')}>
           <View class="items-center gap-2">
             <View class="flex-row h-10 items-center">
               <Avatar name="M" size={22} /><Avatar name="Y" size={22} /><Avatar name="A" size={22} />
@@ -44,7 +44,7 @@ function Dashboard(props: Pick<HomeProps, 'active' | 'onOpen'> & { compact: bool
             <Text class="text-text-secondary" style={touchTextStyle('caption')}>{team()}</Text>
           </View>
         </TouchAction>
-        <TouchAction class="flex-1 min-w-0" testID="home-resolution" label={resolution() + ' · ProgressRing'} onPress={() => props.onOpen('charts#ProgressRingUsage')}>
+        <TouchAction class="flex-1 min-w-0" testID="home-resolution" label={joinText([resolution(), 'ProgressRing'])} onPress={() => props.onOpen('charts#ProgressRingUsage')}>
           <View class="items-center gap-2">
             <ProgressRing size={40} tone="success" value={rate() / 100} accessibilityLabel={resolution() + ' ' + rate() + '%'}>
               <Text class="text-m-caption font-medium text-foreground tabular-nums">{rate() + '%'}</Text>
@@ -52,7 +52,7 @@ function Dashboard(props: Pick<HomeProps, 'active' | 'onOpen'> & { compact: bool
             <Text class="text-text-secondary" style={touchTextStyle('caption')}>{resolution()}</Text>
           </View>
         </TouchAction>
-        <TouchAction class="flex-1 min-w-0" testID="home-insight" label={pending() + ' · ColumnChart'} onPress={() => props.onOpen('charts#ColumnChartUsage')}>
+        <TouchAction class="flex-1 min-w-0" testID="home-insight" label={joinText([pending(), 'ColumnChart'])} onPress={() => props.onOpen('charts#ColumnChartUsage')}>
           <View class="items-center gap-2">
             <View class="h-10 flex-row items-end gap-0.5">
               <Each of={series.filter((_, i) => i % 2)}>{(v, i) => <View class="w-1 rounded-sm"

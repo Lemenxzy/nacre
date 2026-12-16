@@ -4,7 +4,7 @@
 
 > Phone: Light feedback for results and errors: on phones success toasts are skipped unless essential, and warnings and errors appear as a banner below the navigation bar.
 
-Status: stable · Components: ToastHost
+Status: stable, Components: ToastHost
 
 ## Import
 

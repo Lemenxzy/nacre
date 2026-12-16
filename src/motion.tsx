@@ -101,6 +101,8 @@ export const MOTION = {
   get paneBack() { return springMotion({ opacity: [0, 1], translateX: [-DISTANCE.pane, 0] }, 'glide') },
   /** 开关类图标换态（收藏变实心、置顶、静音、复制成功）：新图标从 0.5 放大 + 淡入，200ms（Panelo 的图标互换，曲线 0.2,0,0,1），没有回弹 */
   get toggle(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [SCALE_FROM.toggle, 1] }, duration: DURATION.normal, easing: [...EASE.swap] as [number, number, number, number] } },
+  /** 状态刚接通（上线成功）：状态点后面一圈同色光晕从 1 扩到 2.6 并淡出，600ms 减速，只播一次；减少动态效果时直接落在透明 */
+  get ripple(): MotionSpec { return { keyframes: { opacity: [0.45, 0], scale: [1, 2.6] }, duration: 600, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 切 tab 后的内容、依次出现的少量条目：上移 4 + 淡入，200ms 减速；第 i 项延迟 i × STAGGER，只在进场加延迟 */
   fadeUp(index = 0): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.content, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number], ...(index ? { delay: index * STAGGER } : {}) } },
   /** 对话框卡片：进 200ms 软落定（0.96 → 1，无过冲），退 150ms（→ 0.98）；ADR 0027，Panelo dialog。原先是 crisp 弹簧（约 380ms、过冲 3.7%） */

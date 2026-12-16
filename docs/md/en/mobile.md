@@ -28,12 +28,12 @@ Apply `touchTextStyle(role)` over `TEXT_SIZE`. The `m-text-size` reference is 16
 
 Read spacing with `touchPageValue(key)`. Align group labels with the first row using `touchContentInset()`. The data page defaults are listed below.
 
-- Page inset · `m-page-inset` · 16px
-- Card inset · `m-card-inset` · 16px
-- Section gap · `m-section-gap` · 20px
-- Row padding per side · `m-row-inset-y` · 12px
-- Content gap · `m-content-gap` · 8px
-- Label gap · `m-label-gap` · 4px
+- Page inset: `m-page-inset`, 16px
+- Card inset: `m-card-inset`, 16px
+- Section gap: `m-section-gap`, 20px
+- Row padding per side: `m-row-inset-y`, 12px
+- Content gap: `m-content-gap`, 8px
+- Label gap: `m-label-gap`, 4px
 
 ## Surfaces and shadows
 

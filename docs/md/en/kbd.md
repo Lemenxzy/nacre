@@ -2,7 +2,7 @@
 
 > Shows a shortcut in tooltips, help and empty states: a gray keycap 20 tall and at least 20 wide. Icon buttons and menu items use their own shortcut; don’t assemble one by hand.
 
-Status: stable · Components: Kbd
+Status: stable, Components: Kbd
 
 ## Import
 

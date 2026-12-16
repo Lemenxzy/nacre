@@ -2,7 +2,7 @@
 
 > ChatSystemLine centers a line that belongs to neither side of the conversation, such as a text message sent by the system or a recall notice. It draws no bubble but stays an item in the thread: it can be located and flashed, gets the same tint as a message when search matches it, and opens the app’s menu on right-click or long press.
 
-Status: experimental · Components: ChatSystemLine
+Status: experimental, Components: ChatSystemLine
 
 ## Import
 

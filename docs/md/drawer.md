@@ -2,7 +2,7 @@
 
 > 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
 
-状态：experimental · 组件：Drawer、DrawerHeader
+状态：experimental，组件：Drawer、DrawerHeader
 
 ## 引入
 
@@ -17,7 +17,7 @@ Drawer 放在要被覆盖的区域里，靠右绝对定位，只占自己那一�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -31,8 +31,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -156,7 +156,7 @@ export function DrawerDismiss() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -170,8 +170,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -221,9 +221,9 @@ export function DrawerStack() {
 放不下时先压 drawer，最小 480，再窄就盖住更多页面。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -237,8 +237,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -274,9 +274,9 @@ export function DrawerNarrow() {
 拖左缘时一条参考线跟手，松手后定宽，onWidthChange 交给调用方记忆。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -290,8 +290,8 @@ function Frame(props: { testID?: string; height?: number; children?: (room: () =
 function FakeTable(props: { onPress?: () => void }) {
   return (
     <View class="p-3 gap-2">
-      {['陈志远 · 港股开户', '林嘉怡 · 出金未到账', 'Michael Wong · 二线支持', '周可欣 · 资料补充'].map((row) => (
-        <Text class={`${TEXT_SIZE.body} text-foreground`}>{row}</Text>
+      {[['陈志远', '港股开户'], ['林嘉怡', '出金未到账'], ['Michael Wong', '二线支持'], ['周可欣', '资料补充']].map((row) => (
+        <SeparatedText class={`${TEXT_SIZE.body} text-foreground`} parts={row} />
       ))}
       <If when={props.onPress}>
         {(press) => (
@@ -373,8 +373,8 @@ export function DrawerWidth() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `title` * | `string` | — |  |
-| `detail` | `string` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它 |
+| `title` * | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。返回上一层的标签、窗口标题这类纯文字处用 joinText 连 |
+| `detail` | `PartedText` | — | 标题后一段次要信息（客户抽屉身份区滚出视野后的账户号），muted、等宽数字，空间不够先截断它；几段时传数组 |
 | `copy` | `PaneHeaderCopy` | — | 标题可复制（同 PaneHeader copy）：悬停露出复制图标，点标题复制编号 |
 | `back` | `{ label: string; onPress: () => void }` | — | 第 2 层及以上是「返回 上一层」，第 1 层可以是跨页的「返回 来源页」 |
 | `actions` | `JSX.Element` | — |  |

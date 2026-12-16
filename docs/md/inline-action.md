@@ -2,7 +2,7 @@
 
 > 行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。
 
-状态：experimental · 组件：InlineAction、InlineLink
+状态：experimental，组件：InlineAction、InlineLink
 
 ## 引入
 
@@ -89,7 +89,7 @@ export function InlineLinkUsage() {
 |---|---|---|---|
 | `label` * | `string` | — | 读屏名；内容可以有分段字重与外部字阶 |
 | `tooltip` | `string` | — |  |
-| `padded` | `boolean` | — | 默认水平内缩 6pt；贴齐外部文字时关闭 |
+| `padded` | `boolean` | — | 默认左右各 6pt 底色内边距、向外挂出（文字与上下文字对齐）；整块自己排版时关闭 |
 | `disabled` | `boolean` | — |  |
 | `onPress` | `() => void` | — |  |
 | `class` | `string` | — |  |

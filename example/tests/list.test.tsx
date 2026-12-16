@@ -88,7 +88,7 @@ test('ListRow height：固定行高、内容居中；onHoverChange 报悬停进�
   expect(app.layout('id:fixed-f1')?.height).toBe(64)
   expect(app.layout('id:fixed-f2')?.height).toBe(64)
   expect(app.accessibility('id:fixed-f1')?.selected).toBe(true)
-  expect(app.accessibility('id:fixed-f1')?.name).toBe('林嘉怡 · 14:32 · 好的，我把资料补上')
+  expect(app.accessibility('id:fixed-f1')?.name).toBe('林嘉怡，14:32，好的，我把资料补上')
   await app.press('id:fixed-f2')
   expect(app.accessibility('id:fixed-f2')?.selected).toBe(true)
   await app.hover('id:fixed-f1')
@@ -130,3 +130,17 @@ test('单选替换、多选追加，已停用的选项保留原值，历史值�
   await app.press('id:choice-tag-old-remove')
   expect(app.accessibility('id:selected')?.name).toBe('c')
 })
+
+test('ListRow 复合行悬停：行尾操作浮在内容上，正文宽、时间位置都不变（不重排、不抖）', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:compound-n2')
+  const body = app.layout('id:compound-body-n2')!
+  const time = app.layout('id:compound-n2 >> text:昨天')!
+  await app.hover('id:compound-n2')
+  await app.waitFor('id:compound-delete-n2')
+  const after = app.layout('id:compound-body-n2')!
+  expect(after.width).toBe(body.width)
+  expect(after.height).toBe(body.height)
+  expect(app.layout('id:compound-n2 >> text:昨天')!.x).toBe(time.x)
+})
+

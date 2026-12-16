@@ -47,7 +47,7 @@ const clockTime = (ms: number) => {
 /** 窄于它（表格与详情并排时的列表栏）自动换成 minimal 形态：只留上一页 / 第 N 页 / 下一页 */
 const COMPACT_BELOW = 600
 
-/** 底栏（Panelo tables-1）：左侧批量条或更新时间，右侧每页条数 · 范围与总数 · 上一页「N / M」下一页；只有一页时不出翻页 */
+/** 底栏（Panelo tables-1）：左侧批量条或更新时间，右侧每页条数、范围与总数、上一页「N / M」下一页；只有一页时不出翻页 */
 export function Pager(props: PagerProps) {
   const id = () => props.testID ?? 'record'
   // 左侧批量条替掉「已更新」：判断与渲染用同一份（slot.ts）

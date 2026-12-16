@@ -41,7 +41,8 @@ Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组�
 - **可交互就要有读屏名**：图标钮传 `label`，输入框传 `accessibilityLabel` 或放进 `Field`；判断条件用枚举和字段，不用翻译后的文案。
 - **键盘**：页面分区域包 `FocusRegion`（F6 切换，给入口）；一级内容分区用 `Tabs`，检查器图标页签用 `Tabs variant="rail"`，需要保留草稿或分页时配 `TabPanel`；紧凑的二级页签用 `Segmented tabs`，值筛选用 `Segmented`；不全局绑方向键，焦点落在项上时才绑（ADR 0021）。
 - **动效只取配方**：先选语法（出现、变形、换内容、移动、反馈），再用 `motion.tsx` 的 `MOTION` / `SPRING` / `TRANSITION` / `motionRecipe` / `ContentSwap`；不写 `duration-*`、`transitionDuration`、新弹簧、模糊（CI 的 `ui-motion` 拦，ADR 0019）。
-- **细节规则（component-standard §15）**：复合控件当前项只用底色（D1）；焦点描边按面积减重、不在内容上叠框（D2）；进度 / 最新 / 未读这类状态用 brand 系 token，不用前景黑、不借 info 蓝（D3）；悬停底包住图形不铺满命中区（D4）；一处装饰一种深度手段（D5）；线只有 1pt 一种重量、不叠线（D6）；展开内容对齐标题、上下对称（D7）；面板开合、前进返回、开关图标都要过渡（D8，`animateLayout` / `Swap forward·back·toggle`）；开关图标开态换实心（D9，IconButton `pressedIcon`）；可操作的元素悬停是手形，组件库已带；自己拼可点元素时类名加 `POINTER`（不手写 `cursor-pointer`），能拖的视图给 `col-resize` / `grab`（D10，ADR 0023）。`node scripts/ui-detail.ts` 拦能静态查的几条。
+- **细节规则（component-standard §15）**：复合控件当前项只用底色（D1）；焦点描边按面积减重、不在内容上叠框（D2）；进度 / 最新 / 未读这类状态用 brand 系 token，不用前景黑、不借 info 蓝（D3）；悬停底包住图形不铺满命中区（D4）；一处装饰一种深度手段（D5）；线只有 1pt 一种重量、不叠线（D6）；展开内容对齐标题、上下对称（D7）；面板开合、前进返回、开关图标都要过渡（D8，`animateLayout` / `Swap forward / back / toggle`）；开关图标开态换实心（D9，IconButton `pressedIcon`）；可操作的元素悬停是手形，组件库已带；自己拼可点元素时类名加 `POINTER`（不手写 `cursor-pointer`），能拖的视图给 `col-resize` / `grab`（D10，ADR 0023）；几段内容之间画分隔圆点，不写中点字符（D11）。`node scripts/ui-detail.ts` 拦能静态查的几条。
+- **分隔用圆点，不用字符**：一行里的几段内容（人、时间、状态）用 `SeparatedText`，`parts` 传各段，空段自动跳过，`class` 照抄原来那个 Text；收 `PartedText` 的属性（`PaneHeader` 的 `title` / `detail`、`DrawerHeader`、`PageIntro.detail`、`MediaViewerItem.subtitle`、`SidebarAccount.status`、`GrowMenuFooter.subtitle`、`RecordDisclosure.meta`、`TouchGroup.title`）直接传数组；读屏名、悬停提示、菜单项、通知这类纯文字用 `joinText`（按语言用逗号类标点）。测试按整串文字断言时用 `nacre/testing` 的 `separatedTextContent(parts)` 拼期望值。
 - **文案进 locales**：组件库自身的示例可写中文，app 里的文案一律 `t('key')`，四语同步。
 
 ## NSH 不是 React

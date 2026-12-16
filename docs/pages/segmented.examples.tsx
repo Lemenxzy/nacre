@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function SegmentedUsage() {
@@ -133,12 +133,10 @@ export function TrafficReport() {
         ]} />
       <View class="flex-row items-center justify-between">
         <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-          {active() === null ? tx('峰值 ', 'Peak ', 'ピーク ', '峰值 ') : ''}{point().label} · {point().value}
-        </Text>
+        <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[`${active() === null ? tx('峰值 ', 'Peak ', 'ピーク ', '峰值 ') : ''}${point().label}`, point().value]} />
       </View>
       <ColumnChart testID="report-chart" class="h-40" data={data()} onActiveChange={active.set}
-        describe={d => `${d.label} · ${d.value}`}
+        describe={d => joinText([d.label, d.value])}
         accessibilityLabel={tx('会话趋势', 'Chat trend', '会話の推移', '對話趨勢')} />
     </Card>
   )

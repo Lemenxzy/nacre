@@ -2,7 +2,7 @@
 
 > 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
 
-状态：stable · 组件：SelectTrigger、SelectMenu
+状态：stable，组件：SelectTrigger、SelectMenu
 
 ## 引入
 
@@ -206,7 +206,7 @@ export function SelectSizes() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -255,7 +255,7 @@ export function InviteCard() {
   const edit = (text: string) => { email.set(text); summary.set(''); blurred.set(false) }
   const invite = () => {
     const duration = expires() ? expiry : '长期有效'
-    summary.set([email().trim(), group(), role().label, labelOf(lang()), duration].join(' · '))
+    summary.set(joinText([email().trim(), group(), role().label, labelOf(lang()), duration]))
     email.set('')
   }
   return (

@@ -2,7 +2,7 @@
 
 > Searchable selection: a search field appears with more than 10 options, options can be grouped, and individual ones disabled. Single selection in forms uses SelectMenu (nsh/base Select, which searches titles only; use ComboboxPopover to search by alias); Combobox’s multiple selection (handed over only when you click “Apply”) is used by the filter chip’s multi-select editor; see the FilterBar page.
 
-Status: experimental · Components: Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow
+Status: experimental, Components: Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow
 
 ## Import
 
@@ -29,7 +29,7 @@ const agents = () => {
     { value: 'f', label: 'Wang Yutong', group: tier3 },
     { value: 'g', label: 'Huang Zixuan', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services · High-net-worth priority line)', group: tier3 },
+    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services, High-net-worth priority line)', group: tier3 },
     { value: 'j', label: 'Liu Siyuan', group: tier3 },
     { value: 'k', label: 'Zheng Jiahao', group: tier3 },
   ]
@@ -248,7 +248,7 @@ const agents = () => {
     { value: 'f', label: 'Wang Yutong', group: tier3 },
     { value: 'g', label: 'Huang Zixuan', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services · High-net-worth priority line)', group: tier3 },
+    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services, High-net-worth priority line)', group: tier3 },
     { value: 'j', label: 'Liu Siyuan', group: tier3 },
     { value: 'k', label: 'Zheng Jiahao', group: tier3 },
   ]

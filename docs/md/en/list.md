@@ -2,7 +2,7 @@
 
 > Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox.
 
-Status: stable · Components: ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
+Status: stable, Components: ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
 
 ## Import
 
@@ -182,13 +182,13 @@ ListActionRow: pressing the row applies it, the trailing IconButton deletes it, 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
 
 export function ListActionRows() {
   const views = signal([
     'Valid chats',
     'Negative reviews this week',
-    'HK account opening · Unresolved · Last 30 days · Tier 2',
+    joinText(['HK account opening', 'Unresolved', 'Last 30 days', 'Tier 2']),
   ])
   const applied = signal('')
   // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
@@ -228,16 +228,16 @@ Phone: With a subtitle the row has two lines (at least 64 on phones); title and 
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
 
 export function ListTwoLine() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
       <ListBox>
-        <ListRow title="Lin Jiayi" subtitle="HK account opening · Tier 1" leading={<Avatar name="Lin Jiayi" size={22} />} onPress={() => {}} />
+        <ListRow title="Lin Jiayi" subtitle={joinText(['HK account opening', 'Tier 1'])} leading={<Avatar name="Lin Jiayi" size={22} />} onPress={() => {}} />
         <ListRow
           title="Michael Wong (support lead, Tier 2 support for HK and US account opening and funding issues)"
-          subtitle="Tier 2 support · Funding and transfers · HK and US stocks · Night shift"
+          subtitle={joinText(['Tier 2 support', 'Funding and transfers', 'HK and US stocks', 'Night shift'])}
           leading={<Avatar name="Michael Wong" size={22} />}
           onPress={() => {}}
         />
@@ -256,7 +256,7 @@ Phone: content holds anything (title, time, two-line excerpt, tags) with leading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 const notices = () => [
   {
@@ -285,7 +285,7 @@ export function ListCompound() {
           {NOTICES.map((notice) => (
             <ListRow
               testID={`compound-${notice.id}`}
-              accessibilityLabel={[notice.title, notice.at, notice.tag, notice.body].filter(Boolean).join(' · ')}
+              accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
               onContextMenu={() => last.set(`$Right-click: ${notice.title}`)}
@@ -423,7 +423,7 @@ Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on ea
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFlush() {
   const rows = [
@@ -439,7 +439,7 @@ export function ListFlush() {
           <ListRow
             flush
             testID={`flush-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -470,7 +470,7 @@ Phone: Give a height for equal-height rows in a virtual list: rows no longer gro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
 
 export function ListFixedHeight() {
   const rows = [
@@ -485,7 +485,7 @@ export function ListFixedHeight() {
         {rows.map((row) => (
           <ListRow
             testID={`fixed-${row.id}`}
-            accessibilityLabel={[row.name, row.at, row.preview].join(' · ')}
+            accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
             selected={opened() === row.id}
             onPress={() => opened.set(row.id)}
@@ -558,7 +558,7 @@ export function ListFixedHeight() {
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
 | `trailingWidth` | `number` | `16` |  |
-| `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。主点击区给它让出宽度，文字不钻到按钮底下 |
+| `actions` | `JSX.Element` | — | Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -648,7 +648,7 @@ export function ListFixedHeight() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `testID` | `string` | — |  |
-| `title` | `string` | — |  |
+| `title` | `PartedText` | — |  |
 | `hint` | `string` | — |  |
 | `plain` | `boolean` | — |  |
 | `children` | `JSX.Element` | — |  |

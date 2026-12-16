@@ -2,7 +2,7 @@
 
 > 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 
-状态：stable · 组件：SearchField
+状态：stable，组件：SearchField
 
 ## 引入
 

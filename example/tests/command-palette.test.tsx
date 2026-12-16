@@ -1,7 +1,7 @@
 // covers: CommandPalette, CommandTrigger
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre/testing'
 
 test('CommandPalette：换词、关掉重开或另选会作废旧的异步回车', async () => {
   const app = await open('./fixtures/pending-command.tsx', { platform: 'macos', width: 1000, height: 700, clock: {} })
@@ -116,7 +116,7 @@ test('CommandPalette：搜索词受控，按词拼进动态来源；自定义空
   expect(app.texts()).not.toContain('林嘉怡')
   await app.type('id:demo-cmdp-query', 'C001')
   await app.waitFor('text:林嘉怡')
-  await app.waitFor('text:林嘉怡 · C001')
+  await app.waitFor(`text:${separatedTextContent(['林嘉怡', 'C001'])}`)
   await app.wait(200)
   await app.setColorScheme('dark')
   await app.wait(200)

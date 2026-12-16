@@ -2,7 +2,7 @@
 
 > QueryTable displays results on desktop records pages. FilterBar edits the conditions, the caller updates the rows, total and page, and QueryTable renders the results, row actions and pager. Tables in customer profile cards can size to content.
 
-Status: stable · Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu
+Status: stable, Components: QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu
 
 ## Import
 
@@ -105,8 +105,8 @@ export function TableRowActions() {
 Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdrawn returns no rows. Supply onClearFilters when clearing a condition can restore results. Clear filters brings back all 23 tickets. Cells with their own render read the row’s data and follow a page change.
 
 ```tsx
-import { Text, View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE } from 'nacre'
+import { View, computed, signal } from 'nsh'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { FilterField, FilterValues, QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -152,7 +152,7 @@ export function TablePaged() {
         columns={[
           ...columns(),
           // 这一列的键不是行上的字段：格子内容全靠 render 读本行，翻页后要跟着换
-          { key: 'summary', title: 'Summary', width: 200, render: (row) => <Text class={`${TEXT_SIZE.body} text-text-secondary`}>{`${row.id} · ${row.status}`}</Text> },
+          { key: 'summary', title: 'Summary', width: 200, render: (row) => <SeparatedText class={`${TEXT_SIZE.body} text-text-secondary`} parts={[row.id, row.status]} /> },
         ]}
         rows={filtered().slice((page() - 1) * pageSize, page() * pageSize)}
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
@@ -262,7 +262,7 @@ expanded names the row and renderExpanded gives the content below it (details, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
 import type { QueryColumn } from 'nacre'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -300,7 +300,7 @@ export function TableExpanded() {
         expanded={expanded()}
         renderExpanded={(row) => (
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
-            <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{`${row.id} · ${row.customer}`}</Text>
+            <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 created → 09:20 assigned → 09:47 first reply</Text>
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Handling time ${row.minutes}m`}</Text>
           </View>

@@ -2,7 +2,7 @@
 
 > ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。
 
-状态：experimental · 组件：ChatReplyReference
+状态：experimental，组件：ChatReplyReference
 
 ## 引入
 

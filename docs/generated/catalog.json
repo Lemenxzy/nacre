@@ -5,8 +5,8 @@
       "kind": "component",
       "group": "展示",
       "groupEn": "Display",
-      "title": "软电话 · 来电与拨号表头 CallPanelHeader",
-      "en": "Softphone call panel header",
+      "title": "通话表头 CallPanelHeader",
+      "en": "CallPanelHeader",
       "summary": "来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。",
       "summaryEn": "The header of the incoming-call and dialer panels: a title, the hotline or caller ID, and optional actions such as close. It shares the panel surface and is separated from the content by a divider.",
       "components": [
@@ -922,7 +922,7 @@
       "group": "列表与查询",
       "groupEn": "Lists and queries",
       "title": "左滑行 SwipeRow",
-      "en": "Swipe row · SwipeRow",
+      "en": "Swipe row SwipeRow",
       "summary": "手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。",
       "summaryEn": "A phone list row that reveals trailing actions on a left swipe: the buttons slide in over the right edge and the row body only moves out of the way of its leading avatar. It binds horizontal drags only, so vertical gestures still scroll the list, and only one row is open at a time.",
       "components": [
@@ -1965,6 +1965,58 @@
       ]
     },
     {
+      "key": "separator-dot",
+      "kind": "component",
+      "group": "展示",
+      "groupEn": "Display",
+      "title": "分隔圆点 SeparatedText",
+      "en": "Separator dot SeparatedText",
+      "summary": "把几段文字（人、时间、状态）连成一行，段与段之间画一个实心小圆点。圆点是组件库绘制的矢量图形，不用中点字符：字符的高低、粗细、两侧留白随字体和语言变，圆点在每种语言里都一样。",
+      "summaryEn": "Joins a few pieces of text (person, time, status) into one line with a small filled dot between them. The dot is a vector shape drawn by the library rather than a middle-dot character, whose height, weight and spacing change with the font and the language.",
+      "components": [
+        "SeparatedText",
+        "SeparatorDot"
+      ],
+      "status": "experimental",
+      "related": [
+        "divider",
+        "pane-header",
+        "record-disclosure"
+      ],
+      "examples": [
+        {
+          "fn": "SeparatedTextUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "SeparatedTextSizes",
+          "title": "跟随字号",
+          "en": "Follows the font size"
+        },
+        {
+          "fn": "SeparatedTextTruncate",
+          "title": "截断与折行",
+          "en": "Truncation and wrapping"
+        },
+        {
+          "fn": "SeparatedTextLeading",
+          "title": "接在元素后面",
+          "en": "After another element"
+        },
+        {
+          "fn": "SeparatedTextParts",
+          "title": "段里放元素",
+          "en": "Elements as pieces"
+        },
+        {
+          "fn": "SeparatedTextProps",
+          "title": "组件属性收分段",
+          "en": "Props that take pieces"
+        }
+      ]
+    },
+    {
       "key": "scroll-area",
       "kind": "component",
       "group": "布局与容器",
@@ -2706,7 +2758,7 @@
       "group": "浮层",
       "groupEn": "Overlays",
       "title": "底部面板 TouchSheet",
-      "en": "Bottom sheet · TouchSheet",
+      "en": "Bottom sheet TouchSheet",
       "summary": "在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。",
       "summaryEn": "Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.",
       "components": [
@@ -3259,5 +3311,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 163
+  "componentCount": 165
 }

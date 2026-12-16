@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder } from 'nacre'
+import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder, joinText } from 'nacre'
 import type { ColumnSettings, FilterField, FilterValues, QueryColumn, QuerySort, TableDensityValue } from 'nacre'
 import { StateEcho, filtersText } from './StateEcho'
 import { Section } from './Section'
@@ -124,7 +124,7 @@ export function TableSection() {
   ]
   const columns = computed(() => orderColumns(allColumns, settings()).filter((c) => c.locked || !settings()[c.key]?.hide))
   return (
-    <Section title="表格 QueryTable · 筛选 FilterBar" testID="gallery-table">
+    <Section title="表格 QueryTable 与筛选 FilterBar" testID="gallery-table">
       <View class="h-[420px] rounded-xl border border-border overflow-hidden">
         <FilterBar
           fields={FIELDS}
@@ -198,7 +198,7 @@ export function TableSection() {
           {(field) => <SampleChip field={field()} />}
         </Each>
       </View>
-      <StateEcho testID="gallery-table-state" value={`filters=${filtersText(values())} · opened=${opened() || '—'}`} />
+      <StateEcho testID="gallery-table-state" value={joinText([`filters=${filtersText(values())}`, `opened=${opened() || '—'}`])} />
     </Section>
   )
 }

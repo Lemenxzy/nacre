@@ -40,6 +40,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "card": "import { Card, SectionHeader } from 'nacre'",
   "form-group": "import { FormGroup, FormRow } from 'nacre'",
   "divider": "import { Divider } from 'nacre'",
+  "separator-dot": "import { SeparatedText, SeparatorDot } from 'nacre'",
   "scroll-area": "import { ScrollArea } from 'nacre'",
   "disclosure": "import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'",
   "record-disclosure": "import { RecordDisclosure, joinRecordParts } from 'nacre'",

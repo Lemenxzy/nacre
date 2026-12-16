@@ -2,7 +2,7 @@
 
 > DropdownMenu opens a set of actions from a button and closes after a choice. The same actions can appear in a long-press or context menu. Use the experimental MenuContent to embed rows in an existing popover or keep it open while making several choices.
 
-Status: stable · Components: DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost
+Status: stable, Components: DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost
 
 ## Import
 

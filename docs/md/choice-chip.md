@@ -2,7 +2,7 @@
 
 > 一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。
 
-状态：experimental · 组件：ChoiceChip
+状态：experimental，组件：ChoiceChip
 
 ## 引入
 

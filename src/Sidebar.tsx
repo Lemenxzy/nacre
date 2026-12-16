@@ -13,6 +13,8 @@ import { textTooltip } from './HelpTip'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
+import { SeparatedText } from './SeparatorDot'
+import type { PartedText } from '../text'
 
 /** 卡内导航栏的宽：224（ADR 0027，参照 Panelo dashboard-pages-7；Panelo 的应用类模板侧栏都是固定宽） */
 export const SIDEBAR_WIDTH = 224
@@ -612,8 +614,8 @@ export type SidebarAccountProps = {
   /** 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） */
   avatar: (inMenu: boolean) => JSX.Element
   name: string
-  /** 名字下一行：状态 · 时长，或连接中断的提示 */
-  status: string
+  /** 名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示 */
+  status: PartedText
   statusTone?: 'muted' | 'warning'
   collapsed: boolean
   /** 侧栏展开宽：展开时账号菜单与侧栏同宽 */
@@ -676,9 +678,7 @@ export function SidebarAccount(props: SidebarAccountProps) {
         style={{ ...underlayFade(props.collapsed), pointerEvents: 'none' }}
       >
         <Text class={`truncate ${TEXT_SIZE.body} font-medium text-sidebar-foreground`}>{props.name}</Text>
-        <Text testID={props.statusTestID} class={`truncate ${TEXT_SIZE.small} tabular-nums`} classList={{ 'text-warning-text': warning(), 'text-muted-foreground': !warning() }}>
-          {props.status}
-        </Text>
+        <SeparatedText testID={props.statusTestID} class={`truncate ${TEXT_SIZE.small} tabular-nums`} classList={{ 'text-warning-text': warning(), 'text-muted-foreground': !warning() }} parts={props.status} />
       </View>
       {/* 窗口坐标：触发行在 x 16（卡留边 8 + 卡内边 8）、底边离窗口底 16；面板左沿 11 + 边 1 + 底行内边 8 = 头像 x 20，面板底 11 + 边 1 + 底行半高 24 = 触发行中线 36 */}
       <GrowMenu
@@ -746,7 +746,7 @@ export type SidebarStatusEntryMenu = {
 }
 
 type PhoneRowProps = {
-  /** 读屏名，带上当前状态（「电话 · 香港热线 · 在线」）；收起时也是悬停提示 */
+  /** 读屏名，带上当前状态（「电话，香港热线，在线」，用 joinText 连）；收起时也是悬停提示 */
   label: string
   /** 展开时行里的可见标题（「电话」） */
   title: string

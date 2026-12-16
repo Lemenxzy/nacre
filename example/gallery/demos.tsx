@@ -2,7 +2,7 @@
 // 「总览」仍铺旧的 *Section（基线测试与评分用），这里的 testID 一律带 `demo-` 前缀，和总览不重名。
 import { Image, Text, View, createMotion, effect, signal, token } from 'nsh'
 import type { JSX, Tokens, ViewRef } from 'nsh'
-import { CONTROL_SIZES, controlTokenNames } from 'nacre'
+import { CONTROL_SIZES, controlTokenNames, SeparatedText } from 'nacre'
 import { ICONS_VARIABLE } from '../../src/icons.generated'
 
 const COMPARE: IconName[] = ['check', 'bell', 'chat', 'search', 'send', 'trash', 'sparkles', 'loader', 'phone', 'arrow-right', 'pencil', 'mail']
@@ -496,7 +496,7 @@ export function DisclosureDemo() {
         </If>
         <Disclosure title="禁用的分组" expanded={false} onPress={() => {}} disabled />
         <DisclosureRow expanded={b()} onPress={() => b.update((v) => !v)}>
-          <Text class="text-small text-foreground">今天 14:05 · 呼入 · 3 分钟</Text>
+          <SeparatedText class="text-small text-foreground" parts={['今天 14:05', '呼入', '3 分钟']} />
         </DisclosureRow>
       </View>
     </Section>
@@ -653,14 +653,14 @@ export function GrowMenuDemo() {
         bottom={24}
         width={240}
         items={[
-          { type: 'heading', label: '在线 · 4 个会话' },
+          { type: 'heading', label: '在线，4 个会话' },
           { label: '在线', presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: '小休', presence: 'break', onSelect: () => open.set(false) },
           { type: 'separator' },
           { label: '外观', icon: 'sun-moon', submenu: [{ label: '跟随系统', checked: true, onSelect: () => {} }, { label: '浅色', onSelect: () => {} }, { label: '深色', onSelect: () => {} }] },
           { label: '退出登录', icon: 'logout', destructive: true, onSelect: () => open.set(false) },
         ]}
-        footer={<GrowMenuFooter leading={<Avatar name="智源" self size={28} />} title="智源" subtitle="在线 · 00:12:40" onPress={() => open.set(false)} />}
+        footer={<GrowMenuFooter leading={<Avatar name="智源" self size={28} />} title="智源" subtitle={['在线', '00:12:40']} onPress={() => open.set(false)} />}
       />
     </Section>
   )

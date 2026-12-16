@@ -151,8 +151,8 @@ mount(() => {
       </Box>
       {/* 15 PaneHeader */}
       <Box id="box-pane">
-        <PaneHeader testID="ph" title="通话详情 · 陈智源 2026-11-05" back={{ label: '返回上一层的会话详情页面', onPress: () => {} }} />
-        <PaneHeader testID="ph-ref" title="通话详情 · 陈智源 2026-11-05" />
+        <PaneHeader testID="ph" title={['通话详情', '陈智源 2026-11-05']} back={{ label: '返回上一层的会话详情页面', onPress: () => {} }} />
+        <PaneHeader testID="ph-ref" title={['通话详情', '陈智源 2026-11-05']} />
       </Box>
       {/* 16 / 19 Field */}
       <Box id="box-field">

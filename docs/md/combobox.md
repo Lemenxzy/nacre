@@ -2,7 +2,7 @@
 
 > 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 
-状态：experimental · 组件：Combobox、SelectMenu、ComboboxPopover、TouchComboboxSheet、TouchValueRow
+状态：experimental，组件：Combobox、SelectMenu、ComboboxPopover、TouchComboboxSheet、TouchValueRow
 
 ## 引入
 
@@ -29,7 +29,7 @@ const agents = () => {
     { value: 'f', label: '王雨桐', group: tier3 },
     { value: 'g', label: '黄子轩', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: '欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', group: tier3 },
+    { value: 'i', label: '欧阳晓晴（香港机构客户服务部，高净值专属通道）', group: tier3 },
     { value: 'j', label: '刘思远', group: tier3 },
     { value: 'k', label: '郑嘉豪', group: tier3 },
   ]
@@ -248,7 +248,7 @@ const agents = () => {
     { value: 'f', label: '王雨桐', group: tier3 },
     { value: 'g', label: '黄子轩', group: tier3 },
     { value: 'h', label: 'Christina Lau', group: tier3 },
-    { value: 'i', label: '欧阳晓晴（香港机构客户服务部 · 高净值专属通道）', group: tier3 },
+    { value: 'i', label: '欧阳晓晴（香港机构客户服务部，高净值专属通道）', group: tier3 },
     { value: 'j', label: '刘思远', group: tier3 },
     { value: 'k', label: '郑嘉豪', group: tier3 },
   ]

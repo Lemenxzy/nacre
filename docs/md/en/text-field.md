@@ -2,7 +2,7 @@
 
 > Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.
 
-Status: stable · Components: TextField, TouchComposer
+Status: stable, Components: TextField, TouchComposer
 
 ## Import
 

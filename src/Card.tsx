@@ -6,7 +6,8 @@ import { TILE_CLASS, outlineCardStyle, tileStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 import { createEdgeSlot, slotIn } from './edgeSlot'
-import { CardSurface } from './cardSurface'
+import { CardSurface, SurfaceToneContext } from './cardSurface'
+import type { SurfaceTone } from './cardSurface'
 
 export type CardVariant = 'tile' | 'outline' | 'muted'
 export type CardSize = 'md' | 'sm' | 'xs'
@@ -60,6 +61,14 @@ export function Card(props: CardProps) {
     if (props.tone === 'success') return 'bg-success/10 border-success/40'
     return 'bg-card border-border'
   }
+  /** 卡面的颜色 token（给 SurfaceToneContext）：成功色的淡底和 tile 的渐变取最接近的 card */
+  const tone = (): SurfaceTone => {
+    if (variant() === 'muted') return TOUCH ? 'muted' : 'fill-subtle'
+    if (variant() === 'tile') return 'card'
+    if (props.surface === 'inverse') return 'primary'
+    if (props.surface === 'secondary') return 'secondary'
+    return 'card'
+  }
   const frame = () => {
     if (variant() === 'tile') return TILE_CLASS
     if (variant() === 'muted') return TOUCH ? 'bg-muted' : 'bg-fill-subtle'
@@ -89,7 +98,7 @@ export function Card(props: CardProps) {
     >
       {/* 卡片色的面（outline 默认底、tile）：里面的手机多行输入框退成浅灰实底，不和卡同色 */}
       <CardSurface.Provider value={variant() === 'tile' || (variant() === 'outline' && (props.tone ?? 'neutral') === 'neutral' && (props.surface ?? 'default') === 'default')}>
-        {props.children}
+        <SurfaceToneContext.Provider value={tone()}>{props.children}</SurfaceToneContext.Provider>
       </CardSurface.Provider>
     </View>
   )

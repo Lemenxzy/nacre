@@ -1057,7 +1057,7 @@ test('DropdownMenu selectLike 贴着窗口右缘：右边放不下整宽就改�
     expect(app.layout(`id:${id}-menu-item-1 >> text:小休`)!.x).toBe(list.x - 1 + 13 + 22)
     expectFullLabel(app, `id:${id}-menu-item-1`, '小休', value.width)
     // 摘要整行读全：组标题去掉左右内边距 16 后不比自然宽窄（app.shows 在文字被截断时照样为真，要量宽）
-    const heading = app.layout(`id:${id}-menu-list >> text:小休 · 0 个会话 · 00:00:00`)!
+    const heading = app.layout(`id:${id}-menu-list >> text:小休，0 个会话，00:00:00`)!
     expect(heading.width - 16).toBeGreaterThanOrEqual(app.layout('id:heading-natural')!.width)
     await closeValueMenu(app, id)
   }
@@ -1167,7 +1167,7 @@ test('DropdownMenu selectLike 开着时窗口变窄：重新量、重新放，�
 test('DropdownMenu selectLike 窗口窄到两边都放不下：先截摘要（悬停看全文），选项标签不截', async () => {
   // 240 宽：触发器在左边 16 处，右边放不下整宽，左边更放不下，只能左沿对齐、收到右边放得下的宽
   const app = await open(VALUE_FIXTURE, { platform: 'macos', width: 240, height: 600 })
-  const heading = '在线状态 · 今天已接待 12 个会话 · 平均响应 00:01:30'
+  const heading = '在线状态，今天已接待 12 个会话，平均响应 00:01:30'
   const { value, list } = await openValueMenu(app, 'squeeze')
   // 摘要放不下、截断：悬停看全文
   // 提示里的全文按提示宽断行，比较时去掉空白
@@ -1772,7 +1772,7 @@ test('DropdownMenu selectLike 字段式按钮（sm、上下箭头、两个短选
 })
 
 const openPickerWidth = (colorScheme: 'light' | 'dark' = 'light') => open('./fixtures/filter-picker-width.tsx', { platform: 'macos', colorScheme, width: 720, height: 520 })
-const LONG_LINES = [{ label: '香港客服热线 · +852 2300 1234' }, { label: '新加坡客服热线 · +65 6123 4567' }]
+const LONG_LINES = [{ label: '香港客服热线（+852 2300 1234）' }, { label: '新加坡客服热线（+65 6123 4567）' }]
 
 /** 进第二步（宽度直接切换，不做过渡：ADR 0020 第 3 条），等 Swap 滑入结束，返回那一步的框 */
 async function pickerStep(app: Awaited<ReturnType<typeof openPickerWidth>>, key: string, width: number) {
@@ -1838,7 +1838,7 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(want).toBeGreaterThan(220)
     const long = await pickerStep(app, 'line', want)
     expect(long.x).toBe(overview.x)
-    const text = app.layout('id:filter-editor-line >> text:新加坡客服热线 · +65 6123 4567')!
+    const text = app.layout('id:filter-editor-line >> text:新加坡客服热线（+65 6123 4567）')!
     expect(text.x + text.width).toBeLessThanOrEqual(long.x + long.width - 24)
     // 选项文字离浮层左沿 13（第二步内容在浮层 1 描边里面）
     expect(text.x).toBe(long.x + 12)

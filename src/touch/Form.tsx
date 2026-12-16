@@ -168,7 +168,7 @@ export function TouchComposer(props: TouchComposerProps) {
       <View>
         {props.header}
         <View class="px-4 pt-3 pb-2" classList={{ 'gap-1.5': props.titled === true }}>
-          {/* 表单里（上面是「字段名 · 值」行）字段名单独一行写在输入区上方，与值行的名字对齐：空着时也读得出这里要填什么（飞书 / 钉钉表单的多行字段同样） */}
+          {/* 表单里（上面是「字段名、值」同一行）字段名单独一行写在输入区上方，与值行的名字对齐：空着时也读得出这里要填什么（飞书 / 钉钉表单的多行字段同样） */}
           <If when={props.titled === true}>
             <Text class={`${TEXT_SIZE.body} text-foreground`} accessible={false}>{props.label}</Text>
           </If>

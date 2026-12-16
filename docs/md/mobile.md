@@ -28,12 +28,12 @@
 
 布局用 `touchPageValue(key)` 取值。组名用 `touchContentInset()` 与卡内首行文字对齐。标准数据页采用以下间距。
 
-- 页面左右边距 · `m-page-inset` · 16px
-- 卡片内边距 · `m-card-inset` · 16px
-- 分组之间 · `m-section-gap` · 20px
-- 行内上下各留 · `m-row-inset-y` · 12px
-- 相关内容之间 · `m-content-gap` · 8px
-- 标题与说明之间 · `m-label-gap` · 4px
+- 页面左右边距：`m-page-inset`，16px
+- 卡片内边距：`m-card-inset`，16px
+- 分组之间：`m-section-gap`，20px
+- 行内上下各留：`m-row-inset-y`，12px
+- 相关内容之间：`m-content-gap`，8px
+- 标题与说明之间：`m-label-gap`，4px
 
 ## 表面与投影
 

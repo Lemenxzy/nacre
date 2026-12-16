@@ -71,10 +71,10 @@ export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (
     <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}>{text('incoming', tx('对方 · 中性灰、靠左', 'Incoming · neutral, on the left', '相手 · ニュートラル・左寄せ', '對方 · 中性灰、靠左'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>{text('outgoing', tx('我方 · 主题色、靠右', 'Outgoing · theme tint on the right', '自分 · テーマカラー・右寄せ', '我方 · 主題色、靠右'))}</ChatBubble>
+      <ChatBubble testID="demo-bubble-in" side="incoming" first last author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}>{text('incoming', tx('对方，中性灰、靠左', 'Incoming, neutral, on the left', '相手、ニュートラル・左寄せ', '對方，中性灰、靠左'))}</ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>{text('outgoing', tx('我方，主题色、靠右', 'Outgoing, theme tint on the right', '自分、テーマカラー・右寄せ', '我方，主題色、靠右'))}</ChatBubble>
       <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', tx('自定义描边', 'Custom outline', 'カスタムの枠線', '自訂描邊'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', tx('attachment · 嵌在气泡里的附件卡', 'attachment · card inside the bubble', 'attachment · 吹き出し内の添付カード', 'attachment · 嵌在氣泡裡的附件卡'), 'attachment')}</ChatBubble>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', tx('attachment，嵌在气泡里的附件卡', 'attachment, card inside the bubble', 'attachment、吹き出し内の添付カード', 'attachment，嵌在氣泡裡的附件卡'), 'attachment')}</ChatBubble>
     </View>
   )
 }

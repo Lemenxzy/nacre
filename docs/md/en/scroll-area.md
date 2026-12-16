@@ -2,7 +2,7 @@
 
 > Content scrolls when it overflows. Each mouse-wheel notch glides over 100–200 ms on native desktops. Trackpads follow the gesture. The web gallery uses browser scrolling, and phones use system scrolling.
 
-Status: stable · Components: ScrollArea
+Status: stable, Components: ScrollArea
 
 ## Import
 

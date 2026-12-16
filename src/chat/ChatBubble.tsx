@@ -6,6 +6,7 @@ import { mixHex } from '../surface'
 import { FOCUS_RING, POINTER } from '../motion'
 import type { ChatSide } from './ChatMessage'
 import { TEXT_SIZE, TOUCH } from '../textSize'
+import { SeparatedText } from '../SeparatorDot'
 import { BUBBLE_LINE_BOX, BUBBLE_PX, bubbleCorners } from './bubbleMetrics'
 import { BubbleLocateContext } from './bubbleLocate'
 import { LocateRing } from './LocateRing'
@@ -28,7 +29,7 @@ export type ChatBubbleProps = {
   author?: string
   authorTestID?: string
   /**
-   * 名字后的发送方角色，写成「名字 · AI」：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的），
+   * 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的），
    * 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断
    */
   authorTag?: string
@@ -109,7 +110,7 @@ export function ChatBubble(props: ChatBubbleProps) {
     if (variant() === 'media') return fill()
     return `${BUBBLE_PX} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
   }
-  // 组头：名字（正文色、中等字重）与时间（说明色）一行，名字长先截名字；角色写成「· AI」整段保留。
+  // 组头：名字（正文色、中等字重）与时间（说明色）一行，名字长先截名字；角色前画分隔圆点，整段保留。
   // 左右缩进同气泡内边距：名字与正文同一条左缘（我方右缘）
   const header = () => (
     <View testID={props.testID ? `${props.testID}-header` : undefined} class={`flex-row items-center gap-1.5 min-w-0 max-w-full pb-1 ${BUBBLE_PX}`} classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
@@ -120,11 +121,7 @@ export function ChatBubble(props: ChatBubbleProps) {
               {author()}
             </Text>
             <If when={props.authorTag}>
-              {(tag) => (
-                <Text testID={props.authorTagTestID} class={`${TEXT_SIZE.small} shrink-0 text-muted-foreground`}>
-                  {`· ${tag()}`}
-                </Text>
-              )}
+              {(tag) => <SeparatedText testID={props.authorTagTestID} leading class={`${TEXT_SIZE.small} shrink-0 text-muted-foreground`} parts={[tag()]} />}
             </If>
           </View>
         )}

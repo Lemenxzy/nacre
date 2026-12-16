@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 组件细节护栏：component-standard.md §15 里能静态查的几条细节规则（D1 D2 D3 D6 D10），零容忍（没有基线，出现就失败）。
+// 组件细节护栏：component-standard.md §15 里能静态查的几条细节规则（D1 D2 D3 D6 D10 D11），零容忍（没有基线，出现就失败）。
 //
 //   node scripts/ui-detail.ts           查 src（加 --app app 同时查应用的光标规则 D10），有违规就列出并失败（CI ui-check）
 //   node scripts/ui-detail.ts --self    自测：每条规则对正例报、对反例不报
@@ -28,6 +28,8 @@ type Rule = {
 /** 手形只给链接，只经 motion.tsx 的 LINK_POINTER 常量给；控件用默认箭头（ADR 0040 第 4 条，取代 ADR 0023） */
 const POINTER_OWNERS = new Set(['src/motion.tsx'])
 const inUi = (file: string) => file.startsWith('src/')
+// 画廊与文档页只查分隔字符：它们是给读者看的示例，其余规则管的是组件实现
+const dotOnly = (file: string) => file.startsWith('example/') || file.startsWith('docs/')
 
 /** 信息色（info 蓝）只给「提示 / 信息」语义的组件：标签的 info 色调、提示条 */
 const INFO_OWNERS = new Set(['src/Tag.tsx', 'src/Alert.tsx'])
@@ -80,7 +82,7 @@ export const RULES: Rule[] = [
 ]
 
 /** 在去掉注释的源码上整段判断的规则（内联 style 的光标、可拖的视图有没有给光标） */
-type SourceRule = { rule: Rule; find: (clean: string, file: string) => number[] }
+type SourceRule = { rule: Rule; find: (clean: string, file: string, raw: string) => number[] }
 
 const lineAt = (src: string, index: number) => src.slice(0, index).split('\n').length
 
@@ -126,6 +128,16 @@ function linkWithoutPointer(clean: string): number[] {
 }
 
 export const SOURCE_RULES: SourceRule[] = [
+  {
+    rule: {
+      id: 'middle-dot',
+      ref: 'D11',
+      why: '分隔不用字符 U+00B7（也不用 •、‧、∙、⋅、･ 和它们的转义写法；日文名字里的「・」不算）：界面用 SeparatedText / SeparatorDot 画圆点，读屏名与提示用 joinText；注释里也不写，免得复制回代码',
+      test: () => false,
+    },
+    // 连注释一起查（raw）：组件库源码、画廊与文档页
+    find: (_clean, file, raw) => (inUi(file) || dotOnly(file) ? [...raw.matchAll(/[·•‧∙⋅･]|\\u(?:00b7|\{b7\}|202[27]|2219|22c5|ff65)|\\xb7|&(?:middot|bull|sdot);|&#(?:183|x0*b7|8226);/gi)].map((m) => lineAt(raw, m.index ?? 0)) : []),
+  },
   {
     rule: RULES.find((r) => r.id === 'raw-pointer') as Rule,
     find: (clean, file) => (POINTER_OWNERS.has(file) ? [] : [...clean.matchAll(/cursor\s*:\s*['"]pointer['"]/g)].map((m) => lineAt(clean, m.index ?? 0))),
@@ -176,7 +188,7 @@ export function scan(file: string, source: string): Hit[] {
   const clean = stripComments(source)
   const hits: Hit[] = []
   const ui = inUi(file)
-  for (const m of clean.matchAll(STRINGS)) {
+  for (const m of dotOnly(file) ? [] : clean.matchAll(STRINGS)) {
     const cls = m[1] ?? m[2] ?? m[3] ?? ''
     if (!/[a-z]-/.test(cls)) continue
     const line = clean.slice(0, m.index).split('\n').length
@@ -188,7 +200,8 @@ export function scan(file: string, source: string): Hit[] {
     }
   }
   for (const { rule, find } of SOURCE_RULES) {
-    for (const line of find(clean, file)) {
+    if (dotOnly(file) && rule.id !== 'middle-dot') continue
+    for (const line of find(clean, file, source)) {
       if (raw[line - 1]?.includes(`ui-detail-allow ${rule.id}`)) continue
       hits.push({ file, line, rule, text: (raw[line - 1] ?? '').trim().slice(0, 120) })
     }
@@ -199,6 +212,7 @@ export function scan(file: string, source: string): Hit[] {
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
+    if (name.startsWith('.') || name === 'node_modules') return []
     if (statSync(path).isDirectory()) return walk(path)
     return /\.(ts|tsx)$/.test(name) && !name.includes('.generated.') && !name.includes('.test.') ? [path] : []
   })
@@ -216,6 +230,8 @@ function selfTest(): void {
     { rule: 'link-pointer', bad: '<Text role="link" onPress={open} class="underline">a</Text>', good: '<Text role="link" onPress={open} class={`underline ${LINK_POINTER}`}>a</Text>' },
     { rule: 'link-pointer', bad: '<View role="link" class="p-1" onPress={go} />', good: '<View role="button" class="p-1" onPress={go} />' },
     { rule: 'busy-cursor', bad: '"cursor-wait opacity-70"', good: '"opacity-70"' },
+    { rule: 'middle-dot', bad: "`${a} \u00B7 ${b}` // \u00B7", good: "joinText([a, b])" },
+    { rule: 'middle-dot', bad: "const dot = '\\u00b7' + '\u2022'", good: "const dot = SHAPES.dot" },
     { rule: 'drag-cursor', bad: '<View\n  class="w-2"\n  pan={{ x: dx }}\n/>', good: "<View\n  style={{ cursor: 'col-resize' }}\n  pan={{ x: dx }}\n/>" },
   ]
   let failed = 0
@@ -239,6 +255,8 @@ function selfTest(): void {
     && scan('app/x/X.tsx', 'const a = <View onPress={go} />').length === 0
     && scan('app/x/X.tsx', "const a = 'bg-foreground'").length === 0
     && scan('src/touch/X.tsx', 'const a = <View pan={{ x: dx }} />').length === 0
+    && scan('example/X.tsx', "const a = 'cursor-pointer'").length === 0
+    && scan('docs/pages/x.ts', 'const a = "\u00B7"').length === 1
   if (!owner) {
     failed++
     console.error('✗ 豁免文件 / 作用范围被误报（info、POINTER 定义处、app 只查光标且不查 onPress、触屏不查拖动光标）')
@@ -251,7 +269,7 @@ if (process.argv.includes('--self')) {
   selfTest()
 } else {
   const appAt = process.argv.indexOf('--app')
-  const dirs = [{ path: SRC, prefix: 'src' }]
+  const dirs = [{ path: SRC, prefix: 'src' }, { path: join(root, 'example'), prefix: 'example' }, { path: join(root, 'docs', 'pages'), prefix: 'docs/pages' }]
   if (appAt >= 0) {
     if (!process.argv[appAt + 1]) throw new Error('--app 需要应用源码目录')
     dirs.push({ path: resolve(process.argv[appAt + 1]), prefix: 'app' })

@@ -1,8 +1,8 @@
-# Bottom sheet · TouchSheet
+# Bottom sheet TouchSheet
 
 > Present a temporary task from the bottom of a phone screen. The title and search field stay above the scrolling results. Options and the bottom safe area share the sheet material, with inset separators between rows.
 
-Status: experimental · Components: TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger
+Status: experimental, Components: TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger
 
 ## Import
 

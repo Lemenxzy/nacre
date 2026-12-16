@@ -2,7 +2,7 @@
 
 > 以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。
 
-状态：experimental · 组件：TimeField
+状态：experimental，组件：TimeField
 
 ## 引入
 

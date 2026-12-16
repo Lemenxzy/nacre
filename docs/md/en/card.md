@@ -2,7 +2,7 @@
 
 > The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.
 
-Status: stable · Components: Card, SectionHeader
+Status: stable, Components: Card, SectionHeader
 
 ## Import
 
@@ -60,7 +60,7 @@ Phone: On phones the page itself is the plane, so tiles sit directly on it with 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardTile() {
   return (
@@ -68,7 +68,7 @@ export function CardTile() {
       <View class="grow basis-[240px]">
         <Card variant="tile" testID="card-tile-md">
           <SectionHeader title="Notifications" hint="How you’re alerted to new messages" action={<Button size="sm" variant="ghost">Edit</Button>} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>Sound · Dock badge · System notifications</Text>
+          <SeparatedText parts={['Sound', 'Dock badge', 'System notifications']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -90,7 +90,7 @@ Phone: On phones md has 16 padding and sm 12; muted is a light gray note block w
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
 
 export function CardSizes() {
   return (
@@ -98,13 +98,13 @@ export function CardSizes() {
       <View class="grow basis-[240px]">
         <Card>
           <SectionHeader title="Customer info" hint={TOUCH ? 'md: 16 padding' : 'md: 21 padding'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>Lin Jiayi · HK stock account · Opened</Text>
+          <SeparatedText parts={['Lin Jiayi', 'HK stock account', 'Opened']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
         <Card size="sm" testID="card-outline-sm">
           <SectionHeader title="Recent tickets" hint={TOUCH ? 'sm: 12 padding' : 'sm: right panel, record details'} />
-          <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>T023 · Withdrawal not received · In progress</Text>
+          <SeparatedText parts={['T023', 'Withdrawal not received', 'In progress']} class={`${TEXT_SIZE.body} text-muted-foreground`} />
         </Card>
       </View>
       <View class="grow basis-[240px]">
@@ -123,7 +123,7 @@ Use flush when the content brings its own row padding (disclosure rows, list row
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function CardFlush() {
   const open = signal(false)
@@ -132,7 +132,7 @@ export function CardFlush() {
       <DisclosureRow testID="card-flush-row" expanded={open()} onPress={() => open.set(!open())}>
         <View class="flex-row items-center gap-1.5">
           <Icon name={open() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
-          <Text class={`flex-1 ${TEXT_SIZE.small} text-foreground`}>11-17 12:02 · Inbound · Answered</Text>
+          <SeparatedText parts={['11-17 12:02', 'Inbound', 'Answered']} class={`flex-1 ${TEXT_SIZE.small} text-foreground`} />
         </View>
       </DisclosureRow>
       <If when={open()}>

@@ -193,7 +193,7 @@ function TimeControl(props: { testID: string; label: string; value: string; hour
 /**
  * 时间范围选择器（参照 Linear / Airbnb / Ant Design RangePicker）：
  * 顶部「开始 | 结束」两个端点，正在定的那一端描焦点环；第一下点日历定开始、立刻上色并切到结束，指针移动时预览到指针的区间，第二下定结束；
- * 点在开始之前就换成新的开始；点端点框可以单独改那一端。带时间时端点旁是时间（整点用小时下拉）。底部「共 N 天 · 清空 / 应用」
+ * 点在开始之前就换成新的开始；点端点框可以单独改那一端。带时间时端点旁是时间（整点用小时下拉）。底部「共 N 天」与「清空 / 应用」
  */
 export function DateRangeEditor(props: DateRangeEditorProps) {
   const registerInitialFocus = PopoverInitialFocus()

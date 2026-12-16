@@ -2,7 +2,7 @@
 
 > 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
 
-状态：stable · 组件：HelpTip、TooltipLabel
+状态：stable，组件：HelpTip、TooltipLabel
 
 ## 引入
 

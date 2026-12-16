@@ -2,7 +2,7 @@
 
 > 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 
-状态：stable · 组件：Disclosure、DisclosureContent、DisclosureRow
+状态：stable，组件：Disclosure、DisclosureContent、DisclosureRow
 
 ## 引入
 
@@ -15,8 +15,8 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 21；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { View, signal } from 'nsh'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -24,7 +24,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>服务态度 5 分 · 问题已解决 · 无违规用语</Text></DisclosureContent>
+        <DisclosureContent><SeparatedText parts={['服务态度 5 分', '问题已解决', '无违规用语']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
       </If>
     </View>
   )
@@ -120,7 +120,7 @@ variant="section" + chevron="end"：图标、标题、紧跟标题的条数（co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -133,7 +133,7 @@ export function DisclosureSection() {
         leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
         title="服务小记"
         count={3}
-        trailing={<Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>林嘉怡 · 11-24 14:05</Text>}
+        trailing={<SeparatedText parts={['林嘉怡', '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
@@ -147,7 +147,7 @@ export function DisclosureSection() {
 
 ### 分组头与独立操作
 
-variant="group" + size="sm"：列表的分组头（size 给定高与左右内边距，不用自己写高度），条数用 count（写成「· N」，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
+variant="group" + size="sm"：列表的分组头（size 给定高与左右内边距，不用自己写高度），条数用 count（写成分隔圆点加 N，读屏名带上）；「清空」这类操作放 actions，渲染在展开按钮之外，点它不切换展开。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -225,11 +225,11 @@ DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 const calls = () => [
-  { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: '3 分 12 秒 · 林嘉怡 · 开户 / 资料补充' },
-  { id: 'c2', time: '昨天 09:40', direction: '呼出', status: '未接通', summary: '回访 · 陈智源 · 出金未到账' },
+  { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
+  { id: 'c2', time: '昨天 09:40', direction: '呼出', status: '未接通', summary: ['回访', '陈智源', '出金未到账'] },
 ]
 
 export function DisclosureRows() {
@@ -240,7 +240,7 @@ export function DisclosureRows() {
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
-            accessibilityLabel={`${call.time} · ${call.direction} · ${call.status}`}
+            accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
           >
@@ -251,7 +251,7 @@ export function DisclosureRows() {
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
               <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
             </View>
-            <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.summary}</Text>
+            <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
             <View class="px-2.5 pb-2.5">
@@ -273,13 +273,13 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
     <View class="w-50 max-w-full gap-2">
-      <Disclosure title="港股开户 · 未解决 · 近 30 天 · 二线支持" expanded={open()} onPress={() => open.update((v) => !v)} />
+      <Disclosure title={joinText(['港股开户', '未解决', '近 30 天', '二线支持'])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
       </If>
@@ -334,7 +334,7 @@ export function DisclosureLongTitle() {
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 写成「· 6」，与标题同字同色（Panelo 收件箱的 ALL THREADS · 6）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
+| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |

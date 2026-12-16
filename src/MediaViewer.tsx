@@ -12,7 +12,8 @@ import { MOTION, Presence } from './motion'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { TouchMediaViewer } from './touch/MediaViewer'
-import { uiText } from '../text'
+import { textParts, uiText, type PartedText } from '../text'
+import { SeparatedText } from './SeparatorDot'
 
 export type MediaViewerItem = {
   /** 稳定的键：切换、缩略图条按它复用 */
@@ -22,8 +23,8 @@ export type MediaViewerItem = {
   src: string | ImageAsset
   /** 标题：文件名；不给时读「图片」「视频」。也是缩略图的读屏名 */
   title?: string
-  /** 标题下一行的小字：发送人、时间 */
-  subtitle?: string
+  /** 标题下一行的小字：发送人、时间；几段时传数组，段间画分隔圆点 */
+  subtitle?: PartedText
 }
 
 export type MediaViewerAction = {
@@ -207,8 +208,8 @@ function DesktopLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
             <Text testID="viewer-title" class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>
               {current() ? mediaTitle(current()!) : ''}
             </Text>
-            <If when={current()?.subtitle}>
-              <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{current()?.subtitle}</Text>
+            <If when={textParts(current()?.subtitle ?? '').length > 0}>
+              <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} parts={current()?.subtitle ?? ''} />
             </If>
           </View>
           <Text testID="viewer-count" class={`px-2 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${index() + 1}/${count()}`}</Text>

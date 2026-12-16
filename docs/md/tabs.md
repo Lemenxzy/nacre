@@ -4,7 +4,7 @@
 
 > 手机：切一块区域里几个大分区的一级导航：栏高 44，当前项前景色 + 底部 3pt 品牌色指示条，其余次要色；放不下时整条横向滚动、右缘渐隐。受控 value + onChange。
 
-状态：experimental · 组件：Tabs、TabPanel
+状态：experimental，组件：Tabs、TabPanel
 
 ## 引入
 

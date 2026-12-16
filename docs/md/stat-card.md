@@ -2,7 +2,7 @@
 
 > 看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。
 
-状态：stable · 组件：StatCard、StatCardGroup、StatStrip
+状态：stable，组件：StatCard、StatCardGroup、StatStrip
 
 ## 引入
 

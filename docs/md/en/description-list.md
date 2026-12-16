@@ -2,7 +2,7 @@
 
 > Read-only label / value rows: customer profile in the right panel, ticket details, call info, merge previews. Labels sit in a fixed-width gray column, values are 12pt and wrap, and can carry a copy button; empty values show a placeholder. Not a form field: use Field for editable values.
 
-Status: experimental · Components: DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
+Status: experimental, Components: DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ## Import
 

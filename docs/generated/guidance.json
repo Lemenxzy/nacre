@@ -2059,6 +2059,44 @@
       ]
     }
   },
+  "separator-dot": {
+    "zh-CN": {
+      "dos": [
+        "元信息行、标题后的补充信息用 SeparatedText",
+        "组件属性收 PartedText 时直接传数组",
+        "纯文字场景用 joinText",
+        "测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串"
+      ],
+      "donts": [
+        "用中点字符（U+00B7）或其他点状字符拼分隔",
+        "在 flex 行里把 SeparatorDot 直接当子项摆、自己包 Text 或写负边距；放进 Text 里，确实要横排时给 rowGap",
+        "为了分隔把一句话拆成多个并排的 Text（截断与基线会各管各的）"
+      ],
+      "a11y": [
+        "圆点是装饰，不进读屏树。",
+        "各段都是文字时，读屏名是各段用当前语言的逗号类标点连起来（中文「，」、英文「, 」、日文「、」）；段里有元素时传 accessibilityLabel。",
+        "画不了圆点的地方（系统通知、原生菜单、窗口标题、悬停提示、读屏名、复制与导出的文字）用 joinText 连，不写中点字符。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Use SeparatedText for metadata lines and the details after a title",
+        "Pass an array to props that take PartedText",
+        "Use joinText for plain text",
+        "In tests, build the expected text with separatedTextContent from nacre/testing"
+      ],
+      "donts": [
+        "Join pieces with a middle-dot character (U+00B7) or another dot-like character",
+        "Put a SeparatorDot straight into a flex row, wrap it in your own Text or offset it with negative margins; put it inside a Text, or pass rowGap when it has to sit in a row",
+        "Split one line into side-by-side Texts just to separate it (truncation and baselines would each go their own way)"
+      ],
+      "a11y": [
+        "The dot is decorative and not in the screen reader tree.",
+        "When every piece is text, the accessible name joins them with the locale’s list punctuation (Chinese “，”, English “, ”, Japanese “、”); pass accessibilityLabel when a piece is an element.",
+        "Where a dot can’t be drawn (system notifications, native menus, window titles, tooltips, accessible names, copied or exported text), join with joinText instead of a middle-dot character."
+      ]
+    }
+  },
   "scroll-area": {
     "zh-CN": {
       "dos": [
@@ -2161,7 +2199,7 @@
     "zh-CN": {
       "dos": [
         "同一列表里的记录都用它，一次只展开一条",
-        "主行写时间 · 类型 · 渠道，元信息写时长 · 客服",
+        "主行写时间、类型、渠道，元信息写时长、客服",
         "展开内容要取数时传 pending"
       ],
       "donts": [
@@ -2177,13 +2215,13 @@
       ],
       "a11y": [
         "头部 role 是 button，展开态读作 expanded / collapsed。",
-        "行内内容多时给 accessibilityLabel 一个简短的读屏名（时间 · 类型 · 状态）。"
+        "行内内容多时给 accessibilityLabel 一个简短的读屏名（时间、类型、状态）。"
       ]
     },
     "en": {
       "dos": [
         "Use it for every record in one list, expanding one at a time",
-        "Write time · type · channel on the main line and duration · agent on the meta line",
+        "Write time, type and channel on the main line and duration and agent on the meta line",
         "Pass pending when the content has to load"
       ],
       "donts": [
@@ -2199,7 +2237,7 @@
       ],
       "a11y": [
         "The head’s role is button, and the state reads as expanded / collapsed.",
-        "When the row holds a lot, give accessibilityLabel a short name (time · type · status)."
+        "When the row holds a lot, give accessibilityLabel a short name (time, type, status)."
       ]
     }
   },

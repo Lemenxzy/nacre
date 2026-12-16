@@ -7,6 +7,8 @@ import { IconButton } from './IconButton'
 import { CopyText } from './CopyText'
 import { TEXT_SIZE } from './textSize'
 import { present, slot } from './slot'
+import { SeparatedText, isTextParts } from './SeparatorDot'
+import type { PartedText } from '../text'
 
 /**
  * 栏头的两档（layout.md「栏头」：高 48，左右 13，底部 1pt `border`）：
@@ -36,11 +38,11 @@ export type PaneHeaderCopy = { value: string; label?: string; copiedLabel?: stri
 export type PaneHeaderProps = {
   /** 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 */
   leading?: JSX.Element
-  /** 标题；不给时由 children 占标题区（会话头的身份、列表栏的搜索框） */
-  title?: string
+  /** 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框） */
+  title?: PartedText
   size?: PaneHeaderSize
-  /** 标题后的次要信息：文字与数字 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） */
-  detail?: string | number | JSX.Element
+  /** 标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） */
+  detail?: PartedText | number | JSX.Element
   /** 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 */
   copy?: PaneHeaderCopy
   back?: PaneHeaderBack
@@ -84,28 +86,28 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
 }
 
 /** 标题区：title + detail。detail 只在这里建，children 替换掉标题区时它不存在，不会在看不见的地方订阅数据 */
-function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined }) {
+function TitleArea(props: { title?: PartedText; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined }) {
   const detail = slot(() => props.detail)
-  const detailText = () => {
+  const detailText = (): PartedText | undefined => {
     const v = detail()
-    return typeof v === 'string' || typeof v === 'number' ? String(v) : undefined
+    return typeof v === 'string' || isTextParts(v) ? v : typeof v === 'number' ? String(v) : undefined
   }
+  const title = () => (
+    <SeparatedText
+      testID={props.id('title')}
+      role="header"
+      accessibilityLevel={props.level}
+      class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}
+      parts={props.title ?? ''}
+    />
+  )
   return (
     // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
     <View class="grow shrink basis-auto min-w-0 flex-row items-baseline gap-2">
-      <If
-        when={props.copy}
-        else={
-          <Text testID={props.id('title')} role="header" accessibilityLevel={props.level} class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}>
-            {props.title ?? ''}
-          </Text>
-        }
-      >
+      <If when={props.copy} else={title()}>
         {(copy) => (
           <CopyText value={copy().value} label={copy().label} copiedLabel={copy().copiedLabel} testID={props.id('copy')} class="shrink min-w-0">
-            <Text testID={props.id('title')} role="header" accessibilityLevel={props.level} class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}>
-              {props.title ?? ''}
-            </Text>
+            {title()}
           </CopyText>
         )}
       </If>
@@ -115,9 +117,7 @@ function TitleArea(props: { title?: string; detail?: PaneHeaderProps['detail']; 
           when={detailText() !== undefined}
           else={<View testID={props.id('detail')} class="flex-1 basis-0 min-w-0 overflow-hidden self-center items-start">{detail() as JSX.Element}</View>}
         >
-          <Text testID={props.id('detail')} class={`shrink-[2] min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-            {detailText() ?? ''}
-          </Text>
+          <SeparatedText testID={props.id('detail')} class={`shrink-[2] min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={detailText() ?? ''} />
         </If>
       </If>
     </View>

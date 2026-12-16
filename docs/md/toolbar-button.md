@@ -4,7 +4,7 @@
 
 > 手机：工具栏里的图标 + 文字按钮（输入区工具栏、通话控制）：可只留图标、有切换态；手机上不显示快捷键。
 
-状态：experimental · 组件：ToolbarButton
+状态：experimental，组件：ToolbarButton
 
 ## 引入
 

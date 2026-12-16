@@ -4,7 +4,7 @@
 
 > Phone: Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.
 
-Status: experimental · Components: Tabs, TabPanel
+Status: experimental, Components: Tabs, TabPanel
 
 ## Import
 

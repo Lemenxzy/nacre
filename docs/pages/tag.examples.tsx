@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
 import { tx } from '../i18n'
 
 export function TagUsage() {
@@ -68,7 +68,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label={tx('AI 差错 · 未致歉', 'AI error · No apology', 'AI のミス · 謝罪なし', 'AI 差錯 · 未致歉')} onPress={() => located.update((n) => n + 1)} />
+      <Tag testID="tag-press" tone="destructive" label={tx('AI 差错，未致歉', 'AI error, No apology', 'AI のミス、謝罪なし', 'AI 差錯，未致歉')} onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label={tx('实时命中 2', 'Live hits 2', 'リアルタイム検出 2', '實時命中 2')} onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? tx('收起', 'Show less', '折りたたむ', '收起') : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${tx('已定位 ', 'Located ', '位置特定 ', '已定位 ')}${located()}${tx(' 次', ' times', ' 回', ' 次')}`}</Text>
@@ -112,7 +112,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label={tx('添加标签', 'Add tag', 'タグを追加', '添加標籤')} onPress={add} />
       </View>
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{`${tx('已选：', 'Selected: ', '選択済み：', '已選：')}${picked().join(tx('、', ', ', '、', '、')) || tx('无', 'None', 'なし', '無')} · ${tx('共 ', '', '全 ', '共 ')}${words().length}${tx(' 个', ' total', ' 件', ' 個')}`}</Text>
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`${tx('已选：', 'Selected: ', '選択済み：', '已選：')}${picked().join(tx('、', ', ', '、', '、')) || tx('无', 'None', 'なし', '無')}`, `${tx('共 ', '', '全 ', '共 ')}${words().length}${tx(' 个', ' total', ' 件', ' 個')}`]} />
     </View>
   )
 }

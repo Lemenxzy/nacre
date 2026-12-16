@@ -3,6 +3,7 @@ import galleryData from '../../../docs/gallery.json'
 import { language } from '../language'
 import { componentLabel, groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
 import TileArt from './TileArt.astro'
+import SepDot from './SepDot.astro'
 import '../styles/catalog.css'
 const { featured } = galleryData
 interface Props { interactive?: boolean }
@@ -84,7 +85,7 @@ const tileUrl = (page: (typeof components)[number]) => interactive
                 <TileArt name={page.key} icon={icon} />
                 <span class="tile-caption">
                   <strong>{display.label} {display.identifier && <span lang="en">{display.identifier}</span>}</strong>
-                  <small>{label} · {examples}{device && ' · ' + device}</small>
+                  <small>{label}<SepDot />{examples}{device && <><SepDot />{device}</>}</small>
                 </span>
               </a>
               <button hidden class="tile-star" type="button" aria-pressed="false" aria-label={(t('收藏', 'Favorite ', 'お気に入りに追加 ', '收藏')) + name}>

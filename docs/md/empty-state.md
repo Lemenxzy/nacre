@@ -4,7 +4,7 @@
 
 > 手机：说明为什么空、接下来能做什么：一个次要色图标 + 标题 + 一句引导 + 可选动作，不套图标块。md 撑满整块、略高于正中；sm 用在分区、面板、列表里。
 
-状态：stable · 组件：EmptyState、PanelLoading、RetryRow、LoadMore
+状态：stable，组件：EmptyState、PanelLoading、RetryRow、LoadMore
 
 ## 引入
 

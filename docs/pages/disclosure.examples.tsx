@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Disclosure, DisclosureContent, DisclosureRow, Icon, Tag, TEXT_SIZE } from 'nacre'
+import { Button, Disclosure, DisclosureContent, DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function DisclosureUsage() {
@@ -8,7 +8,7 @@ export function DisclosureUsage() {
     <View class="w-80 max-w-full gap-2">
       <Disclosure title={tx('质检结果', 'QA results', '品質チェック結果', '質檢結果')} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('服务态度 5 分 · 问题已解决 · 无违规用语', 'Service attitude 5 · Issue resolved · No prohibited language', '対応態度 5 点 · 問題解決済み · 不適切な表現なし', '服務態度 5 分 · 問題已解決 · 無違規用語')}</Text></DisclosureContent>
+        <DisclosureContent><SeparatedText parts={[tx('服务态度 5 分', 'Service attitude 5', '対応態度 5 点', '服務態度 5 分'), tx('问题已解决', 'Issue resolved', '問題解決済み', '問題已解決'), tx('无违规用语', 'No prohibited language', '不適切な表現なし', '無違規用語')]} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
       </If>
     </View>
   )
@@ -35,8 +35,8 @@ export function DisclosureGroups() {
 }
 
 const calls = () => [
-  { id: 'c1', time: tx('今天 14:05', 'Today 14:05', '今日 14:05', '今天 14:05'), direction: tx('呼入', 'Inbound', '着信', '呼入'), status: tx('已接通', 'Connected', '通話済み', '已接通'), summary: tx('3 分 12 秒 · 林嘉怡 · 开户 / 资料补充', '3 min 12 s · Lin Jiayi · Account opening / Additional documents', '3 分 12 秒 · Lin Jiayi · 口座開設 / 書類追加', '3 分 12 秒 · 林嘉怡 · 開戶 / 資料補充') },
-  { id: 'c2', time: tx('昨天 09:40', 'Yesterday 09:40', '昨日 09:40', '昨天 09:40'), direction: tx('呼出', 'Outbound', '発信', '呼出'), status: tx('未接通', 'Not connected', '未応答', '未接通'), summary: tx('回访 · 陈智源 · 出金未到账', 'Follow-up · Chen Zhiyuan · Withdrawal not received', '折り返し · Chen Zhiyuan · 出金未着', '回訪 · 陈智源 · 出金未到帳') },
+  { id: 'c1', time: tx('今天 14:05', 'Today 14:05', '今日 14:05', '今天 14:05'), direction: tx('呼入', 'Inbound', '着信', '呼入'), status: tx('已接通', 'Connected', '通話済み', '已接通'), summary: [tx('3 分 12 秒', '3 min 12 s', '3 分 12 秒', '3 分 12 秒'), tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), tx('开户 / 资料补充', 'Account opening / Additional documents', '口座開設 / 書類追加', '開戶 / 資料補充')] },
+  { id: 'c2', time: tx('昨天 09:40', 'Yesterday 09:40', '昨日 09:40', '昨天 09:40'), direction: tx('呼出', 'Outbound', '発信', '呼出'), status: tx('未接通', 'Not connected', '未応答', '未接通'), summary: [tx('回访', 'Follow-up', '折り返し', '回訪'), tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源'), tx('出金未到账', 'Withdrawal not received', '出金未着', '出金未到帳')] },
 ]
 
 export function DisclosureRows() {
@@ -47,7 +47,7 @@ export function DisclosureRows() {
         <View class="rounded-lg bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
-            accessibilityLabel={`${call.time} · ${call.direction} · ${call.status}`}
+            accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
           >
@@ -58,7 +58,7 @@ export function DisclosureRows() {
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
               <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
             </View>
-            <Text class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.summary}</Text>
+            <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
             <View class="px-2.5 pb-2.5">
@@ -75,7 +75,7 @@ export function DisclosureLongTitle() {
   const open = signal(false)
   return (
     <View class="w-50 max-w-full gap-2">
-      <Disclosure title={tx('港股开户 · 未解决 · 近 30 天 · 二线支持', 'HK stock account opening · Unresolved · Last 30 days · Tier 2 support', '香港株口座開設 · 未解決 · 過去 30 日 · 二次サポート', '港股開戶 · 未解決 · 近 30 天 · 二線支援')} expanded={open()} onPress={() => open.update((v) => !v)} />
+      <Disclosure title={joinText([tx('港股开户', 'HK stock account opening', '香港株口座開設', '港股開戶'), tx('未解决', 'Unresolved', '未解決', '未解決'), tx('近 30 天', 'Last 30 days', '過去 30 日', '近 30 天'), tx('二线支持', 'Tier 2 support', '二次サポート', '二線支援')])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text></DisclosureContent>
       </If>
@@ -135,7 +135,7 @@ export function DisclosureSection() {
         leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
         title={tx('服务小记', 'Service notes', 'サービスメモ', '服務小記')}
         count={3}
-        trailing={<Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{tx('林嘉怡 · 11-24 14:05', 'Lin Jiayi · 11-24 14:05', 'Lin Jiayi · 11-24 14:05', '林嘉怡 · 11-24 14:05')}</Text>}
+        trailing={<SeparatedText parts={[tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡'), '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />

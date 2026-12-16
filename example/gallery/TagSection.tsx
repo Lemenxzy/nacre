@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag, joinText } from 'nacre'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'
 
@@ -27,7 +27,7 @@ export function TagSection() {
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
           <Text class="w-24 text-caption text-muted-foreground">可点</Text>
-          <Tag testID="tag-press" tone="destructive" label="AI 差错 · 未致歉" onPress={() => presses.update((n) => n + 1)} />
+          <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => presses.update((n) => n + 1)} />
           <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => presses.update((n) => n + 1)} />
           <Tag testID="tag-more" variant="outline" expanded={more()} onPress={() => more.update((v) => !v)} label={more() ? '收起' : '+3'} />
           <StateEcho testID="tag-presses" value={`presses=${presses()}`} />
@@ -47,7 +47,7 @@ export function TagSection() {
           </Each>
           <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={() => words.update((list) => (list.includes('新标签') ? list : [...list, '新标签']))} />
         </View>
-        <StateEcho testID="tag-picked" value={`picked=${picked().join(',')} · words=${words().length}`} />
+        <StateEcho testID="tag-picked" value={joinText([`picked=${picked().join(',')}`, `words=${words().length}`])} />
       </View>
     </Section>
   )

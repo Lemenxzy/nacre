@@ -2,7 +2,7 @@
 
 > DropdownMenu 提供从按钮打开、选完收起的动作菜单。长按或右键可使用同一组动作。需要把菜单行嵌入已有 Popover，或在多次勾选后才关闭时，使用实验性 MenuContent。
 
-状态：stable · 组件：DropdownMenu、MenuContent、LongPressMenu、ContextMenuHost
+状态：stable，组件：DropdownMenu、MenuContent、LongPressMenu、ContextMenuHost
 
 ## 引入
 

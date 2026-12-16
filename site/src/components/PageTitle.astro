@@ -3,6 +3,7 @@ import { language } from '../language'
 import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro'
 import CopyButton from './CopyButton.astro'
 import Preview from './Preview.astro'
+import SepDot from './SepDot.astro'
 import { groups, pages, pagePath, titleOf } from '../catalog.mjs'
 import '../styles/document-nav.css'
 const { entry, lang } = Astro.locals.starlightRoute
@@ -41,7 +42,7 @@ const crumbs = doc ? [
   {page && <div class="doc-entry">
     {doc && <>
       <span class:list={['doc-status', doc.status]} lang="en">{doc.status}</span>
-      <span data-pagefind-weight="10">{doc.components.join(' · ')}</span>
+      <span data-pagefind-weight="10">{doc.components.map((name, i) => <>{i > 0 && <SepDot />}{name}</>)}</span>
       <a data-pagefind-ignore class="try-component" href={url('playground') + '?component=' + doc.key + (doc.device ? '&mode=' + doc.device : '')}>{t('在画廊运行', 'Open in playground', 'ギャラリーで試す', '在畫廊執行')} <span aria-hidden="true">↗</span></a>
     </>}
     <a data-pagefind-ignore class="document-source" href={source}>Markdown</a>

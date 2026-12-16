@@ -130,7 +130,7 @@ export function SidebarAccountMenu() {
           tooltip={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')}
           avatar={() => <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? tx('挂起', 'Suspended', '一時停止', '掛起') : tx('在线', 'Online', 'オンライン', '在線')} />} />}
           name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')}
-          status={away() ? tx('挂起 · 不接新会话', 'Suspended · Not taking new chats', '一時停止 · 新規会話を受け付けない', '掛起 · 不接新會話') : tx('在线 · 01:24:08', 'Online · 01:24:08', 'オンライン · 01:24:08', '在線 · 01:24:08')}
+          status={away() ? [tx('挂起', 'Suspended', '一時停止', '掛起'), tx('不接新会话', 'Not taking new chats', '新規会話を受け付けない', '不接新會話')] : [tx('在线', 'Online', 'オンライン', '在線'), '01:24:08']}
           collapsed={false}
           width={SIDEBAR_WIDTH}
           open={open()}

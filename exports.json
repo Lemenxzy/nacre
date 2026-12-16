@@ -1,6 +1,18 @@
 {
   "note": "组件库公开导出清单（scripts/ui-exports.ts 维护）。stable：对外承诺；experimental：可用但可能改；internal：库内与本仓库应用在用，不进文档、不对外承诺。",
   "exports": {
+    "SurfaceTone": {
+      "status": "internal",
+      "kind": "type",
+      "from": "src/cardSurface.ts",
+      "entry": "nacre"
+    },
+    "SurfaceToneContext": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/cardSurface.ts",
+      "entry": "nacre"
+    },
     "actionMenu": {
       "status": "internal",
       "kind": "value",
@@ -1765,6 +1777,12 @@
       "from": "src/RecordDisclosure.tsx",
       "entry": "nacre"
     },
+    "joinText": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "text.ts",
+      "entry": "nacre"
+    },
     "Kbd": {
       "status": "stable",
       "kind": "value",
@@ -2005,6 +2023,12 @@
       "from": "src/menu.ts",
       "entry": "nacre"
     },
+    "menuItemLabel": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/menu.ts",
+      "entry": "nacre"
+    },
     "MenuMark": {
       "status": "experimental",
       "kind": "value",
@@ -2195,6 +2219,12 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneStack.tsx",
+      "entry": "nacre"
+    },
+    "PartedText": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "text.ts",
       "entry": "nacre"
     },
     "Pill": {
@@ -2723,6 +2753,42 @@
       "status": "stable",
       "kind": "type",
       "from": "src/SelectTrigger.tsx",
+      "entry": "nacre"
+    },
+    "SeparatedPart": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SeparatorDot.tsx",
+      "entry": "nacre"
+    },
+    "SeparatedText": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/SeparatorDot.tsx",
+      "entry": "nacre"
+    },
+    "separatedTextContent": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/SeparatorDot.tsx",
+      "entry": "nacre/testing"
+    },
+    "SeparatedTextProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SeparatorDot.tsx",
+      "entry": "nacre"
+    },
+    "SeparatorDot": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/SeparatorDot.tsx",
+      "entry": "nacre"
+    },
+    "SeparatorDotProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SeparatorDot.tsx",
       "entry": "nacre"
     },
     "setIconStyle": {
@@ -3287,6 +3353,24 @@
       "status": "stable",
       "kind": "type",
       "from": "src/TextField.tsx",
+      "entry": "nacre"
+    },
+    "TextPart": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "text.ts",
+      "entry": "nacre"
+    },
+    "textParts": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "text.ts",
+      "entry": "nacre"
+    },
+    "TextSizeName": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SeparatorDot.tsx",
       "entry": "nacre"
     },
     "textTooltip": {

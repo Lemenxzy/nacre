@@ -120,7 +120,7 @@ export function RowActionsCell(props: {
   )
 }
 
-/** 勾选了行才出现：批量操作 · N 个被选中 · 取消；放在表格底栏左侧，与分页同一行 */
+/** 勾选了行才出现：批量操作、N 个被选中、取消；放在表格底栏左侧，与分页同一行 */
 export function SelectionBar(props: { actions: RowAction[]; count: number; onClear: () => void; testID?: string }) {
   const id = () => props.testID ?? 'record-batch'
   // 批量操作同样遵守 RowAction 的约定：Promise 结束前不可再点

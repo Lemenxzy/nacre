@@ -88,7 +88,7 @@ function AsyncMenu(props: FilterRenderProps) {
       testID={`async-options-${props.field.key}`}
       multiple
       live
-      options={[{ value: 'n1', label: '香港热线 · +852 2300 1234' }]}
+      options={[{ value: 'n1', label: '香港热线（+852 2300 1234）' }]}
       value={props.value ? props.value.split(',') : []}
       onChange={(values) => props.setValue(values.join(',') || undefined)}
       onDone={props.close}

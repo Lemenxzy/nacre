@@ -2,7 +2,7 @@
 
 > Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).
 
-Status: stable · Components: Segmented
+Status: stable, Components: Segmented
 
 ## Import
 
@@ -142,7 +142,7 @@ Filter by date range and channel to see total and peak volume. Point to a column
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
 
 const volume = {
   today: {
@@ -200,12 +200,10 @@ export function TrafficReport() {
         ]} />
       <View class="flex-row items-center justify-between">
         <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-          {active() === null ? 'Peak ' : ''}{point().label} · {point().value}
-        </Text>
+        <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[`${active() === null ? 'Peak ' : ''}${point().label}`, point().value]} />
       </View>
       <ColumnChart testID="report-chart" class="h-40" data={data()} onActiveChange={active.set}
-        describe={d => `${d.label} · ${d.value}`}
+        describe={d => joinText([d.label, d.value])}
         accessibilityLabel="Chat trend" />
     </Card>
   )
