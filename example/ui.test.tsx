@@ -248,9 +248,11 @@ test('QueryTable: checkboxes follow the filtered rows; an empty filtered result 
   await app.press('id:filter-editor-status >> text:已完结')
   await app.waitUntil(() => app.texts().some((t) => t.includes('status=已完结')))
   await app.waitUntil(() => app.texts().includes('T004'))
-  expect(app.enabled('id:demo-select-1')).toBe(false)
+  // 新行分帧换上，机器慢时勾选框要等换完才跟上
+  await app.waitUntil(() => !app.enabled('id:demo-select-1'))
   expect(app.enabled('id:demo-select-all')).toBe(false)
   await app.press('id:filter-chip-status')
+  await app.waitFor('id:filter-editor-status >> text:已撤回')
   await app.press('id:filter-editor-status >> text:已撤回')
   await app.waitFor('id:demo-empty-clear')
   expect(app.texts()).toContain('当前筛选无结果')

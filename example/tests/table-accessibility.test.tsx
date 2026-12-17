@@ -13,7 +13,10 @@ test('记录筛选回到首页，无匹配项可以从表格清空并恢复分�
   await app.press('id:doc-table-paged-next')
   await app.waitUntil(() => app.accessibility('id:doc-table-paged-page')?.name === '第 2 页')
   await app.press('id:filter-menu')
+  // 浮层内容分帧挂上，机器慢时按下前要等它出现
+  await app.waitFor('id:filter-field-status')
   await app.press('id:filter-field-status')
+  await app.waitFor('id:filter-editor-status >> text:已完结')
   await app.press('id:filter-editor-status >> text:已完结')
   await app.waitUntil(() => app.accessibility('id:doc-table-paged-data-table')?.name.includes('本页 8 条记录') === true)
   expect(app.shows('id:doc-table-paged-next')).toBe(false)
@@ -21,6 +24,7 @@ test('记录筛选回到首页，无匹配项可以从表格清空并恢复分�
   await app.keyboard.press('escape')
   await app.waitFor('id:filter-editor-status', { state: 'gone' })
   await app.press('id:filter-chip-status')
+  await app.waitFor('id:filter-editor-status >> text:已撤回')
   await app.press('id:filter-editor-status >> text:已撤回')
   await app.waitFor('id:doc-table-paged-empty-clear')
   for (const scheme of ['light', 'dark'] as const) {
@@ -136,16 +140,19 @@ test('表格分页、列排序和刷新状态均有可访问语义', async () =>
   expect(app.accessibility(pager + ' >> label:上一页')?.disabled).toBe(true)
   await app.press(pager + ' >> label:下一页')
   expect(app.enabled(pager + ' >> label:上一页')).toBe(true)
-  // 换页后新行分帧换上，换完前表格 busy、表头排序不响应（组件契约）；机器慢时换行窗口更长，先等它换完再点排序
-  await app.waitUntil(() => app.accessibility('id:demo-table')?.busy !== true)
+  // 换页、排序后新行分帧换上，换完前表格 busy、表头排序不响应（组件契约）；机器慢时换行窗口更长，每次点排序前先等它换完
+  const idle = () => app.waitUntil(() => app.accessibility('id:demo-table')?.busy !== true)
+  await idle()
   const sort = 'id:demo-data-table >> id:sort:customer'
   const ticketIds = () => app.texts().filter((text) => /^T\d{3}$/.test(text))
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
   await app.press(sort)
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前升序')
+  await idle()
   const ascending = ticketIds()
   await app.press(sort)
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前降序')
+  await idle()
   expect(ticketIds().join(',') === ascending.join(',')).toBe(false)
   await app.press(sort)
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
