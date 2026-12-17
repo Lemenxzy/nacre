@@ -59,6 +59,10 @@ export type UnderlineTabsProps<T extends string> = {
    * @default variant="rail" 时 'default'；其他 variant 'sm'
    */
   size?: 'sm' | 'md'
+  /** underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它。
+   * @default 'control'
+   */
+  bar?: 'control' | 'pane'
   /** 整组的读屏名（「客户资料分区」） */
   accessibilityLabel?: string
   testID?: string
@@ -119,8 +123,8 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
     <View
       testID={props.testID ? `${props.testID}-bar` : undefined}
       class={`flex-row items-center ${props.class ?? ''}`}
-      classList={{ 'border-b border-border': !pill }}
-      style={pill ? undefined : { height: controlHeight(size()) + 12 }}
+      classList={{ 'border-b border-border': !pill, 'h-12': !pill && props.bar === 'pane' }}
+      style={pill || props.bar === 'pane' ? undefined : { height: controlHeight(size()) + 12 }}
     >
       <View class="flex-1 min-w-0 h-full flex-row items-center" onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
         <View class="flex-1 min-w-0 h-full flex-row items-center overflow-hidden">

@@ -360,6 +360,7 @@ export function TabsRailLayouts() {
 | `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses default for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names. |
+| `bar` | `'control' \| 'pane'` | `'control'` | Height of an underline bar. control follows size. pane matches PaneHeader at 48 pt, so the bar can head a column and share a bottom edge with the header next to it. Tabs keep their size. pill ignores it. |
 | `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
 | `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
 | `trailing` | `JSX.Element` | — | Content after the underline tabs and their overflow menu, such as a refresh button. |

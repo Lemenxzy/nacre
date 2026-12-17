@@ -23,7 +23,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "media-viewer": "import { MediaViewer } from 'nacre'",
   "combobox": "import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre'",
   "cascader": "import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre'",
-  "radio": "import { RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker } from 'nacre'",
+  "radio": "import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'",
   "switch": "import { Switch } from 'nacre'",
   "slider": "import { Slider } from 'nacre'",
   "time-field": "import { TimeField } from 'nacre'",

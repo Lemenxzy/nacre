@@ -4,6 +4,7 @@ import { FLOAT_CLASS, floatStyle } from '../surface'
 import type { Signal, ViewRef } from 'nsh'
 import { Popover } from 'nsh/base'
 import { Button } from '../Button'
+import { IconButton } from '../IconButton'
 import { CheckMark } from '../Checkbox'
 import { Icon } from '../Icon'
 import { trackPopup } from '../menu'
@@ -46,6 +47,10 @@ export type ColumnSettingsButtonProps = {
   density?: Signal<TableDensity>
   /** 只回调规范值 default / compact，不会给出旧名 dense */
   onDensity?: (next: TableDensityValue) => void
+  /** 只有图标：放在表头右端（QueryTable headerAccessory）时用，悬停提示与读屏名是「列」 */
+  iconOnly?: boolean
+  /** 开合由调用方持有：别处（表头右键菜单）也能打开同一个浮层，浮层仍锚在这个按钮上 */
+  open?: Signal<boolean>
 }
 
 /** 表格行高：default / compact。`'dense'` 是 compact 的旧名（已弃用，改用 compact），仍可用、效果相同 */
@@ -61,7 +66,7 @@ const LIST_MAX = 336
 
 /** 「表格设置」：勾选显示哪些列，即时生效，锁定列不可取消；顺序在表头上拖；持久化由调用方做。「完成」只收起弹层。三段式：标题固定、列表滚动、脚部固定 */
 export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
-  const open = signal(false)
+  const open = props.open ?? signal(false)
   trackPopup(open)
   const maxHeight = signal<number | undefined>(undefined)
   /** 各列行的 ref：打开后把焦点放到第一个没锁定的行上，键盘不用在页面里绕一圈才进面板（2026-11-27 组件交互复评） */
@@ -87,11 +92,15 @@ export function ColumnSettingsButton(props: ColumnSettingsButtonProps) {
       popupStyle={floatStyle()}
       popupStartingClass={popupMotion('card').starting}
       popupEndingClass={popupMotion('card').ending}
-      // 带文字的「列」（ADR 0036）：和「筛选」「排序」同一排读得出来，不再是一枚只有图标的钮
+      // 工具栏里带文字的「列」（ADR 0036）：和「筛选」「排序」同一排读得出来；表头右端只有图标，靠悬停提示
       trigger={
-        <Button variant="ghost" size="sm" icon="columns" accessibilityLabel={uiText('ui.table.settings')} pressed={open()} expanded={open()} testID="column-settings">
-          {uiText('ui.table.columns_button')}
-        </Button>
+        props.iconOnly ? (
+          <IconButton icon="columns" label={uiText('ui.table.columns_button')} tooltip={open() ? null : undefined} pressed={open()} expanded={open()} testID="column-settings" />
+        ) : (
+          <Button variant="ghost" size="sm" icon="columns" accessibilityLabel={uiText('ui.table.settings')} pressed={open()} expanded={open()} testID="column-settings">
+            {uiText('ui.table.columns_button')}
+          </Button>
+        )
       }
     >
       <View testID="column-settings-panel" style={{ maxHeight: maxHeight() }}>

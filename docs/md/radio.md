@@ -2,12 +2,12 @@
 
 > 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 
-状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SwatchPicker
+状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、LanguagePicker、SwatchPicker
 
 ## 引入
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
 ```
 
 ## 用法
@@ -123,6 +123,33 @@ export function ThemePickerExample() {
 }
 ```
 
+### 语言预览卡 LanguagePicker
+
+界面语言的单选卡，交互同 ThemePicker：上半是缩小的会话窗口，一来一回两条气泡写这门语言的真实句子；下面第一行是语言自己的写法，行尾一个淡色字形，第二行灰字是当前界面语言下的译名（可不给，这一行留空、卡片仍等高）。句子、译名、字形都由调用方传入。宽度放得下就四张横排，放不下排成两列；方向键在卡间走。
+
+```tsx
+import { signal } from 'nsh'
+import { LanguagePicker } from 'nacre'
+
+export function LanguagePickerExample() {
+  const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
+  return (
+    <LanguagePicker
+      testID="demo-language"
+      accessibilityLabel="界面语言"
+      options={[
+        { value: 'zh-CN', label: '简体中文', description: '', glyph: '简', sample: { incoming: '你好，在吗？', outgoing: '在的，请讲' } },
+        { value: 'zh-HK', label: '繁體中文', description: '', glyph: '繁', sample: { incoming: '你好，在嗎？', outgoing: '在的，請講' } },
+        { value: 'en', label: 'English', description: '英语', glyph: 'Aa', sample: { incoming: 'Hi there', outgoing: 'Sure thing' } },
+        { value: 'ja-JP', label: '日本語', description: '日语', glyph: 'あ', sample: { incoming: 'こんにちは', outgoing: '承知しました' } },
+      ]}
+      value={value()}
+      onChange={(next) => value.set(next)}
+    />
+  )
+}
+```
+
 ### 色点单选 SwatchPicker
 
 一排 20 的色点，选中的套一圈同色环、点里一个白勾；名字在悬停提示与读屏名里。给主题色、标签颜色这类「看颜色就能选」的项。
@@ -224,6 +251,18 @@ export function SwatchPickerExample() {
 | `labels` * | `Record<ThemeChoice, string>` | — | 三张卡的名字（库不碰 i18n） |
 | `accessibilityLabel` * | `string` | — | 整组的读屏名 |
 | `accent` | `{ light: string; dark: string }` | — | 预览里那颗主按钮的颜色（当前皮肤的浅 / 深主色）；不给用默认主题的 primary |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+### LanguagePicker
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `options` * | `readonly LanguageOption<T>[]` | — |  |
+| `value` * | `T` | — |  |
+| `onChange` * | `(value: T) => void` | — |  |
+| `accessibilityLabel` * | `string` | — | 整组的读屏名 |
 | `testID` | `string` | — |  |
 
 \* 必填

@@ -2,12 +2,12 @@
 
 > Picks one of a few mutually exclusive options, all visible at a glance. RadioRow goes in the library’s RadioGroup; use variant="inline" for “Yes / No”, and full rows when options need a description.
 
-Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker
+Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker
 
 ## Import
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
 ```
 
 ## Usage
@@ -123,6 +123,33 @@ export function ThemePickerExample() {
 }
 ```
 
+### Language cards (LanguagePicker)
+
+Radio cards for the interface language, behaving like ThemePicker: a small chat window on top with one incoming and one outgoing bubble written in that language, then the language’s own name with a faint glyph at the end of that line, and its name in the current interface language in gray below (optional; when left out the line stays empty and the cards keep the same height). The caller passes the sentences, names and glyphs. Four cards sit in a row when they fit, otherwise two columns; arrow keys move between cards.
+
+```tsx
+import { signal } from 'nsh'
+import { LanguagePicker } from 'nacre'
+
+export function LanguagePickerExample() {
+  const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
+  return (
+    <LanguagePicker
+      testID="demo-language"
+      accessibilityLabel="Interface language"
+      options={[
+        { value: 'zh-CN', label: '简体中文', description: 'Simplified Chinese', glyph: '简', sample: { incoming: '你好，在吗？', outgoing: '在的，请讲' } },
+        { value: 'zh-HK', label: '繁體中文', description: 'Traditional Chinese', glyph: '繁', sample: { incoming: '你好，在嗎？', outgoing: '在的，請講' } },
+        { value: 'en', label: 'English', description: '', glyph: 'Aa', sample: { incoming: 'Hi there', outgoing: 'Sure thing' } },
+        { value: 'ja-JP', label: '日本語', description: 'Japanese', glyph: 'あ', sample: { incoming: 'こんにちは', outgoing: '承知しました' } },
+      ]}
+      value={value()}
+      onChange={(next) => value.set(next)}
+    />
+  )
+}
+```
+
 ### Color swatches (SwatchPicker)
 
 A row of 20-point swatches; the selected one gets a ring in its own color and a white check. Names are in the tooltip and the screen reader name. For choices people pick by color, such as an accent color or a tag color.
@@ -224,6 +251,18 @@ export function SwatchPickerExample() {
 | `labels` * | `Record<ThemeChoice, string>` | — | 三张卡的名字（库不碰 i18n） |
 | `accessibilityLabel` * | `string` | — | 整组的读屏名 |
 | `accent` | `{ light: string; dark: string }` | — | 预览里那颗主按钮的颜色（当前皮肤的浅 / 深主色）；不给用默认主题的 primary |
+| `testID` | `string` | — |  |
+
+\* required
+
+### LanguagePicker
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `options` * | `readonly LanguageOption<T>[]` | — |  |
+| `value` * | `T` | — |  |
+| `onChange` * | `(value: T) => void` | — |  |
+| `accessibilityLabel` * | `string` | — | 整组的读屏名 |
 | `testID` | `string` | — |  |
 
 \* required

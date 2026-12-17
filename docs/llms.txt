@@ -34,7 +34,7 @@
 - [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
 - [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 - [级联 Cascader (TouchCascader, TouchCascaderSheet)](md/cascader.md): 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
-- [单选 Radio (RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
+- [单选 Radio (RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 - [开关 Switch](md/switch.md): 立即生效的二选一设置；要点保存才生效的用勾选。默认轨道在桌面为 32 × 18，手机为 64 × 28。轨道与滑块跟随 sm 档的高度和圆角，手机按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。
 - [滑条 Slider](md/slider.md): 在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。
 - [时间输入 TimeField](md/time-field.md): 以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。

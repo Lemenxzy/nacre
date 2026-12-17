@@ -1,4 +1,4 @@
-import { Text, View, cleanup, computed, effect, signal, token, untracked } from 'nsh'
+import { Text, View, cleanup, colorScheme, computed, effect, signal, token, untracked } from 'nsh'
 import { CellRoom } from './cellRoom'
 import { Button } from '../Button'
 import { FOCUS_RING, POINTER } from '../motion'
@@ -111,7 +111,13 @@ export type QueryTableProps<Row> = {
   /** 给了就有勾选列与底部批量条 */
   selection?: { actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }
   onRowContextMenu?: (row: Row, index: number, at: MenuPoint) => void
+  /** 右键数据列的表头（可排序与否都报；勾选列、操作列不报） */
   onHeaderContextMenu?: (key: string, at: MenuPoint) => void
+  /**
+   * 表头行最右端的附件（列设置钮 `ColumnSettingsButton iconOnly`）：叠在表头右端、不占列宽，横向滚动时不动；
+   * 底色同表头，左侧短渐隐盖住最后一列表头文字的末尾，渐隐那一段不接指针。表体每一行不受影响
+   */
+  headerAccessory?: () => JSX.Element
   pager?: PagerProps
   /**
    * 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore；
@@ -209,6 +215,8 @@ const PAGER_HEIGHT = 48
 const HEADER_BG = TOUCH ? 'bg-surface' : 'bg-background'
 const UPDATING_HEIGHT = 26
 const ACTIONS_KEY = '__actions'
+/** 表头附件左侧的渐隐宽，盖住最后一列表头文字的末尾 */
+const ACCESSORY_FADE = 16
 /** 还没量到展开内容时先占几行 */
 const EXPANDED_ROWS = 3
 /** 格子左右内边距之和（px-3） */
@@ -672,6 +680,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     if (width === null || list[list.length - 1]?.resizable) return null
     return width - 1
   }
+  const headerFade = () => {
+    colorScheme()
+    const color = token(TOUCH ? 'surface' : 'background') as string
+    return `linear-gradient(90deg, transparent 0px, ${color} ${ACCESSORY_FADE}px)`
+  }
   const leadKey = () => {
     const list = columns()
     return list[leadIndexOf(list)]?.key
@@ -915,7 +928,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const at = { x: e.x, y: e.y }
     if (e.row === null || e.row === undefined) {
       const key = e.column === null || e.column === undefined ? undefined : untracked(columns)[e.column]?.key
-      if (key && untracked(columnOf).get(key)?.sortable) props.onHeaderContextMenu?.(key, at)
+      if (key && untracked(columnOf).has(key)) props.onHeaderContextMenu?.(key, at)
       return
     }
     const index = untracked(() => rowOf(e.row as number))
@@ -1165,6 +1178,15 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         {(offset) => <EdgeShadow side="start" offset={offset()} shown={shadowStart()} />}
       </If>
       <If when={headerEdgeLeft()}>{(left) => <HeaderEdge left={left()} height={headerHeight()} />}</If>
+      <If when={props.headerAccessory}>
+        {(accessory) => (
+          // 少 1pt：不盖表头底边的分隔线
+          <View testID={`${id()}-header-accessory`} class="absolute top-0 right-0 flex-row" style={{ height: headerHeight() - 1, pointerEvents: 'box-none' }}>
+            <View class="h-full" style={{ width: ACCESSORY_FADE, backgroundImage: headerFade(), pointerEvents: 'none' }} />
+            <View class={`h-full flex-row items-center pr-2 ${HEADER_BG}`}>{accessory()()}</View>
+          </View>
+        )}
+      </If>
       <If when={rows().length > 0 ? fixedWidth('end') : null}>
         {(offset) => <EdgeShadow side="end" offset={offset()} shown={shadowEnd()} />}
       </If>

@@ -1138,6 +1138,7 @@
         "RadioRow",
         "RadioMark",
         "ThemePicker",
+        "LanguagePicker",
         "SwatchPicker"
       ],
       "status": "stable",
@@ -1171,6 +1172,11 @@
           "fn": "ThemePickerExample",
           "title": "外观预览卡 ThemePicker",
           "en": "Theme cards (ThemePicker)"
+        },
+        {
+          "fn": "LanguagePickerExample",
+          "title": "语言预览卡 LanguagePicker",
+          "en": "Language cards (LanguagePicker)"
         },
         {
           "fn": "SwatchPickerExample",
@@ -3321,5 +3327,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 165
+  "componentCount": 166
 }

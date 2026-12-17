@@ -1574,6 +1574,18 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(next: TableDensityValue) => void",
       "required": false,
       "doc": "只回调规范值 default / compact，不会给出旧名 dense"
+    },
+    {
+      "name": "iconOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只有图标：放在表头右端（QueryTable headerAccessory）时用，悬停提示与读屏名是「列」"
+    },
+    {
+      "name": "open",
+      "type": "Signal<boolean>",
+      "required": false,
+      "doc": "开合由调用方持有：别处（表头右键菜单）也能打开同一个浮层，浮层仍锚在这个按钮上"
     }
   ],
   "Combobox": [
@@ -4319,6 +4331,34 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "LanguagePicker": [
+    {
+      "name": "options",
+      "type": "readonly LanguageOption<T>[]",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "T",
+      "required": true
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true,
+      "doc": "整组的读屏名"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
   "LineChart": [
     {
       "name": "labels",
@@ -5640,7 +5680,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onHeaderContextMenu",
       "type": "(key: string, at: MenuPoint) => void",
-      "required": false
+      "required": false,
+      "doc": "右键数据列的表头（可排序与否都报；勾选列、操作列不报）"
+    },
+    {
+      "name": "headerAccessory",
+      "type": "() => JSX.Element",
+      "required": false,
+      "doc": "表头行最右端的附件（列设置钮 `ColumnSettingsButton iconOnly`）：叠在表头右端、不占列宽，横向滚动时不动； 底色同表头，左侧短渐隐盖住最后一列表头文字的末尾，渐隐那一段不接指针。表体每一行不受影响"
     },
     {
       "name": "pager",
@@ -7774,6 +7821,13 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "default": "variant=\"rail\" 时 'default'；其他 variant 'sm'",
       "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。"
+    },
+    {
+      "name": "bar",
+      "type": "'control' | 'pane'",
+      "required": false,
+      "default": "'control'",
+      "doc": "underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它。"
     },
     {
       "name": "accessibilityLabel",

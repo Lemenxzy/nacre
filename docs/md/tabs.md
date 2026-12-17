@@ -360,6 +360,7 @@ export function TabsRailLayouts() {
 | `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
+| `bar` | `'control' \| 'pane'` | `'control'` | underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它。 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
 | `testID` | `string` | — |  |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |

@@ -141,15 +141,6 @@ export function TableSection() {
             <View class="flex-row items-center gap-2">
               <Text class="text-small text-muted-foreground">加载中</Text>
               <Switch testID="gallery-table-loading" accessibilityLabel="加载中" checked={loading()} onChange={(next) => loading.set(next)} />
-              <ColumnSettingsButton
-                columns={allColumns.map((c) => ({ key: c.key, title: c.title }))}
-                value={settings()}
-                locked={['id']}
-                onChange={(next) => settings.set(next)}
-                onReset={() => settings.set({})}
-                density={density}
-                onDensity={(next) => density.set(next)}
-              />
             </View>
           }
         />
@@ -167,6 +158,18 @@ export function TableSection() {
             state.selected.set([])
           }}
           onColumnMove={(order) => settings.set(weightsFromOrder(order, settings()))}
+          headerAccessory={() => (
+            <ColumnSettingsButton
+              iconOnly
+              columns={allColumns.map((c) => ({ key: c.key, title: c.title }))}
+              value={settings()}
+              locked={['id']}
+              onChange={(next) => settings.set(next)}
+              onReset={() => settings.set({})}
+              density={density}
+              onDensity={(next) => density.set(next)}
+            />
+          )}
           onOpen={(row) => opened.set(row.id)}
           opened={rows().findIndex((row) => row.id === opened())}
           rowActions={(row) => [

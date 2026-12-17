@@ -1,4 +1,4 @@
-// covers: RadioGroup, RadioRow, RadioMark, ThemePicker, SwatchPicker
+// covers: RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 
@@ -38,6 +38,22 @@ test('ThemePicker：三张卡是一组单选，点哪张选哪张', async () => 
   await app.press('id:demo-theme-dark')
   expect(app.accessibility('id:demo-theme-dark')?.checked).toBe('true')
   expect(app.accessibility('id:demo-theme-system')?.checked).toBe('false')
+})
+
+test('LanguagePicker：四张卡是一组单选，点哪张选哪张，方向键切到下一张', async () => {
+  const app = await openPage('radio')
+  await app.waitFor('id:demo-language')
+  expect(app.accessibility('id:demo-language')?.role).toBe('radiogroup')
+  expect(app.accessibility('id:demo-language-zh-CN')?.checked).toBe('true')
+  expect(app.accessibility('id:demo-language-ja-JP')?.label).toBe('日本語')
+  await app.press('id:demo-language-en')
+  expect(app.accessibility('id:demo-language-en')?.checked).toBe('true')
+  expect(app.accessibility('id:demo-language-zh-CN')?.checked).toBe('false')
+  await app.press('id:example-LanguagePickerExample-tab-preview')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('right')
+  await app.waitUntil(() => app.accessibility('id:demo-language-ja-JP')?.checked === 'true')
+  expect(app.accessibility('id:demo-language-en')?.checked).toBe('false')
 })
 
 test('SwatchPicker：点色点即选中，名字是读屏名', async () => {

@@ -94,15 +94,13 @@ export function TableColumnSettings() {
   const settings = signal<ColumnSettings>({})
   const density = signal<TableDensityValue>('compact')
   return (
-    <View class="gap-2">
-      <View class="flex-row justify-end">
-        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
-          onReset={() => settings.set({})} density={density} onDensity={density.set} />
-      </View>
-      <View class="rounded-xl border border-border overflow-hidden">
-        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
-          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
-      </View>
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+        density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)}
+        headerAccessory={() => (
+          <ColumnSettingsButton iconOnly columns={all} locked={['id']} value={settings()} onChange={settings.set}
+            onReset={() => settings.set({})} density={density} onDensity={density.set} />
+        )} />
     </View>
   )
 }

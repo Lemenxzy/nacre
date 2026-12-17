@@ -166,7 +166,7 @@ export function TablePaged() {
 
 ### 列设置与卡片内的表格
 
-在列设置中切换列和行高，编号列始终保留。卡片内使用 sizing="content" 让外层统一滚动，keyboard={false} 把页面方向键留给外层。列设置和行高由调用方保存。
+列设置用只有图标的 ColumnSettingsButton（iconOnly），经 headerAccessory 叠在表头最右端：不占列宽、表体每一行不受影响，横向滚动时不动，左侧短渐隐盖住最后一列表头文字的末尾；筛选栏不会因为切到表格多出按钮。在列设置中切换列和行高，编号列始终保留。卡片内使用 sizing="content" 让外层统一滚动，keyboard={false} 把页面方向键留给外层。列设置和行高由调用方保存。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -196,15 +196,13 @@ export function TableColumnSettings() {
   const settings = signal<ColumnSettings>({})
   const density = signal<TableDensityValue>('compact')
   return (
-    <View class="gap-2">
-      <View class="flex-row justify-end">
-        <ColumnSettingsButton columns={all} locked={['id']} value={settings()} onChange={settings.set}
-          onReset={() => settings.set({})} density={density} onDensity={density.set} />
-      </View>
-      <View class="rounded-xl border border-border overflow-hidden">
-        <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
-          density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)} />
-      </View>
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable testID="doc-table-card" sizing="content" borderTop={false} keyboard={false}
+        density={density()} columns={all.filter((column) => !settings()[column.key]?.hide)} rows={rows().slice(0, 3)}
+        headerAccessory={() => (
+          <ColumnSettingsButton iconOnly columns={all} locked={['id']} value={settings()} onChange={settings.set}
+            onReset={() => settings.set({})} density={density} onDensity={density.set} />
+        )} />
     </View>
   )
 }
@@ -438,7 +436,8 @@ export function TableAutoFit() {
 | `footer` | `(key: string) => JSX.Element \| string \| undefined` | — | 表尾合计行：排在最后一行数据之后，按列键给内容（字符串按列的对齐排成 500 字重；不给的列留空）。 列与表体对齐、随表横向滚动；不可选、不进勾选与行操作，悬停不变色。没有数据时不画 |
 | `selection` | `{ actions: (rows: Row[]) => RowAction[]; canSelect?: (row: Row) => boolean }` | — | 给了就有勾选列与底部批量条 |
 | `onRowContextMenu` | `(row: Row, index: number, at: MenuPoint) => void` | — |  |
-| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — |  |
+| `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — | 右键数据列的表头（可排序与否都报；勾选列、操作列不报） |
+| `headerAccessory` | `() => JSX.Element` | — | 表头行最右端的附件（列设置钮 `ColumnSettingsButton iconOnly`）：叠在表头右端、不占列宽，横向滚动时不动； 底色同表头，左侧短渐隐盖住最后一列表头文字的末尾，渐隐那一段不接指针。表体每一行不受影响 |
 | `pager` | `PagerProps` | — |  |
 | `loadMore` | `LoadMoreProps` | — | 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清 |
 | `resetKey` | `string \| number` | — | 换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走 |
@@ -485,6 +484,8 @@ export function TableAutoFit() {
 | `onReset` * | `() => void` | — |  |
 | `density` | `Signal<TableDensity>` | — | 给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（compact），持久化由调用方做；切换只回调 default / compact |
 | `onDensity` | `(next: TableDensityValue) => void` | — | 只回调规范值 default / compact，不会给出旧名 dense |
+| `iconOnly` | `boolean` | — | 只有图标：放在表头右端（QueryTable headerAccessory）时用，悬停提示与读屏名是「列」 |
+| `open` | `Signal<boolean>` | — | 开合由调用方持有：别处（表头右键菜单）也能打开同一个浮层，浮层仍锚在这个按钮上 |
 
 \* 必填
 

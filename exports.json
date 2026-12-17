@@ -1819,6 +1819,24 @@
       "from": "src/filters/KeywordSearch.tsx",
       "entry": "nacre"
     },
+    "LanguageOption": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/LanguagePicker.tsx",
+      "entry": "nacre"
+    },
+    "LanguagePicker": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/LanguagePicker.tsx",
+      "entry": "nacre"
+    },
+    "LanguagePickerProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/LanguagePicker.tsx",
+      "entry": "nacre"
+    },
     "Leave": {
       "status": "experimental",
       "kind": "type",
@@ -1889,6 +1907,12 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/LoadMore.tsx",
+      "entry": "nacre"
+    },
+    "LoadMoreBar": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/table/LoadMoreBar.tsx",
       "entry": "nacre"
     },
     "LoadMoreProps": {

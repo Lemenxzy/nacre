@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { RadioGroup, RadioMark, RadioRow, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre'
+import { LanguagePicker, RadioGroup, RadioMark, RadioRow, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre'
 import type { ThemeChoice } from 'nacre'
 import { tx } from '../i18n'
 
@@ -65,6 +65,24 @@ export function ThemePickerExample() {
         onChange={(next) => value.set(next)}
       />
     </View>
+  )
+}
+
+export function LanguagePickerExample() {
+  const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
+  return (
+    <LanguagePicker
+      testID="demo-language"
+      accessibilityLabel={tx('界面语言', 'Interface language', '表示言語', '介面語言')}
+      options={[
+        { value: 'zh-CN', label: '简体中文', description: tx('', 'Simplified Chinese', '簡体字中国語', ''), glyph: '简', sample: { incoming: '你好，在吗？', outgoing: '在的，请讲' } },
+        { value: 'zh-HK', label: '繁體中文', description: tx('', 'Traditional Chinese', '繁体字中国語', ''), glyph: '繁', sample: { incoming: '你好，在嗎？', outgoing: '在的，請講' } },
+        { value: 'en', label: 'English', description: tx('英语', '', '英語', '英語'), glyph: 'Aa', sample: { incoming: 'Hi there', outgoing: 'Sure thing' } },
+        { value: 'ja-JP', label: '日本語', description: tx('日语', 'Japanese', '', '日語'), glyph: 'あ', sample: { incoming: 'こんにちは', outgoing: '承知しました' } },
+      ]}
+      value={value()}
+      onChange={(next) => value.set(next)}
+    />
   )
 }
 

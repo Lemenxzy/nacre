@@ -114,6 +114,7 @@ const english: Record<string, Record<string, string>> = {
     value: 'The selected tab. A rail also accepts null when the panel is collapsed.',
     onChange: 'Receives the selected value. A collapsible rail sends null when its current tab closes.',
     size: 'Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses default for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names.',
+    bar: 'Height of an underline bar. control follows size. pane matches PaneHeader at 48 pt, so the bar can head a column and share a bottom edge with the header next to it. Tabs keep their size. pill ignores it.',
     trailing: 'Content after the underline tabs and their overflow menu, such as a refresh button.',
     class: 'Layout classes on the underline bar. Its divider spans the full width.',
   },
