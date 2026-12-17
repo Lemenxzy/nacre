@@ -522,7 +522,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const timer = setTimeout(() => skeletonPrewarm.set(true), SKELETON_PREWARM_MS)
     return () => clearTimeout(timer)
   })
-  const skeletonMounted = computed<boolean>((previous) => previous === true || skeletonVeil() || skeletonPrewarm())
+  const skeletonMounted = computed<boolean>((previous: boolean | undefined) => previous === true || skeletonVeil() || skeletonPrewarm())
   /** 「数据更新中」小胶囊出着：分页条、表下的更新提示此时不再写这句。骨架本身就是加载的提示：盖着骨架时不出胶囊，免得两套提示 */
   const pillShown = computed(() => covering() && spinnerShown() && !skeletonVeil())
   const skeletonCovering = () => covering() && skeletonVeil()
@@ -533,7 +533,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
    * 每行的操作按行对象记：操作列跟着显示的行（shownRows）走，换行期间旧行配旧操作；同一行对象拿到同一份数组，格子不重画。
    * 新一批到了、旧行还显示着：旧行沿用上一份的数组，操作格不因换批跟着重算一遍
    */
-  const actionsByRow = computed<Map<Row, RowAction[]>>((previous) => {
+  const actionsByRow = computed<Map<Row, RowAction[]>>((previous: Map<Row, RowAction[]> | undefined) => {
     const map = new Map<Row, RowAction[]>()
     if (!props.rowActions) return map
     rows().forEach((row, i) => map.set(row, guarded(props.rowActions?.(row, i))))

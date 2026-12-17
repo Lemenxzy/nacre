@@ -95,6 +95,12 @@ test('FilterBar 收起档（ADR 0036）：按钮带生效数，「筛选」选�
   // 生效条件在「筛选」按钮下面的第二行，条件之间读成「且」
   expect(app.layout(`${SCOPE} >> id:filter-chip-issue`)!.y).toBeGreaterThanOrEqual(app.layout(`${SCOPE} >> id:filter-menu`)!.y + app.layout(`${SCOPE} >> id:filter-menu`)!.height)
   expect(app.shows(`${SCOPE} >> id:filter-chips >> text:且`)).toBe(true)
+  // 添加和清空是一组；窗口放宽后也要从条件末尾直接操作。
+  const add = app.layout(`${SCOPE} >> id:filter-add`)!
+  const clear = app.layout(`${SCOPE} >> id:filter-clear-all`)!
+  expect(clear.y).toBe(add.y)
+  expect(clear.x).toBeGreaterThanOrEqual(add.x + add.width)
+  expect(clear.x - add.x - add.width).toBeLessThan(add.width)
   await shot(app, '.nsh/shots/filter-collapsed-light.png')
   await app.press(`${SCOPE} >> id:filter-chip-issue`)
   await app.waitFor('id:filter-editor-issue')

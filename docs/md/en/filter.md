@@ -12,7 +12,7 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ## Filter a records page
 
-Place mode="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and the trailing “+ Add” open the same picker: active filters on top, then pick a field and edit its value (ADR 0036). Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
+Place mode="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and “+ Add” open the same picker for reviewing active filters and editing fields (ADR 0036). Pass onClear to show “Clear Filter” next to “+ Add”. Both actions wrap together. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -47,7 +47,7 @@ export function FilterBarCollapsed() {
   const keyword = signal('ticket')
   return (
     <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
-      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )

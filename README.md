@@ -38,7 +38,7 @@ Nacre 是 NSH 桌面与触控应用的组件库，有 160 多个组件、330 多
 - **装之前先试**：在线画廊在浏览器里运行真组件，每个示例都能复制成可运行的 TSX。
 - **给 AI 用的入口齐全**：MCP 服务、`llms.txt`、组件 JSON 目录，每个组件页都能「复制给 AI」，编程助手能找对组件和 API。
 
-0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 与正式版 0.10.0 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 

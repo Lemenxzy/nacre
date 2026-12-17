@@ -56,13 +56,13 @@ export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined |
 /**
  * 行的内容：标识、文字、快捷键、行尾（勾 / 子菜单箭头）。
  * `markSlot` 留标识位（菜单里任一项有标识时，没标识的行也留同宽的位，文字起始线对齐）；
- * `checkSlot` 留行尾勾选列（任一项可勾选时，没勾的行也留位，快捷键竖向对齐；不留列时只在勾上时画勾）；
+ * `checkSlot` 留行尾勾选列（任一项可勾选时，可勾选但没勾的行也留位）；不可勾选的行不留，快捷键、箭头贴右缘，与勾同一右缘（2026-12-17 用户：「拨号…」的快捷键没右对齐）；
  * `expanded` 给了就是子菜单行：行尾换成展开 / 收起箭头（GrowMenu），父行 `checked` 时箭头前也画勾
  */
 export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkSlot?: boolean; expanded?: () => boolean }) {
   const destructive = () => props.item.destructive === true
   const check = (
-    <If when={props.checkSlot} else={<If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>}>
+    <If when={props.checkSlot && props.item.checked !== undefined} else={<If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>}>
       <View class="w-4 h-4 items-center justify-center">
         <If when={props.item.checked === true}>
           <View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View>

@@ -242,7 +242,7 @@ export function FilterBarCollapsed() {
   const keyword = signal('ticket')
   return (
     <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
-      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )

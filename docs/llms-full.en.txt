@@ -7313,7 +7313,7 @@ export function AvatarPressable() {
 | `colorIndex` | `number` | — | Pick the color number directly, overriding the one colorSeed gives: for shifting past a clash between two people in one conversation. The caller works out the shift. |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | Give the fill and foreground colors directly; wins over colorSeed and colorIndex. Rarely needed. |
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
-| `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
+| `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名，不给读 name |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
@@ -11622,7 +11622,7 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ## Filter a records page
 
-Place mode="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and the trailing “+ Add” open the same picker: active filters on top, then pick a field and edit its value (ADR 0036). Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
+Place mode="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and “+ Add” open the same picker for reviewing active filters and editing fields (ADR 0036). Pass onClear to show “Clear Filter” next to “+ Add”. Both actions wrap together. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -11657,7 +11657,7 @@ export function FilterBarCollapsed() {
   const keyword = signal('ticket')
   return (
     <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
-      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )

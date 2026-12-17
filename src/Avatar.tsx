@@ -40,7 +40,7 @@ export type AvatarProps = {
    */
   person?: boolean
   /**
-   * 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020），
+   * 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020），
    * 键盘可聚焦、画焦点环，Enter / 空格触发
    */
   onPress?: () => void
@@ -165,6 +165,10 @@ export function Avatar(props: AvatarProps) {
       <If when={props.src}>
         <View class={`absolute inset-0 ${radius()} border border-foreground/10`} style={{ pointerEvents: 'none' }} />
       </If>
+      {/* 可点头像的悬停、按下：脸上叠一层 hover-tint / selected-tint（同 InlineAction 的底色档），角标画在它上面不被压暗 */}
+      <If when={pressable() && !TOUCH}>
+        <View class={`absolute inset-0 ${radius()} ${TRANSITION.color} group-hover:bg-hover-tint group-active:bg-selected-tint`} style={{ pointerEvents: 'none' }} />
+      </If>
       {/* 圆头像的角标不按外框角放：零尺寸锚点钉在圆周 45° 处，角标居中在它上面（一半在圆里、一半在外，贴着圆边，不悬空、不压脸）。
           形状画在图片与兜底上、不裁头像，角标在边上才完整（官方 Avatar 的做法） */}
       <If when={present(topBadge())}>
@@ -194,14 +198,14 @@ export function Avatar(props: AvatarProps) {
         </View>
       }
     >
-      {/* 可点头像（点客户头像打开客户栏）：按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020），键盘可聚焦、画焦点环 */}
+      {/* 可点头像：桌面悬停、按下叠 tint 遮罩，触屏按下降到 80% 透明度（同媒体缩略图，ADR 0020），都不缩放；键盘可聚焦、画焦点环 */}
       <BaseButton
         testID={props.testID}
         accessibilityLabel={props.label ?? props.name}
         accessibilityState={props.expanded !== undefined ? { expanded: props.expanded } : undefined}
         hitSlop={TOUCH ? Math.max(0, Math.ceil((44 - size()) / 2)) : undefined}
         onPress={() => props.onPress?.()}
-        class={`relative ${radius()} ${TRANSITION.press} active:opacity-80 ${FOCUS_RING} ${POINTER}`}
+        class={`group relative ${radius()} ${TRANSITION.press} ${TOUCH ? 'active:opacity-80' : ''} ${FOCUS_RING} ${POINTER}`}
         style={{ width: size(), height: size(), ...PRESS_TRANSITION_STYLE }}
       >
         {picture()}

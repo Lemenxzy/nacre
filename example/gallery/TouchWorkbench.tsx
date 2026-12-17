@@ -12,7 +12,7 @@ export function TouchWorkbench() {
   const code = signal(false)
   const sample = () => samples.find(item => item.value === selected())!
   // 只保留本次进入后实际预览过的示例。在 TSX 页切换时无需创建原生输入框。
-  const previews = computed<typeof samples>((seen = []) => {
+  const previews = computed<typeof samples>((seen: typeof samples = []) => {
     if (code()) return seen
     const next = sample()
     return seen.includes(next) ? seen : [...seen, next]

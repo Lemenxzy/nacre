@@ -163,7 +163,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，按下降到 80% 透明度、不缩放（同媒体缩略图，ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发"
+      "doc": "给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发"
     },
     {
       "name": "label",

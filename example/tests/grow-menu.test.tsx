@@ -146,3 +146,13 @@ test('GrowMenu 侧边子菜单：浅深截图（画廊示例，外观子菜单�
   await shot(app, '.nsh/shots/grow-menu-submenu-light.png')
   await shot(app, '.nsh/shots/grow-menu-submenu-dark.png')
 })
+
+test('GrowMenu：有可勾选项时，不可勾选行的快捷键与勾同一右缘（勾选位只给可勾选的行留）', async () => {
+  const app = await open('./fixtures/grow-menu-trailing.tsx', { platform: 'macos', colorScheme: 'light', width: 360, height: 320 })
+  await app.waitFor('text:⌃⌘N')
+  await app.wait(400)
+  const right = (box: { x: number; width: number } | null | undefined) => (box ? box.x + box.width : NaN)
+  const check = right(app.layout('id:menu-check'))
+  const keys = right(app.layout('text:⌃⌘N'))
+  expect(Math.abs(check - keys)).toBeLessThanOrEqual(2)
+})

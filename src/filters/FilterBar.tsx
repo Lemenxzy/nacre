@@ -96,7 +96,7 @@ function actions(props: FilterBarProps, eraser = true) {
 /**
  * 收起档（ADR 0036，参照 gr8r 任务表；取代 ADR 0027 里 Panelo dashboard-pages-14 的单行排法）：两行。
  * 工具行 = [leading] [关键词框（给了 onKeywordField 且有文本字段时）] [筛选 N] [controls：排序、列] …（弹性空白）… [刷新 / 工具位] [trailing]。
- * 条件行（有生效的条件才出）= [条件胶囊 且 条件胶囊 …] [+ 添加] …（弹性空白）… [清空筛选]；胶囊读成一句话，点开就地改值，× 移除，放不下折行。
+ * 条件行（有生效的条件才出）= [条件胶囊 且 条件胶囊 …] [+ 添加  清空筛选]；胶囊读成一句话，点开就地改值，× 移除，放不下折行。
  * 「筛选」和「+ 添加」打开同一个选择器：上半是生效的条件，下半搜索字段 → 同一浮层里编辑值。
  * 首屏已有的条件不播动效，之后加上的从 0.95 淡入。
  */
@@ -180,13 +180,15 @@ function collapsedBar(props: FilterBarProps) {
                 </View>
               )}
             </Each>
-            {picker('add')}
+            <View class="flex-row items-center shrink-0 gap-1">
+              {picker('add')}
+              <If when={props.onClear}>
+                <Button variant="ghost" size="xs" testID="filter-clear-all" onPress={() => props.onClear?.()}>
+                  {uiText('ui.filter.clear')}
+                </Button>
+              </If>
+            </View>
           </View>
-          <If when={props.onClear}>
-            <Button variant="ghost" size="xs" testID="filter-clear-all" onPress={() => props.onClear?.()}>
-              {uiText('ui.filter.clear')}
-            </Button>
-          </If>
         </View>
       </If>
     </View>

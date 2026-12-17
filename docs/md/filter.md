@@ -12,7 +12,7 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ## 记录页筛选
 
-用 mode="collapsed" 和 inset 放在结果上方。工具行放关键词框、「筛选」和视图控件（controls：排序等）；生效的条件在第二行成胶囊，以「且」相连，点胶囊就地改值，点 × 移除。「筛选」和行尾「+ 添加」打开同一个选择器：上面列生效的条件，下面挑字段再编辑值（ADR 0036）。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
+用 mode="collapsed" 和 inset 放在结果上方。工具行放关键词框、「筛选」和视图控件（controls：排序等）；生效的条件在第二行成胶囊，以「且」相连，点胶囊就地改值，点 × 移除。「筛选」和「+ 添加」打开同一个选择器，可以查看当前条件、选择字段并编辑值（ADR 0036）。传入 onClear 时，「清空筛选」紧跟「+ 添加」，空间不足时两者一起换行。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -47,7 +47,7 @@ export function FilterBarCollapsed() {
   const keyword = signal('ticket')
   return (
     <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
-      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)}
+      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )
