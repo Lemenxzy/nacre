@@ -18,7 +18,7 @@ test('窄屏页尾让两个链接分行以保留完整单词，前后翻页保�
     expect(lines).toBe(1)
   }
   await pager.locator('a[rel=next]').click()
-  await expect(page).toHaveURL(/\/ja\/guides\/i18n\/$/)
+  await expect(page).toHaveURL(/\/ja\/guides\/changelog\/$/)
   await pager.locator('a[rel=prev]').click()
   await expect(page).toHaveURL(/\/ja\/guides\/quick-start\/$/)
 })

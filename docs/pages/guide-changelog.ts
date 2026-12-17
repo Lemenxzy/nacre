@@ -8,6 +8,24 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.3.1（2026-12-18）
+
+只有新增与改进，0.3.0 的代码不用改。
+
+### 新增
+
+- \`Tabs\` 新增 \`variant="document"\`：浏览器式文档页签，用于在同一面板并行打开多份记录。首页固定在第一位，其余页签可关闭（\`onClose\` 只报告目标，关闭后选中哪一项由调用方决定），放不下的收进「更多」菜单，可带编号后缀。
+- \`FilterBar\` 收起档新增 \`sidebar\`：用于列表侧栏时，字段搜索、筛选和 \`controls\` 排成一行，生效条件在筛选浮层里管理；\`summaryField\` 指定的条件单独生效时，筛选入口直接显示它的短值。
+- \`SortMenu\` 新增 \`compact\`：只显示排序图标，悬停提示和读屏读出当前字段。
+- \`CommandPalette\` 的 \`renderPreview\` 多一个参数 \`select\`，预览里的按钮可以直接选中当前项。
+- \`PaneHeader\` 的 \`close\` 新增 \`shortcut\`，在悬停提示里显示快捷键（按键由所属面板绑定）。
+- \`animateLayout\` 新增 \`'resize'\`：分栏变宽或变窄时只移动现有视图，换行的控件不留淡出的副本。
+
+### 改进与修复
+
+- 可点的 \`Avatar\` 在桌面悬停时用 \`label\` 显示提示。
+- 「概览」这类页签按内容占宽，与下方内容左对齐。
+
 ## 0.3.0（2026-12-17）
 
 已在 NSH 正式版 0.10.0 上验证，也兼容 0.9。
@@ -77,6 +95,24 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.3.1 (2026-12-18)
+
+Additions and improvements only; code written for 0.3.0 needs no changes.
+
+### Added
+
+- \`Tabs\` adds \`variant="document"\`: browser-style document tabs for opening several records side by side in one pane. The home tab stays first; other tabs can be closed (\`onClose\` only reports the target, and the caller decides which tab to select next). Tabs that do not fit go into a "More" menu, and tabs can carry a short suffix such as a number.
+- \`FilterBar\`'s collapsed mode adds \`sidebar\`: in a list sidebar, field search, filters and \`controls\` share one row, and active conditions are managed in the filter popover. When only the condition named by \`summaryField\` is active, the filter button shows its short value.
+- \`SortMenu\` adds \`compact\`: only the sort icon is shown; the tooltip and screen readers announce the current field.
+- \`CommandPalette\`'s \`renderPreview\` receives a second argument, \`select\`, so a button in the preview can select the current item.
+- \`PaneHeader\`'s \`close\` adds \`shortcut\`, shown in the tooltip (the owning pane binds the key).
+- \`animateLayout\` adds \`'resize'\`: when a split pane widens or narrows, existing views only move, and wrapped controls leave no fading copy behind.
+
+### Improvements and fixes
+
+- A pressable \`Avatar\` shows its \`label\` as a tooltip on desktop.
+- Tabs such as "Overview" size to their content and align with the content below.
 
 ## 0.3.0 (2026-12-17)
 

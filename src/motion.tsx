@@ -149,16 +149,17 @@ export function springTo(value: AnimatedValue, to: number, name: SpringName = 'c
 
 /**
  * 下一次布局变化的动画，在改状态之前调用；用户要求减少动效时不做。
- * - spatial：面板开合、侧栏收放，crisp 弹簧
+ * - spatial：面板开合、侧栏收放，glide 弹簧
+ * - resize：分栏变宽或变窄时只移动现有视图，换行的控件不保留淡出副本
  * - content：列表增删（被挤开的行）、展开收起，crispFast 弹簧
  */
-export function animateLayout(kind: 'spatial' | 'content' = 'content'): void {
+export function animateLayout(kind: 'spatial' | 'content' | 'resize' = 'content'): void {
   if (untracked(reduceMotion)) return
   LayoutAnimation.configureNext({
-    duration: kind === 'spatial' ? 300 : 310,
-    create: { type: 'easeOut', property: 'opacity', duration: 150 },
-    update: { type: 'spring', ...SPRING[kind === 'spatial' ? 'glide' : 'crispFast'] },
-    delete: { type: 'easeIn', property: 'opacity', duration: 100 },
+    duration: kind === 'content' ? 310 : 300,
+    create: kind === 'resize' ? undefined : { type: 'easeOut', property: 'opacity', duration: 150 },
+    update: { type: 'spring', ...SPRING[kind === 'content' ? 'crispFast' : 'glide'] },
+    delete: kind === 'resize' ? undefined : { type: 'easeIn', property: 'opacity', duration: 100 },
   })
 }
 

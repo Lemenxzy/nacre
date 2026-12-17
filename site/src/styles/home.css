@@ -48,6 +48,8 @@
   text-wrap: balance;
 }
 .hero-summary span { display: inline-block; }
+.nacre-home .hero-version { display: inline-block; color: var(--ink); font-weight: 550; text-decoration: none; }
+.nacre-home .hero-version:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
 
 .nacre-home .hero-actions {
   display: flex;

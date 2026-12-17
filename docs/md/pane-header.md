@@ -262,6 +262,7 @@ export function PaneHeaderCustom() {
 | 键 | 行为 |
 |---|---|
 | Tab | 依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。 |
+| Esc | 面板已绑定关闭键时可传 close.shortcut，在悬停提示里显示该键。栏头本身不注册快捷键。 |
 
 ## 无障碍
 
@@ -297,7 +298,7 @@ export function PaneHeaderCustom() {
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
-| `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
+| `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |

@@ -11,7 +11,7 @@ export const doc: ComponentDoc = {
   usage: { fn: 'CommandPaletteUsage', title: '用法', description: 'CommandTrigger 放在标题栏中间，按下打开；CommandPalette 受控（open + onClose），items 给 id、label、group、keywords、shortcut，onSelect 回传选中的那一项（应用可在项上带执行函数）。选完先收起、焦点归位，再回调。' },
   examples: [
     { fn: 'CommandPaletteLong', title: '命令多到要滚动', description: '列表限高 360，超出就在面板里滚；会滚时行尾给覆盖式滚动条让出 10，快捷键不被压住。' },
-    { fn: 'CommandPaletteQuery', title: '外部搜索与高亮预览', description: '输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 提供只读预览。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling' },
+    { fn: 'CommandPaletteQuery', title: '外部搜索与高亮预览', description: '输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 展示高亮项，预览里的操作可调用 select 选中该项。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling' },
   ],
   keyboard: [
     { keys: '↑ ↓', action: '在命令之间移动当前行，跳过禁用项、到头回绕' },
@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
     examples: {
       CommandPaletteUsage: { title: 'Usage', description: 'Put CommandTrigger in the middle of the title bar; pressing it opens the palette. CommandPalette is controlled (open + onClose); items carry an id, label, group, keywords and shortcut, and onSelect gets the chosen item back (the app can carry its run function on it). Choosing closes it and returns focus first, then calls back.' },
       CommandPaletteLong: { title: 'Enough commands to scroll', description: 'The list is capped at 360pt and scrolls inside the palette; while it scrolls, rows leave 10pt at the end for the overlay scrollbar so the shortcuts stay clear of it.' },
-      CommandPaletteQuery: { title: 'External search and highlighted preview', description: 'Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview supplies a read-only preview. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling' },
+      CommandPaletteQuery: { title: 'External search and highlighted preview', description: 'Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview shows the highlighted item and supplies a select callback for opening it. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling' },
     },
     keyboard: [
       'Move the current row between commands, skipping disabled ones and wrapping at the ends',

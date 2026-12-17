@@ -98,7 +98,7 @@ export function CommandPaletteLong() {
 
 ### 外部搜索与高亮预览
 
-输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 提供只读预览。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling
+输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 展示高亮项，预览里的操作可调用 select 选中该项。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
@@ -195,7 +195,7 @@ export function CommandPaletteQuery() {
 | `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
 | `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
 | `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
-| `renderPreview` | `(item: T) => JSX.Element \| null` | — | 高亮项的只读预览；返回 null 时不占用预览面 |
+| `renderPreview` | `(item: T, select: () => void) => JSX.Element \| null` | — | 高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。 |
 | `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
 | `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
 | `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |

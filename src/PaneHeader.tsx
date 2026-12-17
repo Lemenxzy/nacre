@@ -48,8 +48,8 @@ export type PaneHeaderProps = {
   back?: PaneHeaderBack
   /** 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 */
   actions?: JSX.Element
-  /** 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 */
-  close?: { label: string; onPress: () => void }
+  /** 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 */
+  close?: { label: string; shortcut?: string; onPress: () => void }
   /** 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 */
   divider?: boolean
   /** 读屏标题层级：页面 1、栏 2、区块 3 */
@@ -148,7 +148,7 @@ export function PaneHeader(props: PaneHeaderProps) {
         <View class="flex-row items-center gap-1 shrink-0">
           {actions() as JSX.Element}
           <If when={props.close}>
-            {(close) => <IconButton icon="close" label={close().label} testID={id('close')} onPress={() => close().onPress()} />}
+            {(close) => <IconButton icon="close" label={close().label} shortcut={close().shortcut} testID={id('close')} onPress={() => close().onPress()} />}
           </If>
         </View>
       </If>

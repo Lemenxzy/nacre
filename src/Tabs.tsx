@@ -9,6 +9,8 @@ import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { uiText } from '../text'
 import { IconRail } from './RailTabs'
+import { DocumentTabs } from './DocumentTabs'
+import type { DocumentTabsProps } from './DocumentTabs'
 import type { IconRailProps } from './RailTabs'
 import { TouchTabs } from './touch/Tabs'
 import { present, slot } from './slot'
@@ -72,7 +74,7 @@ export type UnderlineTabsProps<T extends string> = {
   class?: string
 }
 
-export type TabsProps<T extends string> = UnderlineTabsProps<T> | IconRailProps<T> & { variant: 'rail' }
+export type TabsProps<T extends string> = UnderlineTabsProps<T> | IconRailProps<T> & { variant: 'rail' } | DocumentTabsProps<T>
 
 const GAP = 4
 
@@ -193,14 +195,19 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   )
 }
 
-/** 默认使用下划线页签；pill 是二级视图的胶囊页签；rail 使用可收起的图标页签。切换外观时重建对应的原生页签组。 */
+/** 默认使用下划线页签。pill 用于二级视图，rail 用于检查器，document 用于可分别关闭的桌面文档。 */
 export function Tabs<T extends string>(props: UnderlineTabsProps<T>): JSX.Element
 export function Tabs<T extends string>(props: IconRailProps<T> & { variant: 'rail' }): JSX.Element
+export function Tabs<T extends string>(props: DocumentTabsProps<T>): JSX.Element
 export function Tabs<T extends string>(props: TabsProps<T>): JSX.Element
 export function Tabs<T extends string>(props: TabsProps<T>) {
   return (
-    <If when={props.variant === 'rail'} else={UnderlineTabs(props as UnderlineTabsProps<T>)}>
-      {IconRail(props as IconRailProps<T>)}
+    <If when={props.variant === 'document'} else={
+      <If when={props.variant === 'rail'} else={UnderlineTabs(props as UnderlineTabsProps<T>)}>
+        {IconRail(props as IconRailProps<T>)}
+      </If>
+    }>
+      {DocumentTabs(props as DocumentTabsProps<T>)}
     </If>
   )
 }

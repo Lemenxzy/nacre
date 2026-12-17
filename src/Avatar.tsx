@@ -3,6 +3,7 @@ import { Avatar as BaseAvatar, Button as BaseButton } from 'nsh/base'
 import type { JSX } from 'nsh'
 import type { ColorToken } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
+import { textTooltip } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
@@ -40,11 +41,11 @@ export type AvatarProps = {
    */
   person?: boolean
   /**
-   * 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020），
+   * 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020），
    * 键盘可聚焦、画焦点环，Enter / 空格触发
    */
   onPress?: () => void
-  /** 可点头像的读屏名，不给读 name */
+  /** 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 */
   label?: string
   /** 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 */
   expanded?: boolean
@@ -202,6 +203,7 @@ export function Avatar(props: AvatarProps) {
       <BaseButton
         testID={props.testID}
         accessibilityLabel={props.label ?? props.name}
+        tooltip={TOUCH ? undefined : textTooltip(props.label, 'top')}
         accessibilityState={props.expanded !== undefined ? { expanded: props.expanded } : undefined}
         hitSlop={TOUCH ? Math.max(0, Math.ceil((44 - size()) / 2)) : undefined}
         onPress={() => props.onPress?.()}

@@ -26,6 +26,20 @@ test('CommandPalette：换词、关掉重开或另选会作废旧的异步回车
   expect(app.texts()).toContain('执行：second')
 })
 
+test('CommandPalette：预览只执行当前项，等待时换词作废旧选择', async () => {
+  const app = await open('./fixtures/pending-command.tsx', { platform: 'macos', width: 1200, height: 700, clock: {} })
+  await app.waitFor('id:preview-first')
+  await app.press('id:preview-first')
+  await app.type('id:pending', '新词')
+  await app.wait(450)
+  expect(app.texts()).toContain('执行：')
+  await app.keyboard.press('down')
+  await app.waitFor('id:preview-second')
+  await app.press('id:preview-second')
+  await app.waitFor('id:pending', { state: 'gone' })
+  expect(app.texts()).toContain('执行：second')
+})
+
 test('CommandPalette：等待期间被移除或禁用的结果不能再执行', async () => {
   const app = await open('./fixtures/pending-command.tsx', { platform: 'macos', width: 1000, height: 700, clock: {} })
   for (const label of ['即将移除', '即将禁用']) {

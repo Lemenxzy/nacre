@@ -4,6 +4,24 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.1 (2026-12-18)
+
+Additions and improvements only; code written for 0.3.0 needs no changes.
+
+### Added
+
+- `Tabs` adds `variant="document"`: browser-style document tabs for opening several records side by side in one pane. The home tab stays first; other tabs can be closed (`onClose` only reports the target, and the caller decides which tab to select next). Tabs that do not fit go into a "More" menu, and tabs can carry a short suffix such as a number.
+- `FilterBar`'s collapsed mode adds `sidebar`: in a list sidebar, field search, filters and `controls` share one row, and active conditions are managed in the filter popover. When only the condition named by `summaryField` is active, the filter button shows its short value.
+- `SortMenu` adds `compact`: only the sort icon is shown; the tooltip and screen readers announce the current field.
+- `CommandPalette`'s `renderPreview` receives a second argument, `select`, so a button in the preview can select the current item.
+- `PaneHeader`'s `close` adds `shortcut`, shown in the tooltip (the owning pane binds the key).
+- `animateLayout` adds `'resize'`: when a split pane widens or narrows, existing views only move, and wrapped controls leave no fading copy behind.
+
+### Improvements and fixes
+
+- A pressable `Avatar` shows its `label` as a tooltip on desktop.
+- Tabs such as "Overview" size to their content and align with the content below.
+
 ## 0.3.0 (2026-12-17)
 
 Verified on NSH 0.10.0; also works on 0.9.

@@ -232,7 +232,7 @@ export function AvatarCropperExample() {
 
 ### Pressable avatar
 
-Passing onPress makes it a button: clicking a customer’s avatar in a message opens the customer panel. Pressing drops it to 80% opacity without scaling (like media thumbnails); it takes Tab focus and draws a focus ring. label is the screen reader name; pass expanded when it opens a collapsible panel.
+Use onPress to make an avatar a button that opens a profile. Desktop hover and press apply a tint. Touch press lowers opacity to 80%. The avatar keeps its size and shows a focus ring on Tab. label supplies the accessible name and desktop tooltip. Pass expanded when it opens a collapsible panel.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -299,8 +299,8 @@ export function AvatarPressable() {
 | `colorIndex` | `number` | — | Pick the color number directly, overriding the one colorSeed gives: for shifting past a clash between two people in one conversation. The caller works out the shift. |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | Give the fill and foreground colors directly; wins over colorSeed and colorIndex. Rarely needed. |
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
-| `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
-| `label` | `string` | — | 可点头像的读屏名，不给读 name |
+| `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
+| `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |

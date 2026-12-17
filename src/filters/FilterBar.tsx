@@ -22,6 +22,8 @@ export type FilterBarProps = {
    * 两种模式都可提供关键词搜索。模式在创建时读取。
    */
   mode?: 'inline' | 'collapsed'
+  /** 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 */
+  sidebar?: { searchField: string; placeholder: string; summaryField?: string }
   /** 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 */
   inset?: boolean
   /** 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 */
@@ -122,34 +124,89 @@ function collapsedBar(props: FilterBarProps) {
     props.onChange(next)
   }
   const picker = (variant: 'button' | 'add') => (
-    <FilterPicker fields={pickable()} values={props.values} onValue={setValue} count={active().length} onClear={props.onClear} variant={variant} />
+    <FilterPicker fields={pickable()} values={props.values} onValue={setValue} count={active().length} onClear={props.onClear}
+      variant={variant} summaryField={props.sidebar?.summaryField} />
+  )
+  const search = () => (
+    <If when={keyword()}>
+      <KeywordSearch
+        fields={textFields()}
+        field={props.keywordField ?? ''}
+        onField={(key) => props.onKeywordField?.(key)}
+        values={props.values}
+        onSearch={props.onChange}
+        inputRef={props.keywordRef}
+        compact={props.sidebar}
+      />
+    </If>
+  )
+  if (untracked(() => !!props.sidebar)) {
+    return (
+      <View testID="record-filter-bar" class="shrink-0 gap-2">
+        <View testID="filter-toolbar" class="flex-row items-center gap-1.5">
+          {search()}
+          {picker('button')}
+          {props.controls}
+        </View>
+        {props.leading}
+      </View>
+    )
+  }
+  // 桌面前置分段与查询区放不下时，尾部操作贴在分段右侧，下一行留给完整的查询区。
+  const grouped = !TOUCH && untracked(() => !!props.leading)
+  const room = signal(0)
+  const startWidth = signal(0)
+  const queryWidth = signal(0)
+  const controlsWidth = signal(0)
+  const endWidth = signal(0)
+  const stacked = () => {
+    if (!grouped || !startWidth() || !queryWidth() || !endWidth()) return false
+    const left = room() - startWidth() - endWidth() - 8
+    return left >= 0 && left < queryWidth() + 8
+  }
+  const controls = () => <>{picker('button')}{props.controls}</>
+  const queryTools = () => (
+    <>
+      {search()}
+      {grouped ? (
+        <View class="max-w-full shrink-0 flex-row flex-wrap items-center gap-2" onLayout={(e) => controlsWidth.set(e.bounds.size.width)}>
+          {controls()}
+        </View>
+      ) : controls()}
+    </>
   )
   return (
     // shrink-0：下面的表格是 flex-1，两行时不能被它压回一行高（真窗口里第二行会被表格盖住）
     // inset 时工具行自带上下 py-2.5，单独成 48 高的带，底沿和旁边抽屉、面板头的分隔线同一条 y；条件行接在带下面
     <View testID="record-filter-bar" class="shrink-0" classList={{ 'px-(--space-panel)': props.inset === true, 'gap-2': props.inset !== true }}>
-      <View testID="filter-toolbar" class="flex-row items-start gap-2" classList={{ 'py-2.5': props.inset === true }}>
+      <View testID="filter-toolbar" class="flex-row items-start gap-2" classList={{ 'py-2.5': props.inset === true }}
+        onLayout={grouped ? (e) => room.set(e.bounds.size.width) : undefined}>
         {/* 关键词、筛选、视图控件在同一个流里从左往右排，折行回到左缘；内外 3pt 抵消，只为不裁掉焦点环 */}
         <View
           testID="filter-tools"
           // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
-          class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]"
+          class="flex-1 min-w-0 gap-2 p-[3px] -m-[3px]"
+          classList={{ 'flex-row flex-wrap items-center': !stacked(), 'items-start': stacked() }}
         >
-          {props.leading}
-          <If when={keyword()}>
-            <KeywordSearch
-              fields={textFields()}
-              field={props.keywordField ?? ''}
-              onField={(key) => props.onKeywordField?.(key)}
-              values={props.values}
-              onSearch={props.onChange}
-              inputRef={props.keywordRef}
-            />
-          </If>
-          {picker('button')}
-          {props.controls}
+          {grouped ? (
+            <>
+              <View class="shrink-0" onLayout={(e) => startWidth.set(e.bounds.size.width)}>{props.leading}</View>
+              {/* 排序方向按钮出现时先让搜索框收窄，留不下字段和输入区再换行。 */}
+              <View class="max-w-full flex-row items-center gap-2"
+                classList={{ 'flex-wrap': !stacked() || room() - controlsWidth() < 280 }}
+                onLayout={(e) => queryWidth.set(e.bounds.size.width)}>
+                {queryTools()}
+              </View>
+            </>
+          ) : <>{props.leading}{queryTools()}</>}
         </View>
-        {actions(props, false)}
+        {grouped ? (
+          <View class="shrink-0 flex-row items-center gap-2"
+            classList={{ 'absolute right-0': stacked(), 'top-2.5': stacked() && props.inset === true }}
+            onLayout={(e) => endWidth.set(e.bounds.size.width)}>
+            {actions(props, false)}
+          </View>
+        ) : actions(props, false)}
       </View>
       <If when={shown().length > 0}>
         <View class="flex-row items-start gap-2" classList={{ 'pb-2.5': props.inset === true }}>

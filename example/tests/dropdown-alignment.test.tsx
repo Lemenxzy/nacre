@@ -1801,6 +1801,31 @@ test('DropdownMenu selectLike 字段式按钮（sm、上下箭头、两个短选
 })
 
 const openPickerWidth = (colorScheme: 'light' | 'dark' = 'light') => open('./fixtures/filter-picker-width.tsx', { platform: 'macos', colorScheme, width: 720, height: 520 })
+
+test('列表侧栏：搜索字段、筛选和排序的浮层均锚定各自入口，选择后仍可按方向排序', async () => {
+  const app = await open('./fixtures/filter-sidebar.tsx', { platform: 'macos', colorScheme: 'light', width: 640, height: 480 })
+  const search = 'id:filter-search-field'
+  const name = 'id:filter-search-field-select-list-option-name'
+  await app.waitFor(search)
+  await app.press(search)
+  await app.waitFor(name)
+  expect(app.layout(name)!.x).toBe(app.layout(search)!.x + 13)
+  await app.press(name)
+  await app.waitFor(name, { state: 'gone' })
+  await app.press('id:filter-menu')
+  await app.waitFor('id:filter-active-visibility')
+  expect(app.layout('id:filter-overview')!.x).toBe(app.layout('id:filter-menu')!.x + 1)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:filter-overview', { state: 'gone' })
+  const sort = 'id:table-sort-trigger'
+  const created = 'id:table-sort-list-option-created'
+  await app.press(sort)
+  await app.waitFor(created)
+  expect(app.layout(created)!.x).toBe(app.layout(sort)!.x + 13)
+  await app.press(created)
+  await app.waitFor('id:table-sort-direction')
+  expect(app.layout('id:table-sort-direction')!.x).toBeGreaterThan(app.layout(sort)!.x)
+})
 const LONG_LINES = [{ label: '香港客服热线（+852 2300 1234）' }, { label: '新加坡客服热线（+65 6123 4567）' }]
 
 /** 进第二步（宽度直接切换，不做过渡：ADR 0020 第 3 条），等 Swap 滑入结束，返回那一步的框 */

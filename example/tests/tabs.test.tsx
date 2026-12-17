@@ -5,6 +5,34 @@ import { shot } from 'nacre/testing'
 
 const selectedOf = (app: Awaited<ReturnType<typeof openPage>>, selector: string) => app.accessibility(selector)?.selected ?? null
 
+test('文档页签支持方向键切换，关闭后台页不切走，最后保留首页', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-files-first')
+  await app.press('id:tabs-files-home')
+  await app.keyboard.press('right')
+  expect(selectedOf(app, 'id:tabs-files-first')).toBe(true)
+  await app.keyboard.press('end')
+  expect(selectedOf(app, 'id:tabs-files-second')).toBe(true)
+  await app.press('id:tabs-files-first-close')
+  await app.waitFor('id:tabs-files-first', { state: 'gone' })
+  expect(selectedOf(app, 'id:tabs-files-second')).toBe(true)
+  await app.press('id:tabs-files-second-close')
+  expect(selectedOf(app, 'id:tabs-files-home')).toBe(true)
+  expect(app.shows('id:tabs-files-home-close')).toBe(false)
+})
+
+test('文档首页随语言内容调整占宽，其他标签仍可切换', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-files-home')
+  const width = () => app.layout('id:tabs-files-home')?.width ?? 0
+  const initial = width()
+  await app.press('id:gallery-locale-list')
+  await app.press('text:English')
+  await app.waitUntil(() => width() > initial)
+  await app.press('id:tabs-files-second')
+  expect(selectedOf(app, 'id:tabs-files-second')).toBe(true)
+})
+
 test('TabPanel：当前内容有页签名称，切走后不占布局，切回来保留输入', async () => {
   const app = await openPage('tabs')
   await app.waitFor('id:tabs-panels-note')

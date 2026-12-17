@@ -16,6 +16,8 @@ export type SortMenuProps = {
   columns: readonly SortMenuColumn[]
   /** 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 */
   sort: QuerySort | null
+  /** 侧栏只放排序图标，悬停和辅助功能读出当前字段。 */
+  compact?: boolean
   onChange: (sort: QuerySort | null) => void
   testID?: string
 }
@@ -58,7 +60,9 @@ export function SortMenu(props: SortMenuProps) {
           if (value === DEFAULT) props.onChange(null)
           else props.onChange({ key: value, direction: untracked(current)?.key === value ? (untracked(current)?.direction ?? 'descending') : 'descending' })
         }}
-        trigger={<SelectTrigger variant="ghost" prefix={prefix()} value={label()} valueTestID={`${testID()}-value`} testID={`${testID()}-trigger`} />}
+        trigger={props.compact
+          ? <IconButton icon="chevrons-up-down" label={`${prefix()}${label()}`} testID={`${testID()}-trigger`} pressed={!!current()} />
+          : <SelectTrigger variant="ghost" prefix={prefix()} value={label()} valueTestID={`${testID()}-value`} testID={`${testID()}-trigger`} />}
       />
       <If when={current()}>
         <IconButton

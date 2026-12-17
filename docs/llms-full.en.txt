@@ -456,6 +456,24 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.1 (2026-12-18)
+
+Additions and improvements only; code written for 0.3.0 needs no changes.
+
+### Added
+
+- `Tabs` adds `variant="document"`: browser-style document tabs for opening several records side by side in one pane. The home tab stays first; other tabs can be closed (`onClose` only reports the target, and the caller decides which tab to select next). Tabs that do not fit go into a "More" menu, and tabs can carry a short suffix such as a number.
+- `FilterBar`'s collapsed mode adds `sidebar`: in a list sidebar, field search, filters and `controls` share one row, and active conditions are managed in the filter popover. When only the condition named by `summaryField` is active, the filter button shows its short value.
+- `SortMenu` adds `compact`: only the sort icon is shown; the tooltip and screen readers announce the current field.
+- `CommandPalette`'s `renderPreview` receives a second argument, `select`, so a button in the preview can select the current item.
+- `PaneHeader`'s `close` adds `shortcut`, shown in the tooltip (the owning pane binds the key).
+- `animateLayout` adds `'resize'`: when a split pane widens or narrows, existing views only move, and wrapped controls leave no fading copy behind.
+
+### Improvements and fixes
+
+- A pressable `Avatar` shows its `label` as a tooltip on desktop.
+- Tabs such as "Overview" size to their content and align with the content below.
+
 ## 0.3.0 (2026-12-17)
 
 Verified on NSH 0.10.0; also works on 0.9.
@@ -2960,7 +2978,7 @@ export function CommandPaletteLong() {
 
 ### External search and highlighted preview
 
-Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview supplies a read-only preview. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling
+Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk, shouldFilter={false} leaves matching and ordering to the source. Instead of cmdk’s composable list, NSH handles keyboard navigation; renderItem customizes rows and renderPreview shows the highlighted item and supplies a select callback for opening it. Use loading while fetching; resolveSelection can return a final item or null to stay open. A query change discards pending selections. Reference: https://github.com/dip/cmdk#parts-and-styling
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
@@ -3057,7 +3075,7 @@ export function CommandPaletteQuery() {
 | `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
 | `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
 | `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
-| `renderPreview` | `(item: T) => JSX.Element \| null` | — | 高亮项的只读预览；返回 null 时不占用预览面 |
+| `renderPreview` | `(item: T, select: () => void) => JSX.Element \| null` | — | 高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。 |
 | `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
 | `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
 | `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |
@@ -4435,6 +4453,41 @@ export function TabsRailLayouts() {
 }
 ```
 
+### Closable document tabs
+
+Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The overflow menu keeps the current document visible. onClose reports the target. The parent handles unsaved changes and selects the next document.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+
+export function TabsDocuments() {
+  const current = signal('first')
+  const files = signal([
+    { value: 'first', label: 'Call log', suffix: '#104' },
+    { value: 'second', label: 'Feedback', suffix: '#105' },
+  ])
+  const home = () => 'Overview'
+  return (
+    <View class="rounded-lg overflow-hidden border border-border bg-background">
+      <Tabs<string> variant="document" testID="tabs-files"
+        accessibilityLabel="Open documents"
+        items={[
+          { value: 'home', label: home(), icon: 'dashboard' },
+          ...files().map((item) => ({ ...item, closeLabel: 'Close' + ' ' + item.label })),
+        ]}
+        value={current()} onChange={(value) => current.set(value)}
+        onClose={(id) => {
+          files.update((items) => items.filter((item) => item.value !== id))
+          if (current() === id) current.set(files()[0]?.value ?? 'home')
+        }}
+      />
+      <Text class={`p-4 ${TEXT_SIZE.body} text-foreground`}>{files().find((item) => item.value === current())?.label ?? home()}</Text>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -4474,8 +4527,8 @@ export function TabsRailLayouts() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
 | `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses default for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names. |
@@ -4491,6 +4544,7 @@ export function TabsRailLayouts() {
 | `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
+| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
 
 \* required
 
@@ -7319,7 +7373,7 @@ export function AvatarCropperExample() {
 
 ### Pressable avatar
 
-Passing onPress makes it a button: clicking a customer’s avatar in a message opens the customer panel. Pressing drops it to 80% opacity without scaling (like media thumbnails); it takes Tab focus and draws a focus ring. label is the screen reader name; pass expanded when it opens a collapsible panel.
+Use onPress to make an avatar a button that opens a profile. Desktop hover and press apply a tint. Touch press lowers opacity to 80%. The avatar keeps its size and shows a focus ring on Tab. label supplies the accessible name and desktop tooltip. Pass expanded when it opens a collapsible panel.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -7386,8 +7440,8 @@ export function AvatarPressable() {
 | `colorIndex` | `number` | — | Pick the color number directly, overriding the one colorSeed gives: for shifting past a clash between two people in one conversation. The caller works out the shift. |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | Give the fill and foreground colors directly; wins over colorSeed and colorIndex. Rarely needed. |
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
-| `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
-| `label` | `string` | — | 可点头像的读屏名，不给读 name |
+| `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
+| `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |
@@ -10912,6 +10966,7 @@ export function PaneHeaderCustom() {
 | Key | Action |
 |---|---|
 | Tab | Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped. |
+| Esc | If the pane handles Esc, pass it as close.shortcut to show it in the tooltip. The header leaves key bindings to the pane. |
 
 ## Accessibility
 
@@ -10947,7 +11002,7 @@ export function PaneHeaderCustom() {
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
-| `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
+| `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
@@ -12083,6 +12138,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — | Applied conditions as a map of field keys to string values. |
 | `onChange` * | `(values: FilterValues) => void` | — | Receives the full set of committed conditions. |
 | `mode` | `'inline' \| 'collapsed'` | — | Inline (default) shows the fields as chips, with overflow under More. Collapsed uses a field picker and shows only applied conditions. Set the mode when creating the bar. |
+| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 |
 | `inset` | `boolean` | — | Add page padding to a collapsed toolbar. Omit inside a card or drawer that provides its own padding. |
 | `keywordField` | `string` | — | Key of the selected keyword field. In collapsed mode, supply onKeywordField to show keyword search. |
 | `onKeywordField` | `(key: string) => void` | — | Receives the key when the user switches keyword fields. |
@@ -12125,6 +12181,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `compact` | `{ searchField: string; placeholder: string }` | — | 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 |
 
 \* required
 
@@ -12743,6 +12800,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `columns` * | `readonly SortMenuColumn[]` | — | 能排序的列（QueryColumn 里 sortable 的那些），按表头顺序 |
 | `sort` * | `QuerySort \| null` | — | 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 |
+| `compact` | `boolean` | — | 侧栏只放排序图标，悬停和辅助功能读出当前字段。 |
 | `onChange` * | `(sort: QuerySort \| null) => void` | — |  |
 | `testID` | `string` | `'table-sort'` |  |
 

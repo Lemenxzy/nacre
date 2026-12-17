@@ -16,7 +16,7 @@ export const doc: ComponentDoc = {
     { fn: 'AvatarSelf', title: '自己的头像', description: 'self 用主色底（「我的」），和其他坐席的中性灰区分开。' },
     { fn: 'AvatarWithPresence', title: '叠状态', description: 'badge 放在右下角，topBadge 放在右上角：圆头像上角标的中心落在圆周 45° 处（一半压在圆里、一半在外，贴着圆边，不悬在外框角上），圆角方形上贴外框角。两个插槽可以同时显示，例如上方放带 ring 的 PresenceDot，下方放渠道或提醒。' },
     { fn: 'AvatarCropperExample', title: '上传前裁剪 AvatarCropper', description: '选好图先进裁剪框：280 见方的区域里图按短边铺满，拖动调位置、滑条放大（1–4 倍，绕中心缩放），圆形遮罩外压暗；右边 64 / 32 两个预览实际显示大小，图拖不出遮罩。确认回调给原图像素里的正方形，交给 renderCrop(src, crop, 600) 出 PNG 再上传；平台画不了离屏画布（无头测试）时 renderCrop reject，调用方退回原图。上传中给 busy：按钮转圈、不能关。' },
-    { fn: 'AvatarPressable', title: '可点头像', description: '给 onPress 就是按钮：点消息里的客户头像打开客户栏。按下降到 80% 透明度、不缩放（同媒体缩略图），Tab 可聚焦、画焦点环；label 是读屏名，打开的是可收起的面板时给 expanded。' },
+    { fn: 'AvatarPressable', title: '可点头像', description: '给 onPress 后可以用头像打开客户详情。桌面悬停、按下叠加遮罩，触屏按下降到 80% 透明度，均不缩放，Tab 可聚焦、画焦点环；label 提供读屏名和桌面悬停提示，打开的是可收起的面板时给 expanded。' },
   ],
   a11y: [
     '头像本身不是读屏节点：名字要在旁边以文字出现。',
@@ -38,7 +38,7 @@ export const doc: ComponentDoc = {
       AvatarSelf: { title: 'Your own avatar', description: 'self uses the primary color fill (“mine”), setting it apart from the neutral gray of other agents.' },
       AvatarWithPresence: { title: 'With status', description: 'Use badge at the bottom right and topBadge at the top right: on a circle a badge is centered on the edge at 45° (half inside, half outside), not floating at the box corner; on a rounded square it sits in the corner. Both slots can be visible together, for example a ringed PresenceDot above and a channel or notification badge below.' },
       AvatarCropperExample: { title: 'Crop before upload (AvatarCropper)', description: 'A picked image opens in the cropper first: it fills a 280-point square by its short side; drag to reposition and use the slider to zoom (1–4×, around the center), with everything outside the circular mask dimmed. Two previews on the right show it at 64 and 32, and the image can never leave a gap in the mask. Confirm returns a square in the original image’s pixels; pass it to renderCrop(src, crop, 600) to get a PNG to upload. Where the platform cannot draw an offscreen canvas (headless tests) renderCrop rejects and the caller falls back to the original. Pass busy while uploading: the button spins and the dialog cannot be closed.' },
-      AvatarPressable: { title: 'Pressable avatar', description: 'Passing onPress makes it a button: clicking a customer’s avatar in a message opens the customer panel. Pressing drops it to 80% opacity without scaling (like media thumbnails); it takes Tab focus and draws a focus ring. label is the screen reader name; pass expanded when it opens a collapsible panel.' },
+      AvatarPressable: { title: 'Pressable avatar', description: 'Use onPress to make an avatar a button that opens a profile. Desktop hover and press apply a tint. Touch press lowers opacity to 80%. The avatar keeps its size and shows a focus ring on Tab. label supplies the accessible name and desktop tooltip. Pass expanded when it opens a collapsible panel.' },
     },
     a11y: [
       'The avatar itself is not a screen reader node: the name must appear as text next to it.',

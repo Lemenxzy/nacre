@@ -898,6 +898,12 @@
           "title": "竖排与紧凑横排",
           "en": "Vertical and compact horizontal rails",
           "device": "desktop"
+        },
+        {
+          "fn": "TabsDocuments",
+          "title": "可关闭的文档页签",
+          "en": "Closable document tabs",
+          "device": "desktop"
         }
       ]
     },

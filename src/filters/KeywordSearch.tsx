@@ -4,6 +4,7 @@ import type { InputRef } from 'nsh'
 import { controlHeight, fieldPadding } from '../controlMetrics'
 import { touchSlopForHeight } from '../style'
 import { Icon } from '../Icon'
+import { IconButton } from '../IconButton'
 import { SearchField } from '../SearchField'
 import { SelectMenu } from '../SelectMenu'
 import { FOCUS_RING, POINTER } from '../motion'
@@ -24,6 +25,8 @@ export type KeywordSearchProps = {
   /** 回车、清空时：文本字段只保留选中的那一个 */
   onSearch: (values: FilterValues) => void
   inputRef?: (node: InputRef) => void
+  /** 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 */
+  compact?: { searchField: string; placeholder: string }
 }
 
 /** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（网页版 ComplexInput） */
@@ -62,14 +65,21 @@ export function KeywordSearch(props: KeywordSearchProps) {
   const placeholder = () => {
     const current = field()
     if (!current) return uiText('ui.common.search')
+    if (props.compact) return current.key === props.compact.searchField ? props.compact.placeholder : current.label
     if (current.placeholder) return current.placeholder
     return props.fields.length > 1 ? uiText('ui.keyword_search.placeholder') : uiText('ui.keyword_search.field_placeholder', { value: current.label })
   }
 
+  const options = () => props.fields.map((f) => ({ value: f.key, label: f.label }))
+  const select = (key: string) => {
+    props.onField(key)
+    input?.focus()
+  }
   return (
     <SearchField
       testID="filter-search"
-      class={TOUCH ? touchWidth() : `shrink max-w-full min-w-40 ${props.fields.length > 1 ? 'w-85' : 'w-55'}`}
+      class={props.compact ? 'flex-1 min-w-0' : TOUCH ? touchWidth() : `shrink max-w-full min-w-40 ${props.fields.length > 1 ? 'w-85' : 'w-55'}`}
+      accessibilityLabel={props.compact ? placeholder() : undefined}
       inputRef={(node) => {
         input = node
         props.inputRef?.(node)
@@ -79,18 +89,30 @@ export function KeywordSearch(props: KeywordSearchProps) {
       placeholder={TOUCH ? uiText('ui.common.search') : placeholder()}
       onChange={(value) => draft.set(field()?.type === 'int' ? digitsOnly(value) : value)}
       onCommit={commit}
+      trailing={
+        <If when={props.compact && props.fields.length > 1}>
+          <SelectMenu
+            testID="filter-search-field-select"
+            accessibilityLabel={uiText('ui.keyword_search.field')}
+            options={options()}
+            value={field()?.key ?? ''}
+            onChange={select}
+            trigger={
+              <IconButton testID="filter-search-field" icon="chevron-down" size="xs" class="-mr-1.5"
+                label={`${uiText('ui.keyword_search.field')} ${field()?.label ?? ''}`} />
+            }
+          />
+        </If>
+      }
       leading={
-        <If when={props.fields.length > 1}>
+        <If when={!props.compact && props.fields.length > 1}>
           {/* 搜哪个字段：与其他单选下拉同一个 SelectMenu（原来是系统菜单，样式不统一、在指针处弹出） */}
           <SelectMenu
             testID="filter-search-field-select"
             accessibilityLabel={uiText('ui.keyword_search.field')}
-            options={props.fields.map((f) => ({ value: f.key, label: f.label }))}
+            options={options()}
             value={field()?.key ?? ''}
-            onChange={(key) => {
-              props.onField(key)
-              input?.focus()
-            }}
+            onChange={select}
             trigger={
               <View
                 role="button"

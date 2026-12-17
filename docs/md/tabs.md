@@ -316,6 +316,41 @@ export function TabsRailLayouts() {
 }
 ```
 
+### 可关闭的文档页签
+
+variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。其他项各自关闭。可见项随可用宽度分配，溢出菜单始终让当前页可见。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+
+export function TabsDocuments() {
+  const current = signal('first')
+  const files = signal([
+    { value: 'first', label: '回访记录', suffix: '#104' },
+    { value: 'second', label: '客户反馈', suffix: '#105' },
+  ])
+  const home = () => '概览'
+  return (
+    <View class="rounded-lg overflow-hidden border border-border bg-background">
+      <Tabs<string> variant="document" testID="tabs-files"
+        accessibilityLabel="打开的文档"
+        items={[
+          { value: 'home', label: home(), icon: 'dashboard' },
+          ...files().map((item) => ({ ...item, closeLabel: '关闭' + ' ' + item.label })),
+        ]}
+        value={current()} onChange={(value) => current.set(value)}
+        onClose={(id) => {
+          files.update((items) => items.filter((item) => item.value !== id))
+          if (current() === id) current.set(files()[0]?.value ?? 'home')
+        }}
+      />
+      <Text class={`p-4 ${TEXT_SIZE.body} text-foreground`}>{files().find((item) => item.value === current())?.label ?? home()}</Text>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -355,8 +390,8 @@ export function TabsRailLayouts() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
 | `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
@@ -372,6 +407,7 @@ export function TabsRailLayouts() {
 | `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
+| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
 
 \* 必填
 

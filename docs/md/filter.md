@@ -400,6 +400,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
 | `mode` | `'inline' \| 'collapsed'` | — | inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。 |
+| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 |
 | `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 |
 | `onKeywordField` | `(key: string) => void` | — |  |
@@ -442,6 +443,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `compact` | `{ searchField: string; placeholder: string }` | — | 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 |
 
 \* 必填
 

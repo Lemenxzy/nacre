@@ -163,13 +163,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发"
+      "doc": "给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "可点头像的读屏名，不给读 name"
+      "doc": "可点头像的读屏名和桌面提示。不给时读 name，不出提示。"
     },
     {
       "name": "expanded",
@@ -1911,9 +1911,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "renderPreview",
-      "type": "(item: T) => JSX.Element | null",
+      "type": "(item: T, select: () => void) => JSX.Element | null",
       "required": false,
-      "doc": "高亮项的只读预览；返回 null 时不占用预览面"
+      "doc": "高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。"
     },
     {
       "name": "resolveSelection",
@@ -3367,6 +3367,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。"
     },
     {
+      "name": "sidebar",
+      "type": "{ searchField: string; placeholder: string; summaryField?: string }",
+      "required": false,
+      "doc": "收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。"
+    },
+    {
       "name": "inset",
       "type": "boolean",
       "required": false,
@@ -4329,6 +4335,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
       "required": false
+    },
+    {
+      "name": "compact",
+      "type": "{ searchField: string; placeholder: string }",
+      "required": false,
+      "doc": "侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。"
     }
   ],
   "LanguagePicker": [
@@ -5162,9 +5174,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "close",
-      "type": "{ label: string; onPress: () => void }",
+      "type": "{ label: string; shortcut?: string; onPress: () => void }",
       "required": false,
-      "doc": "最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘"
+      "doc": "最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。"
     },
     {
       "name": "divider",
@@ -7439,6 +7451,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态"
     },
     {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "doc": "侧栏只放排序图标，悬停和辅助功能读出当前字段。"
+    },
+    {
       "name": "onChange",
       "type": "(sort: QuerySort | null) => void",
       "required": true
@@ -7792,14 +7810,14 @@ export const API: Record<string, ApiProp[]> = {
   "Tabs": [
     {
       "name": "variant",
-      "type": "'underline' | 'pill' | 'rail'",
+      "type": "'underline' | 'pill' | 'rail' | 'document'",
       "required": false,
       "default": "'underline'",
       "doc": "页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。"
     },
     {
       "name": "items",
-      "type": "readonly TabItem<T>[] | readonly IconTabItem<T>[]",
+      "type": "readonly TabItem<T>[] | readonly IconTabItem<T>[] | readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]",
       "required": true,
       "doc": "下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。"
     },
@@ -7894,6 +7912,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(focus: () => void) => void",
       "required": false,
       "doc": "拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点）"
+    },
+    {
+      "name": "onClose",
+      "type": "(value: T) => void",
+      "required": false,
+      "doc": "只报告目标，不选中它。由调用方决定是否关闭和下一项。"
     }
   ],
   "Tag": [

@@ -41,8 +41,8 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   loading?: boolean
   /** 自定义行内容；返回 null 时仍用默认的标签、快捷键 */
   renderItem?: (item: T) => JSX.Element | null
-  /** 高亮项的只读预览；返回 null 时不占用预览面 */
-  renderPreview?: (item: T) => JSX.Element | null
+  /** 高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。 */
+  renderPreview?: (item: T, select: () => void) => JSX.Element | null
   /** 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 */
   resolveSelection?: (item: T) => T | null | Promise<T | null>
   /**
@@ -138,7 +138,9 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
   const preview = computed(() => {
     const id = highlighted()
     const item = id == null ? undefined : byId().get(id)
-    return item && props.renderPreview ? props.renderPreview(item) : null
+    return item && props.renderPreview ? props.renderPreview(item, () => {
+      if (highlighted() === item.id) void select(item.id)
+    }) : null
   })
   const width = () => TOUCH ? Math.min(props.width ?? DEFAULT_WIDTH, Math.max(0, windowSize().width - 32)) : Math.min(props.width ?? DEFAULT_WIDTH, Math.max(0, windowSize().width - 24))
   // 详情在右边时给它留出窗口内的空间；窄到排不下两栏时改排在面板下方。

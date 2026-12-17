@@ -400,6 +400,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — | Applied conditions as a map of field keys to string values. |
 | `onChange` * | `(values: FilterValues) => void` | — | Receives the full set of committed conditions. |
 | `mode` | `'inline' \| 'collapsed'` | — | Inline (default) shows the fields as chips, with overflow under More. Collapsed uses a field picker and shows only applied conditions. Set the mode when creating the bar. |
+| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 |
 | `inset` | `boolean` | — | Add page padding to a collapsed toolbar. Omit inside a card or drawer that provides its own padding. |
 | `keywordField` | `string` | — | Key of the selected keyword field. In collapsed mode, supply onKeywordField to show keyword search. |
 | `onKeywordField` | `(key: string) => void` | — | Receives the key when the user switches keyword fields. |
@@ -442,6 +443,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `compact` | `{ searchField: string; placeholder: string }` | — | 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 |
 
 \* required
 

@@ -64,6 +64,14 @@ test('PaneHeader：Tab 依次到返回、动作、关闭，Return 触发各自�
   expect(last()).toBe('close')
 })
 
+test('PaneHeader：悬停关闭按钮能发现面板提供的快捷键', async () => {
+  const app = await open('./fixtures/pane-header-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 400 })
+  await app.hover('id:keys-close')
+  await app.waitFor('text:Esc')
+  await app.press('id:keys-close')
+  await app.waitFor('text:close')
+})
+
 test('PaneHeader：detail 从元素换成文字时换容器，文字照常显示', async () => {
   const app = await open('./fixtures/pane-header-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 800, height: 400 })
   await app.waitFor('id:keys-detail')

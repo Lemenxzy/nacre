@@ -15,7 +15,7 @@ mount(() => {
           detail={asText() ? 'CS-0042' : <Badge count={3} />}
           back={{ label: '返回 通话详情', onPress: () => last.set('back') }}
           actions={<Button testID="keys-action" size="sm" variant="secondary" onPress={() => last.set('action')}>刷新</Button>}
-          close={{ label: '关闭', onPress: () => last.set('close') }}
+          close={{ label: '关闭', shortcut: 'Esc', onPress: () => last.set('close') }}
         />
       </View>
       <Text testID="last">{last()}</Text>

@@ -316,6 +316,41 @@ export function TabsRailLayouts() {
 }
 ```
 
+### Closable document tabs
+
+Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The overflow menu keeps the current document visible. onClose reports the target. The parent handles unsaved changes and selects the next document.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+
+export function TabsDocuments() {
+  const current = signal('first')
+  const files = signal([
+    { value: 'first', label: 'Call log', suffix: '#104' },
+    { value: 'second', label: 'Feedback', suffix: '#105' },
+  ])
+  const home = () => 'Overview'
+  return (
+    <View class="rounded-lg overflow-hidden border border-border bg-background">
+      <Tabs<string> variant="document" testID="tabs-files"
+        accessibilityLabel="Open documents"
+        items={[
+          { value: 'home', label: home(), icon: 'dashboard' },
+          ...files().map((item) => ({ ...item, closeLabel: 'Close' + ' ' + item.label })),
+        ]}
+        value={current()} onChange={(value) => current.set(value)}
+        onClose={(id) => {
+          files.update((items) => items.filter((item) => item.value !== id))
+          if (current() === id) current.set(files()[0]?.value ?? 'home')
+        }}
+      />
+      <Text class={`p-4 ${TEXT_SIZE.body} text-foreground`}>{files().find((item) => item.value === current())?.label ?? home()}</Text>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -355,8 +390,8 @@ export function TabsRailLayouts() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
 | `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses default for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names. |
@@ -372,6 +407,7 @@ export function TabsRailLayouts() {
 | `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
+| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
 
 \* required
 

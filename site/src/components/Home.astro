@@ -48,16 +48,13 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
       <p class="hero-summary">
         <span>{t('适配 NSH 桌面与触控应用。', 'For desktop and touch apps built with NSH.', 'NSH のデスクトップとタッチに対応。', '適配 NSH 桌面與觸控應用。')}</span>
         <span>{t(`${total} 个组件，${examples} 个可运行示例。`, `${total} components and ${examples} live examples.`, `${total} 個のコンポーネントと ${examples} 個の使用例。`, `${total} 個元件，${examples} 個可執行範例。`)}</span>
+        <a class="hero-version" href={url('guides/changelog')}>{t(`v${pkg.version} 更新日志`, `v${pkg.version} changelog`, `v${pkg.version} 更新履歴`, `v${pkg.version} 更新日誌`)}</a>
       </p>
       <div class="hero-actions">
         <a class="hero-primary" href={url('playground')}>{t('打开画廊', 'Open playground', 'ギャラリーを開く', '開啟畫廊')} <span aria-hidden="true" set:html={svg['../../../assets/icons/arrow-right.svg']} /></a>
         <a class="hero-secondary" href={url('guides/quick-start')}>{t('快速开始', 'Quick start', 'クイックスタート', '快速開始')}</a>
       </div>
       <nav class="ai-links" aria-label={t('AI 资源', 'AI resources', 'AI リソース', 'AI 資源')}>
-        <a href={url('guides/changelog')}>
-          <span aria-hidden="true" set:html={svg['../../../assets/icons/history.svg']} />
-          {t(`v${pkg.version} 更新日志`, `v${pkg.version} changelog`, `v${pkg.version} 更新履歴`, `v${pkg.version} 更新日誌`)}
-        </a>
         <a href={url('guides/ai')}>
           <span aria-hidden="true" set:html={svg['../../../assets/icons/sparkles.svg']} />
           {t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP')}

@@ -9,7 +9,11 @@ for (const en of [false, true]) {
     await expect(page.locator('h1 .hero-pitch')).toHaveText(en ? /components in TSX.*powered by Rust/i : /TSX 写组件.*Rust 驱动原生体验/)
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /TSX.*Rust/)
     await expect(page.locator('.hero-primary')).toHaveAttribute('href', prefix + '/playground/')
-    await expect(page.locator('.ai-links a').first()).toHaveAttribute('href', prefix + '/guides/ai/')
+    const resources = page.locator('.ai-links')
+    await expect(resources.getByRole('link', { name: en ? 'AI & MCP' : 'AI 与 MCP', exact: true })).toHaveAttribute('href', prefix + '/guides/ai/')
+    await expect(resources.getByRole('link', { name: en ? /changelog/i : /更新日志/ })).toHaveCount(0)
+    const version = page.locator('.hero-summary').getByRole('link', { name: en ? /^v\d+\.\d+\.\d+ changelog$/ : /^v\d+\.\d+\.\d+ 更新日志$/ })
+    await expect(version).toHaveAttribute('href', prefix + '/guides/changelog/')
     const index = en ? 'llms.en.txt' : 'llms.txt'
     for (const file of [index, 'generated/catalog.json']) {
       await expect(page.locator(`.ai-links a[href="/${file}"]`)).toBeVisible()

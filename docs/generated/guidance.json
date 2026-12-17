@@ -2259,6 +2259,10 @@
         {
           "keys": "Tab",
           "action": "依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。"
+        },
+        {
+          "keys": "Esc",
+          "action": "面板已绑定关闭键时可传 close.shortcut，在悬停提示里显示该键。栏头本身不注册快捷键。"
         }
       ],
       "a11y": [
@@ -2283,6 +2287,10 @@
         {
           "keys": "Tab",
           "action": "Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped."
+        },
+        {
+          "keys": "Esc",
+          "action": "If the pane handles Esc, pass it as close.shortcut to show it in the tooltip. The header leaves key bindings to the pane."
         }
       ],
       "a11y": [

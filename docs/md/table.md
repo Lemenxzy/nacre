@@ -517,6 +517,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `columns` * | `readonly SortMenuColumn[]` | — | 能排序的列（QueryColumn 里 sortable 的那些），按表头顺序 |
 | `sort` * | `QuerySort \| null` | — | 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 |
+| `compact` | `boolean` | — | 侧栏只放排序图标，悬停和辅助功能读出当前字段。 |
 | `onChange` * | `(sort: QuerySort \| null) => void` | — |  |
 | `testID` | `string` | `'table-sort'` |  |
 

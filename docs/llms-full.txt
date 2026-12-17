@@ -456,6 +456,24 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.3.1（2026-12-18）
+
+只有新增与改进，0.3.0 的代码不用改。
+
+### 新增
+
+- `Tabs` 新增 `variant="document"`：浏览器式文档页签，用于在同一面板并行打开多份记录。首页固定在第一位，其余页签可关闭（`onClose` 只报告目标，关闭后选中哪一项由调用方决定），放不下的收进「更多」菜单，可带编号后缀。
+- `FilterBar` 收起档新增 `sidebar`：用于列表侧栏时，字段搜索、筛选和 `controls` 排成一行，生效条件在筛选浮层里管理；`summaryField` 指定的条件单独生效时，筛选入口直接显示它的短值。
+- `SortMenu` 新增 `compact`：只显示排序图标，悬停提示和读屏读出当前字段。
+- `CommandPalette` 的 `renderPreview` 多一个参数 `select`，预览里的按钮可以直接选中当前项。
+- `PaneHeader` 的 `close` 新增 `shortcut`，在悬停提示里显示快捷键（按键由所属面板绑定）。
+- `animateLayout` 新增 `'resize'`：分栏变宽或变窄时只移动现有视图，换行的控件不留淡出的副本。
+
+### 改进与修复
+
+- 可点的 `Avatar` 在桌面悬停时用 `label` 显示提示。
+- 「概览」这类页签按内容占宽，与下方内容左对齐。
+
 ## 0.3.0（2026-12-17）
 
 已在 NSH 正式版 0.10.0 上验证，也兼容 0.9。
@@ -2960,7 +2978,7 @@ export function CommandPaletteLong() {
 
 ### 外部搜索与高亮预览
 
-输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 提供只读预览。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling
+输入 C001 可以按编号找到林嘉怡，高亮后显示预览。shouldFilter={false} 与 cmdk 的手动过滤约定一致：来源决定命中与排序，面板不再过滤。不同于 cmdk 的组合式列表，这里用 NSH 原生键盘导航；renderItem 可换行内容，renderPreview 展示高亮项，预览里的操作可调用 select 选中该项。异步来源用 loading 表示等待，resolveSelection 返回最终项才关闭，返回 null 或等待时换词不会执行旧项。参照：https://github.com/dip/cmdk#parts-and-styling
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
@@ -3057,7 +3075,7 @@ export function CommandPaletteQuery() {
 | `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
 | `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
 | `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
-| `renderPreview` | `(item: T) => JSX.Element \| null` | — | 高亮项的只读预览；返回 null 时不占用预览面 |
+| `renderPreview` | `(item: T, select: () => void) => JSX.Element \| null` | — | 高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。 |
 | `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
 | `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
 | `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |
@@ -4435,6 +4453,41 @@ export function TabsRailLayouts() {
 }
 ```
 
+### 可关闭的文档页签
+
+variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。其他项各自关闭。可见项随可用宽度分配，溢出菜单始终让当前页可见。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Tabs, TEXT_SIZE } from 'nacre'
+
+export function TabsDocuments() {
+  const current = signal('first')
+  const files = signal([
+    { value: 'first', label: '回访记录', suffix: '#104' },
+    { value: 'second', label: '客户反馈', suffix: '#105' },
+  ])
+  const home = () => '概览'
+  return (
+    <View class="rounded-lg overflow-hidden border border-border bg-background">
+      <Tabs<string> variant="document" testID="tabs-files"
+        accessibilityLabel="打开的文档"
+        items={[
+          { value: 'home', label: home(), icon: 'dashboard' },
+          ...files().map((item) => ({ ...item, closeLabel: '关闭' + ' ' + item.label })),
+        ]}
+        value={current()} onChange={(value) => current.set(value)}
+        onClose={(id) => {
+          files.update((items) => items.filter((item) => item.value !== id))
+          if (current() === id) current.set(files()[0]?.value ?? 'home')
+        }}
+      />
+      <Text class={`p-4 ${TEXT_SIZE.body} text-foreground`}>{files().find((item) => item.value === current())?.label ?? home()}</Text>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -4474,8 +4527,8 @@ export function TabsRailLayouts() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
 | `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
 | `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
@@ -4491,6 +4544,7 @@ export function TabsRailLayouts() {
 | `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
+| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
 
 \* 必填
 
@@ -7319,7 +7373,7 @@ export function AvatarCropperExample() {
 
 ### 可点头像
 
-给 onPress 就是按钮：点消息里的客户头像打开客户栏。按下降到 80% 透明度、不缩放（同媒体缩略图），Tab 可聚焦、画焦点环；label 是读屏名，打开的是可收起的面板时给 expanded。
+给 onPress 后可以用头像打开客户详情。桌面悬停、按下叠加遮罩，触屏按下降到 80% 透明度，均不缩放，Tab 可聚焦、画焦点环；label 提供读屏名和桌面悬停提示，打开的是可收起的面板时给 expanded。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -7386,8 +7440,8 @@ export function AvatarPressable() {
 | `colorIndex` | `number` | — | 直接指定第几号色（覆盖 colorSeed 取到的号）：会话内两人撞色时顺延用，顺延由调用方算 |
 | `tone` | `readonly [ColorToken, ColorToken]` | — | 直接给底色与前景色（优先于 colorSeed / colorIndex），一般不用 |
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
-| `onPress` | `() => void` | — | 给了就是可点头像（点客户头像打开客户栏）：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
-| `label` | `string` | — | 可点头像的读屏名，不给读 name |
+| `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
+| `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |
@@ -10912,6 +10966,7 @@ export function PaneHeaderCustom() {
 | 键 | 行为 |
 |---|---|
 | Tab | 依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。 |
+| Esc | 面板已绑定关闭键时可传 close.shortcut，在悬停提示里显示该键。栏头本身不注册快捷键。 |
 
 ## 无障碍
 
@@ -10947,7 +11002,7 @@ export function PaneHeaderCustom() {
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
-| `close` | `{ label: string; onPress: () => void }` | — | 最右的关闭钮；有它时右内边收到 8，让 28 的图标钮正对下面内容的右缘 |
+| `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
@@ -12083,6 +12138,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onChange` * | `(values: FilterValues) => void` | — |  |
 | `mode` | `'inline' \| 'collapsed'` | — | inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。 |
+| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 |
 | `inset` | `boolean` | — | 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 |
 | `keywordField` | `string` | — | 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 |
 | `onKeywordField` | `(key: string) => void` | — |  |
@@ -12125,6 +12181,7 @@ export function FilterBarOverflow() {
 | `values` * | `FilterValues` | — |  |
 | `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `compact` | `{ searchField: string; placeholder: string }` | — | 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 |
 
 \* 必填
 
@@ -12743,6 +12800,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `columns` * | `readonly SortMenuColumn[]` | — | 能排序的列（QueryColumn 里 sortable 的那些），按表头顺序 |
 | `sort` * | `QuerySort \| null` | — | 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 |
+| `compact` | `boolean` | — | 侧栏只放排序图标，悬停和辅助功能读出当前字段。 |
 | `onChange` * | `(sort: QuerySort \| null) => void` | — |  |
 | `testID` | `string` | `'table-sort'` |  |
 

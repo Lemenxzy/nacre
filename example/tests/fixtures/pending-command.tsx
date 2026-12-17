@@ -18,6 +18,7 @@ mount(() => {
         open={open()}
         items={items()}
         shouldFilter={false}
+        renderPreview={(item, select) => <Button testID={`preview-${item.id}`} onPress={select}>查看</Button>}
         resolveSelection={(item) => {
           if (item.id === 'removed') setTimeout(() => items.update((rows) => rows.filter((r) => r.id !== item.id)), 100)
           if (item.id === 'disabled') setTimeout(() => items.update((rows) => rows.map((r) => r.id === item.id ? { ...r, disabled: true } : r)), 100)

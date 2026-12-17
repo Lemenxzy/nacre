@@ -223,6 +223,8 @@ export type FilterPickerProps = {
   onValue: (key: string, value: string | undefined) => void
   /** 生效条件数，按钮上的计数 */
   count: number
+  /** 只有这个条件时直接在筛选入口读出它的短值，其他组合显示数量。 */
+  summaryField?: string
   /** 给了就在条件列表的标题行出「清空筛选」（回到默认值由调用方定） */
   onClear?: () => void
   /** button（默认）：工具行的「筛选 N」；add：条件行尾的「+ 添加」，打开同一个选择器 */
@@ -304,7 +306,16 @@ export function FilterPicker(props: FilterPickerProps) {
     dir = 'prev'
     step.set(null)
   }
-  const label = () => (props.count > 0 ? `${uiText('ui.filter.title')}, ${uiText('ui.filter.more_active', [props.count])}` : uiText('ui.filter.title'))
+  const summary = computed(() => {
+    if (!props.summaryField || props.count !== 1) return ''
+    const field = active()[0]
+    if (field?.key !== props.summaryField) return ''
+    const value = props.values[field.key]
+    return field.summary?.(value) ?? summarize(field, value)
+  })
+  const label = () => props.count > 0
+    ? `${uiText('ui.filter.title')}, ${summary() || uiText('ui.filter.more_active', [props.count])}`
+    : uiText('ui.filter.title')
   const add = props.variant === 'add'
   return (
     <Popover
@@ -342,6 +353,7 @@ export function FilterPicker(props: FilterPickerProps) {
             icon="filter"
             testID={props.testID ?? 'filter-menu'}
             accessibilityLabel={label()}
+            tooltip={summary() ? label() : undefined}
             expanded={state.open()}
             pressed={state.open()}
             viewRef={(node) => {
@@ -350,8 +362,10 @@ export function FilterPicker(props: FilterPickerProps) {
             }}
           >
             <View class="flex-row items-center gap-1.5">
-              <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{uiText('ui.filter.title')}</Text>
-              <Badge testID="filter-menu-count" variant="soft" tone="neutral" count={props.count} label={uiText('ui.filter.more_active', [props.count])} />
+              <Text class={`${TEXT_SIZE.small} font-medium text-foreground`}>{summary() || uiText('ui.filter.title')}</Text>
+              <If when={!summary()}>
+                <Badge testID="filter-menu-count" variant="soft" tone="neutral" count={props.count} label={uiText('ui.filter.more_active', [props.count])} />
+              </If>
             </View>
           </Button>
         )
@@ -364,7 +378,7 @@ export function FilterPicker(props: FilterPickerProps) {
             <View testID="filter-overview" style={{ width: OVERVIEW_WIDTH }}>
               <View class="h-9 flex-row items-center justify-between pl-3 pr-1.5">
                 <Text class={`${TEXT_SIZE.small} font-medium text-muted-foreground`}>{uiText('ui.filter.active_title')}</Text>
-                <If when={props.onClear && active().length > 0}>
+                <If when={props.onClear && (active().length > 0 || props.summaryField)}>
                   <Button variant="ghost" size="xs" testID="filter-overview-clear" onPress={() => props.onClear?.()}>
                     {uiText('ui.filter.clear')}
                   </Button>

@@ -89,6 +89,32 @@ function NoteDraft() {
   )
 }
 
+export function TabsDocuments() {
+  const current = signal('first')
+  const files = signal([
+    { value: 'first', label: tx('回访记录', 'Call log', '通話記録', '回訪記錄'), suffix: '#104' },
+    { value: 'second', label: tx('客户反馈', 'Feedback', 'ご意見', '客戶回饋'), suffix: '#105' },
+  ])
+  const home = () => tx('概览', 'Overview', '概要', '概覽')
+  return (
+    <View class="rounded-lg overflow-hidden border border-border bg-background">
+      <Tabs<string> variant="document" testID="tabs-files"
+        accessibilityLabel={tx('打开的文档', 'Open documents', '開いている文書', '開啟的文件')}
+        items={[
+          { value: 'home', label: home(), icon: 'dashboard' },
+          ...files().map((item) => ({ ...item, closeLabel: tx('关闭', 'Close', '閉じる', '關閉') + ' ' + item.label })),
+        ]}
+        value={current()} onChange={(value) => current.set(value)}
+        onClose={(id) => {
+          files.update((items) => items.filter((item) => item.value !== id))
+          if (current() === id) current.set(files()[0]?.value ?? 'home')
+        }}
+      />
+      <Text class={`p-4 ${TEXT_SIZE.body} text-foreground`}>{files().find((item) => item.value === current())?.label ?? home()}</Text>
+    </View>
+  )
+}
+
 export function TabsWithPanels() {
   const active = signal<'profile' | 'note'>('profile')
   const items = () => [
