@@ -7,6 +7,7 @@ import Featured from './Featured.astro'
 import TokenPanel from './TokenPanel.astro'
 import Preview from './Preview.astro'
 import { componentCount, groups, pages, pageAliases, pagePath } from '../catalog.mjs'
+import pkg from '../../../nsh.json'
 import '../styles/home.css'
 const { en, lang, t, url, groupName } = language(Astro.locals.starlightRoute.lang)
 const componentPages = pages.filter((page) => page.kind === 'component')
@@ -53,6 +54,10 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
         <a class="hero-secondary" href={url('guides/quick-start')}>{t('快速开始', 'Quick start', 'クイックスタート', '快速開始')}</a>
       </div>
       <nav class="ai-links" aria-label={t('AI 资源', 'AI resources', 'AI リソース', 'AI 資源')}>
+        <a href={url('guides/changelog')}>
+          <span aria-hidden="true" set:html={svg['../../../assets/icons/history.svg']} />
+          {t(`v${pkg.version} 更新日志`, `v${pkg.version} changelog`, `v${pkg.version} 更新履歴`, `v${pkg.version} 更新日誌`)}
+        </a>
         <a href={url('guides/ai')}>
           <span aria-hidden="true" set:html={svg['../../../assets/icons/sparkles.svg']} />
           {t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP')}

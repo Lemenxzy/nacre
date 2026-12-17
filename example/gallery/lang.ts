@@ -59,6 +59,7 @@ const WORDS: Record<string, [string, string, string]> = {
   介绍: ['Introduction', 'はじめに', '介紹'],
   移动端设计规范: ['Mobile design guidelines', 'モバイルデザインガイド', '流動版設計規範'],
   快速开始: ['Quick start', 'クイックスタート', '快速開始'],
+  更新日志: ['Changelog', '更新履歴', '更新日誌'],
   多语言: ['Internationalization', '多言語', '多語言'],
   首页: ['Home', 'ホーム', '首頁'],
   组件画廊: ['Gallery', 'ギャラリー', '元件畫廊'],

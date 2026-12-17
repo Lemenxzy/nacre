@@ -121,6 +121,12 @@ try {
     check(`可读 ${resource.uri}`, content?.mimeType === resource.mimeType && content?.text.length > 0)
   }
   check('规则与工具同源', (await read('nacre://rules')).text === rules)
+  const version = (JSON.parse(readFileSync(join(ROOT, 'nsh.json'), 'utf8')) as { version: string }).version
+  check('服务版本即组件库版本', init.result?.serverInfo?.version === version)
+  check('规则开头标出版本并指向更新日志', rules.startsWith(`> Nacre ${version}。`) && rules.includes('nacre://changelog'))
+  const changelog = (await read('nacre://changelog')).text
+  check('更新日志资源有当前版本一节', new RegExp(`^## ${version.replace(/\./g, '\\.')}（`, 'm').test(changelog))
+  check('更新日志资源与包根目录 CHANGELOG.md 一致', changelog === readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'))
   check('不传设备和原有桌面调用一致', await call('get_rules', { device: 'desktop' }) === rules)
   const mobileRules = await call('get_rules', { device: 'touch' })
   check('移动端规则可通过资源读取', (await read('nacre://rules/touch')).text === mobileRules)

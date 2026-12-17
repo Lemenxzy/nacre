@@ -14,6 +14,7 @@ import { API } from '../example/gallery/api.generated.ts'
 import { STYLE_PRESETS, TOUCH_PAGE_TOKENS, structureTokens, touchStructureTokens } from '../src/style.ts'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const VERSION = (JSON.parse(readFileSync(join(PKG, 'nsh.json'), 'utf8')) as { version: string }).version
 const PROTOCOL = '2025-06-18'
 
 const THEMES = ['olo', 'whale', 'amber', 'neutral']
@@ -122,9 +123,12 @@ const TOOLS: Tool[] = [
   },
 ]
 
+/** 规则开头标出当前版本：升级或碰到 API 对不上时，先读更新日志 */
+const versionNote = () => `> Nacre ${VERSION}。升级或 API 对不上时先读更新日志：资源 \`nacre://changelog\`，或 \`get_component\` 传 \`changelog\`。\n\n`
+
 function rules(args: Record<string, string> = {}) {
   if (args.device === 'touch') return markdownOf('mobile', localeOf(args))!
-  return readFileSync(join(PKG, 'skills/csp-ui/SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '')
+  return versionNote() + readFileSync(join(PKG, 'skills/csp-ui/SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '')
 }
 
 function tokens({ device = 'desktop', kind = 'all', theme = 'olo', preset = 'standard', query = '', format }: Record<string, string>) {
@@ -202,6 +206,7 @@ function searchHits(query: string, locale: Locale = 'zh-CN') {
 const resources = [
   { uri: 'nacre://rules', name: 'Nacre rules', mimeType: 'text/markdown', read: rules },
   { uri: 'nacre://rules/touch', name: 'Nacre mobile guidelines', mimeType: 'text/markdown', read: () => rules({ device: 'touch' }) },
+  { uri: 'nacre://changelog', name: 'Changelog', mimeType: 'text/markdown', read: () => markdownOf('changelog', 'zh-CN')! },
   { uri: 'nacre://catalog', name: 'Component catalog', mimeType: 'application/json', read: () => readFileSync(join(PKG, 'docs/generated/catalog.json'), 'utf8') },
   ...['en', 'zh-CN'].map((locale) => ({
     uri: `nacre://index/${locale}`, name: `Nacre index (${locale})`, mimeType: 'text/markdown',
@@ -250,7 +255,7 @@ function handle(msg: Message): void {
       return reply(id, {
         protocolVersion: PROTOCOL,
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: 'csp-ui', version: '0.3.0' },
+        serverInfo: { name: 'csp-ui', version: VERSION },
         instructions: 'Nacre 是 NSH 原生 TSX 应用（桌面与触控）的组件库。用 get_rules 查规范，get_tokens 查主题。手机、移动端和触控预览给两者传 device=touch。用 search_components 选型，get_component 查看示例与 API。',
       })
     case 'ping':

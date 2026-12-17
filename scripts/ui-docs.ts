@@ -3,6 +3,7 @@
 //   packages/ui/docs/generated/examples.ts   每个示例的展示代码（画廊「代码」页签）
 //   packages/ui/docs/generated/markdown.ts   每页的 Markdown（画廊「复制给 AI」）
 //   packages/ui/docs/md/<key>.md             同上，给人和 AI 直接读
+//   packages/ui/CHANGELOG.md                 更新日志页（docs/pages/guide-changelog.ts）的副本
 //   packages/ui/docs/llms.txt                目录（llmstxt.org 格式）
 //   packages/ui/docs/llms-full.txt           全文：文档页 + 其余组件的 API 附录
 //   packages/ui/docs/md/en/<key>.md、llms.en.txt、llms-full.en.txt   英文（每页 `en` 字段；没有英文的页用中文）
@@ -332,6 +333,8 @@ outputs.set(join(GEN, 'markdown.ts'), ts('PAGE_MARKDOWN', markdown, '改 docs/pa
 outputs.set(join(GEN, 'markdown-en.ts'), ts('PAGE_MARKDOWN_EN', markdownEn, '改 docs/pages 的 en 后跑 node scripts/ui-docs.ts'))
 for (const [key, text] of Object.entries(markdown)) outputs.set(join(MD, `${key}.md`), text)
 for (const [key, text] of Object.entries(markdownEn)) outputs.set(join(MD_EN, `${key}.md`), text)
+// 包根目录的更新日志：仓库首页能看到，和文档站「更新日志」页同源
+outputs.set(join(root, 'CHANGELOG.md'), markdown.changelog!)
 outputs.set(join(DOCS, 'llms.txt'), llms)
 outputs.set(join(DOCS, 'llms-full.txt'), full)
 outputs.set(join(DOCS, 'llms.en.txt'), llmsEn)

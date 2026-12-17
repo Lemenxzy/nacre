@@ -122,6 +122,7 @@ const page = (p: GalleryPage): GalleryPage => p.doc?.kind === 'component'
 export const PAGES: readonly GalleryPage[] = [
   page({ key: 'intro', group: '开始', icon: 'info', label: '介绍', summary: DOCS.intro!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.intro }),
   page({ key: 'quick-start', group: '开始', icon: 'zap', label: '快速开始', summary: DOCS['quick-start']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['quick-start'] }),
+  page({ key: 'changelog', group: '开始', icon: 'history', label: '更新日志', summary: DOCS.changelog!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.changelog }),
   page({ key: 'ai', group: '开始', icon: 'sparkles', label: 'AI 接入', summary: DOCS.ai!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.ai }),
   page({ key: 'i18n', group: '开始', icon: 'globe', label: '多语言', summary: DOCS.i18n!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.i18n }),
   page({ key: 'typography', group: '开始', icon: 'file', label: '字阶与正文排版', summary: DOCS.typography!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS.typography }),

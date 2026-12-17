@@ -38,14 +38,14 @@ Nacre 是 NSH 桌面与触控应用的组件库，有 160 多个组件、330 多
 - **装之前先试**：在线画廊在浏览器里运行真组件，每个示例都能复制成可运行的 TSX。
 - **给 AI 用的入口齐全**：MCP 服务、`llms.txt`、组件 JSON 目录，每个组件页都能「复制给 AI」，编程助手能找对组件和 API。
 
-0.2.0 已在 NSH 0.9.0 nightly `edf8be2` 与正式版 0.10.0 上验证。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+0.3.0 已在 NSH 正式版 0.10.0 上验证，也兼容 0.9。各版本的变化与升级要改的地方见[更新日志](CHANGELOG.md)。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 
 把组件库克隆到应用旁边，在应用根目录执行以下命令。
 
 ```sh
-git clone https://github.com/Lemenxzy/nacre ../nacre
+git clone --branch v0.3.0 https://github.com/Lemenxzy/nacre ../nacre
 nsh add --path ../nacre
 node ../nacre/theme/theme-import.ts --app .
 nsh check
@@ -111,25 +111,7 @@ node scripts/ui-docs.ts --check
 
 组件开发与验收见[组件标准](docs/component-standard.md)，颜色、结构与动效规则见[设计 token](docs/tokens.md)。平台限制、绕法和源码中的历史编号可查阅[兼容性说明](FINDINGS.md)。具体 API 和可复制示例见[组件目录](docs/llms.txt)及[英文目录](docs/llms.en.txt)。每个导出的入口和稳定性记录在[导出清单](exports.json)。在 0.x 期间，stable API 的破坏性变更进入次版本。
 
-### 0.2.0 迁移说明
-
-尺寸名与语气名按[组件标准](docs/component-standard.md) §1、§2 统一。下面两处行为变了，升级时要改：
-
-- `ListRow` 的 `size`：`md` 从 36 改为 32（原来 `sm` 的紧凑行），默认档改名 `lg`（36）。原来写 `size="md"` 的改成 `size="lg"`；原来的 `sm` 仍可用，等同新的 `md`。显式给了 `height` 时一律以它为准，不再被 `size` 盖掉；紧凑行的水平内边距不随 `height` 变，触控端定高不到 44 的可点行由 hitSlop 把点击区补到 44。
-- `QueryTable` 的 `density` 与 `ColumnSettings` 的 `density` / `onDensity`：紧凑档叫 `compact`，`onDensity` 现在回调 `'compact'`（原为 `'dense'`），参数类型收窄为新增的 `TableDensityValue`（`'default' | 'compact'`），只存这两个值的调用方可以直接把 setter 传进去。输入一侧（`density`、`TableDensity`）仍认 `'dense'`、按紧凑画；读回旧版本存下的值时，校验要同时认 `'compact'` 和 `'dense'`。
-
-其余旧名都还能用，已标弃用，两者都给时以新名为准：`ListActionRow` `size="md"` → `lg`，`IconBadge` `size="sm"` → `xs`，`Button` `tone="danger"` → `destructive`，`Badge` `tone="attention"` → `destructive`，`toast.show` 的 `kind` → `tone`（`error` → `destructive`），`QueryColumn` 的 `tone` → `emphasis`，`DescriptionList` `density="comfortable"` → `default`，`FloatSurface` 的 `bare` / `solid` / `mark` → `variant`（`shadow` / `solid` / `mark`）。
-
-下面这些导出已删除，没有保留旧名，升级时要换：
-
-- `nacre/chat` 的 `ChatTimeDivider` → `ChatSystemLine`（居中的系统行，撤回提示和系统文字消息都用它，可被定位、搜索命中、右键）。
-- `nacre/chat` 的 `ChatComposerFrame` → `ComposerFrame`。
-- `nacre/call` 的 `CallStatusCard` → `CallPanelHeader`（通话面板的表头，状态卡的其余部分由应用自己排）。
-- `TouchTextArea` → `TextField` 加 `multiline`（行数用 `rows`）。
-- `RailTabs` / `RailTabItem` → `Tabs variant="rail"`。
-- `POPUP_CARD`、`fadeStyle`、`SHELL_CARD_CLASS`：没有替代。内容区不再画浮卡，弹出面用 `FloatSurface`。
-
-`Avatar` 新增 `shape`（默认 `circle`，可选 `rounded`），以及按人取色的 `colorSeed` / `colorIndex`，原有写法不用改。`TEXT_SIZE` 升为 stable。
+各版本的变化与升级时要改的地方见[更新日志](CHANGELOG.md)。
 
 ## 许可证
 

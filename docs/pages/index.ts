@@ -6,6 +6,7 @@ import type { Doc } from '../types'
 import * as style from '../../src/style'
 import { doc as intro } from './guide-intro'
 import { doc as quickStart } from './guide-quick-start'
+import { doc as changelog } from './guide-changelog'
 import { doc as aiGuide } from './guide-ai'
 import { doc as i18nGuide } from './guide-i18n'
 import { doc as typographyGuide } from './guide-typography'
@@ -74,4 +75,4 @@ import { doc as skeletonDoc } from './skeleton'
 import { doc as progressDoc } from './progress'
 import { doc as emptyStateDoc } from './empty-state'
 
-export const DOCS: Record<string, Doc> = Object.fromEntries([intro, quickStart, aiGuide, i18nGuide, callPanelHeader, button, checkbox, choiceChipDoc, select, paneHeaderDoc, iconDoc, motionDoc, iconButtonDoc, toolbarButtonDoc, commandPaletteDoc, textFieldDoc, searchFieldDoc, fieldDoc, segmentedDoc, comboboxDoc, cascaderDoc, radioDoc, switchDoc, sliderDoc, timeFieldDoc, tagDoc, badgeDoc, presenceDoc, avatarDoc, mediaButtonDoc, mediaViewerDoc, statCardDoc, chartsDoc, highlightDoc, kbdDoc, cardDoc, formGroupDoc, dividerDoc, separatorDotDoc, scrollAreaDoc, disclosureDoc, recordDisclosureDoc, listDoc, filterDoc, table, sidebarDoc, tabsDoc, touchNavigationDoc, touchSwipeRowDoc, dropdownMenuDoc, growMenuDoc, popoverDoc, dialog, drawerDoc, touchSheet, toastDoc, alertDoc, tooltipDoc, skeletonDoc, progressDoc, emptyStateDoc, chatMessageDoc, chatReplyDoc, chatTimelineDoc, chatSystemLineDoc, composerDoc, InlineActionDoc, SidebarStatusEntryDoc, descriptionListDoc, timelineDoc, typographyGuide, mobileGuide(style)].map((d) => [d.key, d]))
+export const DOCS: Record<string, Doc> = Object.fromEntries([intro, quickStart, changelog, aiGuide, i18nGuide, callPanelHeader, button, checkbox, choiceChipDoc, select, paneHeaderDoc, iconDoc, motionDoc, iconButtonDoc, toolbarButtonDoc, commandPaletteDoc, textFieldDoc, searchFieldDoc, fieldDoc, segmentedDoc, comboboxDoc, cascaderDoc, radioDoc, switchDoc, sliderDoc, timeFieldDoc, tagDoc, badgeDoc, presenceDoc, avatarDoc, mediaButtonDoc, mediaViewerDoc, statCardDoc, chartsDoc, highlightDoc, kbdDoc, cardDoc, formGroupDoc, dividerDoc, separatorDotDoc, scrollAreaDoc, disclosureDoc, recordDisclosureDoc, listDoc, filterDoc, table, sidebarDoc, tabsDoc, touchNavigationDoc, touchSwipeRowDoc, dropdownMenuDoc, growMenuDoc, popoverDoc, dialog, drawerDoc, touchSheet, toastDoc, alertDoc, tooltipDoc, skeletonDoc, progressDoc, emptyStateDoc, chatMessageDoc, chatReplyDoc, chatTimelineDoc, chatSystemLineDoc, composerDoc, InlineActionDoc, SidebarStatusEntryDoc, descriptionListDoc, timelineDoc, typographyGuide, mobileGuide(style)].map((d) => [d.key, d]))

@@ -107,6 +107,17 @@
       "components": []
     },
     {
+      "key": "changelog",
+      "kind": "guide",
+      "group": "开始",
+      "groupEn": "Getting started",
+      "title": "更新日志",
+      "en": "Changelog",
+      "summary": "每个版本改了什么，升级时要改哪里。",
+      "summaryEn": "What changed in each version and what to change when upgrading.",
+      "components": []
+    },
+    {
       "key": "ai",
       "kind": "guide",
       "group": "开始",
