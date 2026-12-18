@@ -407,12 +407,31 @@ test('the lab switches between the real samples and keeps each API link with its
   await expect(frame.getByRole('button', { name: 'Save' })).toBeVisible()
 })
 
+test('navigation links to the public GitHub repository in every language', async ({ page }) => {
+  for (const [route, name] of [['/zh-cn/', 'GitHub 仓库'], ['/en/', 'GitHub repository'], ['/ja/', 'GitHub リポジトリ'], ['/zh-hk/', 'GitHub 儲存庫']]) {
+    await page.goto(route)
+    const link = page.locator('.nacre-nav').getByRole('link', { name, exact: true })
+    await expect(link).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre')
+    await expect(link).toBeVisible()
+  }
+})
+
+test('narrow pages with a sidebar move the GitHub link into the menu', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.goto('/en/components/select/')
+  await expect(page.locator('.nacre-github')).toBeHidden()
+  await page.locator('starlight-menu-button button').tap()
+  await expect(page.locator('.mobile-preferences').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre')
+  await ctx.close()
+})
+
 test('320px navigation targets are on screen, independently hittable, and language switching retains the section', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
   for (const route of ['/en/', '/en/components/', '/en/components/select/']) {
     await page.goto(route)
-    const targets = page.locator('.nacre-brand, .nacre-sections a, .nacre-language, .nacre-tools button[data-open-modal], .nacre-tools select, starlight-menu-button button')
+    const targets = page.locator('.nacre-brand, .nacre-sections a, .nacre-language, .nacre-github:visible, .nacre-tools button[data-open-modal], .nacre-tools select, starlight-menu-button button')
     for (const target of await targets.all()) {
       await expect(target).toBeVisible()
       expect(await target.evaluate(el => {

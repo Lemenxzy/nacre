@@ -39,6 +39,8 @@ export default defineConfig({
     locales: Object.fromEntries(languages.map(({ path, label, lang }) => [path, { label, lang }])),
     routeMiddleware: './src/route-data.ts',
     favicon: '/nacre.svg', credits: false, sidebar,
+    // 顶栏的 GitHub 钮写在 Header 里；这里登记给手机侧栏菜单底部（窄屏有侧栏时顶栏放不下这颗）
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Lemenxzy/nacre' }],
     head: [{ tag: 'script', content: paletteScript }],
     components: { Header: './src/components/Header.astro', PageTitle: './src/components/PageTitle.astro' },
     expressiveCode: {

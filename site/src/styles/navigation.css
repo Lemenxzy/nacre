@@ -17,7 +17,7 @@ header.header {
   font: 500 var(--type-label)/1 var(--sl-font);
 }
 .nacre-nav > .nacre-brand, .nacre-sections a, .nav-menu summary { white-space: nowrap; text-decoration: none; }
-.nacre-nav :is(.nacre-brand, .nacre-sections a, .nav-popup a, summary, button[data-open-modal]):focus-visible, .nacre-palette label:has(:focus-visible) {
+.nacre-nav :is(.nacre-brand, .nacre-sections a, .nacre-github, .nav-popup a, summary, button[data-open-modal]):focus-visible, .nacre-palette label:has(:focus-visible) {
   outline: 2px solid var(--n-ring);
   outline-offset: 2px;
 }
@@ -58,7 +58,17 @@ header.header {
 }
 
 .nacre-language svg { display: block; width: 1.125rem; height: 1.125rem; }
-.nacre-sections a:hover, .nav-menu summary:hover, .nav-menu[open] summary, .nacre-tools starlight-theme-select label:hover {
+.nacre-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--n-control-h-md);
+  height: var(--n-control-h-md);
+  border-radius: var(--n-r-control-sm);
+  color: var(--n-text-secondary);
+}
+.nacre-github svg { display: block; width: 1.125rem; height: 1.125rem; }
+.nacre-sections a:hover, .nacre-github:hover, .nav-menu summary:hover, .nav-menu[open] summary, .nacre-tools starlight-theme-select label:hover {
   color: var(--ink);
   background: var(--n-hover-tint);
 }
@@ -179,7 +189,7 @@ header.header {
 }
 @media (max-width: 49.99rem), (pointer: coarse) {
   .nacre-brand, .nacre-sections a, .nav-menu summary { min-height: 44px; }
-  .nacre-tools :is(site-search button[data-open-modal], starlight-theme-select label), .nacre-language { width: 44px; height: 44px; justify-content: center; }
+  .nacre-tools :is(site-search button[data-open-modal], starlight-theme-select label), .nacre-language, .nacre-github { width: 44px; height: 44px; justify-content: center; }
   .nav-menu summary.nacre-language, .nav-menu summary, .nav-popup :is(a, label) { min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 49.99rem) {
@@ -200,6 +210,8 @@ header.header {
   .nacre-brand { justify-self: start; font-size: 1.35rem; gap: .4rem; }
   .nacre-mark { width: 26px; height: 26px; }
   .nacre-tools { grid-area: 1 / 2; gap: 0; margin-inline-end: var(--sl-menu-button-size); }
+  /* 有侧栏时右上角是菜单钮，放不下 GitHub；它在侧栏菜单底部（astro.config 的 social） */
+  html[data-has-sidebar] .nacre-github { display: none; }
   .nacre-sections { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; }
   .nacre-sections a { justify-content: center; flex: 1; font-size: .85rem; padding: 0 .35rem; }
 
