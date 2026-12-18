@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, authorColor, renderCrop, toneIndex, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, TOUCH, authorColor, renderCrop, toneIndex, joinText } from 'nacre'
 import { tx } from '../i18n'
 
 export function AvatarUsage() {
@@ -17,6 +17,9 @@ export function AvatarSizes() {
       <Avatar name={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} size={24} />
       <Avatar name={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} size={28} />
       <Avatar testID="avatar-36" name={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} size={36} />
+      <If when={!TOUCH}>
+        <Avatar testID="avatar-portrait" fallbackTestID="avatar-portrait-initials" name="Morgan White" size={96} shape="rounded" />
+      </If>
     </View>
   )
 }

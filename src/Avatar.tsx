@@ -16,7 +16,7 @@ export type AvatarProps = {
   src?: string
   size?: number
   /**
-   * 形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。
+   * 默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。
    * 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角
    */
   shape?: 'circle' | 'rounded'
@@ -50,6 +50,8 @@ export type AvatarProps = {
   /** 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 */
   expanded?: boolean
   testID?: string
+  /** 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） */
+  onImageError?: (src: string) => void
   /** 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 */
   fallbackTestID?: string
 }
@@ -109,7 +111,9 @@ export function Avatar(props: AvatarProps) {
     const fit = Math.floor(size() * 0.4)
     return fit < scale ? fit : undefined
   }
-  const initialsSize = () => (TOUCH ? touchInitialsSize() : undefined)
+  // 桌面头像大图里，首字和人形一样随边长放大，给两个宽字母留出空间。
+  const large = () => !TOUCH && size() >= 64
+  const initialsSize = () => large() ? Math.round(size() / 3) : touchInitialsSize()
   const shape = () => props.shape ?? 'circle'
   const radius = () => avatarRadius(size(), shape()).class
   // 圆头像的角标锚在圆周 45° 处（离外框边 inset），角标自身居中在锚点上：不管角标多大都压在圆边上
@@ -134,6 +138,9 @@ export function Avatar(props: AvatarProps) {
         // 有图片时兜底等 300ms 再出：重新挂上的头像（点开账号菜单时菜单里那一份）图片多半已在缓存里，马上就到，
         // 不先闪一下首字再换成照片（2026-12-02 用户：头像点击会闪烁一下）；没有图片时立即显示首字
         fallbackDelay={props.src ? 300 : 0}
+        onStatusChange={(event) => {
+          if (event.status === 'error' && props.src) props.onImageError?.(props.src)
+        }}
         class="w-full h-full"
         imageClass={radius()}
         fallbackClass={`items-center justify-center ${radius()} ${tone() ? '' : props.self === true ? (TOUCH ? 'bg-primary-solid' : 'bg-primary') : 'bg-avatar'}`}
@@ -145,10 +152,9 @@ export function Avatar(props: AvatarProps) {
               <Text
                 testID={props.fallbackTestID}
                 class="font-semibold"
-                // 手机字阶大一档：两个拉丁字母在小头像里会顶出圆形，按头像宽收字号（约 0.4 倍，不大于本档字号）；单个字照常
                 style={{ color: token(fg()) as string, ...(initialsSize() ? { fontSize: initialsSize() } : {}) }}
-                // 首字随头像分档：≤ 24 → 11（12 号会压到状态点），≤ 32 → 12，≤ 40 → 13，更大 16
-                classList={{ [TEXT_SIZE.avatarInitial]: size() <= 24, [TEXT_SIZE.small]: size() > 24 && size() <= 32, [TEXT_SIZE.body]: size() > 32 && size() <= 40, [TEXT_SIZE.title]: size() > 40 }}
+                // 常规首字随头像分档。大图字号由边长决定，不带常规标题的行高。
+                classList={{ [TEXT_SIZE.avatarInitial]: size() <= 24, [TEXT_SIZE.small]: size() > 24 && size() <= 32, [TEXT_SIZE.body]: size() > 32 && size() <= 40, [TEXT_SIZE.title]: size() > 40 && !large() }}
               >
                 {avatarInitials(props.name, size())}
               </Text>

@@ -8,6 +8,18 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.3.3（2026-12-18）
+
+只有新增与改进，0.3.2 的代码不用改。
+
+### 新增
+
+- \`Avatar\` 新增 \`onImageError(src)\`：图片加载失败时回传失败的地址，调用方可以换一张备用图。
+
+### 改进
+
+- 桌面 \`Avatar\` 边长 64 以上时，首字按边长的三分之一放大，和人形一样随尺寸变化，两个宽字母也能完整显示；适合展开查看的大图（可配 \`shape="rounded"\`）。
+
 ## 0.3.2（2026-12-18）
 
 只有新增与修复，0.3.1 的代码不用改。
@@ -111,6 +123,18 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.3.3 (2026-12-18)
+
+Additions and improvements only; code written for 0.3.2 needs no changes.
+
+### Added
+
+- \`Avatar\` adds \`onImageError(src)\`: called with the failed address when the image fails to load, so the caller can switch to a fallback image.
+
+### Improvements
+
+- On desktop, an \`Avatar\` of 64 or larger scales its initials to a third of its size, like the person glyph, so two wide letters still fit; suited to an expanded large avatar (optionally with \`shape="rounded"\`).
 
 ## 0.3.2 (2026-12-18)
 

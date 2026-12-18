@@ -109,6 +109,14 @@ test('Avatar：一个地址加载失败后换了地址，重新加载新图', as
   await app.waitFor('text:大', { state: 'gone' })
 })
 
+test('Avatar：图片加载失败时 onImageError 报告失败的地址', async () => {
+  const app = await open('./fixtures/avatar-src.tsx', { platform: 'macos', width: 400, height: 300 })
+  await app.waitFor('id:av')
+  expect(app.texts()).toContain('ok')
+  await app.failImages('https://example.com/old.png')
+  await app.waitFor('text:failed https://example.com/old.png')
+})
+
 test('Avatar：没图时拉丁字母名取两个字母，多词取前两词首字母，中日韩取第一个字，小头像取一个', async () => {
   expect(avatarInitials('Tencent')).toBe('TE')
   expect(avatarInitials('Berkshire Hathaway')).toBe('BH')
@@ -148,4 +156,16 @@ test('Avatar 兜底：有字母数字露首字，空名、纯符号自动露人�
   expect(app.shows('id:avatar-symbols-person')).toBe(true)
   expect(app.shows('id:example-AvatarFallback >> text:?')).toBe(false)
   expect(app.shows('id:avatar-person-person')).toBe(true)
+})
+
+test('桌面头像大图的双字母清晰可读，完整显示在头像内', async () => {
+  const app = await openPage('avatar')
+  const initials = 'id:avatar-portrait-initials'
+  await app.waitFor(initials)
+  expect(app.shows('id:avatar-portrait >> text:MW')).toBe(true)
+  const portrait = app.layout('id:avatar-portrait')!
+  const letters = app.layout(initials)!
+  expect(letters.width).toBeGreaterThan(portrait.width / 3)
+  expect(letters.width).toBeLessThan(portrait.width)
+  expect(letters.height).toBeLessThan(portrait.height)
 })

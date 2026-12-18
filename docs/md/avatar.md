@@ -30,13 +30,13 @@ export function AvatarUsage() {
 
 ### 尺寸
 
-size 是边长，桌面默认 28、手机默认 40；会话列表 36、行内 24。首字的字号随边长分档：24 及以下 caption，32 及以下 small，40 及以下 body，更大用 title。
+size 是边长，桌面默认 28，手机默认 40。会话列表用 36，行内用 24。首字在 24 及以下用 caption，32 及以下用 small，40 及以下用 body，更大用 title。桌面从 64 点起按边长的三分之一显示首字。
 
 手机：手机上不传 size 时是 40（Ionic、antd-mobile 列表头像）；示例显式写了 24 / 28 / 36 三档。
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar, TOUCH } from 'nacre'
 
 export function AvatarSizes() {
   return (
@@ -44,6 +44,9 @@ export function AvatarSizes() {
       <Avatar name="陈智源" size={24} />
       <Avatar name="陈智源" size={28} />
       <Avatar testID="avatar-36" name="陈智源" size={36} />
+      <If when={!TOUCH}>
+        <Avatar testID="avatar-portrait" fallbackTestID="avatar-portrait-initials" name="Morgan White" size={96} shape="rounded" />
+      </If>
     </View>
   )
 }
@@ -75,7 +78,7 @@ export function AvatarFallback() {
 
 ### 形状
 
-默认 circle 正圆：客户、坐席、侧栏自己的头像、消息流、通知、审批，业务里的头像都用它。shape="rounded" 是圆角方形，圆角随边长分档（约边长五分之一），角标贴外框角；库保留它，业务不传。24 及以下的小头像（图标栏自己的头像）配 PresenceDot size="sm"：8 的点、1.5 的实色描边，锚点沿 45° 线往外推 2pt，不压首字。
+列表、消息和身份栏用默认的 circle 正圆。展开查看大图可用 shape="rounded" 圆角方形，圆角随边长分档，最大 14 点，角标贴外框角。24 及以下的小头像（图标栏自己的头像）配 PresenceDot size="sm"：8 的点、1.5 的实色描边，锚点沿 45° 线往外推 2pt，不压首字。
 
 ```tsx
 import { View } from 'nsh'
@@ -291,7 +294,7 @@ export function AvatarPressable() {
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — |  |
 | `size` | `number` | — |  |
-| `shape` | `'circle' \| 'rounded'` | — | 形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
+| `shape` | `'circle' \| 'rounded'` | — | 默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
 | `badge` | `JSX.Element` | — | 右下角的角标（在线点、渠道）：圆头像上中心落在圆周右下 45° 处，圆角方形贴右下角 |
 | `topBadge` | `JSX.Element` | — | 右上角的角标，可与右下角 badge 同时显示（在线状态和来源渠道）：圆头像上中心落在圆周右上 45° 处，圆角方形贴右上角 |
@@ -303,6 +306,7 @@ export function AvatarPressable() {
 | `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
+| `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |
 | `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |
 
 \* 必填

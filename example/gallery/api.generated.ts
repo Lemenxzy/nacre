@@ -115,7 +115,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "shape",
       "type": "'circle' | 'rounded'",
       "required": false,
-      "doc": "形状：默认 circle 正圆，业务里的头像（客户、坐席、侧栏自己的头像）都用它；rounded 是圆角方形，圆角随边长分档（约边长五分之一）。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角"
+      "doc": "默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角"
     },
     {
       "name": "self",
@@ -181,6 +181,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false
+    },
+    {
+      "name": "onImageError",
+      "type": "(src: string) => void",
+      "required": false,
+      "doc": "图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像）"
     },
     {
       "name": "fallbackTestID",

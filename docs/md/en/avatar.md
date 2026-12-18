@@ -30,13 +30,13 @@ export function AvatarUsage() {
 
 ### Sizes
 
-size is the side length, 28 by default on desktop and 40 on phones; 36 in the chat list, 24 inline. The initial steps with the side length: caption up to 24, small up to 32, body up to 40, title above that.
+The default size is 28 on desktop and 40 on phones. Use 36 in the chat list and 24 inline. Initials use caption up to 24, small up to 32, body up to 40 and title above that. Desktop avatars 64 pt and larger use one third of their width for the initials.
 
 Phone: On phones an avatar without size is 40 (the list avatar size in Ionic and antd-mobile); the example sets 24 / 28 / 36 explicitly.
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar, TOUCH } from 'nacre'
 
 export function AvatarSizes() {
   return (
@@ -44,6 +44,9 @@ export function AvatarSizes() {
       <Avatar name="Chen Zhiyuan" size={24} />
       <Avatar name="Chen Zhiyuan" size={28} />
       <Avatar testID="avatar-36" name="Chen Zhiyuan" size={36} />
+      <If when={!TOUCH}>
+        <Avatar testID="avatar-portrait" fallbackTestID="avatar-portrait-initials" name="Morgan White" size={96} shape="rounded" />
+      </If>
     </View>
   )
 }
@@ -75,7 +78,7 @@ export function AvatarFallback() {
 
 ### Shapes
 
-The default circle is for every avatar in the app: customers, agents, your own avatar in the sidebar, the message stream, notifications, approvals. shape="rounded" is a rounded square whose radius steps with the size (about a fifth of the side), with badges in its corners; the library keeps it, the app does not pass it. Small avatars of 24 and below (your own avatar in the rail) take PresenceDot size="sm": an 8 pt dot with a solid 1.5 pt ring, its anchor pushed 2 pt outward along the 45° line so it stays clear of the initials.
+Use the default circle in lists, messages and profile headers. Use shape="rounded" for an expanded profile picture. Its corner radius scales up to 14 pt, with badges in the corners. Small avatars of 24 and below (your own avatar in the rail) take PresenceDot size="sm": an 8 pt dot with a solid 1.5 pt ring, its anchor pushed 2 pt outward along the 45° line so it stays clear of the initials.
 
 ```tsx
 import { View } from 'nsh'
@@ -303,6 +306,7 @@ export function AvatarPressable() {
 | `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
+| `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |
 | `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |
 
 \* required

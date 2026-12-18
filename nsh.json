@@ -1,6 +1,6 @@
 {
   "name": "nacre",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "nsh": ">=0.7.0",
   "exports": {
     "nacre": "index.ts",

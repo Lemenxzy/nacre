@@ -1,6 +1,6 @@
 // 头像形状（库内部用，不从入口导出）：Avatar 与 AvatarCropper 的遮罩、预览同一个形状
 
-/** 头像形状：circle 正圆（默认，业务里的头像都用它）；rounded 圆角方形（Slack、微信式），库保留给需要的场景 */
+/** 默认 circle 正圆，展开查看大图时可用 rounded 圆角方形 */
 export type AvatarShape = 'circle' | 'rounded'
 
 /**

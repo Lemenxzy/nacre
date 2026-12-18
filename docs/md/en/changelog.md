@@ -4,6 +4,18 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.3 (2026-12-18)
+
+Additions and improvements only; code written for 0.3.2 needs no changes.
+
+### Added
+
+- `Avatar` adds `onImageError(src)`: called with the failed address when the image fails to load, so the caller can switch to a fallback image.
+
+### Improvements
+
+- On desktop, an `Avatar` of 64 or larger scales its initials to a third of its size, like the person glyph, so two wide letters still fit; suited to an expanded large avatar (optionally with `shape="rounded"`).
+
 ## 0.3.2 (2026-12-18)
 
 Additions and fixes only; code written for 0.3.1 needs no changes.
