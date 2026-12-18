@@ -456,6 +456,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.3.4（2026-12-18）
+
+只有新增与修复，0.3.3 的代码不用改。
+
+### 新增
+
+- `ListRow` 新增 `selectOnPress`：按下就选中的主从列表（左列表右详情）不画按下底，切换时不再闪一下灰。
+
+### 修复
+
+- `RevealableValue` 的 `truncate` 传 `false` 时，脱敏值和明文都可以换行，长邮箱能完整核对；默认仍只截断脱敏值。
+
 ## 0.3.3（2026-12-18）
 
 只有新增与改进，0.3.2 的代码不用改。
@@ -8574,7 +8586,7 @@ export function CopyButtonUsage() {
 | `copyable` | `boolean` | — |  |
 | `copyMode` | `'button' \| 'text'` | — | 复制入口：button（默认）在眼睛后面放复制图标；text 点值本身就复制（同 CopyText），字段表这类整段值可点的场景用。挂载时定，之后不切换 |
 | `hoverCopy` | `boolean` | — |  |
-| `truncate` | `boolean` | — |  |
+| `truncate` | `boolean` | — | 默认只截断脱敏值。传 false 允许脱敏值和明文都换行，传 true 让两者都保持单行。 |
 | `textClass` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `copyTestID` | `string` | — |  |
@@ -11668,6 +11680,7 @@ export function ListFixedHeight() {
 | `focusable` | `boolean` | — | 没有 onPress 也要进 Tab 序列时给 true；给了 onPress 默认就是停靠点 |
 | `role` | `'button' \| 'link'` | `'button'` | button（默认，有 onPress 时）/ link（打开外部页面） |
 | `onPress` | `() => void` | — |  |
+| `selectOnPress` | `boolean` | — | 按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰； 这类行按下立刻变选中，选中底本身就是反馈 |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键 / Shift+F10：在 e.pagePosition 弹菜单；落在 actions 上的右键不会到这里 |
 | `onHoverChange` | `(hovered: boolean) => void` | — | 悬停进出整行（含 actions）：content 里只在悬停时显现的次要控件用它；行尾独立操作直接放 actions |
 | `onFocus` | `() => void` | — | 主点击区拿到 / 失去键盘焦点 |

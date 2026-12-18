@@ -4,6 +4,18 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.4 (2026-12-18)
+
+Additions and fixes only; code written for 0.3.3 needs no changes.
+
+### Added
+
+- `ListRow` adds `selectOnPress`: in master-detail lists where pressing a row selects it, no pressed fill is drawn, so switching rows no longer flashes grey.
+
+### Fixes
+
+- `RevealableValue` with `truncate={false}` lets both the masked value and the revealed value wrap, so a long email can be checked in full; by default only the masked value is truncated.
+
 ## 0.3.3 (2026-12-18)
 
 Additions and improvements only; code written for 0.3.2 needs no changes.

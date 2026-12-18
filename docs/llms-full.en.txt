@@ -456,6 +456,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.4 (2026-12-18)
+
+Additions and fixes only; code written for 0.3.3 needs no changes.
+
+### Added
+
+- `ListRow` adds `selectOnPress`: in master-detail lists where pressing a row selects it, no pressed fill is drawn, so switching rows no longer flashes grey.
+
+### Fixes
+
+- `RevealableValue` with `truncate={false}` lets both the masked value and the revealed value wrap, so a long email can be checked in full; by default only the masked value is truncated.
+
 ## 0.3.3 (2026-12-18)
 
 Additions and improvements only; code written for 0.3.2 needs no changes.
@@ -8574,7 +8586,7 @@ export function CopyButtonUsage() {
 | `copyable` | `boolean` | — |  |
 | `copyMode` | `'button' \| 'text'` | — | Where copying happens. button (the default) places a copy icon after the eye button; text copies when the value itself is pressed, like CopyText, for field tables where the whole value is pressable. Set when the component is created. |
 | `hoverCopy` | `boolean` | — |  |
-| `truncate` | `boolean` | — |  |
+| `truncate` | `boolean` | — | By default, only masked values are truncated. Set to false to wrap both masked and revealed values, or true to keep both on one line. |
 | `textClass` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `copyTestID` | `string` | — |  |
@@ -11668,6 +11680,7 @@ export function ListFixedHeight() {
 | `focusable` | `boolean` | — | 没有 onPress 也要进 Tab 序列时给 true；给了 onPress 默认就是停靠点 |
 | `role` | `'button' \| 'link'` | `'button'` | button（默认，有 onPress 时）/ link（打开外部页面） |
 | `onPress` | `() => void` | — |  |
+| `selectOnPress` | `boolean` | — | 按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰； 这类行按下立刻变选中，选中底本身就是反馈 |
 | `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键 / Shift+F10：在 e.pagePosition 弹菜单；落在 actions 上的右键不会到这里 |
 | `onHoverChange` | `(hovered: boolean) => void` | — | 悬停进出整行（含 actions）：content 里只在悬停时显现的次要控件用它；行尾独立操作直接放 actions |
 | `onFocus` | `() => void` | — | 主点击区拿到 / 失去键盘焦点 |

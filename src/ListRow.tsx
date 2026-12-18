@@ -60,6 +60,11 @@ export type ListRowProps = {
   /** button（默认，有 onPress 时）/ link（打开外部页面） */
   role?: 'button' | 'link'
   onPress?: () => void
+  /**
+   * 按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰；
+   * 这类行按下立刻变选中，选中底本身就是反馈
+   */
+  selectOnPress?: boolean
   /** 右键 / Shift+F10：在 e.pagePosition 弹菜单；落在 actions 上的右键不会到这里 */
   onContextMenu?: (e: ContextMenuEvent) => void
   /** 悬停进出整行（含 actions）：content 里只在悬停时显现的次要控件用它；行尾独立操作直接放 actions */
@@ -216,7 +221,7 @@ export function ListRow(props: ListRowProps) {
           'h-(--control-h-md)': !TOUCH && compact() && !fixed(),
           'h-11': TOUCH && compact() && !fixed(),
           'min-h-11': TOUCH && interactive() && !fixed(),
-          'active:bg-selected-tint': pressable() && props.selected !== true,
+          'active:bg-selected-tint': pressable() && props.selected !== true && props.selectOnPress !== true,
         }}
         style={{ paddingRight: padRight(), height: fixed() ? props.height : undefined }}
         hitSlop={touchSlop()}

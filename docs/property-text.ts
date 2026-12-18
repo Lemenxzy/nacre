@@ -26,6 +26,7 @@ const english: Record<string, Record<string, string>> = {
     selectedTint: 'Fill the whole selected row with the selection tint, for candidate lists where many rows share a screen and the choice must stand out. Without it only the radio dot changes.',
   },
   RevealableValue: {
+    truncate: 'By default, only masked values are truncated. Set to false to wrap both masked and revealed values, or true to keep both on one line.',
     copyMode: 'Where copying happens. button (the default) places a copy icon after the eye button; text copies when the value itself is pressed, like CopyText, for field tables where the whole value is pressable. Set when the component is created.',
   },
   Dialog: {

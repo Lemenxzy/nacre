@@ -301,7 +301,7 @@ export function CopyButtonUsage() {
 | `copyable` | `boolean` | — |  |
 | `copyMode` | `'button' \| 'text'` | — | 复制入口：button（默认）在眼睛后面放复制图标；text 点值本身就复制（同 CopyText），字段表这类整段值可点的场景用。挂载时定，之后不切换 |
 | `hoverCopy` | `boolean` | — |  |
-| `truncate` | `boolean` | — |  |
+| `truncate` | `boolean` | — | 默认只截断脱敏值。传 false 允许脱敏值和明文都换行，传 true 让两者都保持单行。 |
 | `textClass` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `copyTestID` | `string` | — |  |

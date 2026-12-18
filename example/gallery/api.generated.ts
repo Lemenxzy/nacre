@@ -4651,6 +4651,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "selectOnPress",
+      "type": "boolean",
+      "required": false,
+      "doc": "按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰； 这类行按下立刻变选中，选中底本身就是反馈"
+    },
+    {
       "name": "onContextMenu",
       "type": "(e: ContextMenuEvent) => void",
       "required": false,
@@ -6150,7 +6156,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "truncate",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "默认只截断脱敏值。传 false 允许脱敏值和明文都换行，传 true 让两者都保持单行。"
     },
     {
       "name": "textClass",

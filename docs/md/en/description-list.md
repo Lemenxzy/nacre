@@ -301,7 +301,7 @@ export function CopyButtonUsage() {
 | `copyable` | `boolean` | — |  |
 | `copyMode` | `'button' \| 'text'` | — | Where copying happens. button (the default) places a copy icon after the eye button; text copies when the value itself is pressed, like CopyText, for field tables where the whole value is pressable. Set when the component is created. |
 | `hoverCopy` | `boolean` | — |  |
-| `truncate` | `boolean` | — |  |
+| `truncate` | `boolean` | — | By default, only masked values are truncated. Set to false to wrap both masked and revealed values, or true to keep both on one line. |
 | `textClass` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `copyTestID` | `string` | — |  |

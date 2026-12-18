@@ -1,5 +1,5 @@
 // covers: DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -57,6 +57,16 @@ test('CopyButton：常驻钮可直接复制；reveal 钮可 Tab 聚焦', async (
   expect(app.accessibility('id:copy-button-reveal')?.label).toBe('复制会话编号')
   await app.press('id:copy-button-reveal')
   expect(app.clipboard()).toBe('C202611050002')
+})
+
+test('允许换行的长邮箱脱敏时也能读到域名，只有查看后可复制', async () => {
+  const app = await open('./fixtures/revealable-wrap.tsx', { platform: 'macos', width: 320, height: 240 })
+  await app.waitFor('id:wrap-reveal')
+  expect(app.layout('id:wrap')!.height).toBeGreaterThan(app.layout('id:single')!.height)
+  expect(app.shows('id:copy')).toBe(false)
+  await app.press('id:wrap-reveal')
+  await app.press('id:copy')
+  expect(app.clipboard()).toBe('chris@customer-relations.example.com')
 })
 
 test('脱敏时隐藏复制入口，查看后可复制，收起后撤下明文', async () => {

@@ -8,6 +8,18 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.3.4（2026-12-18）
+
+只有新增与修复，0.3.3 的代码不用改。
+
+### 新增
+
+- \`ListRow\` 新增 \`selectOnPress\`：按下就选中的主从列表（左列表右详情）不画按下底，切换时不再闪一下灰。
+
+### 修复
+
+- \`RevealableValue\` 的 \`truncate\` 传 \`false\` 时，脱敏值和明文都可以换行，长邮箱能完整核对；默认仍只截断脱敏值。
+
 ## 0.3.3（2026-12-18）
 
 只有新增与改进，0.3.2 的代码不用改。
@@ -123,6 +135,18 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.3.4 (2026-12-18)
+
+Additions and fixes only; code written for 0.3.3 needs no changes.
+
+### Added
+
+- \`ListRow\` adds \`selectOnPress\`: in master-detail lists where pressing a row selects it, no pressed fill is drawn, so switching rows no longer flashes grey.
+
+### Fixes
+
+- \`RevealableValue\` with \`truncate={false}\` lets both the masked value and the revealed value wrap, so a long email can be checked in full; by default only the masked value is truncated.
 
 ## 0.3.3 (2026-12-18)
 
