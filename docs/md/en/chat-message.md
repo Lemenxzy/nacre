@@ -335,6 +335,7 @@ export function ChatMessageDelivery() {
 | `timeTestID` | `string` | — |  |
 | `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
 | `children` * | `JSX.Element` | — |  |
 
 \* required

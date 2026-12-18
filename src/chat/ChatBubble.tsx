@@ -1,4 +1,4 @@
-import { Text, View, reduceMotion, token } from 'nsh'
+import { Text, View, platform, reduceMotion, token } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from '../HelpTip'
 import type { ColorToken } from '../Icon'
@@ -61,6 +61,11 @@ export type ChatBubbleProps = {
   /** 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 */
   status?: JSX.Element
   testID?: string
+  /**
+   * 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。
+   * 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层
+   */
+  wrapSurface?: (surface: JSX.Element, layoutClass: string) => JSX.Element
   children: JSX.Element
 }
 
@@ -96,6 +101,15 @@ export function bubbleRadii(props: BubbleShape): CornerRadii {
 }
 
 /**
+ * iOS 系统上下文菜单浮起包装里的气泡时，按气泡图层的遮罩裁轮廓：成组收角的过渡裁剪（clip-path 只圆靠发送人一侧的下角）会被当成整个轮廓，另外三个角露出方角白底（FINDINGS 183）。
+ * 有包装时 iOS 不挂这段过渡，直接用圆角
+ */
+const IOS = platform.os === 'ios'
+
+/** 气泡面在行里的伸缩约束：wrapSurface 包了一层时由包装的最外层接着 */
+const SURFACE_LAYOUT = 'shrink min-w-0 max-w-full'
+
+/**
  * 消息气泡：桌面圆角 16、触控圆角 18，连续消息仅在发送人一侧收紧相邻的角。
  * 组首（first，或不成组的单独一条）在气泡外上方写一行组头：对方「名字 时间」靠左，我方「时间 名字」靠右；气泡里只有引用和正文。
  * 组头与气泡的发送人一侧外沿对齐。组内其余气泡悬停时显示完整时间（timeTooltip）。送达状态在气泡朝消息区中间的一侧，对齐最后一行。
@@ -125,10 +139,11 @@ export function ChatBubble(props: ChatBubbleProps) {
     ? { borderRadius: COMPACT_RADIUS + outset }
     : bubbleCorners(outgoing(), props.first, props.last, outset)
   const mediaCorners = () => props.quote ? { ...corners(), borderTopLeftRadius: 0, borderTopRightRadius: 0 } : corners()
+  const liftedByMenu = IOS && !!props.wrapSurface
   const shape = () => {
     // 焦点环和定位圈都在气泡外，不能被过渡轮廓裁掉。
     if (props.last === undefined || variant() === 'compact' || props.onPress || props.current !== undefined
-      || locate?.flash() || ring() || reduceMotion()) return corners()
+      || locate?.flash() || ring() || reduceMotion() || liftedByMenu) return corners()
     return { ...corners(), ...bubbleJoin(outgoing(), props.last) }
   }
   const surface = () => {
@@ -169,6 +184,36 @@ export function ChatBubble(props: ChatBubbleProps) {
   )
   // 组内不写时间的气泡：悬停气泡看完整时间
   const tip = () => props.tooltip ?? (showHeader() ? undefined : props.timeTooltip)
+  const surfaceView = () => (
+    <View testID={props.testID} ref={(node) => locate?.bubbleRef?.(node)} role={props.onPress ? 'button' : undefined}
+      focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={props.current === undefined ? undefined : { selected: props.current }}
+      tooltip={textTooltip(tip())} onPress={props.onPress}
+      style={shape()}
+      class={`relative ${SURFACE_LAYOUT} ${surface()} ${border()} ${props.onPress ? `${FOCUS_RING} ${POINTER}` : ''}`}>
+      <If when={variant() === 'media'}>
+        {quote(`${BUBBLE_PX} ${TOUCH ? 'mt-2.5' : 'mt-2'}`)}
+        <View
+          class="relative min-w-0 max-w-full overflow-hidden"
+          style={mediaCorners()}
+        >
+          {props.children}
+          {/* 让浅色截图和页面底分开，描边不占图片尺寸，也不挡预览操作。 */}
+          <View class="absolute inset-0 border border-border/60" style={{ ...mediaCorners(), pointerEvents: 'none' }} />
+        </View>
+      </If>
+      <If when={variant() !== 'media'}>
+        {quote('')}
+        <View class="min-w-0 max-w-full">{props.children}</View>
+      </If>
+      <If when={locate?.flash()}>
+        <LocateRing testID={locate?.testID()} hug corners={corners(2)} />
+      </If>
+      <If when={ring()}>
+        <View testID={props.testID ? `${props.testID}-ring` : undefined} class={`absolute border ${ring()}`} style={{ ...corners(), left: 0, right: 0, top: 0, bottom: 0, pointerEvents: 'none' }} />
+      </If>
+    </View>
+  )
   return (
     <View class="min-w-0 max-w-full" classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
       <If when={showHeader()}>{header()}</If>
@@ -183,34 +228,7 @@ export function ChatBubble(props: ChatBubbleProps) {
             {props.status}
           </View>
         </If>
-        <View testID={props.testID} ref={(node) => locate?.bubbleRef?.(node)} role={props.onPress ? 'button' : undefined}
-          focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
-          accessibilityState={props.current === undefined ? undefined : { selected: props.current }}
-          tooltip={textTooltip(tip())} onPress={props.onPress}
-          style={shape()}
-          class={`relative shrink min-w-0 max-w-full ${surface()} ${border()} ${props.onPress ? `${FOCUS_RING} ${POINTER}` : ''}`}>
-          <If when={variant() === 'media'}>
-            {quote(`${BUBBLE_PX} ${TOUCH ? 'mt-2.5' : 'mt-2'}`)}
-            <View
-              class="relative min-w-0 max-w-full overflow-hidden"
-              style={mediaCorners()}
-            >
-              {props.children}
-              {/* 让浅色截图和页面底分开，描边不占图片尺寸，也不挡预览操作。 */}
-              <View class="absolute inset-0 border border-border/60" style={{ ...mediaCorners(), pointerEvents: 'none' }} />
-            </View>
-          </If>
-          <If when={variant() !== 'media'}>
-            {quote('')}
-            <View class="min-w-0 max-w-full">{props.children}</View>
-          </If>
-          <If when={locate?.flash()}>
-            <LocateRing testID={locate?.testID()} hug corners={corners(2)} />
-          </If>
-          <If when={ring()}>
-            <View testID={props.testID ? `${props.testID}-ring` : undefined} class={`absolute border ${ring()}`} style={{ ...corners(), left: 0, right: 0, top: 0, bottom: 0, pointerEvents: 'none' }} />
-          </If>
-        </View>
+        {props.wrapSurface ? props.wrapSurface(surfaceView(), SURFACE_LAYOUT) : surfaceView()}
       </View>
     </View>
   )

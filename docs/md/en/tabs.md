@@ -316,9 +316,9 @@ export function TabsRailLayouts() {
 }
 ```
 
-### Closable document tabs
+### Close and reorder documents
 
-Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The overflow menu keeps the current document visible. onClose reports the target. The parent handles unsaved changes and selects the next document.
+Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The current document stays visible. Supply onReorder to drag visible documents. On drop it returns the full order, including home and overflow items. Update items in that order and keep the current selection. onClose reports the target. The parent handles unsaved changes and selects the next document.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -340,6 +340,7 @@ export function TabsDocuments() {
           ...files().map((item) => ({ ...item, closeLabel: 'Close' + ' ' + item.label })),
         ]}
         value={current()} onChange={(value) => current.set(value)}
+        onReorder={(order) => files.update((items) => [...items].sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)))}
         onClose={(id) => {
           files.update((items) => items.filter((item) => item.value !== id))
           if (current() === id) current.set(files()[0]?.value ?? 'home')
@@ -358,6 +359,7 @@ export function TabsDocuments() {
 | Tab | The group is one Tab stop: entering lands on the current tab; Tab again reaches “More”, again leaves |
 | ← → | Move between the visible tabs and switch at once, wrapping at the ends |
 | Home / End | Go to the first / last visible tab and switch to it |
+| Ctrl+Shift+← / → | With onReorder, move the focused document one place left or right, including past overflow items. Home stays fixed. |
 | Space / Return | On “More”: open the menu, ↑↓ to pick, Return to switch |
 | ↑ ↓ / ← → | In a rail, arrows along its axis switch panes and wrap at the ends. Home and End select the first and last tabs. The rail is one Tab stop. |
 | Space / Return | On the current tab in a collapsible rail, close the panel and keep focus in the rail. |
@@ -408,6 +410,7 @@ export function TabsDocuments() {
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 | `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
+| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
 
 \* required
 

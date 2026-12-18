@@ -901,6 +901,10 @@
           "action": "到第一项 / 最后一个可见项并切过去"
         },
         {
+          "keys": "Ctrl+Shift+← / →",
+          "action": "启用 onReorder 后，向左或右移动聚焦的文档一位，包括移到溢出项所在的位置。首页固定。"
+        },
+        {
           "keys": "Space / Return",
           "action": "在「更多」上：打开菜单，↑↓ 选、回车切过去"
         },
@@ -946,6 +950,10 @@
           "action": "Go to the first / last visible tab and switch to it"
         },
         {
+          "keys": "Ctrl+Shift+← / →",
+          "action": "With onReorder, move the focused document one place left or right, including past overflow items. Home stays fixed."
+        },
+        {
           "keys": "Space / Return",
           "action": "On “More”: open the menu, ↑↓ to pick, Return to switch"
         },
@@ -977,7 +985,8 @@
         "用底部导航切换某一块内容里的局部视图。"
       ],
       "a11y": [
-        "每个目的地提供文字标签。当前项在底部导航的页签组中读作选中。"
+        "每个目的地提供文字标签。当前项在底部导航的页签组中读作选中。",
+        "tab 栏旁的圆钮只有图标，要给 label，读屏读它。"
       ]
     },
     "en": {
@@ -989,7 +998,8 @@
         "Use a bottom bar to switch between sections of one view."
       ],
       "a11y": [
-        "Give each destination a text label. The bottom tab list exposes the current destination as selected."
+        "Give each destination a text label. The bottom tab list exposes the current destination as selected.",
+        "The round button beside the tab bar shows only an icon, so give it a label for screen readers."
       ]
     }
   },

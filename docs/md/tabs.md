@@ -316,9 +316,9 @@ export function TabsRailLayouts() {
 }
 ```
 
-### 可关闭的文档页签
+### 关闭和排列文档页签
 
-variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。其他项各自关闭。可见项随可用宽度分配，溢出菜单始终让当前页可见。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
+variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。当前页始终可见。传入 onReorder 即可拖动可见文档，松手时回传含首页与溢出项的完整顺序。调用方按此更新 items，保留当前选中项。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -340,6 +340,7 @@ export function TabsDocuments() {
           ...files().map((item) => ({ ...item, closeLabel: '关闭' + ' ' + item.label })),
         ]}
         value={current()} onChange={(value) => current.set(value)}
+        onReorder={(order) => files.update((items) => [...items].sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)))}
         onClose={(id) => {
           files.update((items) => items.filter((item) => item.value !== id))
           if (current() === id) current.set(files()[0]?.value ?? 'home')
@@ -358,6 +359,7 @@ export function TabsDocuments() {
 | Tab | 整组只停一次：进组落在当前项；再按到「更多」，再按离开 |
 | ← → | 在可见的项之间移动并直接切过去，到头回绕 |
 | Home / End | 到第一项 / 最后一个可见项并切过去 |
+| Ctrl+Shift+← / → | 启用 onReorder 后，向左或右移动聚焦的文档一位，包括移到溢出项所在的位置。首页固定。 |
 | Space / Return | 在「更多」上：打开菜单，↑↓ 选、回车切过去 |
 | ↑ ↓ / ← → | 图标页签沿排列方向切换面板，到头回绕。Home / End 直接选首尾，整组占一个 Tab 停点。 |
 | Space / Return | 在可收起的图标页签上按当前项，收起面板；焦点留在栏中。 |
@@ -408,6 +410,7 @@ export function TabsDocuments() {
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 | `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
+| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
 
 \* 必填
 

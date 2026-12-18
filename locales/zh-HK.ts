@@ -105,6 +105,7 @@ export const zhHK: Record<UiTextKey, string> = {
   'ui.table.sort_desc': '降序',
   'ui.table.columns_button': '欄',
   'ui.tabs.more': '更多',
+  'ui.tabs.reorder': '按 Ctrl 和 Shift 加左右方向鍵移動分頁',
   'ui.composer.send': '發送',
   'ui.composer.stop': '停止',
   'ui.composer.remove_chip': '移除',

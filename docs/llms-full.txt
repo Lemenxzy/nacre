@@ -456,6 +456,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.3.2（2026-12-18）
+
+只有新增与修复，0.3.1 的代码不用改。
+
+### 新增
+
+- `Tabs` 的 `variant="document"` 新增 `onReorder`：传入后可左右拖动文档页签，相邻页签让位，松手时回传含首页和溢出项的完整顺序；键盘用 Ctrl+Shift+← / → 移动聚焦的页签。首页固定，选中项不变。
+
+### 修复
+
+- `QueryTable` 所在页面隐藏后交出焦点，不再截走其他页面的 ⌘C 复制。
+
 ## 0.3.1（2026-12-18）
 
 只有新增与改进，0.3.0 的代码不用改。
@@ -4453,9 +4465,9 @@ export function TabsRailLayouts() {
 }
 ```
 
-### 可关闭的文档页签
+### 关闭和排列文档页签
 
-variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。其他项各自关闭。可见项随可用宽度分配，溢出菜单始终让当前页可见。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
+variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。当前页始终可见。传入 onReorder 即可拖动可见文档，松手时回传含首页与溢出项的完整顺序。调用方按此更新 items，保留当前选中项。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -4477,6 +4489,7 @@ export function TabsDocuments() {
           ...files().map((item) => ({ ...item, closeLabel: '关闭' + ' ' + item.label })),
         ]}
         value={current()} onChange={(value) => current.set(value)}
+        onReorder={(order) => files.update((items) => [...items].sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)))}
         onClose={(id) => {
           files.update((items) => items.filter((item) => item.value !== id))
           if (current() === id) current.set(files()[0]?.value ?? 'home')
@@ -4495,6 +4508,7 @@ export function TabsDocuments() {
 | Tab | 整组只停一次：进组落在当前项；再按到「更多」，再按离开 |
 | ← → | 在可见的项之间移动并直接切过去，到头回绕 |
 | Home / End | 到第一项 / 最后一个可见项并切过去 |
+| Ctrl+Shift+← / → | 启用 onReorder 后，向左或右移动聚焦的文档一位，包括移到溢出项所在的位置。首页固定。 |
 | Space / Return | 在「更多」上：打开菜单，↑↓ 选、回车切过去 |
 | ↑ ↓ / ← → | 图标页签沿排列方向切换面板，到头回绕。Home / End 直接选首尾，整组占一个 Tab 停点。 |
 | Space / Return | 在可收起的图标页签上按当前项，收起面板；焦点留在栏中。 |
@@ -4545,6 +4559,7 @@ export function TabsDocuments() {
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 | `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
+| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
 
 \* 必填
 
@@ -4571,23 +4586,23 @@ export function TabsDocuments() {
 
 # 标题栏与底部导航
 
-> 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。
+> 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地，TouchTabBarAction 是 tab 栏右侧单独的一颗圆钮（如搜索）。底部导航为安全区留白，支持显示未读计数。
 
-状态：experimental，组件：TouchNavigationBar、TouchTabBar
+状态：experimental，组件：TouchNavigationBar、TouchTabBar、TouchTabBarAction
 
 ## 引入
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 ```
 
 ## 切换一级页面
 
-点底部「会话」或「我的」切换页面。顶部标题和底部选中项都取自同一份状态。
+点底部「会话」或「我的」切换页面。顶部标题和底部选中项都取自同一份状态。右侧圆钮是 tab 栏旁的单独操作。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 
 export function TouchNavigationUsage() {
   const tabs = () => [
@@ -4595,9 +4610,12 @@ export function TouchNavigationUsage() {
     { value: 'me', label: '我的', icon: 'user' as const, testID: 'touch-example-me' },
   ]
   const page = signal('chats')
+  const searching = signal(false)
+  const searchLabel = () => '搜索'
   return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
-    <TouchNavigationBar testID="touch-example-title" title={tabs().find((t) => t.value === page())!.label} />
-    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
+    <TouchNavigationBar testID="touch-example-title" title={searching() ? searchLabel() : tabs().find((t) => t.value === page())!.label} />
+    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => { searching.set(false); page.set(v) }} />
+    <TouchTabBarAction testID="touch-example-search" icon="search" label={searchLabel()} onPress={() => searching.set(true)} />
   </View>
 }
 ```
@@ -4605,6 +4623,7 @@ export function TouchNavigationUsage() {
 ## 无障碍
 
 - 每个目的地提供文字标签。当前项在底部导航的页签组中读作选中。
+- tab 栏旁的圆钮只有图标，要给 label，读屏读它。
 
 ## 该用 / 不该用
 
@@ -4638,6 +4657,18 @@ export function TouchNavigationUsage() {
 | `tabs` * | `readonly TouchTab<V>[]` | — |  |
 | `onChange` * | `(value: V) => void` | — |  |
 | `testID` | `string` | — |  |
+
+\* 必填
+
+### TouchTabBarAction
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `icon` * | `IconName` | — |  |
+| `label` * | `string` | — |  |
+| `onPress` * | `() => void` | — |  |
+| `testID` | `string` | — |  |
+| `bottom` | `number` | — | 离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同） |
 
 \* 必填
 
@@ -15203,9 +15234,11 @@ export function TouchSheetSearch() {
 | `testID` | `string` | — |  |
 | `placeholder` | `string` | — |  |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `autoFocus` | `boolean` | — | 出现时就聚焦并弹出键盘（专门的搜索页）；面板里的搜索框不要设，免得一打开就顶起键盘 |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
+| `surface` | `'secondary' \| 'card' \| 'glass'` | — | 页面底为 plane 时可用 card 加强对比；`glass` 是浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回半透明底 + 模糊），用在玻璃顶栏里。选择面板里的搜索框跟随面板材质。 |
+| `size` | `'sm' \| 'md'` | `'sm'` | 高度档：`sm` 36 用在面板和列表里；`md` 44 给整页搜索的顶栏（专门的搜索页，框是这一屏的主角） |
 
 \* 必填
 
@@ -16158,6 +16191,7 @@ export function ChatMessageDelivery() {
 | `timeTestID` | `string` | — |  |
 | `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
 | `children` * | `JSX.Element` | — |  |
 
 \* 必填

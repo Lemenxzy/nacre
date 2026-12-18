@@ -21,6 +21,45 @@ test('文档页签支持方向键切换，关闭后台页不切走，最后保�
   expect(app.shows('id:tabs-files-home-close')).toBe(false)
 })
 
+test('拖动文档页签改变顺序，固定首页，拖动后台文档不会选中它', async () => {
+  const app = await openPage('tabs')
+  await app.waitFor('id:tabs-files-second')
+  const home = 'id:tabs-files-home'
+  const first = 'id:tabs-files-first'
+  const second = 'id:tabs-files-second'
+  const x = (id: string) => app.layout(id)!.x
+  await app.drag(second, { x: -30 })
+  expect(selectedOf(app, first)).toBe(true)
+  expect(x(first)).toBeLessThan(x(second))
+  await app.drag(second + '-close', first)
+  expect(x(first)).toBeLessThan(x(second))
+  await app.drag(second, home)
+  await app.waitUntil(() => x(second) < x(first))
+  expect(selectedOf(app, first)).toBe(true)
+  await app.drag(home, first)
+  expect(x(home)).toBeLessThan(x(second))
+  await app.drag(second, first)
+  await app.waitUntil(() => x(first) < x(second))
+  expect(x(home)).toBeLessThan(x(first))
+  await app.press(second)
+  expect(selectedOf(app, second)).toBe(true)
+  await app.press(first + '-close')
+  expect(app.shows(first)).toBe(false)
+})
+
+test('聚焦文档后可用 Ctrl+Shift 加左右键调整顺序，普通方向键按新顺序切换', async () => {
+  const app = await openPage('tabs')
+  const first = 'id:tabs-files-first'
+  const second = 'id:tabs-files-second'
+  await app.waitFor(second)
+  await app.press(first)
+  await app.keyboard.press('ctrl+shift+right')
+  expect(selectedOf(app, first)).toBe(true)
+  expect(app.layout(first)!.x).toBeGreaterThan(app.layout(second)!.x)
+  await app.keyboard.press('left')
+  expect(selectedOf(app, second)).toBe(true)
+})
+
 test('文档首页随语言内容调整占宽，其他标签仍可切换', async () => {
   const app = await openPage('tabs')
   await app.waitFor('id:tabs-files-home')

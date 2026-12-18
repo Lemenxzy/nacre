@@ -1,4 +1,4 @@
-// covers: TouchAction, TouchNavigationBar, TouchTabBar
+// covers: TouchAction, TouchNavigationBar, TouchTabBar, TouchTabBarAction
 import { expect, open, test } from 'nsh/test'
 import { shotOf } from './shotOf'
 
@@ -12,6 +12,15 @@ test('手机导航文档只列一次，底部选择同步更新顶部标题', as
   await app.press('id:touch-example-me')
   expect(app.accessibility('id:touch-example-me')?.selected).toBe(true)
   expect(app.shows('id:touch-example-title >> text:我的')).toBe(true)
+  // tab 栏旁的圆钮：与 tab 栏同一底线、在它右侧不重叠，点按触发自己的操作，不切换目的地
+  const tabs = app.layout('id:demo-touch-tabs')!
+  const action = app.layout('id:touch-example-search')!
+  expect(Math.abs(action.y + action.height - (tabs.y + tabs.height))).toBeLessThanOrEqual(1)
+  expect(action.x).toBeGreaterThanOrEqual(tabs.x + tabs.width)
+  expect(app.accessibility('id:touch-example-search')?.label).toBe('搜索')
+  await app.press('id:touch-example-search')
+  expect(app.shows('id:touch-example-title >> text:搜索')).toBe(true)
+  expect(app.accessibility('id:touch-example-me')?.selected).toBe(true)
 })
 
 for (const platform of ['ios', 'android'] as const) {

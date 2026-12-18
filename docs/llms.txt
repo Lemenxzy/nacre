@@ -79,7 +79,7 @@
 
 - [侧栏状态入口 SidebarStatusEntry](md/sidebar-status-entry.md): 侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。
 - [页签 Tabs (TabPanel)](md/tabs.md): 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="pill" 是无分隔线的胶囊文字页签，给二级视图。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
-- [标题栏与底部导航 (TouchNavigationBar, TouchTabBar)](md/touch-navigation.md): 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。
+- [标题栏与底部导航 (TouchNavigationBar, TouchTabBar, TouchTabBarAction)](md/touch-navigation.md): 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地，TouchTabBarAction 是 tab 栏右侧单独的一颗圆钮（如搜索）。底部导航为安全区留白，支持显示未读计数。
 - [侧栏 Sidebar (SidebarGroup, SidebarItem, SidebarAccount, FocusRegion)](md/sidebar.md): 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
 
 ## 菜单

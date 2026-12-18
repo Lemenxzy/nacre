@@ -1,5 +1,6 @@
 // covers: Skeleton, EmptyState, PanelLoading, RetryRow, LoadMore
 import { expect, test } from 'nsh/test'
+import { realPlatform } from 'nacre/testing'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -38,16 +39,29 @@ test('EmptyState illustration：插画代替图标徽记放在标题上方', asy
 })
 
 test('PanelLoading：挂上 300ms 内骨架透明，之后出现、不写「加载中…」，读屏仍报忙；数据回来后换成空态', async () => {
-  const app = await openPage('empty-state')
+  const app = await openPage('empty-state', { clock: {} })
   await app.waitFor('id:demo-panel-loaded')
+  // macOS 真窗口不支持暂停时钟，只在无头环境精确检查 300ms 边界。
+  const headless = !(await realPlatform(app))
+  const clock = app.clock!
+  if (headless) clock.pause()
   await app.press('id:demo-panel-reload')
   await app.waitFor('id:demo-panel-loading')
-  expect(app.viewStyle('id:demo-panel-loading-skeleton')?.opacity).toBe(0)
-  await app.waitUntil(() => app.viewStyle('id:demo-panel-loading-skeleton')?.opacity === 1)
+  const opacity = () => app.viewStyle('id:demo-panel-loading-skeleton')?.opacity
+  if (headless) {
+    expect(opacity()).toBe(0)
+    await clock.runFor(299)
+    expect(opacity()).toBe(0)
+    await clock.runFor(1)
+    expect(opacity()).toBe(1)
+  } else {
+    await app.waitUntil(() => opacity() === 1)
+  }
   expect(app.count('id:demo-panel-loading-skeleton-row-0')).toBe(1)
   expect(app.shows('text:加载中…')).toBe(false)
   expect(app.accessibility('id:demo-panel-loading')?.busy).toBe(true)
   expect(app.accessibility('id:demo-panel-loading')?.label).toBe('加载中…')
+  if (headless) clock.resume()
   await app.waitFor('id:demo-panel-loaded')
   expect(app.shows('id:demo-panel-loading')).toBe(false)
 })

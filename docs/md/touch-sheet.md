@@ -99,9 +99,11 @@ export function TouchSheetSearch() {
 | `testID` | `string` | — |  |
 | `placeholder` | `string` | — |  |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `autoFocus` | `boolean` | — | 出现时就聚焦并弹出键盘（专门的搜索页）；面板里的搜索框不要设，免得一打开就顶起键盘 |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
+| `surface` | `'secondary' \| 'card' \| 'glass'` | — | 页面底为 plane 时可用 card 加强对比；`glass` 是浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回半透明底 + 模糊），用在玻璃顶栏里。选择面板里的搜索框跟随面板材质。 |
+| `size` | `'sm' \| 'md'` | `'sm'` | 高度档：`sm` 36 用在面板和列表里；`md` 44 给整页搜索的顶栏（专门的搜索页，框是这一屏的主角） |
 
 \* 必填
 

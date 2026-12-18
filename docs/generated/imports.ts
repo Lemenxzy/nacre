@@ -17,7 +17,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "field": "import { Field, FormActions } from 'nacre'",
   "segmented": "import { Segmented } from 'nacre'",
   "tabs": "import { Tabs, TabPanel } from 'nacre'",
-  "touch-navigation": "import { TouchNavigationBar, TouchTabBar } from 'nacre'",
+  "touch-navigation": "import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'",
   "touch-swipe-row": "import { SwipeRow, closeSwipeRows } from 'nacre'",
   "media-button": "import { MediaButton } from 'nacre'",
   "media-viewer": "import { MediaViewer } from 'nacre'",

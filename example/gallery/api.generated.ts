@@ -757,6 +757,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "wrapSurface",
+      "type": "(surface: JSX.Element, layoutClass: string) => JSX.Element",
+      "required": false,
+      "doc": "包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层"
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "required": true
@@ -7918,6 +7924,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: T) => void",
       "required": false,
       "doc": "只报告目标，不选中它。由调用方决定是否关闭和下一项。"
+    },
+    {
+      "name": "onReorder",
+      "type": "(values: T[]) => void",
+      "required": false,
+      "doc": "传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。"
     }
   ],
   "Tag": [
@@ -9127,6 +9139,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "出现时就聚焦并弹出键盘（专门的搜索页）；面板里的搜索框不要设，免得一打开就顶起键盘"
+    },
+    {
       "name": "onFocus",
       "type": "() => void",
       "required": false
@@ -9138,9 +9156,16 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "surface",
-      "type": "'secondary' | 'card'",
+      "type": "'secondary' | 'card' | 'glass'",
       "required": false,
-      "doc": "页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。"
+      "doc": "页面底为 plane 时可用 card 加强对比；`glass` 是浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回半透明底 + 模糊），用在玻璃顶栏里。选择面板里的搜索框跟随面板材质。"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "required": false,
+      "doc": "高度档：`sm` 36 用在面板和列表里；`md` 44 给整页搜索的顶栏（专门的搜索页，框是这一屏的主角）",
+      "default": "'sm'"
     }
   ],
   "TouchSheet": [
@@ -9262,6 +9287,34 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false
+    }
+  ],
+  "TouchTabBarAction": [
+    {
+      "name": "icon",
+      "type": "IconName",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": true
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "required": false,
+      "doc": "离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同）"
     }
   ],
   "TouchTrigger": [

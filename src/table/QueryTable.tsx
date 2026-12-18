@@ -836,6 +836,10 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     table.focus()
     return true
   })
+  // 有焦点的 DataTable 的 ⌘C 在整个窗口生效，页面隐藏后仍会截走别页的复制（FINDINGS 181）
+  effect(() => {
+    if (!active() && untracked(gridFocus)) table?.blur()
+  })
   effect(() => {
     if (!gridFocus() || !active() || popupOpen()) return
     // 行模式的 Tab 交回系统遍历；方向键仍用于表格导航（FINDINGS 92）。

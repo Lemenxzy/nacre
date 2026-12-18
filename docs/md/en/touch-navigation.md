@@ -1,22 +1,22 @@
 # Title and tab bars
 
-> Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.
+> Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. TouchTabBarAction is a separate round button beside the tab bar, such as search. The bottom bar accounts for the safe area and supports unread counts.
 
-Status: experimental, Components: TouchNavigationBar, TouchTabBar
+Status: experimental, Components: TouchNavigationBar, TouchTabBar, TouchTabBarAction
 
 ## Import
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 ```
 
 ## Switch destinations
 
-Tap Chats or Me in the bottom bar. The title and the selected tab both follow the same state.
+Tap Chats or Me in the bottom bar. The title and the selected tab both follow the same state. The round button on the right is a separate action beside the tab bar.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 
 export function TouchNavigationUsage() {
   const tabs = () => [
@@ -24,9 +24,12 @@ export function TouchNavigationUsage() {
     { value: 'me', label: 'Me', icon: 'user' as const, testID: 'touch-example-me' },
   ]
   const page = signal('chats')
+  const searching = signal(false)
+  const searchLabel = () => 'Search'
   return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
-    <TouchNavigationBar testID="touch-example-title" title={tabs().find((t) => t.value === page())!.label} />
-    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
+    <TouchNavigationBar testID="touch-example-title" title={searching() ? searchLabel() : tabs().find((t) => t.value === page())!.label} />
+    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => { searching.set(false); page.set(v) }} />
+    <TouchTabBarAction testID="touch-example-search" icon="search" label={searchLabel()} onPress={() => searching.set(true)} />
   </View>
 }
 ```
@@ -34,6 +37,7 @@ export function TouchNavigationUsage() {
 ## Accessibility
 
 - Give each destination a text label. The bottom tab list exposes the current destination as selected.
+- The round button beside the tab bar shows only an icon, so give it a label for screen readers.
 
 ## Do / Don’t
 
@@ -67,6 +71,18 @@ export function TouchNavigationUsage() {
 | `tabs` * | `readonly TouchTab<V>[]` | — | Destinations in display order, each with a value, label, icon and optional unread count. |
 | `onChange` * | `(value: V) => void` | — | Called when the user taps a destination. |
 | `testID` | `string` | — | Test identifier for the tab list. |
+
+\* required
+
+### TouchTabBarAction
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `icon` * | `IconName` | — |  |
+| `label` * | `string` | — |  |
+| `onPress` * | `() => void` | — |  |
+| `testID` | `string` | — |  |
+| `bottom` | `number` | — | 离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同） |
 
 \* required
 

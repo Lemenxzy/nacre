@@ -8,6 +8,18 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.3.2（2026-12-18）
+
+只有新增与修复，0.3.1 的代码不用改。
+
+### 新增
+
+- \`Tabs\` 的 \`variant="document"\` 新增 \`onReorder\`：传入后可左右拖动文档页签，相邻页签让位，松手时回传含首页和溢出项的完整顺序；键盘用 Ctrl+Shift+← / → 移动聚焦的页签。首页固定，选中项不变。
+
+### 修复
+
+- \`QueryTable\` 所在页面隐藏后交出焦点，不再截走其他页面的 ⌘C 复制。
+
 ## 0.3.1（2026-12-18）
 
 只有新增与改进，0.3.0 的代码不用改。
@@ -95,6 +107,18 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.3.2 (2026-12-18)
+
+Additions and fixes only; code written for 0.3.1 needs no changes.
+
+### Added
+
+- \`Tabs\` with \`variant="document"\` adds \`onReorder\`: documents can be dragged left and right, neighbouring tabs make room, and on release the full order (including the home tab and overflow items) is reported. Ctrl+Shift+← / → moves the focused tab. The home tab stays first and the selection does not change.
+
+### Fixes
+
+- When the page holding a \`QueryTable\` is hidden, the table gives up focus and no longer takes ⌘C away from other pages.
 
 ## 0.3.1 (2026-12-18)
 

@@ -456,6 +456,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.2 (2026-12-18)
+
+Additions and fixes only; code written for 0.3.1 needs no changes.
+
+### Added
+
+- `Tabs` with `variant="document"` adds `onReorder`: documents can be dragged left and right, neighbouring tabs make room, and on release the full order (including the home tab and overflow items) is reported. Ctrl+Shift+← / → moves the focused tab. The home tab stays first and the selection does not change.
+
+### Fixes
+
+- When the page holding a `QueryTable` is hidden, the table gives up focus and no longer takes ⌘C away from other pages.
+
 ## 0.3.1 (2026-12-18)
 
 Additions and improvements only; code written for 0.3.0 needs no changes.
@@ -4453,9 +4465,9 @@ export function TabsRailLayouts() {
 }
 ```
 
-### Closable document tabs
+### Close and reorder documents
 
-Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The overflow menu keeps the current document visible. onClose reports the target. The parent handles unsaved changes and selects the next document.
+Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The current document stays visible. Supply onReorder to drag visible documents. On drop it returns the full order, including home and overflow items. Update items in that order and keep the current selection. onClose reports the target. The parent handles unsaved changes and selects the next document.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -4477,6 +4489,7 @@ export function TabsDocuments() {
           ...files().map((item) => ({ ...item, closeLabel: 'Close' + ' ' + item.label })),
         ]}
         value={current()} onChange={(value) => current.set(value)}
+        onReorder={(order) => files.update((items) => [...items].sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)))}
         onClose={(id) => {
           files.update((items) => items.filter((item) => item.value !== id))
           if (current() === id) current.set(files()[0]?.value ?? 'home')
@@ -4495,6 +4508,7 @@ export function TabsDocuments() {
 | Tab | The group is one Tab stop: entering lands on the current tab; Tab again reaches “More”, again leaves |
 | ← → | Move between the visible tabs and switch at once, wrapping at the ends |
 | Home / End | Go to the first / last visible tab and switch to it |
+| Ctrl+Shift+← / → | With onReorder, move the focused document one place left or right, including past overflow items. Home stays fixed. |
 | Space / Return | On “More”: open the menu, ↑↓ to pick, Return to switch |
 | ↑ ↓ / ← → | In a rail, arrows along its axis switch panes and wrap at the ends. Home and End select the first and last tabs. The rail is one Tab stop. |
 | Space / Return | On the current tab in a collapsible rail, close the panel and keep focus in the rail. |
@@ -4545,6 +4559,7 @@ export function TabsDocuments() {
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
 | `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
+| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
 
 \* required
 
@@ -4571,23 +4586,23 @@ export function TabsDocuments() {
 
 # Title and tab bars
 
-> Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.
+> Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. TouchTabBarAction is a separate round button beside the tab bar, such as search. The bottom bar accounts for the safe area and supports unread counts.
 
-Status: experimental, Components: TouchNavigationBar, TouchTabBar
+Status: experimental, Components: TouchNavigationBar, TouchTabBar, TouchTabBarAction
 
 ## Import
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 ```
 
 ## Switch destinations
 
-Tap Chats or Me in the bottom bar. The title and the selected tab both follow the same state.
+Tap Chats or Me in the bottom bar. The title and the selected tab both follow the same state. The round button on the right is a separate action beside the tab bar.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 
 export function TouchNavigationUsage() {
   const tabs = () => [
@@ -4595,9 +4610,12 @@ export function TouchNavigationUsage() {
     { value: 'me', label: 'Me', icon: 'user' as const, testID: 'touch-example-me' },
   ]
   const page = signal('chats')
+  const searching = signal(false)
+  const searchLabel = () => 'Search'
   return <View class="mx-4 h-55 rounded-xl overflow-hidden bg-plane">
-    <TouchNavigationBar testID="touch-example-title" title={tabs().find((t) => t.value === page())!.label} />
-    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => page.set(v)} />
+    <TouchNavigationBar testID="touch-example-title" title={searching() ? searchLabel() : tabs().find((t) => t.value === page())!.label} />
+    <TouchTabBar testID="demo-touch-tabs" tabs={tabs()} value={page()} onChange={(v) => { searching.set(false); page.set(v) }} />
+    <TouchTabBarAction testID="touch-example-search" icon="search" label={searchLabel()} onPress={() => searching.set(true)} />
   </View>
 }
 ```
@@ -4605,6 +4623,7 @@ export function TouchNavigationUsage() {
 ## Accessibility
 
 - Give each destination a text label. The bottom tab list exposes the current destination as selected.
+- The round button beside the tab bar shows only an icon, so give it a label for screen readers.
 
 ## Do / Don’t
 
@@ -4638,6 +4657,18 @@ export function TouchNavigationUsage() {
 | `tabs` * | `readonly TouchTab<V>[]` | — | Destinations in display order, each with a value, label, icon and optional unread count. |
 | `onChange` * | `(value: V) => void` | — | Called when the user taps a destination. |
 | `testID` | `string` | — | Test identifier for the tab list. |
+
+\* required
+
+### TouchTabBarAction
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `icon` * | `IconName` | — |  |
+| `label` * | `string` | — |  |
+| `onPress` * | `() => void` | — |  |
+| `testID` | `string` | — |  |
+| `bottom` | `number` | — | 离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同） |
 
 \* required
 
@@ -15204,9 +15235,11 @@ export function TouchSheetSearch() {
 | `testID` | `string` | — |  |
 | `placeholder` | `string` | — |  |
 | `inputRef` | `(node: InputRef) => void` | — |  |
+| `autoFocus` | `boolean` | — | 出现时就聚焦并弹出键盘（专门的搜索页）；面板里的搜索框不要设，免得一打开就顶起键盘 |
 | `onFocus` | `() => void` | — |  |
 | `onBlur` | `() => void` | — |  |
-| `surface` | `'secondary' \| 'card'` | — | 页面底为 plane 时可用 card 加强对比。选择面板里的搜索框跟随面板材质。 |
+| `surface` | `'secondary' \| 'card' \| 'glass'` | — | 页面底为 plane 时可用 card 加强对比；`glass` 是浮在内容上的玻璃胶囊（iOS 26 Liquid Glass，更早的系统退回半透明底 + 模糊），用在玻璃顶栏里。选择面板里的搜索框跟随面板材质。 |
+| `size` | `'sm' \| 'md'` | `'sm'` | 高度档：`sm` 36 用在面板和列表里；`md` 44 给整页搜索的顶栏（专门的搜索页，框是这一屏的主角） |
 
 \* required
 
@@ -16159,6 +16192,7 @@ export function ChatMessageDelivery() {
 | `timeTestID` | `string` | — |  |
 | `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
 | `children` * | `JSX.Element` | — |  |
 
 \* required

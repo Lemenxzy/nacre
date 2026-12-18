@@ -105,6 +105,7 @@ export const en: Record<UiTextKey, string> = {
   'ui.table.sort_desc': 'Descending',
   'ui.table.columns_button': 'Columns',
   'ui.tabs.more': 'More',
+  'ui.tabs.reorder': 'Ctrl+Shift with the left or right arrow moves this tab.',
   'ui.composer.send': 'Send',
   'ui.composer.stop': 'Stop',
   'ui.composer.remove_chip': 'Remove',

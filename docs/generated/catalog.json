@@ -901,8 +901,8 @@
         },
         {
           "fn": "TabsDocuments",
-          "title": "可关闭的文档页签",
-          "en": "Closable document tabs",
+          "title": "关闭和排列文档页签",
+          "en": "Close and reorder documents",
           "device": "desktop"
         }
       ]
@@ -914,11 +914,12 @@
       "groupEn": "Navigation",
       "title": "标题栏与底部导航",
       "en": "Title and tab bars",
-      "summary": "手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地。底部导航为安全区留白，支持显示未读计数。",
-      "summaryEn": "Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. The bottom bar accounts for the safe area and supports unread counts.",
+      "summary": "手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地，TouchTabBarAction 是 tab 栏右侧单独的一颗圆钮（如搜索）。底部导航为安全区留白，支持显示未读计数。",
+      "summaryEn": "Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. TouchTabBarAction is a separate round button beside the tab bar, such as search. The bottom bar accounts for the safe area and supports unread counts.",
       "components": [
         "TouchNavigationBar",
-        "TouchTabBar"
+        "TouchTabBar",
+        "TouchTabBarAction"
       ],
       "status": "experimental",
       "device": "touch",
@@ -3344,5 +3345,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 166
+  "componentCount": 167
 }

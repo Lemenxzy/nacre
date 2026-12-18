@@ -105,6 +105,7 @@ export const jaJP: Record<UiTextKey, string> = {
   'ui.table.sort_desc': '降順',
   'ui.table.columns_button': '列',
   'ui.tabs.more': 'その他',
+  'ui.tabs.reorder': 'Ctrl と Shift を押しながら左右の矢印キーでタブを移動します',
   'ui.composer.send': '送信',
   'ui.composer.stop': '停止',
   'ui.composer.remove_chip': '削除',

@@ -164,6 +164,20 @@ export function glassBarStyle(): Record<string, string> {
   return { backgroundColor: token('popover-glass') as string, backdropFilter: GLASS_BACKDROP }
 }
 
+/**
+ * 手机顶部的滚动边缘（iOS 26 的 scroll edge effect）：不画通栏底，内容从浮动玻璃胶囊底下滚过去时，顶上那一截模糊 + 淡淡铺底色，
+ * 到 `solidUntil`（0–1，占这块高度的比例）以下渐隐成透明。铺在胶囊后面、绝对定位盖住状态栏到胶囊下沿；不接触摸（pointerEvents: none）
+ */
+export function scrollEdgeStyle(solidUntil = 0.5): Record<string, string> {
+  const stop = `${Math.round(Math.min(1, Math.max(0, solidUntil)) * 100)}%`
+  return {
+    backgroundColor: token('popover-glass') as string,
+    backdropFilter: GLASS_BACKDROP,
+    maskImage: `linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) ${stop}, rgba(0,0,0,0) 100%)`,
+    pointerEvents: 'none',
+  }
+}
+
 const TRAY_LIGHT = '0 -0.5px 0 rgba(0,0,0,0.06), 0 -12px 32px -12px rgba(0,0,0,0.16)'
 const TRAY_DARK = '0 -0.5px 0 rgba(255,255,255,0.08), 0 -12px 32px -12px rgba(0,0,0,0.60)'
 

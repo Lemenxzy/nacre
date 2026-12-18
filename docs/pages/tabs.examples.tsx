@@ -105,6 +105,7 @@ export function TabsDocuments() {
           ...files().map((item) => ({ ...item, closeLabel: tx('关闭', 'Close', '閉じる', '關閉') + ' ' + item.label })),
         ]}
         value={current()} onChange={(value) => current.set(value)}
+        onReorder={(order) => files.update((items) => [...items].sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)))}
         onClose={(id) => {
           files.update((items) => items.filter((item) => item.value !== id))
           if (current() === id) current.set(files()[0]?.value ?? 'home')

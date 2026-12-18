@@ -166,3 +166,28 @@ export function TouchTabBar<V extends string>(props: {
     </View>
   )
 }
+
+/**
+ * tab 栏旁的单独操作（iOS 26 tab 栏右侧那颗搜索圆钮，`UITab` 的 search 角色）：62 见方的玻璃圆，和 TouchTabBar 同一条底线、同高，靠右放。
+ * iOS 用系统 tab 栏时也用它补这颗圆钮（系统 tab 栏的搜索角色 NSH 还没给，FINDINGS 登记）。自己绝对定位在父容器底部，父容器要铺满内容区
+ */
+export function TouchTabBarAction(props: {
+  icon: IconName
+  label: string
+  onPress: () => void
+  testID?: string
+  /** 离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同） */
+  bottom?: number
+}) {
+  return (
+    <View class="absolute right-4" style={{ bottom: props.bottom ?? tabBarBottom() }}>
+      <View ios={{ backdropMaterial: 'regular' }} class={`rounded-full ${FLOAT_RING_CLASS}`} style={glassControlStyle()}>
+        <View role="button" testID={props.testID} accessibilityLabel={props.label} onPress={props.onPress}
+          class={`w-15.5 h-15.5 rounded-full items-center justify-center ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+          classList={{ 'active:bg-touch-press': touchPressOverlay(), 'active:bg-foreground/[0.05]': !touchPressOverlay() }}>
+          <Icon name={props.icon} size={24} color="foreground" />
+        </View>
+      </View>
+    </View>
+  )
+}

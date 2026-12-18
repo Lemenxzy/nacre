@@ -2695,6 +2695,12 @@
       "from": "src/scrollbar.ts",
       "entry": "nacre"
     },
+    "scrollEdgeStyle": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre"
+    },
     "SearchField": {
       "status": "stable",
       "kind": "value",
@@ -3836,6 +3842,12 @@
       "entry": "nacre"
     },
     "TouchTabBar": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/Navigation.tsx",
+      "entry": "nacre"
+    },
+    "TouchTabBarAction": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
