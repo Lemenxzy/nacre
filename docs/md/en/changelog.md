@@ -11,6 +11,10 @@ Additions and fixes only; code written for 0.3.1 needs no changes.
 ### Added
 
 - `Tabs` with `variant="document"` adds `onReorder`: documents can be dragged left and right, neighbouring tabs make room, and on release the full order (including the home tab and overflow items) is reported. Ctrl+Shift+← / → moves the focused tab. The home tab stays first and the selection does not change.
+- experimental: `TouchTabBarAction`, a separate glass round button on the same baseline as `TouchTabBar`, placed on the right (the search button beside the iOS 26 tab bar).
+- `TouchSearchField` adds `surface="glass"` (a search field inside a glass top bar), `size` (`sm` 36 / `md` 44; use `md` for a full-page search) and `autoFocus`.
+- `ChatBubble` adds `wrapSurface`: wraps only the bubble surface, for wrappers whose target is the bubble itself such as long-press menus, so the iOS system menu lifts the bubble without the name and time.
+- New icon `arrow-right-left`.
 
 ### Fixes
 

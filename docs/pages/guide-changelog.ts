@@ -15,6 +15,10 @@ export const doc: GuideDoc = {
 ### 新增
 
 - \`Tabs\` 的 \`variant="document"\` 新增 \`onReorder\`：传入后可左右拖动文档页签，相邻页签让位，松手时回传含首页和溢出项的完整顺序；键盘用 Ctrl+Shift+← / → 移动聚焦的页签。首页固定，选中项不变。
+- experimental：\`TouchTabBarAction\`，与 \`TouchTabBar\` 同一底线、靠右的单独玻璃圆钮（iOS 26 tab 栏旁的搜索钮）。
+- \`TouchSearchField\` 新增 \`surface="glass"\`（玻璃顶栏里的搜索框）、\`size\`（\`sm\` 36 / \`md\` 44，整页搜索用 \`md\`）与 \`autoFocus\`。
+- \`ChatBubble\` 新增 \`wrapSurface\`：只包住气泡面，给长按菜单这类以气泡为对象的包装用，iOS 系统菜单浮起时名字和时间不跟着浮起。
+- 新图标 \`arrow-right-left\`。
 
 ### 修复
 
@@ -115,6 +119,10 @@ Additions and fixes only; code written for 0.3.1 needs no changes.
 ### Added
 
 - \`Tabs\` with \`variant="document"\` adds \`onReorder\`: documents can be dragged left and right, neighbouring tabs make room, and on release the full order (including the home tab and overflow items) is reported. Ctrl+Shift+← / → moves the focused tab. The home tab stays first and the selection does not change.
+- experimental: \`TouchTabBarAction\`, a separate glass round button on the same baseline as \`TouchTabBar\`, placed on the right (the search button beside the iOS 26 tab bar).
+- \`TouchSearchField\` adds \`surface="glass"\` (a search field inside a glass top bar), \`size\` (\`sm\` 36 / \`md\` 44; use \`md\` for a full-page search) and \`autoFocus\`.
+- \`ChatBubble\` adds \`wrapSurface\`: wraps only the bubble surface, for wrappers whose target is the bubble itself such as long-press menus, so the iOS system menu lifts the bubble without the name and time.
+- New icon \`arrow-right-left\`.
 
 ### Fixes
 

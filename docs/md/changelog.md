@@ -11,6 +11,10 @@
 ### 新增
 
 - `Tabs` 的 `variant="document"` 新增 `onReorder`：传入后可左右拖动文档页签，相邻页签让位，松手时回传含首页和溢出项的完整顺序；键盘用 Ctrl+Shift+← / → 移动聚焦的页签。首页固定，选中项不变。
+- experimental：`TouchTabBarAction`，与 `TouchTabBar` 同一底线、靠右的单独玻璃圆钮（iOS 26 tab 栏旁的搜索钮）。
+- `TouchSearchField` 新增 `surface="glass"`（玻璃顶栏里的搜索框）、`size`（`sm` 36 / `md` 44，整页搜索用 `md`）与 `autoFocus`。
+- `ChatBubble` 新增 `wrapSurface`：只包住气泡面，给长按菜单这类以气泡为对象的包装用，iOS 系统菜单浮起时名字和时间不跟着浮起。
+- 新图标 `arrow-right-left`。
 
 ### 修复
 
